@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TIME GYM 회원 앱</title>
+<meta name="theme-color" content="#0e1411">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TIME 연동">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE: 체육관 데스크처럼 짧고 힘 있는 말투, 운동 직후에도 한 손으로 쓰는 앱
+   IDEA: CROSSFIT Time 메인 벽 — 짙은 녹색 띠와 흰 엠블럼
+   PICTURE: 첫 화면의 회원권 카드가 큰 D-day로 그림 역할
+   COLOUR and TYPE: 숯빛 바탕, 브랜드 녹색 #2D613A, 밝은 녹색 강조, Noto Sans KR
+   LAYOUT: 휴대폰 한 열, 아래 탭 4개, 데스크톱은 가운데 480px */
+:root{color-scheme:dark;--bg:#0e1411;--s1:#161e19;--s2:#1d2721;--line:#27342c;--ink:#eef3ef;--sub:#a3b3a8;--mut:#7f8f85;--brand:#2D613A;--brand2:#7cc98f;--warn:#f2c46d;--bad:#ff8a7a;--r:16px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brand2);outline-offset:2px}
+#app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);position:relative}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:rgba(14,20,17,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .emb{width:44px;height:22px}
+.top b{font-weight:900;letter-spacing:.06em}
+.chip{white-space:nowrap;display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:2px 9px;background:#26402f;color:var(--brand2)}
+.chip.warn{background:#3a321c;color:var(--warn)}.chip.gray{background:#232b26;color:var(--sub)}.chip.bad{background:#3b211e;color:var(--bad)}
+.sp{flex:1}
+.ib{width:44px;height:44px;border-radius:22px;border:0;background:var(--s1);display:grid;place-items:center;color:var(--sub)}
+main{flex:1;padding:16px 16px calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+h1{font-size:24px;line-height:1.2;margin:0;font-weight:900}
+h2{font-size:17px;margin:0;font-weight:700}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:10px}
+.lbl{font-size:13px;color:var(--sub)}
+.sub{font-size:13px;color:var(--mut)}
+.big{font-size:44px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums;color:var(--brand2)}
+.bar{height:8px;border-radius:4px;background:#26302a;overflow:hidden}.bar i{display:block;height:100%;background:var(--brand2);border-radius:4px}
+.btn{border:0;border-radius:12px;min-height:46px;padding:10px 16px;font-weight:700;background:var(--s2);color:var(--ink)}
+.btn.pri{background:var(--brand);color:#fff}.btn.line{background:transparent;border:1px solid var(--line)}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px;border-radius:10px;white-space:nowrap;flex:none}
+.btns>.btn.sm{flex:1}
+.btn[disabled]{opacity:.45;cursor:default}
+.btns{display:flex;gap:8px}.btns>*{flex:1}
+.seg{display:flex;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{flex:1;border:0;background:transparent;border-radius:9px;min-height:38px;color:var(--sub);font-size:14px}
+.seg button.on{background:var(--brand);color:#fff;font-weight:700}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.days button{border:1px solid var(--line);background:var(--s1);border-radius:12px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--sub);padding:0}
+.days button b{font-size:17px;color:var(--ink)}.days button.on{border-color:var(--brand2);background:#1f3326}.days button.off b{color:var(--mut)}
+.cls{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--s1);border:1px solid var(--line)}
+.cls .t{width:60px;flex:none}.cls .t b{font-size:18px;font-variant-numeric:tabular-nums;display:block}
+.cls.mine{border-color:#3d6b4b;background:#18261d}.cls.past{opacity:.5}
+.cls .act{flex:none;min-width:78px}
+.ros{display:flex;flex-wrap:wrap;gap:4px;align-items:center;background:none;border:0;padding:0;text-align:left}
+.pp{font-size:12px;border-radius:10px;padding:2px 8px;background:#223027;color:#cfe2d5;white-space:nowrap}.pp.me{background:var(--brand);color:#fff;font-weight:700}
+.wod pre{margin:0;font:inherit;white-space:pre-line;color:var(--ink);font-size:15px;line-height:1.6}
+.rk{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:var(--s1);border:1px solid var(--line)}
+.rk .n{width:26px;text-align:center;font-weight:900;color:var(--mut);font-variant-numeric:tabular-nums}
+.rk .n.g1{color:#f2c46d}.rk .n.g2{color:#c9d1cc}.rk .n.g3{color:#d79a6a}
+.rk.me{border-color:#3d6b4b;background:#18261d}
+.rk .r{font-weight:700;font-variant-numeric:tabular-nums}
+input.f,select.f,textarea.f{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;min-height:46px}
+textarea.f{min-height:110px;resize:vertical}
+.fld{display:flex;flex-direction:column;gap:5px}.fld label{font-size:13px;color:var(--sub)}
+.err{font-size:13px;color:var(--bad);min-height:0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.cal span{height:34px;border-radius:9px;display:grid;place-items:center;font-size:13px;font-variant-numeric:tabular-nums;color:var(--mut);background:#131a16}
+.cal .h{background:transparent;height:20px;font-size:12px}
+.cal .a{background:#264532;color:#cfeed8;font-weight:700}.cal .t{outline:1.5px solid var(--brand2)}.cal .e{background:transparent}
+.li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}.li:first-of-type{border-top:0}
+.tog{width:52px;height:30px;border-radius:15px;border:0;background:#2a332e;position:relative;flex:none}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:12px;background:#9aa8a0;transition:left .15s}
+.tog.on{background:var(--brand)}.tog.on::after{left:25px;background:#fff}
+nav.tab{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(18,24,20,.96);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav.tab a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;color:var(--mut);text-decoration:none;font-size:12px}
+nav.tab a.on{color:var(--brand2);font-weight:700}
+nav.tab svg{width:24px;height:24px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#eef3ef;color:#0e1411;font-weight:700;font-size:14px;padding:10px 16px;border-radius:12px;z-index:20;max-width:90vw;box-shadow:0 6px 24px rgba(0,0,0,.4);animation:up .2s}
+@keyframes up{from{opacity:0;transform:translate(-50%,8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sheet{position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{width:100%;max-width:480px;background:var(--s1);border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;max-height:88dvh;overflow:auto}
+.ob{flex:1;display:flex;flex-direction:column;gap:16px;padding:calc(env(safe-area-inset-top) + 28px) 20px calc(24px + env(safe-area-inset-bottom))}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:18px 0 6px}
+.hero .emb{width:150px;height:75px}
+.hero .slogan{font-style:italic;color:var(--sub);font-size:15px}
+.step{display:flex;gap:12px;align-items:flex-start;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.step .no{width:28px;height:28px;border-radius:14px;background:var(--brand);color:#fff;font-weight:700;display:grid;place-items:center;flex:none;font-size:14px}
+.pin{display:flex;justify-content:center;gap:12px;margin:8px 0}
+.pin i{width:16px;height:16px;border-radius:8px;border:2px solid var(--sub)}.pin i.on{background:var(--brand2);border-color:var(--brand2)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pad button{min-height:60px;border-radius:14px;border:0;background:var(--s1);font-size:24px;font-weight:700}
+.pad button.ghost{background:transparent;font-size:15px;color:var(--sub)}
+.tline{font-size:12px;color:var(--mut);text-align:center}
+a{color:var(--brand2)}
+</style>
+<style>
+nav.tab{grid-template-columns:repeat(2,1fr)}
+.sync{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:5px}
+.sync i{width:8px;height:8px;border-radius:4px;background:var(--brand2)}.sync.off i{background:var(--bad)}
+.att{display:flex;flex-wrap:wrap;gap:6px}
+/* 아이폰 날짜 칸이 카드 밖으로 넘치지 않게 */
+.fld{min-width:0}
+input[type=date].f{width:100%;min-width:0;max-width:100%;display:block;-webkit-appearance:none;appearance:none;text-align:left}
+input[type=date].f::-webkit-date-and-time-value{text-align:left}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+/* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
+const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
+const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
+const VER='link-0.3';const PROD='1'==='1';
+
+const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
+const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
+const KEY='tg.link.member.v1';
+const pad2=n=>String(n).padStart(2,'0');
+const DOW='일월화수목금토';
+const dow=s=>new Date(s+'T00:00:00').getDay();
+const md=s=>Number(s.slice(5,7))+'/'+Number(s.slice(8,10));
+const ko=s=>md(s)+' ('+DOW[dow(s)]+')';
+const addD=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const icon={book:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
+
+let L;try{L=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){L={};}
+const saveL=()=>{try{localStorage.setItem(KEY,JSON.stringify(L));}catch(e){}};
+let D=null;            // 서버에서 받은 상태
+let ui={tab:'book',day:null,err:'',pinBuf:'',pinStep:0,pinFirst:'',sheet:null,cf:null,busy:false,online:true,last:''};
+
+/* ---- 서버 호출 ---- */
+const MSG={E_AUTH:'연결이 끊겼어요. 데스크에서 초대 코드를 다시 받아 주세요.',E_LIMIT:'하루에 한 수업만 예약할 수 있어요.',E_FULL:'방금 자리가 찼어요. 대기를 걸어 주세요.',
+ E_CUT:'수업 2시간 전부터는 취소할 수 없어요.',E_CUT_OLD:'기존 수업이 2시간 전이 지나 바꿀 수 없어요.',E_STARTED:'이미 시작한 수업이에요.',E_HOLD:'휴회 기간에는 예약할 수 없어요.',
+ E_DUP:'이미 예약 또는 대기 중이에요.',E_NOTFULL:'자리가 있어요. 바로 예약해 주세요.',E_HOLD_DATE:'휴회 날짜를 확인해 주세요. (내일부터 · 최대 60일)',E_HOLD_PENDING:'승인 대기 중인 휴회가 있어요.',
+ E_ATTENDED:'이미 출석한 수업은 바꿀 수 없어요.',E_NOBOOK:'예약을 찾을 수 없어요.',E_NOCLASS:'없는 수업이에요.',E_CODE:'코드가 맞지 않거나 만료됐어요.',E_LOCK:'잘못 입력한 횟수가 많아요. 10분 뒤 다시 시도해 주세요.',E_INPUT:'입력값을 확인해 주세요.',E_WAIT:'테스트 알림은 30초에 한 번 보낼 수 있어요.'};
+async function rpc(fn,args){
+  let r;try{r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SBKEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});}
+  catch(e){ui.online=false;throw new Error('NET');}
+  ui.online=true;const j=await r.json().catch(()=>null);
+  if(!r.ok){const m=(j&&j.message)||('HTTP '+r.status);throw new Error(m);}
+  return j;}
+function errText(e){const m=String(e.message||e);if(m==='NET')return '인터넷 연결을 확인해 주세요.';const k=m.split(':')[0];return MSG[k]||('서버 오류: '+m);}
+async function act(fn,args,okMsg){if(ui.busy)return;ui.busy=true;
+  try{const r=await rpc(fn,Object.assign({p_token:L.token},args));if(r&&r.classes)setD(r);ui.sheet=null;ui.cf=null;render();if(okMsg)toast(okMsg);return true;}
+  catch(e){if(String(e.message).startsWith('E_AUTH')){logout(true);}else{toast(errText(e));}return false;}
+  finally{ui.busy=false;}}
+function setD(r){D=r;pushSyncOnce();(r.events||[]).forEach((ev,i)=>setTimeout(()=>toast(ev.msg),i*2800));
+  const days=[...new Set(D.classes.map(c=>c.d))];if(!ui.day||!days.includes(ui.day))ui.day=D.now.slice(0,10);}
+async function refresh(force){if(!L.token||!L.in)return;
+  try{const r=await rpc('m_state',{p_token:L.token});const key=JSON.stringify(Object.assign({},r,{now:'',events:[]}));
+    const changed=key!==ui.last;ui.last=key;setD(r);
+    const typing=document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+    if(force||(changed&&!typing&&!ui.sheet)||(r.events&&r.events.length&&!typing))render();else syncDot();}
+  catch(e){if(String(e.message).startsWith('E_AUTH'))logout(true);else syncDot();}}
+function syncDot(){const s=document.querySelector('.sync');if(s){s.classList.toggle('off',!ui.online);s.lastChild.textContent=ui.online?' 연결됨':' 연결 끊김';}}
+function logout(lost){L={};saveL();D=null;ui.tab='book';render();if(lost)toast(MSG.E_AUTH);}
+
+/* ---- 푸시 알림 ---- */
+const PU={ok:'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window,sub:null,busy:false,synced:false};
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const unb64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s);return Uint8Array.from(b,c=>c.charCodeAt(0));};
+let swReg=null;
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{scope:'./'}).then(r=>{swReg=r;return r.pushManager&&r.pushManager.getSubscription();}).then(sb=>{PU.sub=sb||null;if(document.querySelector('.push-card'))render();}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='refresh')refresh(true);});}
+async function pushSyncOnce(){if(PU.synced||!PU.sub||!L.token)return;PU.synced=true;const j=PU.sub.toJSON();try{await rpc('m_push_sub',{p_token:L.token,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});}catch(_){}}
+async function pushOn(){if(PU.busy)return;PU.busy=true;render();
+  try{const perm=await Notification.requestPermission();
+    if(perm!=='granted'){toast(perm==='denied'?'알림이 차단돼 있어요. 휴대폰 설정에서 이 앱의 알림을 허용해 주세요.':'알림을 허용해야 받을 수 있어요.');return;}
+    const reg=swReg||await navigator.serviceWorker.ready;
+    let sb=await reg.pushManager.getSubscription();
+    if(sb&&sb.options&&sb.options.applicationServerKey){const cur=new Uint8Array(sb.options.applicationServerKey);const want=unb64u(D.set.push_public);if(cur.length!==want.length||cur.some((x,i)=>x!==want[i])){await sb.unsubscribe();sb=null;}}
+    if(!sb)sb=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(D.set.push_public)});
+    const j=sb.toJSON();await rpc('m_push_sub',{p_token:L.token,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
+    PU.sub=sb;PU.synced=true;await refresh(true);toast('알림을 켰어요');}
+  catch(e){toast(String(e.message||e).startsWith('E_')?errText(e):'알림을 켜지 못했어요: '+(e.message||e));}
+  finally{PU.busy=false;render();}}
+async function pushOff(){if(PU.busy)return;PU.busy=true;try{const sb=PU.sub;if(sb){const ep=sb.endpoint;await sb.unsubscribe();await rpc('m_push_unsub',{p_token:L.token,p_endpoint:ep});}PU.sub=null;await refresh(true);toast('알림을 껐어요');}catch(e){toast(errText(e));}finally{PU.busy=false;render();}}
+function pushCard(){const r=D.recent||[];let st,btn='';
+  if(!D.set.push_public){st='관리자가 알림 설정을 마치면 켤 수 있어요.';}
+  else if(isIOS&&!standalone()){st='아이폰은 <b style="color:var(--ink)">홈 화면에 추가한 앱</b>에서만 알림을 받을 수 있어요.<br>Safari 아래 <b style="color:var(--ink)">···</b> → <b style="color:var(--ink)">공유</b> → <b style="color:var(--ink)">홈 화면에 추가</b> → 홈 화면의 아이콘으로 다시 열어 주세요. (iOS 16.4 이상)';}
+  else if(!PU.ok){st='이 브라우저는 알림을 지원하지 않아요. 안드로이드는 Chrome, 아이폰은 홈 화면에 추가한 앱에서 열어 주세요.';}
+  else if(typeof Notification!=='undefined'&&Notification.permission==='denied'){st='알림이 차단돼 있어요. 휴대폰 <b style="color:var(--ink)">설정 → 알림</b>에서 이 앱을 허용해 주세요.';}
+  else if(PU.sub&&D.push_n){st='<b style="color:var(--brand2)">켜짐</b> · 예약 취소 · 데스크 예약 · 대기 승격 · 휴회 결과를 알려 드려요.';btn=`<div class="btns"><button class="btn sm" data-a="push-test" ${PU.busy?'disabled':''}>테스트 알림 보내기</button><button class="btn line sm" data-a="push-off" ${PU.busy?'disabled':''}>끄기</button></div>`;}
+  else{st='데스크에서 예약을 취소하거나 잡아 줄 때, 대기가 예약으로 바뀔 때 휴대폰으로 알려 드려요.';btn=`<button class="btn pri" data-a="push-on" ${PU.busy?'disabled':''}>${PU.busy?'켜는 중…':'알림 켜기'}</button>`;}
+  return `<section class="card push-card"><div class="row"><h2>알림</h2><span class="sp"></span>${PU.sub&&D.push_n?'<span class="chip">켜짐</span>':''}</div><div class="sub" style="line-height:1.7">${st}</div>${btn}
+   ${r.length?`<div class="sub" style="margin-top:4px">최근 알림</div>${r.map(x=>`<div class="li" style="font-size:14px"><span>${esc(x.msg)}</span><span class="sub" style="white-space:nowrap">${esc(x.at)}</span></div>`).join('')}`:''}</section>`;}
+
+/* ---- 계산 ---- */
+const dayCls=d=>D.classes.filter(c=>c.d===d);
+const isBk=c=>c.my&&(c.my.st==='bk'||c.my.st==='att');
+function otherBk(c){return D.classes.find(x=>x.d===c.d&&x.t!==c.t&&x.counts&&isBk(x));}
+function otherWait(c){return D.classes.find(x=>x.d===c.d&&x.t!==c.t&&x.counts&&x.my&&x.my.st==='wait');}
+const meDisp=()=>D.me.show==='off'?null:D.me.disp;
+
+/* ---- 화면 ---- */
+function top(){return `<header class="top">${emb()}<b>TIME</b><span class="sub">${esc(D?D.me.branch:'')}</span><span class="chip warn">장기점</span><span class="sp"></span><span class="sync ${ui.online?'':'off'}"><i></i> ${ui.online?'연결됨':'연결 끊김'}</span></header>`;}
+function tabs(){return `<nav class="tab">${[['book','예약'],['me','내 정보']].map(([k,l])=>`<a href="#${k}" class="${ui.tab===k?'on':''}" data-a="tab" data-v="${k}">${svg(icon[k])}${l}</a>`).join('')}</nav>`;}
+function vInvite(){return `<div class="ob"><div class="hero">${emb()}<h1>초대 코드 입력</h1><div class="sub">${PROD?'데스크에서 받은':'데스크(연동 테스트 화면)에서 받은'} 6자리 코드를 입력하세요.<br>코드는 7일 동안 한 번만 쓸 수 있어요.</div></div>
+ <div class="fld"><label for="code">초대 코드</label><input class="f" id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="예: 482913" style="font-size:24px;letter-spacing:.3em;text-align:center"><div class="err" id="code-err">${esc(ui.err)}</div></div>
+ <button class="btn pri" data-a="invite" ${ui.busy?'disabled':''}>${ui.busy?'확인 중…':'연결하기'}</button>
+ ${PROD?'<div class="card"><b>코드가 없나요?</b><div class="sub">데스크에 회원 앱 초대 코드를 요청해 주세요.</div></div>':'<div class="card"><b>연동 테스트용 앱이에요</b><div class="sub">가상 회원 데이터로 데스크 화면과 실제로 주고받아요. 실제 회원 정보는 들어 있지 않아요.</div></div>'}</div>`;}
+function vPin(){const set=!L.pin;const step=set?(ui.pinStep?'한 번 더 입력하세요':'간편 비밀번호 6자리를 정하세요'):'간편 비밀번호를 입력하세요';
+ return `<div class="ob"><div class="hero">${emb()}<h1>${set?'간편 비밀번호 설정':'로그인'}</h1><div class="sub">${esc(L.name||'')} 님 · 이 휴대폰에서만 쓰는 비밀번호예요</div></div>
+ <div class="tline" style="font-size:15px;color:var(--ink)">${step}</div><div class="pin">${[...Array(6)].map((_,i)=>`<i class="${i<ui.pinBuf.length?'on':''}"></i>`).join('')}</div><div class="err" style="text-align:center">${esc(ui.err)}</div>
+ <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-a="pin" data-v="${n}">${n}</button>`).join('')}<button class="ghost" data-a="pin-help">${set?'':'잊었어요'}</button><button data-a="pin" data-v="0">0</button><button class="ghost" data-a="pin" data-v="del" aria-label="지우기">지우기</button></div></div>`;}
+
+function rosterLine(c){const r=c.roster||[];if(!r.length)return `<span class="sub" style="font-size:12px">아직 예약한 회원이 없어요</span>`;const vis=r.filter(x=>x.nm);const hid=r.length-vis.length;
+ return `<div class="ros">${vis.slice(0,6).map(x=>`<span class="pp ${x.me?'me':''}">${esc(x.me?'나 · '+x.nm:x.nm)}</span>`).join('')}${vis.length>6||hid?`<span class="sub">${vis.length>6?'+'+(vis.length-6):''}${hid?' 비공개 '+hid+'명':''}</span>`:''}</div>`;}
+function vBook(){const days=[...new Set(D.classes.map(c=>c.d))];const t=D.now.slice(0,10);const all=[t,...[1,2,3,4,5,6].map(i=>addD(t,i))];const xs=dayCls(ui.day);const lim=D.set.day_limit;
+ const onHold=D.holds.some(h=>h.st==='ok'&&ui.day>=h.s&&ui.day<=h.e);
+ return `<h1>수업 예약</h1><div class="sub">${lim?'하루 '+lim+'개 수업':'예약 한도 없음'} · 취소 · 변경은 수업 ${D.set.cutoff_min/60}시간 전까지 <span class="chip gray">오픈 짐 제외</span></div>
+ <div class="days">${all.map(d=>`<button class="${d===ui.day?'on':''} ${days.includes(d)?'':'off'}" data-a="day" data-v="${d}" aria-pressed="${d===ui.day}"><span style="font-size:12px">${d===t?'오늘':DOW[dow(d)]}</span><b>${Number(d.slice(8))}</b></button>`).join('')}</div>
+ <div class="row sub" style="font-size:13px;flex-wrap:wrap">${meDisp()?'명단에 <b style="color:var(--ink)">'+esc(meDisp())+'</b>(으)로 보여요':'내 이름은 명단에 보이지 않아요'} · <a href="#me" data-a="tab" data-v="me">공개 설정</a></div>
+ ${onHold?'<div class="card"><b>휴회 기간입니다</b><div class="sub">이 날은 예약할 수 없어요.</div></div>':''}
+ ${xs.length?xs.map(c=>{const my=c.my;const mine=isBk(c);const full=c.taken>=c.cap&&!mine;const ob=!mine&&c.counts&&lim===1?otherBk(c):null;
+   const nBk=D.classes.filter(x=>x.d===c.d&&x.counts&&isBk(x)).length;let s,btn;const v=`${c.d}|${c.t}`;
+   if(c.started){s=my&&my.st==='att'?'출석 완료':mine?'출석 대상 수업':'종료';btn='<span class="sub">종료</span>';}
+   else if(my&&my.st==='att'){s='출석 완료';btn='<span class="chip">출석</span>';}
+   else if(mine){s='예약 완료 · '+c.taken+'/'+c.cap+(my.src==='desk'?' · 데스크 예약':'');btn=`<button class="btn line sm act" data-a="cancel" data-v="${v}" ${c.cut?'disabled':''}>취소</button>`;}
+   else if(my&&my.st==='wait'){s='대기 '+my.no+'번 · 자리가 나면 자동 예약'+(otherBk(c)?' (그때 '+otherBk(c).t+' 예약은 취소)':'');btn=`<button class="btn line sm act" data-a="cancel" data-v="${v}">대기 취소</button>`;}
+   else if(full){s=(otherBk(c)&&c.counts?'마감 · 대기해도 '+otherBk(c).t+' 예약은 그대로예요':'마감 · 대기 가능');btn=`<button class="btn sm act" data-a="wait" data-v="${v}" style="color:var(--warn)">대기</button>`;}
+   else if(ob){s='남은 자리 '+(c.cap-c.taken)+' · 지금 '+ob.t+' 예약 중';btn=`<button class="btn sm act" data-a="move" data-v="${v}">이 시간으로 변경</button>`;}
+   else if(c.counts&&lim>1&&nBk>=lim){s='오늘 예약 한도('+lim+'개)를 채웠어요';btn='<button class="btn sm act" disabled>한도</button>';}
+   else{s='남은 자리 '+(c.cap-c.taken)+' · '+c.taken+'/'+c.cap;btn=`<button class="btn pri sm act" data-a="book" data-v="${v}" ${onHold?'disabled':''}>예약</button>`;}
+   return `<div class="cls ${my&&my.st!=='absent'?'mine':''} ${c.started?'past':''}"><div class="t"><b>${c.t}</b><span class="sub">${esc(c.c)}</span></div><div style="flex:1;display:flex;flex-direction:column;gap:4px;cursor:pointer" data-a="ros" data-v="${v}" role="button" aria-label="${c.t} ${esc(c.n)} 예약 명단 보기"><div><b>${esc(c.n)}</b> <span class="sub" style="font-size:12px">명단 ›</span><div class="sub" style="${my&&my.st==='wait'?'color:var(--warn)':''}">${s}</div></div>${rosterLine(c)}</div>${btn}</div>`;}).join(''):'<div class="card"><b>휴무일</b><div class="sub">이 날은 수업이 없어요.</div></div>'}
+ <div class="tline">${PROD?'':'연동 테스트 · '}5초마다 데스크와 맞춰요 · ${VER}</div>`;}
+
+function vMe(){const m=D.me;const pend=D.holds.find(h=>h.st==='wait');const ok=D.holds.filter(h=>h.st==='ok');const t=D.now.slice(0,10);
+ return `<section class="card"><div class="row"><div style="width:56px;height:56px;border-radius:28px;background:#264532;display:grid;place-items:center;font-weight:900;font-size:20px">${esc(m.name[0])}</div><div style="flex:1"><h2>${esc(m.name)}</h2><div class="sub">${esc(m.branch)} · 회원권 종료 <b style="color:var(--ink)">${m.ms_end?ko(m.ms_end):'—'}</b></div></div></div>
+  <div class="fld"><label for="nick">별명 <span class="sub">최대 10자</span></label><div class="row"><input class="f" id="nick" maxlength="10" placeholder="예: 번개손" value="${esc(m.nick)}"><button class="btn sm" data-a="nick">저장</button></div></div></section>
+ <section class="card"><h2>수업 명단에 내 이름</h2><div class="sub">예약한 수업의 시간표에 다른 회원에게 보여요.</div>
+  <div class="seg" role="group" aria-label="수업 명단 공개">${[['off','비공개'],['nick','별명'],['name','이름 일부'],['full','전체 공개']].filter(([k])=>!(D.set.min_info&&k==='full')||m.show==='full').map(([k,l])=>`<button class="${m.show===k?'on':''}" data-a="show" data-v="${k}">${l}</button>`).join('')}</div>
+  <div class="sub">${m.show==='off'?'명단에는 \'비공개 n명\'으로만 세어져요.':'명단에 <b style="color:var(--ink)">'+esc(m.disp)+'</b>(으)로 보여요.'}${m.show==='full'&&!D.set.min_info?' 같은 지점 회원 누구나 실명을 볼 수 있어요.':''}${D.set.min_info?'<br>개인정보 보호를 위해 서버에는 이름 일부만 저장돼요.':''}</div></section>
+ <section class="card"><div class="row"><h2>이번 달 출석</h2><span class="sp"></span><b style="color:var(--brand2)">${D.att.length}회</b></div>
+  ${D.att.length?`<div class="att">${D.att.slice().sort().map(d=>`<span class="chip">${ko(d)}</span>`).join('')}</div>`:'<div class="sub">데스크에서 출석 체크하면 여기에 바로 보여요.</div>'}</section>
+ <section class="card"><div class="row"><h2>휴회</h2><span class="sp"></span>${pend?'<span class="chip warn">승인 대기</span>':''}</div>
+  ${pend?`<div class="sub">${ko(pend.s)} ~ ${ko(pend.e)} · ${esc(pend.why)}<br>데스크에서 승인하면 종료일이 늘어나요.</div><button class="btn line" data-a="hold-cancel">신청 취소</button>`
+  :`${ok.map(h=>`<div class="li"><span>${ko(h.s)} ~ ${ko(h.e)} · ${esc(h.why)}</span><span class="chip">승인됨</span></div>`).join('')}
+   <div class="row"><div class="fld" style="flex:1"><label for="hs">시작일</label><input class="f" type="date" id="hs" value="${addD(t,3)}" min="${addD(t,1)}"></div><div class="fld" style="flex:1"><label for="he">종료일</label><input class="f" type="date" id="he" value="${addD(t,9)}"></div></div>
+   <div class="fld"><label for="hw">사유</label><select class="f" id="hw"><option>출장</option><option>부상</option><option>여행</option><option>개인 사정</option></select></div>
+   <button class="btn" data-a="hold-send">휴회 신청</button>`}</section>
+ ${pushCard()}
+ <section class="card"><h2>${PROD?'앱 정보':'연동 테스트'}</h2><div class="sub">마지막 확인 ${esc(D.now.slice(11,16))} · 5초마다 자동으로 새로 받아요.</div>
+  <div class="btns"><button class="btn line sm" data-a="refresh">지금 새로고침</button><button class="btn line sm" data-a="lock">잠그기</button></div>
+  <button class="btn line sm" data-a="unlink" style="color:var(--bad)">이 휴대폰 연결 해제</button></section>`;}
+
+function sheetHTML(){if(ui.sheet&&ui.sheet.startsWith('ros|')){const [,d,t]=ui.sheet.split('|');const c=D.classes.find(x=>x.d===d&&x.t===t);if(!c)return '';const r=c.roster||[];const vis=r.filter(x=>x.nm);const hid=r.length-vis.length;
+  return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="수업 명단"><h2>${ko(d)} ${t} ${esc(c.n)}</h2><div class="sub">${esc(c.c)} 코치 · 예약 ${c.taken}/${c.cap}${c.taken>=c.cap?' · 마감':''}</div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px">${vis.map(x=>`<span class="pp ${x.me?'me':''}" style="font-size:14px;padding:4px 10px">${esc(x.me?'나 · '+x.nm:x.nm)}</span>`).join('')||`<span class="sub">${r.length?'이름을 공개한 회원이 없어요':'아직 예약한 회원이 없어요'}</span>`}</div>
+  ${hid?`<div class="sub">이름을 공개하지 않은 회원 ${hid}명</div>`:''}<div class="sub">명단에는 이름을 공개하기로 한 회원만 보여요. 내 공개 설정은 내 정보에서 바꿀 수 있어요.</div><button class="btn" data-a="sheet-x">닫기</button></div></div>`;}
+ if(ui.sheet==='cf'&&ui.cf){const f=ui.cf;return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="${esc(f.h)}"><h2>${esc(f.h)}</h2><div class="sub" style="font-size:15px;color:var(--ink)">${f.b}</div>${f.n?`<div class="sub">${f.n}</div>`:''}<div class="btns"><button class="btn line" data-a="sheet-x">그대로 두기</button><button class="btn pri" data-a="${f.ok}" data-v="${f.v}">${esc(f.l)}</button></div></div></div>`;}return '';}
+
+let toastT;function toast(m){clearTimeout(toastT);document.querySelectorAll('.toast').forEach(x=>x.remove());const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.textContent=m;document.body.appendChild(e);toastT=setTimeout(()=>e.remove(),2600);}
+function render(){const a=document.getElementById('app');
+ if(!L.token){a.innerHTML=vInvite();return;}
+ if(!L.pin||!L.in){a.innerHTML=vPin();return;}
+ if(!D){a.innerHTML=top()+'<main><div class="card"><b>불러오는 중…</b><div class="sub">서버에서 내 예약을 가져오고 있어요.</div></div></main>';return;}
+ a.innerHTML=top()+`<main>${ui.tab==='me'?vMe():vBook()}</main>`+tabs()+sheetHTML();}
+
+/* ---- 동작 ---- */
+document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]');if(!el)return;
+ if(el.dataset.a==='sheet-x'&&e.target.closest('[data-stop]')&&!e.target.closest('button[data-a="sheet-x"]'))return;
+ const a=el.dataset.a,v=el.dataset.v;if(el.tagName==='A')e.preventDefault();
+ const dv=()=>{const [d,t]=v.split('|');return {p_d:d,p_t:t};};
+ switch(a){
+  case 'tab':ui.tab=v;render();scrollTo(0,0);break;
+  case 'day':ui.day=v;render();break;
+  case 'ros':ui.sheet='ros|'+v;render();break;
+  case 'invite':{const c=document.getElementById('code').value.trim();if(!/^\d{6}$/.test(c)){ui.err='숫자 6자리를 입력해 주세요.';render();break;}
+   ui.busy=true;ui.err='';render();
+   try{const r=await rpc('m_link',{p_code:c});if(r.error){ui.err=MSG[r.error]||r.error;}else{L={token:r.token,name:r.name};saveL();}}catch(err){ui.err=errText(err);}
+   ui.busy=false;render();break;}
+  case 'pin':{if(v==='del'){ui.pinBuf=ui.pinBuf.slice(0,-1);render();break;}if(ui.pinBuf.length>=6)break;ui.pinBuf+=v;ui.err='';
+   if(ui.pinBuf.length===6){const p=ui.pinBuf;ui.pinBuf='';
+    if(!L.pin){if(!ui.pinStep){if(/^(\d)\1{5}$/.test(p)||'0123456789'.includes(p)||'9876543210'.includes(p)){ui.err='너무 쉬운 비밀번호는 쓸 수 없어요.';}else{ui.pinFirst=p;ui.pinStep=1;}}
+     else if(p===ui.pinFirst){L.pin=p;L.in=true;saveL();ui.pinStep=0;await refresh(true);return;}else{ui.pinStep=0;ui.err='서로 달라요. 다시 정해 주세요.';}}
+    else if(p===L.pin){L.in=true;saveL();await refresh(true);return;}else ui.err='비밀번호가 맞지 않아요.';}
+   render();break;}
+  case 'pin-help':if(L.pin){ui.err='데스크에서 초대 코드를 다시 받아 연결하면 새로 정할 수 있어요.';render();}break;
+  case 'book':await act('m_book',dv(),'예약했어요');break;
+  case 'move':{const {p_d,p_t}=dv();const c=D.classes.find(x=>x.d===p_d&&x.t===p_t);const ob=otherBk(c);
+   if(ob&&ob.cut){toast(MSG.E_CUT_OLD);break;}
+   ui.cf={h:'예약 시간 변경',b:`<b>${ob?ob.t:''}</b> 예약을 <b>${p_t}</b>(으)로 옮길까요?`,n:'하루에 한 수업만 예약할 수 있어요. 옮기면 '+(ob?ob.t:'')+' 자리는 다른 회원에게 돌아가요.',ok:'move-ok',v,l:p_t+'(으)로 변경'};ui.sheet='cf';render();break;}
+  case 'move-ok':await act('m_move',dv(),dv().p_t+'(으)로 옮겼어요');break;
+  case 'wait':{const {p_d,p_t}=dv();const c=D.classes.find(x=>x.d===p_d&&x.t===p_t);const ow=c.counts?otherWait(c):null;
+   if(ow){ui.cf={h:'대기 바꾸기',b:`<b>${ow.t}</b> 대기를 <b>${p_t}</b> 대기로 바꿀까요?`,n:'대기는 하루에 한 수업만 걸 수 있어요.',ok:'wait-ok',v,l:p_t+' 대기로 변경'};ui.sheet='cf';render();break;}
+   const ob=c.counts?otherBk(c):null;await act('m_wait',dv(),ob?'대기 등록 · 자리가 나면 '+ob.t+' 예약이 '+p_t+'(으)로 바뀌어요':'대기 등록 · 자리가 나면 자동으로 예약돼요');break;}
+  case 'wait-ok':await act('m_wait',Object.assign(dv(),{p_replace:true}),'대기를 바꿨어요');break;
+  case 'cancel':{const {p_d,p_t}=dv();const c=D.classes.find(x=>x.d===p_d&&x.t===p_t);await act('m_cancel',dv(),c&&c.my&&c.my.st==='wait'?'대기를 취소했어요':'예약을 취소했어요');break;}
+  case 'nick':await act('m_profile',{p_nick:document.getElementById('nick').value,p_show:null},'별명을 저장했어요');break;
+  case 'show':await act('m_profile',{p_nick:null,p_show:v},v==='off'?'명단에서 내 이름을 숨겼어요':'명단 공개 설정을 바꿨어요');break;
+  case 'hold-send':{const s=document.getElementById('hs').value,en=document.getElementById('he').value;if(!s||!en||en<s){toast(MSG.E_HOLD_DATE);break;}
+   await act('m_hold',{p_s:s,p_e:en,p_why:document.getElementById('hw').value},'휴회를 신청했어요 · 데스크 승인 대기');break;}
+  case 'hold-cancel':await act('m_hold_cancel',{},'휴회 신청을 취소했어요');break;
+  case 'refresh':await refresh(true);toast('새로 받았어요');break;
+  case 'push-on':await pushOn();break;
+  case 'push-off':await pushOff();break;
+  case 'push-test':{try{const r=await rpc('m_push_test',{p_token:L.token});toast(r.subs?'테스트 알림을 보냈어요 · 몇 초 안에 휴대폰 알림을 확인하세요':'이 휴대폰의 알림 등록이 없어요. 알림을 다시 켜 주세요.');}catch(e){toast(errText(e));}break;}
+  case 'lock':L.in=false;saveL();render();break;
+  case 'unlink':{if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='한 번 더 누르면 연결 해제';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.textContent='이 휴대폰 연결 해제';}},3000);break;}
+   try{if(PU.sub){const ep=PU.sub.endpoint;await PU.sub.unsubscribe().catch(()=>{});await rpc('m_push_unsub',{p_token:L.token,p_endpoint:ep}).catch(()=>{});PU.sub=null;}await rpc('m_unlink',{p_token:L.token});}catch(err){}logout(false);toast('연결을 해제했어요');break;}
+  case 'sheet-x':ui.sheet=null;ui.cf=null;render();break;
+ }});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.sheet){ui.sheet=null;render();}
+ if(document.querySelector('.pad')&&/^[0-9]$/.test(e.key)){const b=document.querySelector(`.pad [data-v="${e.key}"]`);b&&b.click();}
+ if(document.querySelector('.pad')&&e.key==='Backspace'){document.querySelector('.pad [data-v="del"]').click();}});
+setInterval(()=>{if(document.visibilityState==='visible')refresh(false);},5000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh(false);});
+window.TGL={get D(){return D},get L(){return L},refresh,PU};
+render();if(L.token&&L.in)refresh(true);
+}
+</script>
+</body>
+</html>
