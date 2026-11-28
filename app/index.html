@@ -102,7 +102,6 @@ nav.tab svg{width:24px;height:24px}
 a{color:var(--brand2)}
 </style>
 <style>
-nav.tab{grid-template-columns:repeat(2,1fr)}
 .sync{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:5px}
 .sync i{width:8px;height:8px;border-radius:4px;background:var(--brand2)}.sync.off i{background:var(--bad)}
 .att{display:flex;flex-wrap:wrap;gap:6px}
@@ -119,7 +118,7 @@ input[type=date].f::-webkit-date-and-time-value{text-align:left}
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-0.3';const PROD='1'==='1';
+const VER='link-0.4';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -132,18 +131,18 @@ const ko=s=>md(s)+' ('+DOW[dow(s)]+')';
 const addD=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const icon={book:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
+const icon={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',record:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',book:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
 
 let L;try{L=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){L={};}
 const saveL=()=>{try{localStorage.setItem(KEY,JSON.stringify(L));}catch(e){}};
 let D=null;            // 서버에서 받은 상태
-let ui={tab:'book',day:null,err:'',pinBuf:'',pinStep:0,pinFirst:'',sheet:null,cf:null,busy:false,online:true,last:''};
+let ui={tab:(['home','book','record','me'].includes(location.hash.slice(1))?location.hash.slice(1):'home'),rk:'br',scale:'Rx',day:null,err:'',pinBuf:'',pinStep:0,pinFirst:'',sheet:null,cf:null,busy:false,online:true,last:''};
 
 /* ---- 서버 호출 ---- */
 const MSG={E_AUTH:'연결이 끊겼어요. 데스크에서 초대 코드를 다시 받아 주세요.',E_LIMIT:'하루에 한 수업만 예약할 수 있어요.',E_FULL:'방금 자리가 찼어요. 대기를 걸어 주세요.',
  E_CUT:'수업 2시간 전부터는 취소할 수 없어요.',E_CUT_OLD:'기존 수업이 2시간 전이 지나 바꿀 수 없어요.',E_STARTED:'이미 시작한 수업이에요.',E_HOLD:'휴회 기간에는 예약할 수 없어요.',
  E_DUP:'이미 예약 또는 대기 중이에요.',E_NOTFULL:'자리가 있어요. 바로 예약해 주세요.',E_HOLD_DATE:'휴회 날짜를 확인해 주세요. (내일부터 · 최대 60일)',E_HOLD_PENDING:'승인 대기 중인 휴회가 있어요.',
- E_ATTENDED:'이미 출석한 수업은 바꿀 수 없어요.',E_NOBOOK:'예약을 찾을 수 없어요.',E_NOCLASS:'없는 수업이에요.',E_CODE:'코드가 맞지 않거나 만료됐어요.',E_LOCK:'잘못 입력한 횟수가 많아요. 10분 뒤 다시 시도해 주세요.',E_INPUT:'입력값을 확인해 주세요.',E_WAIT:'테스트 알림은 30초에 한 번 보낼 수 있어요.'};
+ E_ATTENDED:'이미 출석한 수업은 바꿀 수 없어요.',E_NOBOOK:'예약을 찾을 수 없어요.',E_NOCLASS:'없는 수업이에요.',E_CODE:'코드가 맞지 않거나 만료됐어요.',E_LOCK:'잘못 입력한 횟수가 많아요. 10분 뒤 다시 시도해 주세요.',E_INPUT:'입력값을 확인해 주세요.',E_WAIT:'테스트 알림은 30초에 한 번 보낼 수 있어요.',E_NOWOD:'오늘은 WOD가 없어요.',E_CONFIRMED:'코치가 확인한 기록은 고칠 수 없어요.'};
 async function rpc(fn,args){
   let r;try{r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SBKEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});}
   catch(e){ui.online=false;throw new Error('NET');}
@@ -205,11 +204,11 @@ function otherWait(c){return D.classes.find(x=>x.d===c.d&&x.t!==c.t&&x.counts&&x
 const meDisp=()=>D.me.show==='off'?null:D.me.disp;
 
 /* ---- 화면 ---- */
-function top(){return `<header class="top">${emb()}<b>TIME</b><span class="sub">${esc(D?D.me.branch:'')}</span><span class="chip warn">장기점</span><span class="sp"></span><span class="sync ${ui.online?'':'off'}"><i></i> ${ui.online?'연결됨':'연결 끊김'}</span></header>`;}
-function tabs(){return `<nav class="tab">${[['book','예약'],['me','내 정보']].map(([k,l])=>`<a href="#${k}" class="${ui.tab===k?'on':''}" data-a="tab" data-v="${k}">${svg(icon[k])}${l}</a>`).join('')}</nav>`;}
+function top(){return `<header class="top">${emb()}<b>TIME</b><span class="sub">${esc(D?D.me.branch:'')}</span>${PROD?'':'<span class="chip warn">연동 테스트</span>'}<span class="sp"></span><span class="sync ${ui.online?'':'off'}"><i></i> ${ui.online?'연결됨':'연결 끊김'}</span></header>`;}
+function tabs(){return `<nav class="tab">${[['home','홈'],['book','예약'],['record','기록'],['me','내 정보']].map(([k,l])=>`<a href="#${k}" class="${ui.tab===k?'on':''}" data-a="tab" data-v="${k}">${svg(icon[k])}${l}</a>`).join('')}</nav>`;}
 function vInvite(){return `<div class="ob"><div class="hero">${emb()}<h1>초대 코드 입력</h1><div class="sub">${PROD?'데스크에서 받은':'데스크(연동 테스트 화면)에서 받은'} 6자리 코드를 입력하세요.<br>코드는 7일 동안 한 번만 쓸 수 있어요.</div></div>
  <div class="fld"><label for="code">초대 코드</label><input class="f" id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="예: 482913" style="font-size:24px;letter-spacing:.3em;text-align:center"><div class="err" id="code-err">${esc(ui.err)}</div></div>
- <button class="btn pri" data-a="invite" ${ui.busy?'disabled':''}>${ui.busy?'확인 중…':'연결하기'}</button>
+ <button class="btn pri" data-a="invite" ${ui.busy?'disabled':''}>${ui.busy?'확인 중…':'연결하기'}</button>${standalone()?'':'<button class="btn line" data-a="install">홈 화면에 앱 추가하는 방법</button>'}
  ${PROD?'<div class="card"><b>코드가 없나요?</b><div class="sub">데스크에 회원 앱 초대 코드를 요청해 주세요.</div></div>':'<div class="card"><b>연동 테스트용 앱이에요</b><div class="sub">가상 회원 데이터로 데스크 화면과 실제로 주고받아요. 실제 회원 정보는 들어 있지 않아요.</div></div>'}</div>`;}
 function vPin(){const set=!L.pin;const step=set?(ui.pinStep?'한 번 더 입력하세요':'간편 비밀번호 6자리를 정하세요'):'간편 비밀번호를 입력하세요';
  return `<div class="ob"><div class="hero">${emb()}<h1>${set?'간편 비밀번호 설정':'로그인'}</h1><div class="sub">${esc(L.name||'')} 님 · 이 휴대폰에서만 쓰는 비밀번호예요</div></div>
@@ -237,14 +236,91 @@ function vBook(){const days=[...new Set(D.classes.map(c=>c.d))];const t=D.now.sl
    return `<div class="cls ${my&&my.st!=='absent'?'mine':''} ${c.started?'past':''}"><div class="t"><b>${c.t}</b><span class="sub">${esc(c.c)}</span></div><div style="flex:1;display:flex;flex-direction:column;gap:4px;cursor:pointer" data-a="ros" data-v="${v}" role="button" aria-label="${c.t} ${esc(c.n)} 예약 명단 보기"><div><b>${esc(c.n)}</b> <span class="sub" style="font-size:12px">명단 ›</span><div class="sub" style="${my&&my.st==='wait'?'color:var(--warn)':''}">${s}</div></div>${rosterLine(c)}</div>${btn}</div>`;}).join(''):'<div class="card"><b>휴무일</b><div class="sub">이 날은 수업이 없어요.</div></div>'}
  <div class="tline">${PROD?'':'연동 테스트 · '}5초마다 데스크와 맞춰요 · ${VER}</div>`;}
 
+/* ---- WOD 기록 해석 (관리자 툴과 같은 규칙) ---- */
+const WK={fortime:'For Time',amrap:'AMRAP',emom:'EMOM',weight:'중량',other:'기타'};
+const WPH={fortime:'예: 7:31 · 캡에 걸리면 +12',amrap:'예: 6+12 (라운드+횟수)',emom:'완료 라운드 수',weight:'예: 100 (kg)',other:'메모'};
+const fmtSec=x=>{x=Math.max(0,Math.round(x));return pad2(Math.floor(x/60))+':'+pad2(x%60);};
+function parseResult(w,txt){const t=String(txt||'').trim();if(!t)return {err:'기록을 입력해 주세요'};
+  if(w.kind==='fortime'){let m=t.match(/^(?:캡|cap|c)?\s*\+\s*(\d+)$/i);if(m){const r=Number(m[1]);return {sort:100000-r,display:'CAP +'+r};}
+    m=t.match(/^(\d{1,2})[:.](\d{1,2})$/);if(m&&+m[2]<60){const x=+m[1]*60+ +m[2];if(w.cap&&x>w.cap*60)return {err:'타임캡('+w.cap+'분)보다 길어요. 못 끝냈으면 +횟수로 적어 주세요'};return {sort:x,display:fmtSec(x)};}
+    return {err:'시간은 7:31처럼, 캡은 +12처럼 적어 주세요'};}
+  if(w.kind==='amrap'){const m=t.match(/^(\d+)\s*(?:\+|r|R|라운드)?\s*(\d+)?$/);if(!m)return {err:'6+12처럼 라운드+횟수로 적어 주세요'};const r=+m[1],p=+(m[2]||0);return {sort:-(r*1000+p),display:r+'R'+(p?'+'+p:'')};}
+  if(w.kind==='weight'){const m=t.match(/^(\d+(?:\.\d+)?)\s*(kg)?$/i);if(!m)return {err:'숫자(kg)로 적어 주세요'};return {sort:-(+m[1]),display:(+m[1])+'kg'};}
+  if(w.kind==='emom'){const m=t.match(/^(\d+)$/);if(!m)return {err:'완료 라운드 수를 숫자로 적어 주세요'};return {sort:-(+m[1]),display:m[1]+'R'};}
+  return {sort:0,display:t.slice(0,20)};}
+
+/* ---- 홈 ---- */
+function nextClass(){return D.classes.find(c=>!c.started&&c.my&&c.my.st==='bk');}
+function vHome(){const t=D.now.slice(0,10);const m=D.me;const end=m.ms_end;const left=end?Math.round((new Date(end+'T00:00:00')-new Date(t+'T00:00:00'))/864e5):null;
+ const st=left==null?['확인 필요','gray']:left<0?['만료','bad']:left<=7?['만료 임박','warn']:['이용 중',''];const nc=nextClass();const w=D.wod;const pend=D.holds.find(h=>h.st==='wait');
+ return `<h1>${esc(m.nick||m.name)}님, 오늘도 화이팅</h1><div class="sub">${ko(t)} · ${esc(m.branch)}</div>
+ <section class="card"><div class="row"><span class="lbl">내 회원권</span><span class="sp"></span><span class="chip ${st[1]}">${st[0]}</span></div>
+  <div class="row" style="align-items:flex-end"><div><div class="sub">종료일</div><h2>${end?ko(end):'—'}</h2></div><span class="sp"></span><span class="big">${left==null?'':left>=0?'D-'+left:'만료'}</span></div>
+  ${left!=null&&left<=7&&left>=0?'<div class="sub" style="color:var(--warn)">곧 만료돼요. 재등록은 데스크에서 해 주세요.</div>':''}
+  ${pend?`<div class="sub" style="color:var(--warn)">휴회 신청 승인 대기 · ${md(pend.s)} ~ ${md(pend.e)}</div>`:''}</section>
+ <section class="card"><div class="row"><span class="lbl">다음 수업</span><span class="sp"></span><a href="#book" data-a="tab" data-v="book">예약 보기</a></div>
+  ${nc?`<div class="row"><b style="font-size:28px;font-variant-numeric:tabular-nums">${nc.t}</b><div><b>${nc.d===t?'오늘':ko(nc.d)} · ${esc(nc.n)}</b><div class="sub">${esc(nc.c)} 코치 · ${nc.taken}/${nc.cap}명</div></div></div>
+   <div class="btns"><button class="btn line sm" data-a="cancel" data-v="${nc.d}|${nc.t}" ${nc.cut?'disabled':''}>예약 취소</button><button class="btn sm" data-a="tab" data-v="book">다른 시간 예약</button></div>
+   ${nc.cut?'<div class="sub">수업 2시간 전부터는 취소할 수 없어요</div>':''}`:'<div class="sub">예정된 수업이 없어요. 예약 탭에서 수업을 골라 주세요.</div>'}</section>
+ <section class="card wod"><div class="row"><span class="lbl">오늘의 WOD</span><span class="sp"></span>${w?`<span class="chip gray">${WK[w.kind]||'WOD'}</span>`:''}</div>
+  ${w?`<h2 style="font-size:22px">${esc(w.title)}</h2>${w.descr?`<pre>${esc(w.descr)}</pre>`:''}${w.cap?`<div class="sub">타임캡 ${w.cap}분</div>`:''}
+  <div class="row"><span class="sub">${D.rec?'내 기록 '+esc(D.rec.display)+' · '+(D.rec.st==='ok'?'코치 확인':'확인 대기'):'아직 기록이 없어요'}</span><span class="sp"></span><button class="btn pri sm" data-a="tab" data-v="record">${D.rec?'순위 보기':'기록하기'}</button></div>`:'<div class="sub">오늘 WOD가 아직 올라오지 않았어요.</div>'}</section>
+ ${(D.recent||[])[0]?`<section class="card"><div class="row"><span class="lbl">최근 알림</span><span class="sp"></span><a href="#me" data-a="tab" data-v="me">모두 보기</a></div><div class="sub" style="color:var(--ink)">${esc(D.recent[0].msg)}</div><div class="sub">${esc(D.recent[0].at)}</div></section>`:''}`;}
+
+/* ---- 기록 · 순위 ---- */
+function vRecord(){const w=D.wod;const t=D.now.slice(0,10);
+ if(!w)return `<h1>기록 · 순위</h1><div class="card"><b>오늘은 WOD가 없어요</b><div class="sub">코치가 WOD를 올리면 여기에 보여요.</div></div>`;
+ const r=D.rec;const locked=r&&r.st==='ok';const list=ui.rk==='all'?D.rank_all:D.rank_br;let rx=0;
+ return `<h1>기록 · 순위</h1><div class="sub">${ko(t)} · ${esc(w.title)} · ${WK[w.kind]||''}</div>
+ <section class="card wod">${w.descr?`<pre>${esc(w.descr)}</pre>`:''}${w.cap?`<div class="sub">타임캡 ${w.cap}분</div>`:''}</section>
+ <section class="card"><div class="row"><h2>내 기록</h2><span class="sp"></span>${r?`<span class="chip ${r.st==='ok'?'':'warn'}">${r.st==='ok'?'코치 확인':'확인 대기'}</span>`:''}</div>
+  ${D.rec_no&&!r?'<div class="sub" style="color:var(--bad)">이전 기록이 반려됐어요. 다시 입력해 주세요.</div>':''}
+  <div class="fld"><label for="res">${w.kind==='fortime'?'완료 시간 (분:초)':w.kind==='amrap'?'라운드 + 횟수':w.kind==='weight'?'최고 무게 (kg)':w.kind==='emom'?'완료 라운드':'기록'}</label><input class="f" id="res" autocomplete="off" inputmode="${w.kind==='fortime'||w.kind==='other'?'text':'decimal'}" placeholder="${WPH[w.kind]||''}" value="${r?esc(r.raw||''):''}" ${locked?'disabled':''}><div class="err" id="res-err">${esc(ui.err)}</div></div>
+  <div class="seg" role="group" aria-label="강도"><button class="${(r?r.rx:ui.scale==='Rx')?'on':''}" data-a="scale" data-v="Rx" ${locked?'disabled':''}>Rx</button><button class="${(r?!r.rx:ui.scale!=='Rx')?'on':''}" data-a="scale" data-v="Scaled" ${locked?'disabled':''}>Scaled</button></div>
+  ${locked?'<div class="sub">코치가 확인한 기록이에요. 고치려면 코치에게 말해 주세요.</div>':`<button class="btn pri" data-a="save-rec" ${ui.busy?'disabled':''}>${r?'기록 수정':'기록 저장'}</button><div class="sub">저장하면 코치가 확인하기 전까지 '확인 대기'로 보여요. 확인되면 알림이 와요.</div>`}</section>
+ <div class="row"><h2>오늘 순위</h2><span class="sp"></span><div class="seg" style="width:200px"><button class="${ui.rk==='br'?'on':''}" data-a="rk" data-v="br">${esc(D.me.branch)}</button><button class="${ui.rk==='all'?'on':''}" data-a="rk" data-v="all">전 지점</button></div></div>
+ ${list.length?`<div style="display:flex;flex-direction:column;gap:6px">${list.map(x=>{const n=x.rx?++rx:'–';return `<div class="rk ${x.me?'me':''}"><span class="n ${n===1?'g1':n===2?'g2':n===3?'g3':''}">${n}</span><span style="flex:1">${x.me?'나 · ':''}${esc(x.nm)} ${ui.rk==='all'?`<span class="sub">${esc(x.b)}</span>`:''}${x.st==='wait'?' <span class="chip warn">확인 대기</span>':''}</span><span class="sub">${x.rx?'Rx':'Sc'}</span><span class="r">${esc(x.display)}</span></div>`;}).join('')}</div>`:'<div class="card"><div class="sub">아직 기록이 없어요. 첫 기록을 남겨 보세요.</div></div>'}
+ <div class="tline">순위에는 별명(없으면 이름 일부)으로 보여요 · 명단 비공개 회원은 '회원'으로 보여요</div>`;}
+
+/* ---- 출석 달력 ---- */
+function calHTML(){const t=D.now.slice(0,10);const y=+t.slice(0,4),mo=+t.slice(5,7);const first=`${y}-${pad2(mo)}-01`;const dim=new Date(y,mo,0).getDate();const off=dow(first);const att=new Set(D.att);
+ return `<section class="card"><div class="row"><h2>${mo}월 출석</h2><span class="sp"></span><b style="color:var(--brand2)">${D.att.length}회</b></div>
+  <div class="cal">${[...'일월화수목금토'].map(x=>`<span class="h">${x}</span>`).join('')}${'<span class="e"></span>'.repeat(off)}${[...Array(dim)].map((_,i)=>{const d=`${y}-${pad2(mo)}-${pad2(i+1)}`;return `<span class="${att.has(d)?'a':''} ${d===t?'t':''}">${i+1}</span>`;}).join('')}</div>
+  <div class="sub">데스크에서 출석 체크하면 바로 표시돼요.</div></section>`;}
+
+/* ---- 설치 안내 ---- */
+const UA=navigator.userAgent;
+function envInfo(){const ios=isIOS;const and=/Android/i.test(UA);
+ const inapp=/KAKAOTALK/i.test(UA)?'카카오톡':/NAVER/i.test(UA)?'네이버 앱':/Instagram/i.test(UA)?'인스타그램':/FBAN|FBAV/i.test(UA)?'페이스북':/Line\//i.test(UA)?'라인':/; wv\)/.test(UA)?'앱 내부 브라우저':null;
+ const m=UA.match(/OS (\d+)_/);return {ios,and,inapp,iosv:m?+m[1]:null,br:ios?(/CriOS/.test(UA)?'chrome':'safari'):and?(/SamsungBrowser/.test(UA)?'samsung':'chrome'):'desktop',os:ios?'ios':and?'and':'pc'};}
+let deferredPrompt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
+function installSteps(env,os){
+ if(env.inapp)return {warn:`지금 <b>${env.inapp}</b> 안에서 열려 있어요. 여기서는 홈 화면에 추가할 수 없어요.`,steps:os==='ios'?[['Safari로 열기','오른쪽 아래 ··· 또는 공유 아이콘 → <b>Safari로 열기</b>. 안 보이면 [주소 복사] 후 Safari에 붙여 넣기'],['Safari에서 이 안내대로 설치','']]:[['Chrome으로 열기','오른쪽 위 ⋮ → <b>다른 브라우저로 열기</b>, 안 되면 [주소 복사] 후 Chrome에 붙여 넣기'],['Chrome에서 이 안내대로 설치','']]};
+ if(os==='ios'){if(env.br==='chrome')return {steps:[['주소창 오른쪽 공유 아이콘',''],["<b>'홈 화면에 추가'</b>",'안 보이면 Safari로 열어 주세요'],['홈 화면의 <b>TIME GYM</b> 아이콘으로 열기','알림은 홈 화면에서 연 앱에서만 와요']]};
+  const v26=env.iosv==null||env.iosv>=26;return {steps:[[v26?'주소창 옆 <b>···</b> (점 세 개)':'아래쪽 <b>공유 버튼</b>',v26?'iOS 26부터는 공유 버튼이 ··· 안에 있어요':''],...(v26?[['<b>공유</b> 누르기','']]:[]),["목록을 내려 <b>'홈 화면에 추가'</b>",'오른쪽 위 <b>추가</b>'],['홈 화면의 <b>TIME GYM</b> 아이콘으로 열기','아이폰은 홈 화면에서 연 앱에서만 알림이 와요 (iOS 16.4 이상)']]};}
+ if(os==='and'){if(deferredPrompt)return {btn:true,steps:[['아래 <b>[앱 설치]</b> 버튼',''],['홈 화면의 <b>TIME GYM</b> 아이콘으로 열기','']]};
+  return {steps:[['오른쪽 위 <b>⋮</b> (점 세 개)','Chrome 메뉴'],["<b>'앱 설치'</b> 또는 <b>'홈 화면에 추가'</b>",''],['홈 화면의 <b>TIME GYM</b> 아이콘으로 열기','알림을 허용하면 예약 소식을 받아요']]};}
+ return {warn:'PC에서 열려 있어요. 휴대폰으로 이 주소를 열어 설치해 주세요.',steps:[['휴대폰으로 이 주소 열기','[주소 복사] 후 카톡 나에게 보내기 등으로 옮기기'],['아이폰은 Safari, 안드로이드는 Chrome','']]};}
+function installSheet(){const env=envInfo();const os=ui.osPick||(env.os==='pc'?'ios':env.os);const g=installSteps(env,os);
+ return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="앱 설치 방법"><h2>홈 화면에 앱 추가하기</h2><div class="sub">스토어 없이 홈 화면에 추가해서 앱처럼 써요. ${standalone()?'<b style="color:var(--brand2)">지금 앱으로 열려 있어요 ✓</b>':''}</div>
+  ${g.warn?`<div class="card" style="border-color:#5a4a22;background:#231e12"><div class="sub" style="color:#e9dcb8">${g.warn}</div></div>`:''}
+  <div class="seg" role="group" aria-label="휴대폰 종류"><button class="${os==='ios'?'on':''}" data-a="os" data-v="ios">아이폰</button><button class="${os==='and'?'on':''}" data-a="os" data-v="and">안드로이드</button></div>
+  ${g.steps.map((x,i)=>`<div class="step"><span class="no">${i+1}</span><div><b>${x[0]}</b>${x[1]?`<div class="sub">${x[1]}</div>`:''}</div></div>`).join('')}
+  ${g.btn?'<button class="btn pri" data-a="pwa-install">앱 설치</button>':''}<div class="btns"><button class="btn line" data-a="copy-url">주소 복사</button><button class="btn" data-a="sheet-x">닫기</button></div></div></div>`;}
+
+/* ---- 의견 보내기 ---- */
+function fbSheet(){const fb=L.fb||[];return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="의견 보내기"><h2>의견 보내기</h2><div class="sub">불편한 점, 헷갈린 화면, 있었으면 하는 기능을 적어 주세요. 이 휴대폰에 모아 두었다가 한 번에 복사해서 카톡으로 보내면 돼요.</div>
+  <div class="fld"><label for="fbt">의견</label><textarea class="f" id="fbt" placeholder="예: 예약 취소 버튼이 너무 작아요"></textarea></div>
+  <div class="btns"><button class="btn line" data-a="sheet-x">닫기</button><button class="btn pri" data-a="fb-save">저장</button></div>
+  ${fb.length?`<h2 style="margin-top:6px">모은 의견 ${fb.length}개</h2>${fb.map((f,i)=>`<div class="li"><span><span class="sub">${esc(f.d)}</span><br>${esc(f.t)}</span><button class="btn line sm" data-a="fb-del" data-v="${i}">삭제</button></div>`).join('')}<button class="btn" data-a="fb-copy">모두 복사 (카톡에 붙여 넣기)</button>`:''}</div></div>`;}
+
 function vMe(){const m=D.me;const pend=D.holds.find(h=>h.st==='wait');const ok=D.holds.filter(h=>h.st==='ok');const t=D.now.slice(0,10);
  return `<section class="card"><div class="row"><div style="width:56px;height:56px;border-radius:28px;background:#264532;display:grid;place-items:center;font-weight:900;font-size:20px">${esc(m.name[0])}</div><div style="flex:1"><h2>${esc(m.name)}</h2><div class="sub">${esc(m.branch)} · 회원권 종료 <b style="color:var(--ink)">${m.ms_end?ko(m.ms_end):'—'}</b></div></div></div>
   <div class="fld"><label for="nick">별명 <span class="sub">최대 10자</span></label><div class="row"><input class="f" id="nick" maxlength="10" placeholder="예: 번개손" value="${esc(m.nick)}"><button class="btn sm" data-a="nick">저장</button></div></div></section>
  <section class="card"><h2>수업 명단에 내 이름</h2><div class="sub">예약한 수업의 시간표에 다른 회원에게 보여요.</div>
   <div class="seg" role="group" aria-label="수업 명단 공개">${[['off','비공개'],['nick','별명'],['name','이름 일부'],['full','전체 공개']].filter(([k])=>!(D.set.min_info&&k==='full')||m.show==='full').map(([k,l])=>`<button class="${m.show===k?'on':''}" data-a="show" data-v="${k}">${l}</button>`).join('')}</div>
   <div class="sub">${m.show==='off'?'명단에는 \'비공개 n명\'으로만 세어져요.':'명단에 <b style="color:var(--ink)">'+esc(m.disp)+'</b>(으)로 보여요.'}${m.show==='full'&&!D.set.min_info?' 같은 지점 회원 누구나 실명을 볼 수 있어요.':''}${D.set.min_info?'<br>개인정보 보호를 위해 서버에는 이름 일부만 저장돼요.':''}</div></section>
- <section class="card"><div class="row"><h2>이번 달 출석</h2><span class="sp"></span><b style="color:var(--brand2)">${D.att.length}회</b></div>
-  ${D.att.length?`<div class="att">${D.att.slice().sort().map(d=>`<span class="chip">${ko(d)}</span>`).join('')}</div>`:'<div class="sub">데스크에서 출석 체크하면 여기에 바로 보여요.</div>'}</section>
+${calHTML()}
  <section class="card"><div class="row"><h2>휴회</h2><span class="sp"></span>${pend?'<span class="chip warn">승인 대기</span>':''}</div>
   ${pend?`<div class="sub">${ko(pend.s)} ~ ${ko(pend.e)} · ${esc(pend.why)}<br>데스크에서 승인하면 종료일이 늘어나요.</div><button class="btn line" data-a="hold-cancel">신청 취소</button>`
   :`${ok.map(h=>`<div class="li"><span>${ko(h.s)} ~ ${ko(h.e)} · ${esc(h.why)}</span><span class="chip">승인됨</span></div>`).join('')}
@@ -253,10 +329,11 @@ function vMe(){const m=D.me;const pend=D.holds.find(h=>h.st==='wait');const ok=D
    <button class="btn" data-a="hold-send">휴회 신청</button>`}</section>
  ${pushCard()}
  <section class="card"><h2>${PROD?'앱 정보':'연동 테스트'}</h2><div class="sub">마지막 확인 ${esc(D.now.slice(11,16))} · 5초마다 자동으로 새로 받아요.</div>
+  <div class="btns"><button class="btn line sm" data-a="install">홈 화면에 추가 방법</button><button class="btn line sm" data-a="fb">의견 보내기${(L.fb||[]).length?' ('+L.fb.length+')':''}</button></div>
   <div class="btns"><button class="btn line sm" data-a="refresh">지금 새로고침</button><button class="btn line sm" data-a="lock">잠그기</button></div>
   <button class="btn line sm" data-a="unlink" style="color:var(--bad)">이 휴대폰 연결 해제</button></section>`;}
 
-function sheetHTML(){if(ui.sheet&&ui.sheet.startsWith('ros|')){const [,d,t]=ui.sheet.split('|');const c=D.classes.find(x=>x.d===d&&x.t===t);if(!c)return '';const r=c.roster||[];const vis=r.filter(x=>x.nm);const hid=r.length-vis.length;
+function sheetHTML(){if(ui.sheet==='install')return installSheet();if(ui.sheet==='fb')return fbSheet();if(ui.sheet&&ui.sheet.startsWith('ros|')){const [,d,t]=ui.sheet.split('|');const c=D.classes.find(x=>x.d===d&&x.t===t);if(!c)return '';const r=c.roster||[];const vis=r.filter(x=>x.nm);const hid=r.length-vis.length;
   return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="수업 명단"><h2>${ko(d)} ${t} ${esc(c.n)}</h2><div class="sub">${esc(c.c)} 코치 · 예약 ${c.taken}/${c.cap}${c.taken>=c.cap?' · 마감':''}</div>
   <div style="display:flex;flex-wrap:wrap;gap:6px">${vis.map(x=>`<span class="pp ${x.me?'me':''}" style="font-size:14px;padding:4px 10px">${esc(x.me?'나 · '+x.nm:x.nm)}</span>`).join('')||`<span class="sub">${r.length?'이름을 공개한 회원이 없어요':'아직 예약한 회원이 없어요'}</span>`}</div>
   ${hid?`<div class="sub">이름을 공개하지 않은 회원 ${hid}명</div>`:''}<div class="sub">명단에는 이름을 공개하기로 한 회원만 보여요. 내 공개 설정은 내 정보에서 바꿀 수 있어요.</div><button class="btn" data-a="sheet-x">닫기</button></div></div>`;}
@@ -264,10 +341,10 @@ function sheetHTML(){if(ui.sheet&&ui.sheet.startsWith('ros|')){const [,d,t]=ui.s
 
 let toastT;function toast(m){clearTimeout(toastT);document.querySelectorAll('.toast').forEach(x=>x.remove());const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.textContent=m;document.body.appendChild(e);toastT=setTimeout(()=>e.remove(),2600);}
 function render(){const a=document.getElementById('app');
- if(!L.token){a.innerHTML=vInvite();return;}
+ if(!L.token){a.innerHTML=vInvite()+(ui.sheet==='install'?installSheet():'');return;}
  if(!L.pin||!L.in){a.innerHTML=vPin();return;}
  if(!D){a.innerHTML=top()+'<main><div class="card"><b>불러오는 중…</b><div class="sub">서버에서 내 예약을 가져오고 있어요.</div></div></main>';return;}
- a.innerHTML=top()+`<main>${ui.tab==='me'?vMe():vBook()}</main>`+tabs()+sheetHTML();}
+ a.innerHTML=top()+`<main>${({home:vHome,book:vBook,record:vRecord,me:vMe})[ui.tab]()}</main>`+tabs()+sheetHTML();}
 
 /* ---- 동작 ---- */
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]');if(!el)return;
@@ -275,7 +352,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
  const a=el.dataset.a,v=el.dataset.v;if(el.tagName==='A')e.preventDefault();
  const dv=()=>{const [d,t]=v.split('|');return {p_d:d,p_t:t};};
  switch(a){
-  case 'tab':ui.tab=v;render();scrollTo(0,0);break;
+  case 'tab':ui.tab=v;ui.err='';render();scrollTo(0,0);break;
   case 'day':ui.day=v;render();break;
   case 'ros':ui.sheet='ros|'+v;render();break;
   case 'invite':{const c=document.getElementById('code').value.trim();if(!/^\d{6}$/.test(c)){ui.err='숫자 6자리를 입력해 주세요.';render();break;}
@@ -306,6 +383,18 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
   case 'hold-cancel':await act('m_hold_cancel',{},'휴회 신청을 취소했어요');break;
   case 'refresh':await refresh(true);toast('새로 받았어요');break;
   case 'push-on':await pushOn();break;
+  case 'rk':ui.rk=v;render();break;
+  case 'scale':ui.scale=v;if(D.rec&&D.rec.st!=='ok')D.rec.rx=v==='Rx';render();break;
+  case 'save-rec':{const w=D.wod;const raw=document.getElementById('res').value;const x=parseResult(w,raw);if(x.err){ui.err=x.err;render();break;}ui.err='';
+   const rx=D.rec&&D.rec.st!=='ok'?D.rec.rx!==false:ui.scale==='Rx';await act('m_record',{p_sort:x.sort,p_display:x.display,p_raw:raw.trim(),p_rx:rx},'기록 저장 · 코치 확인을 기다려요');break;}
+  case 'install':ui.sheet='install';render();break;
+  case 'os':ui.osPick=v;render();break;
+  case 'pwa-install':if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;}break;
+  case 'copy-url':{const u=location.href.split('#')[0];(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('주소를 복사했어요'),()=>toast(u));break;}
+  case 'fb':ui.sheet='fb';render();break;
+  case 'fb-save':{const t=document.getElementById('fbt').value.trim();if(!t){toast('의견을 적어 주세요');break;}L.fb=L.fb||[];const n=new Date();L.fb.push({d:n.toISOString().slice(0,10)+' '+pad2(n.getHours())+':'+pad2(n.getMinutes()),t});saveL();render();toast('저장했어요 · 모아서 한 번에 보내 주세요');break;}
+  case 'fb-del':L.fb.splice(+v,1);saveL();render();break;
+  case 'fb-copy':{const txt='[TIME GYM 회원 앱 의견]\n'+(L.fb||[]).map((f,i)=>`${i+1}. (${f.d}) ${f.t}`).join('\n');(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('복사했어요 · 카톡에 붙여 넣어 보내 주세요'),()=>toast('복사가 안 돼요. 의견을 길게 눌러 복사해 주세요'));break;}
   case 'push-off':await pushOff();break;
   case 'push-test':{try{const r=await rpc('m_push_test',{p_token:L.token});toast(r.subs?'테스트 알림을 보냈어요 · 몇 초 안에 휴대폰 알림을 확인하세요':'이 휴대폰의 알림 등록이 없어요. 알림을 다시 켜 주세요.');}catch(e){toast(errText(e));}break;}
   case 'lock':L.in=false;saveL();render();break;
