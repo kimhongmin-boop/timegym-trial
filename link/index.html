@@ -9,6 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="TIME 연동">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/icon-180.png">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
@@ -105,6 +106,10 @@ nav.tab{grid-template-columns:repeat(2,1fr)}
 .sync{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:5px}
 .sync i{width:8px;height:8px;border-radius:4px;background:var(--brand2)}.sync.off i{background:var(--bad)}
 .att{display:flex;flex-wrap:wrap;gap:6px}
+/* 아이폰 날짜 칸이 카드 밖으로 넘치지 않게 */
+.fld{min-width:0}
+input[type=date].f{width:100%;min-width:0;max-width:100%;display:block;-webkit-appearance:none;appearance:none;text-align:left}
+input[type=date].f::-webkit-date-and-time-value{text-align:left}
 </style>
 </head>
 <body>
@@ -114,7 +119,7 @@ nav.tab{grid-template-columns:repeat(2,1fr)}
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://mysatjwuvpnwbcyqiqar.supabase.co';
 const SBKEY='sb_publishable_IzGFdS3hWwGI9c5LTK03qw_20k5b3dF';
-const VER='link-0.1';
+const VER='link-0.2';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -138,7 +143,7 @@ let ui={tab:'book',day:null,err:'',pinBuf:'',pinStep:0,pinFirst:'',sheet:null,cf
 const MSG={E_AUTH:'연결이 끊겼어요. 데스크에서 초대 코드를 다시 받아 주세요.',E_LIMIT:'하루에 한 수업만 예약할 수 있어요.',E_FULL:'방금 자리가 찼어요. 대기를 걸어 주세요.',
  E_CUT:'수업 2시간 전부터는 취소할 수 없어요.',E_CUT_OLD:'기존 수업이 2시간 전이 지나 바꿀 수 없어요.',E_STARTED:'이미 시작한 수업이에요.',E_HOLD:'휴회 기간에는 예약할 수 없어요.',
  E_DUP:'이미 예약 또는 대기 중이에요.',E_NOTFULL:'자리가 있어요. 바로 예약해 주세요.',E_HOLD_DATE:'휴회 날짜를 확인해 주세요. (내일부터 · 최대 60일)',E_HOLD_PENDING:'승인 대기 중인 휴회가 있어요.',
- E_ATTENDED:'이미 출석한 수업은 바꿀 수 없어요.',E_NOBOOK:'예약을 찾을 수 없어요.',E_NOCLASS:'없는 수업이에요.',E_CODE:'코드가 맞지 않거나 만료됐어요.',E_LOCK:'잘못 입력한 횟수가 많아요. 10분 뒤 다시 시도해 주세요.',E_INPUT:'입력값을 확인해 주세요.'};
+ E_ATTENDED:'이미 출석한 수업은 바꿀 수 없어요.',E_NOBOOK:'예약을 찾을 수 없어요.',E_NOCLASS:'없는 수업이에요.',E_CODE:'코드가 맞지 않거나 만료됐어요.',E_LOCK:'잘못 입력한 횟수가 많아요. 10분 뒤 다시 시도해 주세요.',E_INPUT:'입력값을 확인해 주세요.',E_WAIT:'테스트 알림은 30초에 한 번 보낼 수 있어요.'};
 async function rpc(fn,args){
   let r;try{r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SBKEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});}
   catch(e){ui.online=false;throw new Error('NET');}
@@ -150,7 +155,7 @@ async function act(fn,args,okMsg){if(ui.busy)return;ui.busy=true;
   try{const r=await rpc(fn,Object.assign({p_token:L.token},args));if(r&&r.classes)setD(r);ui.sheet=null;ui.cf=null;render();if(okMsg)toast(okMsg);return true;}
   catch(e){if(String(e.message).startsWith('E_AUTH')){logout(true);}else{toast(errText(e));}return false;}
   finally{ui.busy=false;}}
-function setD(r){D=r;(r.events||[]).forEach((ev,i)=>setTimeout(()=>toast(ev.msg),i*2800));
+function setD(r){D=r;pushSyncOnce();(r.events||[]).forEach((ev,i)=>setTimeout(()=>toast(ev.msg),i*2800));
   const days=[...new Set(D.classes.map(c=>c.d))];if(!ui.day||!days.includes(ui.day))ui.day=D.now.slice(0,10);}
 async function refresh(force){if(!L.token||!L.in)return;
   try{const r=await rpc('m_state',{p_token:L.token});const key=JSON.stringify(Object.assign({},r,{now:'',events:[]}));
@@ -160,6 +165,37 @@ async function refresh(force){if(!L.token||!L.in)return;
   catch(e){if(String(e.message).startsWith('E_AUTH'))logout(true);else syncDot();}}
 function syncDot(){const s=document.querySelector('.sync');if(s){s.classList.toggle('off',!ui.online);s.lastChild.textContent=ui.online?' 연결됨':' 연결 끊김';}}
 function logout(lost){L={};saveL();D=null;ui.tab='book';render();if(lost)toast(MSG.E_AUTH);}
+
+/* ---- 푸시 알림 ---- */
+const PU={ok:'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window,sub:null,busy:false,synced:false};
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const unb64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s);return Uint8Array.from(b,c=>c.charCodeAt(0));};
+let swReg=null;
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{scope:'./'}).then(r=>{swReg=r;return r.pushManager&&r.pushManager.getSubscription();}).then(sb=>{PU.sub=sb||null;if(document.querySelector('.push-card'))render();}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='refresh')refresh(true);});}
+async function pushSyncOnce(){if(PU.synced||!PU.sub||!L.token)return;PU.synced=true;const j=PU.sub.toJSON();try{await rpc('m_push_sub',{p_token:L.token,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});}catch(_){}}
+async function pushOn(){if(PU.busy)return;PU.busy=true;render();
+  try{const perm=await Notification.requestPermission();
+    if(perm!=='granted'){toast(perm==='denied'?'알림이 차단돼 있어요. 휴대폰 설정에서 이 앱의 알림을 허용해 주세요.':'알림을 허용해야 받을 수 있어요.');return;}
+    const reg=swReg||await navigator.serviceWorker.ready;
+    let sb=await reg.pushManager.getSubscription();
+    if(sb&&sb.options&&sb.options.applicationServerKey){const cur=new Uint8Array(sb.options.applicationServerKey);const want=unb64u(D.set.push_public);if(cur.length!==want.length||cur.some((x,i)=>x!==want[i])){await sb.unsubscribe();sb=null;}}
+    if(!sb)sb=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(D.set.push_public)});
+    const j=sb.toJSON();await rpc('m_push_sub',{p_token:L.token,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
+    PU.sub=sb;PU.synced=true;await refresh(true);toast('알림을 켰어요');}
+  catch(e){toast(String(e.message||e).startsWith('E_')?errText(e):'알림을 켜지 못했어요: '+(e.message||e));}
+  finally{PU.busy=false;render();}}
+async function pushOff(){if(PU.busy)return;PU.busy=true;try{const sb=PU.sub;if(sb){const ep=sb.endpoint;await sb.unsubscribe();await rpc('m_push_unsub',{p_token:L.token,p_endpoint:ep});}PU.sub=null;await refresh(true);toast('알림을 껐어요');}catch(e){toast(errText(e));}finally{PU.busy=false;render();}}
+function pushCard(){const r=D.recent||[];let st,btn='';
+  if(!D.set.push_public){st='관리자가 알림 설정을 마치면 켤 수 있어요.';}
+  else if(isIOS&&!standalone()){st='아이폰은 <b style="color:var(--ink)">홈 화면에 추가한 앱</b>에서만 알림을 받을 수 있어요.<br>Safari 아래 <b style="color:var(--ink)">···</b> → <b style="color:var(--ink)">공유</b> → <b style="color:var(--ink)">홈 화면에 추가</b> → 홈 화면의 아이콘으로 다시 열어 주세요. (iOS 16.4 이상)';}
+  else if(!PU.ok){st='이 브라우저는 알림을 지원하지 않아요. 안드로이드는 Chrome, 아이폰은 홈 화면에 추가한 앱에서 열어 주세요.';}
+  else if(typeof Notification!=='undefined'&&Notification.permission==='denied'){st='알림이 차단돼 있어요. 휴대폰 <b style="color:var(--ink)">설정 → 알림</b>에서 이 앱을 허용해 주세요.';}
+  else if(PU.sub&&D.push_n){st='<b style="color:var(--brand2)">켜짐</b> · 예약 취소 · 데스크 예약 · 대기 승격 · 휴회 결과를 알려 드려요.';btn=`<div class="btns"><button class="btn sm" data-a="push-test" ${PU.busy?'disabled':''}>테스트 알림 보내기</button><button class="btn line sm" data-a="push-off" ${PU.busy?'disabled':''}>끄기</button></div>`;}
+  else{st='데스크에서 예약을 취소하거나 잡아 줄 때, 대기가 예약으로 바뀔 때 휴대폰으로 알려 드려요.';btn=`<button class="btn pri" data-a="push-on" ${PU.busy?'disabled':''}>${PU.busy?'켜는 중…':'알림 켜기'}</button>`;}
+  return `<section class="card push-card"><div class="row"><h2>알림</h2><span class="sp"></span>${PU.sub&&D.push_n?'<span class="chip">켜짐</span>':''}</div><div class="sub" style="line-height:1.7">${st}</div>${btn}
+   ${r.length?`<div class="sub" style="margin-top:4px">최근 알림</div>${r.map(x=>`<div class="li" style="font-size:14px"><span>${esc(x.msg)}</span><span class="sub" style="white-space:nowrap">${esc(x.at)}</span></div>`).join('')}`:''}</section>`;}
 
 /* ---- 계산 ---- */
 const dayCls=d=>D.classes.filter(c=>c.d===d);
@@ -180,7 +216,7 @@ function vPin(){const set=!L.pin;const step=set?(ui.pinStep?'한 번 더 입력�
  <div class="tline" style="font-size:15px;color:var(--ink)">${step}</div><div class="pin">${[...Array(6)].map((_,i)=>`<i class="${i<ui.pinBuf.length?'on':''}"></i>`).join('')}</div><div class="err" style="text-align:center">${esc(ui.err)}</div>
  <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-a="pin" data-v="${n}">${n}</button>`).join('')}<button class="ghost" data-a="pin-help">${set?'':'잊었어요'}</button><button data-a="pin" data-v="0">0</button><button class="ghost" data-a="pin" data-v="del" aria-label="지우기">지우기</button></div></div>`;}
 
-function rosterLine(c){const r=c.roster||[];if(!r.length)return '';const vis=r.filter(x=>x.nm);const hid=r.length-vis.length;
+function rosterLine(c){const r=c.roster||[];if(!r.length)return `<span class="sub" style="font-size:12px">아직 예약한 회원이 없어요</span>`;const vis=r.filter(x=>x.nm);const hid=r.length-vis.length;
  return `<div class="ros">${vis.slice(0,6).map(x=>`<span class="pp ${x.me?'me':''}">${esc(x.me?'나 · '+x.nm:x.nm)}</span>`).join('')}${vis.length>6||hid?`<span class="sub">${vis.length>6?'+'+(vis.length-6):''}${hid?' 비공개 '+hid+'명':''}</span>`:''}</div>`;}
 function vBook(){const days=[...new Set(D.classes.map(c=>c.d))];const t=D.now.slice(0,10);const all=[t,...[1,2,3,4,5,6].map(i=>addD(t,i))];const xs=dayCls(ui.day);const lim=D.set.day_limit;
  const onHold=D.holds.some(h=>h.st==='ok'&&ui.day>=h.s&&ui.day<=h.e);
@@ -198,7 +234,7 @@ function vBook(){const days=[...new Set(D.classes.map(c=>c.d))];const t=D.now.sl
    else if(ob){s='남은 자리 '+(c.cap-c.taken)+' · 지금 '+ob.t+' 예약 중';btn=`<button class="btn sm act" data-a="move" data-v="${v}">이 시간으로 변경</button>`;}
    else if(c.counts&&lim>1&&nBk>=lim){s='오늘 예약 한도('+lim+'개)를 채웠어요';btn='<button class="btn sm act" disabled>한도</button>';}
    else{s='남은 자리 '+(c.cap-c.taken)+' · '+c.taken+'/'+c.cap;btn=`<button class="btn pri sm act" data-a="book" data-v="${v}" ${onHold?'disabled':''}>예약</button>`;}
-   return `<div class="cls ${my&&my.st!=='absent'?'mine':''} ${c.started?'past':''}"><div class="t"><b>${c.t}</b><span class="sub">${esc(c.c)}</span></div><div style="flex:1;display:flex;flex-direction:column;gap:4px"><div><b>${esc(c.n)}</b><div class="sub" style="${my&&my.st==='wait'?'color:var(--warn)':''}">${s}</div></div>${rosterLine(c)}</div>${btn}</div>`;}).join(''):'<div class="card"><b>휴무일</b><div class="sub">이 날은 수업이 없어요.</div></div>'}
+   return `<div class="cls ${my&&my.st!=='absent'?'mine':''} ${c.started?'past':''}"><div class="t"><b>${c.t}</b><span class="sub">${esc(c.c)}</span></div><div style="flex:1;display:flex;flex-direction:column;gap:4px;cursor:pointer" data-a="ros" data-v="${v}" role="button" aria-label="${c.t} ${esc(c.n)} 예약 명단 보기"><div><b>${esc(c.n)}</b> <span class="sub" style="font-size:12px">명단 ›</span><div class="sub" style="${my&&my.st==='wait'?'color:var(--warn)':''}">${s}</div></div>${rosterLine(c)}</div>${btn}</div>`;}).join(''):'<div class="card"><b>휴무일</b><div class="sub">이 날은 수업이 없어요.</div></div>'}
  <div class="tline">연동 테스트 · 5초마다 데스크와 맞춰요 · ${VER}</div>`;}
 
 function vMe(){const m=D.me;const pend=D.holds.find(h=>h.st==='wait');const ok=D.holds.filter(h=>h.st==='ok');const t=D.now.slice(0,10);
@@ -215,11 +251,16 @@ function vMe(){const m=D.me;const pend=D.holds.find(h=>h.st==='wait');const ok=D
    <div class="row"><div class="fld" style="flex:1"><label for="hs">시작일</label><input class="f" type="date" id="hs" value="${addD(t,3)}" min="${addD(t,1)}"></div><div class="fld" style="flex:1"><label for="he">종료일</label><input class="f" type="date" id="he" value="${addD(t,9)}"></div></div>
    <div class="fld"><label for="hw">사유</label><select class="f" id="hw"><option>출장</option><option>부상</option><option>여행</option><option>개인 사정</option></select></div>
    <button class="btn" data-a="hold-send">휴회 신청</button>`}</section>
+ ${pushCard()}
  <section class="card"><h2>연동 테스트</h2><div class="sub">마지막 확인 ${esc(D.now.slice(11,16))} · 5초마다 자동으로 새로 받아요.</div>
   <div class="btns"><button class="btn line sm" data-a="refresh">지금 새로고침</button><button class="btn line sm" data-a="lock">잠그기</button></div>
   <button class="btn line sm" data-a="unlink" style="color:var(--bad)">이 휴대폰 연결 해제</button></section>`;}
 
-function sheetHTML(){if(ui.sheet==='cf'&&ui.cf){const f=ui.cf;return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="${esc(f.h)}"><h2>${esc(f.h)}</h2><div class="sub" style="font-size:15px;color:var(--ink)">${f.b}</div>${f.n?`<div class="sub">${f.n}</div>`:''}<div class="btns"><button class="btn line" data-a="sheet-x">그대로 두기</button><button class="btn pri" data-a="${f.ok}" data-v="${f.v}">${esc(f.l)}</button></div></div></div>`;}return '';}
+function sheetHTML(){if(ui.sheet&&ui.sheet.startsWith('ros|')){const [,d,t]=ui.sheet.split('|');const c=D.classes.find(x=>x.d===d&&x.t===t);if(!c)return '';const r=c.roster||[];const vis=r.filter(x=>x.nm);const hid=r.length-vis.length;
+  return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="수업 명단"><h2>${ko(d)} ${t} ${esc(c.n)}</h2><div class="sub">${esc(c.c)} 코치 · 예약 ${c.taken}/${c.cap}${c.taken>=c.cap?' · 마감':''}</div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px">${vis.map(x=>`<span class="pp ${x.me?'me':''}" style="font-size:14px;padding:4px 10px">${esc(x.me?'나 · '+x.nm:x.nm)}</span>`).join('')||`<span class="sub">${r.length?'이름을 공개한 회원이 없어요':'아직 예약한 회원이 없어요'}</span>`}</div>
+  ${hid?`<div class="sub">이름을 공개하지 않은 회원 ${hid}명</div>`:''}<div class="sub">명단에는 이름을 공개하기로 한 회원만 보여요. 내 공개 설정은 내 정보에서 바꿀 수 있어요.</div><button class="btn" data-a="sheet-x">닫기</button></div></div>`;}
+ if(ui.sheet==='cf'&&ui.cf){const f=ui.cf;return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="${esc(f.h)}"><h2>${esc(f.h)}</h2><div class="sub" style="font-size:15px;color:var(--ink)">${f.b}</div>${f.n?`<div class="sub">${f.n}</div>`:''}<div class="btns"><button class="btn line" data-a="sheet-x">그대로 두기</button><button class="btn pri" data-a="${f.ok}" data-v="${f.v}">${esc(f.l)}</button></div></div></div>`;}return '';}
 
 let toastT;function toast(m){clearTimeout(toastT);document.querySelectorAll('.toast').forEach(x=>x.remove());const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.textContent=m;document.body.appendChild(e);toastT=setTimeout(()=>e.remove(),2600);}
 function render(){const a=document.getElementById('app');
@@ -236,6 +277,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
  switch(a){
   case 'tab':ui.tab=v;render();scrollTo(0,0);break;
   case 'day':ui.day=v;render();break;
+  case 'ros':ui.sheet='ros|'+v;render();break;
   case 'invite':{const c=document.getElementById('code').value.trim();if(!/^\d{6}$/.test(c)){ui.err='숫자 6자리를 입력해 주세요.';render();break;}
    ui.busy=true;ui.err='';render();
    try{const r=await rpc('m_link',{p_code:c});if(r.error){ui.err=MSG[r.error]||r.error;}else{L={token:r.token,name:r.name};saveL();}}catch(err){ui.err=errText(err);}
@@ -263,9 +305,12 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
    await act('m_hold',{p_s:s,p_e:en,p_why:document.getElementById('hw').value},'휴회를 신청했어요 · 데스크 승인 대기');break;}
   case 'hold-cancel':await act('m_hold_cancel',{},'휴회 신청을 취소했어요');break;
   case 'refresh':await refresh(true);toast('새로 받았어요');break;
+  case 'push-on':await pushOn();break;
+  case 'push-off':await pushOff();break;
+  case 'push-test':{try{const r=await rpc('m_push_test',{p_token:L.token});toast(r.subs?'테스트 알림을 보냈어요 · 몇 초 안에 휴대폰 알림을 확인하세요':'이 휴대폰의 알림 등록이 없어요. 알림을 다시 켜 주세요.');}catch(e){toast(errText(e));}break;}
   case 'lock':L.in=false;saveL();render();break;
   case 'unlink':{if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='한 번 더 누르면 연결 해제';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.textContent='이 휴대폰 연결 해제';}},3000);break;}
-   try{await rpc('m_unlink',{p_token:L.token});}catch(err){}logout(false);toast('연결을 해제했어요');break;}
+   try{if(PU.sub){const ep=PU.sub.endpoint;await PU.sub.unsubscribe().catch(()=>{});await rpc('m_push_unsub',{p_token:L.token,p_endpoint:ep}).catch(()=>{});PU.sub=null;}await rpc('m_unlink',{p_token:L.token});}catch(err){}logout(false);toast('연결을 해제했어요');break;}
   case 'sheet-x':ui.sheet=null;ui.cf=null;render();break;
  }});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.sheet){ui.sheet=null;render();}
@@ -273,7 +318,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.sheet){ui.sheet=
  if(document.querySelector('.pad')&&e.key==='Backspace'){document.querySelector('.pad [data-v="del"]').click();}});
 setInterval(()=>{if(document.visibilityState==='visible')refresh(false);},5000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh(false);});
-window.TGL={get D(){return D},get L(){return L},refresh};
+window.TGL={get D(){return D},get L(){return L},refresh,PU};
 render();if(L.token&&L.in)refresh(true);
 }
 </script>
