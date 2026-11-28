@@ -236,11 +236,40 @@ function vMe(){const t=T();const y=+t.slice(0,4),mo=+t.slice(5,7);const first=`$
  <section class="card"><h2>체험판</h2><button class="btn" data-a="fb">의견 보내기 ${S.fb.length?`(${S.fb.length})`:''}</button><button class="btn line" data-a="install">설치 안내 다시 보기</button><div class="btns"><button class="btn line sm" data-a="logout">로그아웃</button><button class="btn line sm" data-a="reset" style="color:var(--bad)">체험 데이터 초기화</button></div></section>`;}
 
 /* ---- 첫 접속 ---- */
-function vInstall(){const ios=ui.os==='ios';return `<div class="ob"><div class="hero">${emb()}<h1>TIME GYM 앱 설치</h1><div class="slogan">Be your own hero</div><div class="sub">스토어 없이 홈 화면에 추가해서 써요.</div></div>
- <div class="seg"><button class="${ios?'on':''}" data-a="os" data-v="ios">아이폰</button><button class="${ios?'':'on'}" data-a="os" data-v="and">안드로이드</button></div>
- ${(ios?[['Safari로 이 페이지 열기','카카오톡 · 문자 안에서 열렸다면 오른쪽 아래 메뉴에서 Safari로 열기'],['아래쪽 공유 버튼 누르기','네모에서 화살표가 나오는 아이콘'],["'홈 화면에 추가' 누르기",'목록을 아래로 내리면 있어요'],['홈 화면의 TIME 아이콘으로 열기','아이폰은 홈 화면에서 연 앱에서만 알림이 와요']]
-  :[['Chrome으로 이 페이지 열기','카카오톡 안에서 열렸다면 메뉴에서 다른 브라우저로 열기'],["오른쪽 위 메뉴 → '앱 설치' 또는 '홈 화면에 추가'",'설치 창이 바로 뜨기도 해요'],['설치한 TIME 아이콘으로 열기','알림을 허용하면 예약 확정 소식을 받아요']]).map((s,i)=>`<div class="step"><span class="no">${i+1}</span><div><b>${s[0]}</b><div class="sub">${s[1]}</div></div></div>`).join('')}
- <span class="sp"></span><button class="btn pri" data-a="install-done">${standalone()?'시작하기':'설치는 나중에 · 체험 시작'}</button><div class="tline">체험판은 링크로 열어도 모든 기능을 써 볼 수 있어요</div></div>`;}
+/* 접속 환경 알아보기 */
+const UA=navigator.userAgent;
+function envInfo(){const ios=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);const and=/Android/i.test(UA);
+ const inapp=/KAKAOTALK/i.test(UA)?'카카오톡':/NAVER\(inapp|NAVER/i.test(UA)?'네이버 앱':/Instagram/i.test(UA)?'인스타그램':/FBAN|FBAV/i.test(UA)?'페이스북':/Line\//i.test(UA)?'라인':/Claude/i.test(UA)?'Claude 앱':/; wv\)/.test(UA)?'앱 내부 브라우저':null;
+ const m=UA.match(/OS (\d+)_/);const iosv=m?+m[1]:null;
+ const br=ios?(/CriOS/.test(UA)?'chrome':/FxiOS|EdgiOS/.test(UA)?'other':'safari'):and?(/SamsungBrowser/.test(UA)?'samsung':/Chrome/.test(UA)?'chrome':'other'):'desktop';
+ return {ios,and,inapp,iosv,br,os:ios?'ios':and?'and':'pc'};}
+let deferredPrompt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;if(document.querySelector('.ob'))render();});
+addEventListener('appinstalled',()=>{deferredPrompt=null;toast('설치했어요 · 홈 화면의 TIME 아이콘으로 열어 주세요');});
+function installSteps(env,os){
+ if(env.inapp)return {warn:`지금 <b>${env.inapp}</b> 안에서 열려 있어요. 여기서는 홈 화면에 추가할 수 없어요.`,steps:os==='ios'
+  ?[['Safari로 열기',env.inapp==='카카오톡'?'오른쪽 아래 ··· 또는 공유 아이콘 → <b>Safari로 열기</b>':'메뉴에서 <b>Safari로 열기</b>, 안 보이면 아래 [주소 복사] 후 Safari 주소창에 붙여 넣기'],['Safari에서 아래 안내대로 설치','열리면 이 화면이 다시 나와요']]
+  :[['Chrome으로 열기',env.inapp==='카카오톡'?'아래 <b>[Chrome으로 열기]</b> 버튼, 또는 오른쪽 위 ⋮ → <b>다른 브라우저로 열기</b>':'메뉴에서 <b>다른 브라우저로 열기</b>, 안 되면 [주소 복사] 후 Chrome에 붙여 넣기'],['Chrome에서 아래 안내대로 설치','열리면 설치 버튼이 나와요']]};
+ if(os==='ios'){
+  if(env.br==='chrome')return {steps:[['주소창 오른쪽 공유 아이콘','네모에서 화살표가 나오는 아이콘'],["목록을 내려 <b>'홈 화면에 추가'</b>",'iOS 16.4 이상에서 보여요. 안 보이면 Safari로 열어 주세요'],['홈 화면의 TIME 아이콘으로 열기','알림은 홈 화면에서 연 앱에서만 와요']]};
+  const v26=env.iosv==null||env.iosv>=26;
+  return {steps:[[v26?'주소창 옆 <b>···</b> (점 세 개)':'아래쪽 <b>공유 버튼</b>',v26?'iOS 26부터는 공유 버튼이 ··· 안에 있어요':'네모에서 화살표가 나오는 아이콘'],...(v26?[['<b>공유</b> 누르기','네모에서 화살표가 나오는 아이콘']]:[]),["목록을 아래로 내려 <b>'홈 화면에 추가'</b>",v26?"'웹 앱으로 열기'는 켠 채로 두고 <b>추가</b>":'오른쪽 위 <b>추가</b>'],['홈 화면의 <b>TIME</b> 아이콘으로 열기','아이폰은 홈 화면에서 연 앱에서만 알림이 와요']]};}
+ if(os==='and'){
+  if(deferredPrompt)return {btn:true,steps:[['아래 <b>[앱 설치]</b> 버튼','설치 창에서 <b>설치</b>를 누르면 끝'],['홈 화면의 <b>TIME</b> 아이콘으로 열기','알림을 허용하면 예약 확정 소식을 받아요']]};
+  if(env.br==='samsung')return {steps:[['아래쪽 메뉴 <b>☰</b>','삼성 인터넷'],["<b>'현재 페이지 추가' → '홈 화면'</b>",'또는 주소창의 설치 아이콘'],['홈 화면의 TIME 아이콘으로 열기','']]};
+  return {steps:[['오른쪽 위 <b>⋮</b> (점 세 개)','Chrome 메뉴'],["<b>'앱 설치'</b> 또는 <b>'홈 화면에 추가'</b> → 설치",'설치 창이 바로 뜨기도 해요'],['홈 화면의 <b>TIME</b> 아이콘으로 열기','알림을 허용하면 예약 확정 소식을 받아요']]};}
+ return {warn:'PC에서 열려 있어요. 휴대폰으로 이 주소를 열어 설치해 주세요.',steps:[['휴대폰으로 이 주소 열기','아래 [주소 복사] 후 카톡 나에게 보내기 등으로 옮기기'],['휴대폰 안내대로 설치','아이폰은 Safari, 안드로이드는 Chrome']]};}
+function vInstall(){const env=envInfo();const os=ui.osPick||(env.os==='pc'?'ios':env.os);const g=installSteps(env,os);if(env.os==='pc'&&!env.inapp)g.warn='지금 <b>PC</b>에서 열려 있어요. 휴대폰으로 이 주소를 열어 설치해 주세요. 아래 [주소 복사] 후 카톡 나에게 보내기 등으로 옮기면 돼요.';
+ const envTxt=(env.os==='ios'?'아이폰'+(env.iosv?' · iOS '+env.iosv:''):env.os==='and'?'안드로이드':'PC')+' · '+(env.inapp||({safari:'Safari',chrome:'Chrome',samsung:'삼성 인터넷',other:'브라우저',desktop:'브라우저'})[env.br]);
+ return `<div class="ob"><div class="hero">${emb()}<h1>TIME GYM 앱 설치</h1><div class="slogan">Be your own hero</div><div class="sub">스토어 없이 홈 화면에 추가해서 써요.</div></div>
+ <div class="row"><span class="sub">지금 환경</span><span class="chip gray">${esc(envTxt)}</span><span class="sp"></span></div>
+ ${g.warn?`<div class="card" style="border-color:#5a4a22;background:#231e12"><b style="color:var(--warn)">잠깐!</b><div class="sub" style="color:#e9dcb8">${g.warn}</div></div>`:''}
+ <div class="seg" role="group" aria-label="휴대폰 종류"><button class="${os==='ios'?'on':''}" data-a="os" data-v="ios">아이폰</button><button class="${os==='and'?'on':''}" data-a="os" data-v="and">안드로이드</button></div>
+ ${g.steps.map((x,i)=>`<div class="step"><span class="no">${i+1}</span><div><b>${x[0]}</b>${x[1]?`<div class="sub">${x[1]}</div>`:''}</div></div>`).join('')}
+ ${g.btn?'<button class="btn pri" data-a="pwa-install">앱 설치</button>':''}
+ ${env.inapp&&env.os==='and'&&env.inapp==='카카오톡'?'<button class="btn pri" data-a="open-ext">Chrome으로 열기</button>':''}
+ <button class="btn line" data-a="copy-url">주소 복사</button>
+ <span class="sp"></span><button class="btn ${g.btn||env.inapp?'line':'pri'}" data-a="install-done">${standalone()?'시작하기':'설치는 나중에 · 체험 시작'}</button><div class="tline">체험판은 설치하지 않고 링크로 열어도 모든 기능을 써 볼 수 있어요</div></div>`;}
 function vInvite(){return `<div class="ob"><div class="hero">${emb()}<h1>초대 코드 입력</h1><div class="sub">데스크에서 받은 6자리 코드를 입력하세요.<br>코드는 7일 동안 한 번만 쓸 수 있어요.</div></div>
  <div class="fld"><label for="code">초대 코드</label><input class="f" id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="예: 482913" style="font-size:24px;letter-spacing:.3em;text-align:center"><div class="err" id="code-err">${esc(ui.err)}</div></div>
  <button class="btn pri" data-a="invite">연결하기</button><div class="card"><b>체험판 코드: 123456</b><div class="sub">실제 앱에서는 관리자가 회원마다 다른 코드를 발급해요.</div></div></div>`;}
@@ -283,7 +312,10 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
  const cls=()=>{const [d,t]=v.split('|');return classesOn(d).find(c=>c.t===t);};
  switch(a){
   case 'tab':go(v);break;
-  case 'os':ui.os=v;render();break;
+  case 'os':ui.osPick=v;render();break;
+  case 'pwa-install':if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(c=>{if(c.outcome==='accepted'){S.ob.install=true;save();}deferredPrompt=null;render();});}break;
+  case 'open-ext':location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href.split('#')[0]);break;
+  case 'copy-url':{const u=location.href.split('#')[0];(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('주소를 복사했어요'),()=>toast(u));break;}
   case 'install':S.ob.install=false;save();render();break;
   case 'install-done':S.ob.install=true;save();render();break;
   case 'invite':{const c=document.getElementById('code').value.trim();if(!/^\d{6}$/.test(c)){ui.err='6자리 숫자를 입력해 주세요.';render();break;}if(c!=='123456'){ui.err='코드가 맞지 않거나 기간이 지났어요. 데스크에 다시 받아 주세요.';render();break;}ui.err='';S.ob.linked=true;save();render();toast('체험회원 님으로 연결됐어요');break;}
