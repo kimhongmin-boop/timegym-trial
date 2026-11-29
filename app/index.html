@@ -107,8 +107,6 @@ a{color:var(--brand2)}
 .att{display:flex;flex-wrap:wrap;gap:6px}
 /* 번호를 누르면 잠깐 초록색으로 → 눌린 느낌 */
 .pad button{transition:background .12s,transform .08s,color .12s;-webkit-tap-highlight-color:transparent}
-.pad button:active,.pad button.hit{background:var(--brand);color:#fff;transform:scale(.94)}
-.pad button.ghost:active,.pad button.ghost.hit{background:var(--s1);color:var(--ink)}
 .pin i{transition:background .15s,transform .15s}.pin i.on{transform:scale(1.15)}
 /* 아이폰 날짜 칸이 카드 밖으로 넘치지 않게 */
 .fld{min-width:0}
@@ -552,7 +550,7 @@ function sheetHTML(){if(ui.sheet==='install')return installSheet();if(ui.sheet==
   ${hid?`<div class="sub">이름을 공개하지 않은 회원 ${hid}명</div>`:''}<div class="sub">명단에는 이름을 공개하기로 한 회원만 보여요. 내 공개 설정은 내 정보에서 바꿀 수 있어요.</div><button class="btn" data-a="sheet-x">닫기</button></div></div>`;}
  if(ui.sheet==='cf'&&ui.cf){const f=ui.cf;return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="${esc(f.h)}"><h2>${esc(f.h)}</h2><div class="sub" style="font-size:15px;color:var(--ink)">${f.b}</div>${f.n?`<div class="sub">${f.n}</div>`:''}<div class="btns"><button class="btn line" data-a="sheet-x">그대로 두기</button><button class="btn pri" data-a="${f.ok}" data-v="${f.v}">${esc(f.l)}</button></div></div></div>`;}return '';}
 
-function flashKey(v){const b=document.querySelector(`.pad [data-v="${v}"]`);if(!b)return;b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),160);}
+function flashKey(v){} // 누른 숫자 표시는 하지 않음 (PIN 노출 방지) — 점(●)만 채워짐
 let toastT;function toast(m){clearTimeout(toastT);document.querySelectorAll('.toast').forEach(x=>x.remove());const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.textContent=m;document.body.appendChild(e);toastT=setTimeout(()=>e.remove(),2600);}
 const DRAFT_IDS=['r-mm','r-ss','r-reps','r-r','r-p','r-v','r-txt'];
 function keepDraft(){DRAFT_IDS.forEach(id=>{const e=document.getElementById(id);if(e&&!e.disabled)ui.draft[id]=e.value;});}
