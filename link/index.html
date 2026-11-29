@@ -113,6 +113,8 @@ a{color:var(--brand2)}
 input[type=date].f{width:100%;min-width:0;max-width:100%;display:block;-webkit-appearance:none;appearance:none;text-align:left}
 input[type=date].f::-webkit-date-and-time-value{text-align:left}
 /* v3: 공지 · 오늘 할 일 · 주간 시간표 · 남은 자리 막대 · 스케일 · 입력 버튼 · 시상대 · 배지 · QR */
+.notice.desk{background:#1b2a21;border-color:#2D613A;color:#d7e3da}.notice.desk b{background:#c8102e;color:#fff;border-radius:6px;padding:0 6px}html[data-theme=light] .notice.desk{background:#e6f1e9;border-color:#9cc8a8;color:#1b2420}
+.ib-it{border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}.ib-it.desk{border-color:var(--brand)}.ib-it.new{background:rgba(45,97,58,.18)}.ib-tag{background:#c8102e;color:#fff;border-radius:6px;padding:0 6px;font-size:12px;font-weight:700}.ib-dot{width:8px;height:8px;border-radius:50%;background:#c8102e;display:inline-block}
 .notice{display:flex;align-items:center;gap:8px;background:#2b2614;border:1px solid #5a4a22;border-radius:14px;padding:10px 12px;color:#f3e3b5;font-size:14px;cursor:pointer;text-align:left;width:100%}
 .notice b{color:var(--warn);flex:none}.notice span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .todo{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.todo::-webkit-scrollbar{display:none}
@@ -190,7 +192,7 @@ html[data-fs="1"] #app{zoom:1.1}html[data-fs="2"] #app{zoom:1.22}
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://mysatjwuvpnwbcyqiqar.supabase.co';
 const SBKEY='sb_publishable_IzGFdS3hWwGI9c5LTK03qw_20k5b3dF';
-const VER='link-0.6';const PROD='0'==='1';
+const VER='link-0.7';const PROD='0'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -213,6 +215,8 @@ applyLook();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('cha
 /* QR 주소로 열렸을 때 (#qr=123456): 로그인 후 바로 출석 */
 let ui_pendQR=null;{const q=(location.hash.match(/qr=(\d{6})/)||[])[1];if(q){ui_pendQR=q;try{history.replaceState(null,'',location.pathname+location.search+'#home');}catch(_){}}}
 let D=null;            // 서버에서 받은 상태
+let IB={ok:false,desk:true,unread:0,items:[]};   // 알림함 (v5 서버: 데스크에서 보낸 알림)
+async function ibLoad(open){if(!L.token)return;try{const r=await rpc('m_inbox',{p_token:L.token,p_open:!!open});IB={ok:true,desk:r.desk,unread:r.unread,items:r.items||[]};if(D)D.me.np.desk=IB.desk;}catch(e){if(!String(e.message).startsWith('E_'))IB.ok=false;}}
 let ui={tab:(['home','book','record','me'].includes(location.hash.slice(1))?location.hash.slice(1):'home'),rk:'br',rx:'rx',rt:'wod',bv:'list',focus:null,draft:{},capOn:null,waitPrev:null,waitHot:{},pendQR:ui_pendQR,part:null,unit:{},team:{},teamSig:{},draftBy:{},scale:'Rx',day:null,err:'',pinBuf:'',pinStep:0,pinFirst:'',sheet:null,cf:null,busy:false,online:true,last:''};
 
 /* ---- 서버 호출 ---- */
@@ -231,7 +235,7 @@ async function act(fn,args,okMsg){if(ui.busy)return;ui.busy=true;
   try{const r=await rpc(fn,Object.assign({p_token:L.token},args));if(r&&r.classes)setD(r);ui.sheet=null;ui.cf=null;render();if(okMsg)toast(okMsg);return true;}
   catch(e){if(String(e.message).startsWith('E_AUTH')){logout(true);}else{toast(errText(e));}return false;}
   finally{ui.busy=false;}}
-function setD(r){if(!r.parts||!r.parts.length)r.parts=r.wod?[Object.assign({p:'A',team:0,bench:true,unit:null},r.wod,{rec:r.rec,rec_no:r.rec_no,rank_br:r.rank_br||[],rank_all:r.rank_all||[]})]:[];r.mates=r.mates||[];
+function setD(r){if(IB.ok&&r.me&&r.me.np&&r.me.np.desk==null)r.me.np.desk=IB.desk;if(!r.parts||!r.parts.length)r.parts=r.wod?[Object.assign({p:'A',team:0,bench:true,unit:null},r.wod,{rec:r.rec,rec_no:r.rec_no,rank_br:r.rank_br||[],rank_all:r.rank_all||[]})]:[];r.mates=r.mates||[];
   r.parts.forEach(x=>{const sig=x.rec?x.rec.id+'|'+(x.rec.mates||[]).join(','):'';if(ui.teamSig[x.p]!==sig){ui.teamSig[x.p]=sig;if(x.rec)ui.team[x.p]=new Set(x.rec.mates||[]);}}); // 서버 팀원이 바뀌었을 때만 맞춤
   r.notices=r.notices||[];r.prs=r.prs||[];r.stats=r.stats||{weeks:[]};r.me.np=r.me.np||{pre:true,exp:true,wod:false,cheer:true};
   r.set=Object.assign({pre_min:60,exp_days:'7,3',wod_hour:21,quiet_s:22,quiet_e:7},r.set||{});r.rank_br=r.rank_br||[];r.rank_all=r.rank_all||[];
@@ -242,7 +246,7 @@ function setD(r){if(!r.parts||!r.parts.length)r.parts=r.wod?[Object.assign({p:'A
   const days=[...new Set(D.classes.map(c=>c.d))];if(!ui.day||!days.includes(ui.day))ui.day=D.now.slice(0,10);}
 async function refresh(force){if(!L.token||!L.in)return;
   try{const r=await rpc('m_state',{p_token:L.token});const key=JSON.stringify(Object.assign({},r,{now:'',events:[]}));
-    const changed=key!==ui.last;ui.last=key;setD(r);
+    await ibLoad(false);const k2=key+'|'+IB.unread+'|'+(IB.items[0]||{}).id;const changed=k2!==ui.last;ui.last=k2;setD(r);if(IB.ok)D.me.np.desk=IB.desk;
     const typing=document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
     if(force||(changed&&!typing&&!ui.sheet)||(r.events&&r.events.length&&!typing))render();else syncDot();}
   catch(e){if(String(e.message).startsWith('E_AUTH'))logout(true);else syncDot();}}
@@ -278,7 +282,8 @@ function pushCard(){const r=D.recent||[];let st,btn='';
   else if(PU.sub&&D.push_n){st='<b style="color:var(--brand2)">켜짐</b> · 예약 취소 · 데스크 예약 · 대기 승격 · 휴회 결과를 알려 드려요.';btn=`<div class="btns"><button class="btn sm" data-a="push-test" ${PU.busy?'disabled':''}>테스트 알림 보내기</button><button class="btn line sm" data-a="push-off" ${PU.busy?'disabled':''}>끄기</button></div>`;}
   else{st='데스크에서 예약을 취소하거나 잡아 줄 때, 대기가 예약으로 바뀔 때 휴대폰으로 알려 드려요.';btn=`<button class="btn pri" data-a="push-on" ${PU.busy?'disabled':''}>${PU.busy?'켜는 중…':'알림 켜기'}</button>`;}
   return `<section class="card push-card"><div class="row"><h2>알림</h2><span class="sp"></span>${PU.sub&&D.push_n?'<span class="chip">켜짐</span>':''}</div><div class="sub" style="line-height:1.7">${st}</div>${btn}
-   ${r.length?`<div class="sub" style="margin-top:4px">최근 알림</div>${r.map(x=>`<div class="li" style="font-size:14px"><span>${esc(x.msg)}</span><span class="sub" style="white-space:nowrap">${esc(x.at)}</span></div>`).join('')}`:''}</section>`;}
+   ${IB.ok?`<button class="btn line sm" data-a="inbox" data-v="all" style="align-self:flex-start">알림함 열기${IB.unread?' · 새 알림 '+IB.unread:''}</button>`:''}
+   ${r.length&&!IB.ok?`<div class="sub" style="margin-top:4px">최근 알림</div>${r.map(x=>`<div class="li" style="font-size:14px"><span>${esc(x.msg)}</span><span class="sub" style="white-space:nowrap">${esc(x.at)}</span></div>`).join('')}`:''}</section>`;}
 
 /* ---- 계산 ---- */
 const dayCls=d=>D.classes.filter(c=>c.d===d);
@@ -384,7 +389,8 @@ function vHome(){const t=D.now.slice(0,10);const m=D.me;const end=m.ms_end;const
  if(qrOk)chips.push(`<button class="pri" data-a="qr"><i></i>QR 출석하기</button>`);
  chips.push(myT?`<button data-a="tab" data-v="book"><i></i>${myT.t} ${myT.my.st==='att'?'출석 완료':'수업 예약됨'}</button>`:`<button data-a="tab" data-v="book"><i style="background:var(--warn)"></i>오늘 예약 없음 · 예약하기</button>`);
  if(w)chips.push(`<button data-a="tab" data-v="record"><i ${D.rec?'':'style="background:var(--warn)"'}></i>${D.rec?'기록 '+esc(D.rec.display)+' · 순위 보기':'WOD '+esc(w.title)+' 기록 남기기'}</button>`);
- return `${no?`<button class="notice" data-a="notice"><b>공지</b><span>${esc(no.title)}</span>›</button>`:''}
+ const dk=IB.unread?IB.items.find(x=>x.desk&&x.new):null;
+ return `${dk?`<button class="notice desk" data-a="inbox" data-v="desk"><b>나에게</b><span>${esc(dk.title||dk.msg)}${IB.unread>1?' 외 '+(IB.unread-1)+'개':''}</span>›</button>`:''}${no?`<button class="notice" data-a="notice"><b>공지</b><span>${esc(no.title)}</span>›</button>`:''}
  <h1>${esc(m.nick||m.name)}님, 오늘도 화이팅</h1><div class="sub">${ko(t)} · ${esc(m.branch)}</div>
  <div class="todo" role="group" aria-label="오늘 할 일">${chips.join('')}</div>
  <section class="card"><div class="row"><span class="lbl">내 회원권</span><span class="sp"></span><span class="chip ${st[1]}">${st[0]}</span></div>
@@ -402,7 +408,7 @@ function vHome(){const t=D.now.slice(0,10);const m=D.me;const end=m.ms_end;const
  <section class="card"><div class="row"><span class="lbl">${Number(t.slice(5,7))}월 출석</span><span class="sp"></span><b style="color:var(--brand2)">${D.att.length}회${streakW()?' · '+streakW()+'주 연속':''}</b></div>
   <div class="bar"><i style="width:${Math.min(100,D.att.length*10)}%"></i></div><div class="sub">${D.att.length>=10?'이번 달 10회 달성! 배지를 받았어요':'이번 달 10회 출석하면 배지를 받아요 · '+(10-D.att.length)+'회 남음'} · <a href="#record" data-a="pr">배지 보기</a></div></section>
  ${D.wod_next?wodCard(D.wod_next,'내일 WOD 미리 보기'):''}
- ${(D.recent||[])[0]?`<section class="card"><div class="row"><span class="lbl">최근 알림</span><span class="sp"></span><a href="#me" data-a="tab" data-v="me">모두 보기</a></div><div class="sub" style="color:var(--ink)">${esc(D.recent[0].msg)}</div><div class="sub">${esc(D.recent[0].at)}</div></section>`:''}`;}
+ ${(D.recent||[])[0]?`<section class="card"><div class="row"><span class="lbl">최근 알림</span><span class="sp"></span><a href="#me" data-a="${IB.ok?'inbox':'tab'}" data-v="${IB.ok?'all':'me'}">모두 보기</a></div><div class="sub" style="color:var(--ink)">${esc(D.recent[0].msg)}</div><div class="sub">${esc(D.recent[0].at)}</div></section>`:''}`;}
 
 /* ---- 기록 · 순위 · PR ---- */
 function vRecord(){return `<div class="seg" role="group" aria-label="기록 화면"><button class="${ui.rt!=='pr'?'on':''}" data-a="rt" data-v="wod">오늘 WOD</button><button class="${ui.rt==='pr'?'on':''}" data-a="rt" data-v="pr">내 PR · 배지</button></div>`+(ui.rt==='pr'?vPR():vWod());}
@@ -488,7 +494,7 @@ function notifyCard(){const np=D.me.np||{};const on=!!(PU.sub&&D.push_n);
  const row=(k,l,s)=>`<div class="li" style="align-items:center"><span><span>${l}</span><br><span class="sub">${s}</span></span><button class="tog ${np[k]?'on':''}" data-a="np" data-v="${k}" role="switch" aria-checked="${!!np[k]}" aria-label="${l}"></button></div>`;
  return `<section class="card"><h2>받을 알림</h2>${on?'':'<div class="sub" style="color:var(--warn)">위의 알림을 먼저 켜야 휴대폰으로 받을 수 있어요.</div>'}
   <div>${row('pre','수업 '+hrs(D.set.pre_min)+' 전','예약한 수업 시작 전에 알려 드려요')}${row('exp','회원권 만료 '+String(D.set.exp_days).split(',').join('·')+'일 전','재등록 시기 안내')}
-  ${row('wod','내일 WOD 공개','코치가 미리 공개하면 전날 밤 '+D.set.wod_hour+'시')}${row('cheer','응원','누가 내 기록을 응원했을 때')}
+  ${row('wod','내일 WOD 공개','코치가 미리 공개하면 전날 밤 '+D.set.wod_hour+'시')}${row('cheer','응원','누가 내 기록을 응원했을 때')}${IB.ok?row('desk','데스크에서 보내는 알림','지점에서 나에게 직접 보내는 안내 · 꺼도 알림함에는 남아요'):''}
   <div class="li"><span>예약 · 대기 · 휴강 · 공지<br><span class="sub">꼭 필요한 알림이라 끌 수 없어요</span></span><span class="sub">항상</span></div></div>
   ${D.set.quiet_s!==D.set.quiet_e?`<div class="sub">밤 ${D.set.quiet_s}시 ~ 아침 ${D.set.quiet_e}시에는 예약 알림(수업 전 · 만료 · 내일 WOD)을 보내지 않아요.</div>`:''}</section>`;}
 function lookCard(){const t=L.theme||'dark',f=String(L.fs||0);return `<section class="card"><h2>화면</h2>
@@ -526,7 +532,7 @@ function qrSheet(){const bd=qrCan();return `<div class="sheet" data-a="sheet-x">
  ${bd?`<div class="qrv"><video id="qrvid" playsinline muted></video><div class="fr"></div><div class="msg" id="qrmsg">데스크 화면의 QR을 네모 안에 맞춰 주세요</div></div>`:`<div class="card"><div class="sub" style="line-height:1.7">이 휴대폰은 앱 안에서 QR을 바로 읽지 못해요.<br><b style="color:var(--ink)">데스크 화면 QR 아래의 숫자 6자리</b>를 입력해 주세요.</div></div>`}
  <div class="fld"><label for="qrc">${bd?'또는 ':''}데스크 화면의 숫자 6자리</label><input class="f qrin" id="qrc" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000"></div>
  <button class="btn pri" data-a="qr-go" ${ui.busy?'disabled':''}>출석하기</button>
- <div class="sub" style="line-height:1.6">수업 시작 30분 전부터 시작 15분 뒤까지 출석할 수 있어요. 숫자는 30초마다 바뀌어요.</div></div></div>`;}
+ <div class="sub" style="line-height:1.6">수업 시작 5분 전부터 시작 15분 뒤까지 출석할 수 있어요. 숫자는 30초마다 바뀌어요.</div></div></div>`;}
 async function qrStart(){if(QR.stream||!qrCan()||ui.sheet!=='qr')return;const v=document.getElementById('qrvid');if(!v)return;
  try{QR.det=QR.det||new BarcodeDetector({formats:['qr_code']});QR.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
   if(ui.sheet!=='qr'){qrStop();return;}v.srcObject=QR.stream;await v.play().catch(()=>{});
@@ -534,7 +540,7 @@ async function qrStart(){if(QR.stream||!qrCan()||ui.sheet!=='qr')return;const v=
    try{const cs=await QR.det.detect(vv);for(const c of cs){const code=qrParse(c.rawValue);if(code){qrStop();qrSubmit(code,false);return;}}}catch(_){}},350);}
  catch(e){qrStop();const m=document.getElementById('qrmsg');if(m)m.textContent='카메라를 쓸 수 없어요. 아래에 숫자를 입력해 주세요.';}}
 function qrStop(){clearInterval(QR.t);QR.t=null;if(QR.stream){QR.stream.getTracks().forEach(t=>t.stop());QR.stream=null;}}
-const QMSG={E_QR:'코드가 맞지 않아요. 지금 화면의 숫자를 다시 확인해 주세요.',E_QR_TIME:'지금은 출석할 수 있는 수업이 없어요. (수업 시작 30분 전 ~ 15분 뒤)',E_LOCK:'잘못 입력한 횟수가 많아요. 10분 뒤 다시 시도해 주세요.',E_HOLD:'휴회 기간에는 출석할 수 없어요.',E_FULL:'수업 정원이 다 찼어요. 데스크에 말씀해 주세요.'};
+const QMSG={E_QR:'코드가 맞지 않아요. 지금 화면의 숫자를 다시 확인해 주세요.',E_QR_TIME:'지금은 출석할 수 있는 수업이 없어요. (수업 시작 5분 전 ~ 15분 뒤)',E_LOCK:'잘못 입력한 횟수가 많아요. 10분 뒤 다시 시도해 주세요.',E_HOLD:'휴회 기간에는 출석할 수 없어요.',E_FULL:'수업 정원이 다 찼어요. 데스크에 말씀해 주세요.'};
 async function qrSubmit(code,walk){if(ui.busy)return;ui.busy=true;
  try{const r=await rpc('m_qr',{p_token:L.token,p_code:code,p_walk:!!walk});ui.busy=false;
   if(r.error){toast(QMSG[r.error]||errText(new Error(r.error)));if(ui.sheet==='qr'){const i=document.getElementById('qrc');if(i){i.value='';}setTimeout(qrStart,1200);}return;}
@@ -544,7 +550,13 @@ async function qrSubmit(code,walk){if(ui.busy)return;ui.busy=true;
 
 function noticeSheet(){return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="공지사항"><h2>공지사항</h2>${D.notices.map(n=>`<div class="card" style="gap:4px;background:var(--bg)"><div class="row"><b>${esc(n.title)}</b><span class="sp"></span><span class="sub">${esc(n.at)}</span></div>${n.body?`<div style="white-space:pre-line;font-size:15px">${esc(n.body)}</div>`:''}</div>`).join('')||'<div class="sub">최근 30일 동안 공지가 없어요.</div>'}<button class="btn" data-a="sheet-x">닫기</button></div></div>`;}
 
-function sheetHTML(){if(ui.sheet==='install')return installSheet();if(ui.sheet==='qr')return qrSheet();if(ui.sheet==='notice')return noticeSheet();if(ui.sheet==='fb')return fbSheet();if(ui.sheet&&ui.sheet.startsWith('ros|')){const [,d,t]=ui.sheet.split('|');const c=D.classes.find(x=>x.d===d&&x.t===t);if(!c)return '';const r=c.roster||[];const vis=r.filter(x=>x.nm);const hid=r.length-vis.length;
+function inboxSheet(){const t=ui.ibt||'all';const it=IB.items.filter(x=>t==='all'||x.desk);const nd=IB.items.filter(x=>x.desk&&x.new).length;
+ return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="알림함"><h2>알림함</h2>
+  <div class="seg" role="group" aria-label="알림 종류"><button class="${t==='all'?'on':''}" data-a="ibt" data-v="all">전체</button><button class="${t==='desk'?'on':''}" data-a="ibt" data-v="desk">나에게 온 것${nd?' · '+nd:''}</button></div>
+  ${it.length?it.map(x=>`<div class="ib-it ${x.desk?'desk':''} ${x.new?'new':''}"><div class="row" style="gap:6px">${x.desk?'<span class="ib-tag">나에게</span>':''}<span class="sub">${x.by?esc(x.by)+' · ':''}${esc(x.at)}</span><span class="sp"></span>${x.new?'<i class="ib-dot" aria-label="새 알림"></i>':''}</div>${x.title?`<b>${esc(x.title)}</b>`:''}<div style="font-size:14px;white-space:pre-line">${esc(x.msg)}</div></div>`).join(''):`<div class="sub">${t==='desk'?'지점에서 보낸 알림이 없어요':'알림이 없어요'}</div>`}
+  <div class="sub" style="line-height:1.6">답장은 앱에서 받지 않아요 · 문의는 데스크 또는 전화로<br>알림 끄기: 내 정보 › 받을 알림 › 데스크에서 보내는 알림</div>
+  <div class="btns"><button class="btn line" data-a="sheet-x">닫기</button></div></div></div>`;}
+function sheetHTML(){if(ui.sheet==='inbox')return inboxSheet();if(ui.sheet==='install')return installSheet();if(ui.sheet==='qr')return qrSheet();if(ui.sheet==='notice')return noticeSheet();if(ui.sheet==='fb')return fbSheet();if(ui.sheet&&ui.sheet.startsWith('ros|')){const [,d,t]=ui.sheet.split('|');const c=D.classes.find(x=>x.d===d&&x.t===t);if(!c)return '';const r=c.roster||[];const vis=r.filter(x=>x.nm);const hid=r.length-vis.length;
   return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="수업 명단"><h2>${ko(d)} ${t} ${esc(c.n)}</h2><div class="sub">${esc(c.c)} 코치 · 예약 ${c.taken}/${c.cap}${c.taken>=c.cap?' · 마감':''}</div>
   <div style="display:flex;flex-wrap:wrap;gap:6px">${vis.map(x=>`<span class="pp ${x.me?'me':''}" style="font-size:14px;padding:4px 10px">${esc(x.me?'나 · '+x.nm:x.nm)}</span>`).join('')||`<span class="sub">${r.length?'이름을 공개한 회원이 없어요':'아직 예약한 회원이 없어요'}</span>`}</div>
   ${hid?`<div class="sub">이름을 공개하지 않은 회원 ${hid}명</div>`:''}<div class="sub">명단에는 이름을 공개하기로 한 회원만 보여요. 내 공개 설정은 내 정보에서 바꿀 수 있어요.</div><button class="btn" data-a="sheet-x">닫기</button></div></div>`;}
@@ -610,13 +622,15 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
   case 'capt':ui.capOn=!el.classList.contains('on');keepDraft();render();break;
   case 'stp':{const [id,dl]=v.split('|');const inp=document.getElementById(id);if(!inp||inp.disabled)break;const d=+dl;let x=(parseFloat(inp.value)||0)+d;x=Math.max(0,x);if(id==='r-ss'){x=(x+60)%60;if(d<0&&!(parseFloat(inp.value)>0))x=59;}if(id==='r-mm')x=Math.min(99,x);
    inp.value=id==='r-ss'?pad2(Math.round(x)):(Math.round(x*10)/10);ui.draft[id]=inp.value;break;}
-  case 'np':await act('m_notify',{p_key:v,p_on:!D.me.np[v]},D.me.np[v]?'이 알림을 껐어요':'이 알림을 켰어요');break;
+  case 'np':{const was=!!D.me.np[v];if(v==='desk')IB.desk=!was;const okk=await act('m_notify',{p_key:v,p_on:!was},was?'이 알림을 껐어요':'이 알림을 켰어요');if(!okk&&v==='desk'){IB.desk=was;D.me.np.desk=was;render();}break;}
   case 'theme':L.theme=v;saveL();applyLook();render();break;
   case 'fs':L.fs=+v;saveL();applyLook();render();break;
   case 'qr':ui.sheet='qr';render();break;
   case 'qr-go':{const c=(document.getElementById('qrc').value||'').replace(/\D/g,'');if(c.length!==6){toast('숫자 6자리를 입력해 주세요');break;}await qrSubmit(c,false);break;}
   case 'qr-walk':await qrSubmit(v,true);break;
   case 'notice':ui.sheet='notice';render();break;
+  case 'inbox':ui.sheet='inbox';ui.ibt=v==='desk'?'desk':'all';render();ibLoad(true).then(()=>{if(ui.sheet==='inbox'){render();IB.items.forEach(x=>x.new=false);IB.unread=0;}});break;
+  case 'ibt':ui.ibt=v;render();break;
   case 'save-rec':{const P=curPart();const raw=recRaw(P);const x=parseResult(P,raw);if(x.err){ui.err=x.err;keepDraft();render();break;}ui.err='';
    const rx=P.rec&&P.rec.st!=='ok'?P.rec.rx!==false:ui.scale==='Rx';const tm=P.team?[...(ui.team[P.p]||[])]:null;
    const args={p_sort:x.sort,p_display:x.display,p_raw:raw.trim(),p_rx:rx};if(D.parts.length>1||P.p!=='A')args.p_part=P.p;if(P.team)args.p_team=tm;
