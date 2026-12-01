@@ -234,7 +234,8 @@ applyLook();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('cha
 let ui_pendQR=null;{const q=(location.hash.match(/qr=(\d{6})/)||[])[1];if(q){ui_pendQR=q;try{history.replaceState(null,'',location.pathname+location.search+'#home');}catch(_){}}}
 let D=null;            // 서버에서 받은 상태
 let IB={ok:false,desk:true,unread:0,items:[]};
-let MP={ok:null,items:[],busy:false};
+let MP={ok:null,items:[],busy:false,hidden:[]};
+const mpFix=t=>MP.items.find(x=>x.name.trim().toLowerCase()===String(t||'').trim().toLowerCase());
 /* ---- 개인정보 처리방침 · 동의 (PRIV_VER: 방침을 바꾸면 1 올림 → 회원에게 다시 동의 받음) ---- */
 const PRIV_VER=1,PRIV_DATE='2026년 12월 2일';
 const PRIV={owner:'__PRIV_OWNER__',officer:'__PRIV_OFFICER__',contact:'__PRIV_CONTACT__'};
@@ -263,9 +264,9 @@ function vConsent(){const re=(L.cv||0)>0;return `<div class="ob"><div class="her
 function privSheet(){return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="개인정보 처리방침"><h2>개인정보 처리방침</h2><div class="priv" style="font-size:14px;line-height:1.6">${privBody()}</div>
  <div class="sub">${L.ca?'동의한 날 '+esc(L.ca):''}</div>
  <div class="btns"><button class="btn line" data-a="consent-wd">동의 철회 · 앱 연결 끊기</button><button class="btn pri" data-a="sheet-x">닫기</button></div></div></div>`;}   // 내 PR (직접 입력) · v5 서버
-async function mpLoad(){if(!L.token)return;try{MP.items=await rpc('m_mypr',{p_token:L.token})||[];MP.ok=true;}catch(e){MP.ok=false;}}
+async function mpLoad(){if(!L.token)return;try{MP.items=await rpc('m_mypr',{p_token:L.token})||[];MP.ok=true;}catch(e){MP.ok=false;}try{MP.hidden=await rpc('m_pr_hidden',{p_token:L.token})||[];}catch(e){MP.hidden=[];}}
 const MP_NAMES=['Back Squat 1RM','Front Squat 1RM','Deadlift 1RM','Clean 1RM','Power Clean 1RM','Squat Clean 1RM','Snatch 1RM','Power Snatch 1RM','Clean & Jerk 1RM','Push Press 1RM','Strict Press 1RM','Bench Press 1RM','Thruster 1RM','Overhead Squat 1RM','Fran','Grace','Isabel','Helen','Diane','Elizabeth','Karen','Annie','Murph','Cindy','Max Pull Up','Max Muscle Up','Max Double Under','2000m Row','5km Run'];
-const MP_KIND={weight:'무게',fortime:'시간',reps:'횟수'};
+const MP_KIND={weight:'무게',fortime:'시간',reps:'횟수',amrap:'라운드+횟수'};
 function mpGuess(n){return /1RM|RM$|squat|press|clean|snatch|jerk|deadlift|thruster/i.test(n)?'weight':/^max|double under/i.test(n)?'reps':'fortime';}   // 알림함 (v5 서버: 데스크에서 보낸 알림)
 async function ibLoad(open){if(!L.token)return;try{const r=await rpc('m_inbox',{p_token:L.token,p_open:!!open});IB={ok:true,desk:r.desk,unread:r.unread,items:r.items||[]};if(r.consent!=null&&r.consent<PRIV_VER&&(L.cv||0)>=PRIV_VER)rpc('m_consent',{p_token:L.token,p_ver:L.cv}).catch(()=>{});if(D)D.me.np.desk=IB.desk;}catch(e){if(!String(e.message).startsWith('E_'))IB.ok=false;}}
 let ui={tab:(['home','book','record','me'].includes(location.hash.slice(1))?location.hash.slice(1):'home'),rk:'br',rx:'rx',rt:'wod',bv:'list',focus:null,draft:{},capOn:null,waitPrev:null,waitHot:{},pendQR:ui_pendQR,part:null,unit:{},team:{},teamSig:{},draftBy:{},scale:'Rx',day:null,err:'',pinBuf:'',pinStep:0,pinFirst:'',sheet:null,cf:null,busy:false,online:true,last:''};
@@ -518,13 +519,14 @@ function rankHTML(P){const base=(ui.rk==='all'?P.rank_all:P.rank_br)||[];const l
  ${usePod?`<div class="pod">${[pod[1],pod[0],pod[2]].map(x=>`<div class="${x.me?'me':''}" ${x.me?'id="myrank"':''}><span class="nm">${x.me?'나 · ':''}${esc(x.nm)}</span><span class="rv">${esc(x.display)}</span><div class="p p${x.n}">${x.n}</div>${x.me?'':cheer(x)}</div>`).join('')}</div>`:''}
  ${rest.length?`<div style="display:flex;flex-direction:column;gap:6px">${rest.map(x=>`<div class="rk ${x.me?'me':''}" ${x.me?'id="myrank"':''}><span class="n ${x.n===1?'g1':x.n===2?'g2':x.n===3?'g3':''}">${x.n??'–'}</span><span style="flex:1;min-width:0">${x.me?'나 · ':''}${esc(x.nm)} ${all?`<span class="sub">${esc(x.b)}</span>`:''}${x.st==='wait'?' <span class="chip warn">확인 대기</span>':''}</span><span class="sub">${x.rx?'Rx':'Sc'}</span><span class="r">${esc(x.display)}</span>${cheer(x)}</div>`).join('')}</div>`:usePod?'':'<div class="card"><div class="sub">아직 기록이 없어요. 첫 기록을 남겨 보세요.</div></div>'}
  <div class="tline">순위에는 별명(없으면 이름 일부)으로 보여요 · 명단 비공개 회원은 '회원'으로 보여요</div>`;}
-function vPR(){const prs=D.prs||[];const b=badges();if(MP.ok===null&&!MP.busy){MP.busy=true;mpLoad().then(()=>{MP.busy=false;render();});}
+function vPR(){const prs=D.prs||[];const b=badges();const hs=new Set(MP.hidden||[]);const lc=t=>String(t||'').trim().toLowerCase();const shown=prs.filter(p=>!hs.has(lc(p.title))),hid=prs.filter(p=>hs.has(lc(p.title)));if(MP.ok===null&&!MP.busy){MP.busy=true;mpLoad().then(()=>{MP.busy=false;render();});}
  const mine=MP.ok?`<section class="card"><div class="row"><h2>내 PR (직접 입력)</h2><span class="sp"></span><button class="btn sm" data-a="mp-new">+ 추가</button></div>
   ${MP.items.length?MP.items.map(p=>`<div class="prl"><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="sub">${MP_KIND[p.kind]||''}${p.d?' · '+md(p.d):''}</div></div><b class="v">${esc(p.display)}</b><button class="btn line sm" data-a="mp-edit" data-v="${p.id}" aria-label="${esc(p.name)} 고치기">고치기</button><button class="btn line sm" data-a="mp-del" data-v="${p.id}" aria-label="${esc(p.name)} 지우기">지우기</button></div>`).join(''):'<div class="sub">1RM, Fran처럼 예전에 세운 기록을 직접 적어 두세요. 내 화면에만 보이고 순위에는 쓰지 않아요.</div>'}</section>`:'';
  return `<h1>내 PR · 배지</h1>${prBanner()}${mine}
  <section class="card"><div class="row"><h2>WOD 기록에서 모은 PR</h2><span class="sp"></span><span class="sub">${prs.length}종목</span></div>
-  ${prs.length?prs.map(p=>`<div class="prl"><div style="flex:1;min-width:0"><b>${esc(p.title)}</b><div class="sub">${p.n}회 기록 · 최고 ${md(p.best_d)}${p.rx?'':' · Scaled'} · ${WK[p.kind]||''}</div></div><b class="v">${esc(p.best)}</b></div>`).join(''):'<div class="sub">아직 기록이 없어요. WOD 기록을 남기면 종목별 최고 기록이 여기 모여요.</div>'}
-  <div class="sub">같은 이름의 WOD(예: Fran)끼리 모아 최고 기록을 보여요.</div></section>
+  ${shown.length?shown.map(p=>{const fix=mpFix(p.title);return `<div class="prl"><div style="flex:1;min-width:0"><b>${esc(p.title)}</b><div class="sub">${p.n}회 기록 · 최고 ${md(p.best_d)}${p.rx?'':' · Scaled'} · ${WK[p.kind]||''}${fix?' · WOD 기록 '+esc(p.best):''}</div></div><b class="v">${esc(fix?fix.display:p.best)}</b>${fix?'<span class="chip gray" style="flex:none">직접 고침</span>':''}${MP.ok?`<button class="btn line sm" data-a="pr-fix" data-v="${esc(p.title)}" aria-label="${esc(p.title)} 고치기">고치기</button><button class="btn line sm" data-a="pr-hide" data-v="${esc(p.title)}" aria-label="${esc(p.title)} 지우기">지우기</button>`:''}</div>`;}).join(''):`<div class="sub">${prs.length?'모두 숨겼어요.':'아직 기록이 없어요. WOD 기록을 남기면 종목별 최고 기록이 여기 모여요.'}</div>`}
+  <div class="sub">같은 이름의 WOD(예: Fran)끼리 모아 최고 기록을 보여요. 고치거나 지워도 지점 순위 · 코치가 확인한 기록은 그대로예요.</div>
+  ${hid.length?`<details><summary class="sub" style="cursor:pointer">숨긴 종목 ${hid.length}개</summary>${hid.map(p=>`<div class="prl"><span style="flex:1">${esc(p.title)}</span><button class="btn line sm" data-a="pr-unhide" data-v="${esc(p.title)}">다시 보이기</button></div>`).join('')}</details>`:''}</section>
  <section class="card"><div class="row"><h2>배지</h2><span class="sp"></span><span class="sub">${b.filter(x=>x[2]).length}/${b.length}</span></div><div class="bdg">${b.map(([k,l,got,prog])=>`<div class="${got?'got':''}"><span class="c">${k}</span><span>${l}</span><span class="sub" style="font-size:10px">${got?'획득':prog}</span></div>`).join('')}</div></section>`;}
 
 function vInvite(){return `<div class="ob"><div class="hero">${emb()}<h1>초대 코드 입력</h1><div class="sub">${PROD?'데스크에서 받은':'데스크(연동 테스트 화면)에서 받은'} 6자리 코드를 입력하세요.<br>코드는 7일 동안 한 번만 쓸 수 있어요.</div></div>
@@ -640,13 +642,14 @@ function inboxSheet(){const t=ui.ibt||'all';const it=IB.items.filter(x=>t==='all
   <div class="sub" style="line-height:1.6">답장은 앱에서 받지 않아요 · 문의는 데스크 또는 전화로<br>알림 끄기: 내 정보 › 받을 알림 › 데스크에서 보내는 알림</div>
   <div class="btns"><button class="btn line" data-a="sheet-x">닫기</button></div></div></div>`;}
 function mpSheet(){const e=ui.mp||{};const k=e.kind||'weight';const o={};const raw=String(e.raw||'');
- if(k==='weight'){const m=raw.match(/^([\d.]+)\s*(kg|lb)?$/i);if(m){o.v=m[1];o.u=(m[2]||'kg').toLowerCase();}}else if(k==='fortime'){const m=raw.match(/^(\d+):(\d+)$/);if(m){o.mm=m[1];o.ss=m[2];}}else o.v=raw;
+ if(k==='amrap'){const m=raw.match(/^(\d+)\+(\d+)$/);if(m){o.r=m[1];o.p=m[2];}}else if(k==='weight'){const m=raw.match(/^([\d.]+)\s*(kg|lb)?$/i);if(m){o.v=m[1];o.u=(m[2]||'kg').toLowerCase();}}else if(k==='fortime'){const m=raw.match(/^(\d+):(\d+)$/);if(m){o.mm=m[1];o.ss=m[2];}}else o.v=raw;
  const u=ui.mpU||o.u||'kg';
  return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="내 PR"><h2>${e.id?'내 PR 고치기':'내 PR 추가'}</h2>
   <div class="fld"><label for="mp-n">종목</label><input class="f" id="mp-n" list="mp-list" maxlength="30" placeholder="예: Back Squat 1RM · Fran" value="${esc(e.name||'')}" autocomplete="off"><datalist id="mp-list">${MP_NAMES.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
   <div class="seg" role="group" aria-label="기록 종류">${Object.entries(MP_KIND).map(([x,l])=>`<button class="${k===x?'on':''}" data-a="mp-kind" data-v="${x}">${l}</button>`).join('')}</div>
   ${k==='weight'?`<div class="row"><div class="fld" style="flex:1"><label for="mp-v">무게</label><input class="f" id="mp-v" inputmode="decimal" maxlength="7" value="${esc(o.v||'')}" placeholder="예: 100"></div><div class="seg" role="group" aria-label="단위" style="width:120px;align-self:flex-end">${['kg','lb'].map(x=>`<button class="${u===x?'on':''}" data-a="mp-u" data-v="${x}">${x}</button>`).join('')}</div></div>`
    :k==='fortime'?`<div class="row"><div class="fld" style="flex:1"><label for="mp-mm">분</label><input class="f" id="mp-mm" inputmode="numeric" maxlength="3" value="${esc(o.mm||'')}"></div><div class="fld" style="flex:1"><label for="mp-ss">초</label><input class="f" id="mp-ss" inputmode="numeric" maxlength="2" value="${esc(o.ss||'')}"></div></div>`
+   :k==='amrap'?`<div class="row"><div class="fld" style="flex:1"><label for="mp-r">라운드</label><input class="f" id="mp-r" inputmode="numeric" maxlength="3" value="${esc(o.r||'')}"></div><div class="fld" style="flex:1"><label for="mp-p">+ 횟수</label><input class="f" id="mp-p" inputmode="numeric" maxlength="3" value="${esc(o.p||'')}"></div></div>`
    :`<div class="fld"><label for="mp-v">횟수</label><input class="f" id="mp-v" inputmode="numeric" maxlength="5" value="${esc(o.v||'')}"></div>`}
   <div class="fld"><label for="mp-d">날짜 (몰라도 돼요)</label><input class="f" type="date" id="mp-d" max="${D.now.slice(0,10)}" value="${esc(e.d||'')}"></div>
   <div class="err" role="alert">${esc(ui.err)}</div>
@@ -745,15 +748,22 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
   case 'consent-wd':ui.cf={h:'동의 철회',b:'개인정보 동의를 철회하고 이 휴대폰의 앱 연결을 끊을까요?',n:'알림 주소 · 직접 넣은 PR · 별명 · 공개 설정이 서버에서 지워져요. 예약 · 출석 · WOD 기록은 지점 운영 기록으로 남아요. 다시 쓰려면 데스크에서 초대 코드를 받아야 해요.',ok:'consent-wd-ok',v:'',l:'철회하고 연결 끊기'};ui.sheet='cf';render();break;
   case 'consent-wd-ok':{try{await rpc('m_consent_withdraw',{p_token:L.token});}catch(e){if(!String(e.message).startsWith('E_AUTH')){toast('지금은 철회하지 못했어요. 인터넷 연결을 확인해 주세요.');break;}}
    try{if(PU.sub)await PU.sub.unsubscribe();}catch(_){}ui.sheet=null;ui.cf=null;logout();toast('동의를 철회하고 연결을 끊었어요');break;}
+  case 'pr-fix':{const p=(D.prs||[]).find(x=>x.title===v);if(!p)break;const fx=mpFix(v);const kk={weight:'weight',fortime:'fortime',amrap:'amrap',reps:'reps',emom:'reps'}[p.kind]||'reps';
+   const best=String(p.best||'');let raw=best;if(kk==='amrap'){const m=best.match(/(\d+)R(?:\+(\d+))?/);raw=m?m[1]+'+'+(m[2]||0):'';}else if(kk==='reps'){raw=(best.match(/\d+/)||[''])[0];}else if(kk==='fortime'){const m=best.match(/^(\d+):(\d+)$/);raw=m?(+m[1])+':'+m[2]:'';}
+   ui.mp=fx?Object.assign({},fx):{name:p.title,kind:kk,raw,d:p.best_d};ui.mpU=null;ui.err='';ui.sheet='mp';render();break;}
+  case 'pr-hide':ui.cf={h:'보관함에서 지우기',b:`<b>${esc(v)}</b>을(를) PR 보관함에서 지울까요?`,n:'보관함에서만 빠지고, WOD 기록 · 지점 순위 · 코치가 확인한 기록은 그대로예요. 아래 \'숨긴 종목\'에서 다시 보이게 할 수 있어요.'+(mpFix(v)?' 직접 고친 값도 함께 지워요.':''),ok:'pr-hide-ok',v,l:'지우기'};ui.sheet='cf';render();break;
+  case 'pr-hide-ok':try{MP.hidden=await rpc('m_pr_hide',{p_token:L.token,p_title:v,p_hide:true});const fx=mpFix(v);if(fx)MP.items=await rpc('m_mypr_del',{p_token:L.token,p_id:fx.id});ui.sheet=null;ui.cf=null;render();toast('보관함에서 지웠어요');}catch(e){toast(errText(e));}break;
+  case 'pr-unhide':try{MP.hidden=await rpc('m_pr_hide',{p_token:L.token,p_title:v,p_hide:false});render();toast('다시 보이게 했어요');}catch(e){toast(errText(e));}break;
   case 'mp-new':ui.mp={kind:'weight'};ui.mpU=null;ui.err='';ui.sheet='mp';render();break;
   case 'mp-edit':{const p=MP.items.find(x=>String(x.id)===v);if(!p)break;ui.mp=Object.assign({},p);ui.mpU=null;ui.err='';ui.sheet='mp';render();break;}
   case 'mp-kind':{const n=document.getElementById('mp-n');ui.mp=Object.assign(ui.mp||{},{kind:v,raw:'',name:n?n.value:''});render();break;}
   case 'mp-u':{const n=document.getElementById('mp-n'),x=document.getElementById('mp-v'),d=document.getElementById('mp-d');ui.mpU=v;Object.assign(ui.mp,{name:n.value,raw:x&&x.value?x.value+v:'',d:d.value});render();break;}
   case 'mp-save':{const e=ui.mp||{};const g=id=>{const x=document.getElementById(id);return x?x.value.trim():'';};const name=g('mp-n');const k=e.kind||'weight';let raw='';
-   {const v=g('mp-v'),mm=g('mp-mm'),ss=g('mp-ss');e.name=name;e.d=g('mp-d');e.raw=k==='fortime'?(mm||ss?(mm||'0')+':'+(ss||'0'):''):k==='weight'?(v?v+(ui.mpU||(String(e.raw||'').match(/lb/i)?'lb':'kg')):''):v;ui.mp=e;}  // 안내가 떠도 입력값 유지
+   {const v=g('mp-v'),mm=g('mp-mm'),ss=g('mp-ss'),rr=g('mp-r'),pp=g('mp-p');e.name=name;e.d=g('mp-d');e.raw=k==='amrap'?(rr||pp?(rr||'0')+'+'+(pp||'0'):''):k==='fortime'?(mm||ss?(mm||'0')+':'+(ss||'0'):''):k==='weight'?(v?v+(ui.mpU||(String(e.raw||'').match(/lb/i)?'lb':'kg')):''):v;ui.mp=e;}  // 안내가 떠도 입력값 유지
    if(!name){ui.err='종목을 적어 주세요';render();break;}
    if(k==='weight'){const v=g('mp-v');if(!/^\d{1,4}(\.\d{1,2})?$/.test(v)||!+v){ui.err='무게는 숫자만 적어 주세요 (예: 100 · 82.5)';render();break;}raw=v+(ui.mpU||(String(e.raw||'').match(/lb/i)?'lb':'kg'));}
    else if(k==='fortime'){const mm=g('mp-mm')||'0',ss=g('mp-ss')||'0';if(!/^\d{1,3}$/.test(mm)||!/^\d{1,2}$/.test(ss)||+ss>59||(!+mm&&!+ss)){ui.err='분 · 초를 숫자로 적어 주세요 (초는 0~59)';render();break;}raw=(+mm)+':'+pad2(+ss);}
+   else if(k==='amrap'){const rr=g('mp-r')||'0',pp=g('mp-p')||'0';if(!/^\d{1,3}$/.test(rr)||!/^\d{1,3}$/.test(pp)||(!+rr&&!+pp)){ui.err='라운드 · 횟수는 0~999 숫자로 적어 주세요';render();break;}raw=(+rr)+'+'+(+pp);}
    else{const v=g('mp-v');if(!/^\d{1,5}$/.test(v)||!+v){ui.err='횟수는 1 이상 숫자만 적어 주세요';render();break;}raw=v;}
    MP.busy=true;render();try{MP.items=await rpc('m_mypr_save',{p_token:L.token,p_id:e.id||null,p_name:name,p_kind:k,p_raw:raw,p_d:g('mp-d')||null});ui.sheet=null;ui.err='';toast(e.id?'PR을 고쳤어요':'PR을 추가했어요');}
    catch(err){ui.err=errText(err);}MP.busy=false;render();break;}
