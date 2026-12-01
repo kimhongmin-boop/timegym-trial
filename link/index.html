@@ -238,7 +238,7 @@ let MP={ok:null,items:[],busy:false,hidden:[]};
 const mpFix=t=>MP.items.find(x=>x.name.trim().toLowerCase()===String(t||'').trim().toLowerCase());
 /* ---- 개인정보 처리방침 · 동의 (PRIV_VER: 방침을 바꾸면 1 올림 → 회원에게 다시 동의 받음) ---- */
 const PRIV_VER=1,PRIV_DATE='2026년 12월 2일';
-const PRIV={owner:'__PRIV_OWNER__',officer:'__PRIV_OFFICER__',contact:'__PRIV_CONTACT__'};
+const PRIV={owner:'TIME Gym',officer:'__PRIV_OFFICER__',contact:'__PRIV_CONTACT__'};
 const privV=(k,d)=>/^__/.test(PRIV[k])?d:PRIV[k];
 function privBody(){return `
  <h3>1. 무엇을 위해 쓰나요</h3><div>앱 연결(초대 코드) · 수업 예약 · 대기 · QR 출석 · 회원권 종료일 안내 · WOD 기록 · 순위 · 응원 · 알림 · 의견 받기</div>
@@ -253,7 +253,7 @@ function privBody(){return `
  <h3>6. 어떻게 지키나요</h3><div>암호화 통신(HTTPS) · 회원별 연결 토큰 · 간편 비밀번호는 휴대폰에 암호화(해시)해 저장 · 서버는 지정된 관리자만 접근</div>
  <h3>7. 내 권리</h3><div>언제든 내 정보의 열람 · 정정 · 삭제 · 처리 정지를 요구할 수 있어요. 별명 · 공개 설정 · 알림은 앱에서 직접 바꾸고, 동의 철회는 내 정보 › 개인정보 처리방침 › 동의 철회에서 할 수 있어요.</div>
  <h3>8. 14세 미만</h3><div>14세 미만 회원은 앱 초대 대상이 아니에요.</div>
- <h3>9. 문의 (개인정보 보호책임자)</h3><div>${esc(privV('owner','TIME GYM'))} · 책임자 ${esc(privV('officer','본사 관리자'))} · ${esc(privV('contact','각 지점 데스크'))}</div>
+ <h3>9. 문의 (개인정보 보호책임자)</h3><div>${esc(privV('owner','TIME GYM'))} · 책임자 ${esc(privV('officer','지정 예정'))} · 연락처 ${esc(privV('contact','지정 전까지 각 지점 데스크로 문의해 주세요'))}</div>
  <div class="sub" style="margin-top:8px">시행일 ${PRIV_DATE} · 버전 ${PRIV_VER}</div>`;}
 function vConsent(){const re=(L.cv||0)>0;return `<div class="ob"><div class="hero">${emb()}<h1>${re?'개인정보 처리방침이 바뀌었어요':'개인정보 수집 · 이용 동의'}</h1><div class="sub">${esc(L.name||'')} 님, 앱을 쓰려면 아래 내용에 동의해 주세요.</div></div>
  <section class="card priv" style="max-height:46vh;overflow:auto" tabindex="0" aria-label="개인정보 처리방침">${privBody()}</section>
