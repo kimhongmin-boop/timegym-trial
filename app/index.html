@@ -192,7 +192,7 @@ html[data-fs="1"] #app{zoom:1.1}html[data-fs="2"] #app{zoom:1.22}
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-0.7';const PROD='1'==='1';
+const VER='link-0.8';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -262,17 +262,32 @@ let swReg=null;
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{scope:'./'}).then(r=>{swReg=r;return r.pushManager&&r.pushManager.getSubscription();}).then(sb=>{PU.sub=sb||null;if(document.querySelector('.push-card'))render();}).catch(()=>{});
   navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='refresh')refresh(true);});}
 async function pushSyncOnce(){if(PU.synced||!PU.sub||!L.token)return;PU.synced=true;const j=PU.sub.toJSON();try{await rpc('m_push_sub',{p_token:L.token,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});}catch(_){}}
-async function pushOn(){if(PU.busy)return;PU.busy=true;render();
-  try{const perm=await Notification.requestPermission();
+// 알림 켜기: 단계마다 시간 제한 (안드로이드에서 푸시 서비스 연결이 안 되면 끝없이 기다리던 문제)
+const PU_T=(p,ms,code)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(code)),ms))]);
+const isAnd=/android/i.test(navigator.userAgent);
+const andBr=()=>{const u=navigator.userAgent;return /SamsungBrowser/i.test(u)?'삼성 인터넷':/EdgA/i.test(u)?'Edge':/Whale/i.test(u)?'웨일':/OPR\//i.test(u)?'오페라':/Firefox/i.test(u)?'Firefox':/; wv\)/i.test(u)?'앱 안 브라우저':/Chrome/i.test(u)?'Chrome':'기타';};
+const PU_MSG={
+  E_PU_PERM:'알림 허용 창에 답이 없어요. 다시 눌러 주세요.',
+  E_PU_SW:'알림 수신기를 준비하지 못했어요. 앱을 완전히 닫았다가 다시 열어 주세요.',
+  E_PU_SUB:()=>isAnd?`휴대폰의 푸시 서비스에 연결하지 못했어요 (${andBr()}).\n① Chrome으로 열어 홈 화면에 추가한 앱에서 켜 주세요\n② Play 스토어에서 Chrome · Google Play 서비스 업데이트\n③ 설정 › 애플리케이션 › Chrome › 배터리 '제한 없음' · 데이터 절약 끄기`:'푸시 서비스에 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요.',
+  E_PU_SRV:'서버에 알림 등록을 하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'};
+async function pushOn(){if(PU.busy)return;PU.busy=true;PU.step='perm';render();
+  try{const perm=await PU_T(Notification.requestPermission(),60000,'E_PU_PERM');
     if(perm!=='granted'){toast(perm==='denied'?'알림이 차단돼 있어요. 휴대폰 설정에서 이 앱의 알림을 허용해 주세요.':'알림을 허용해야 받을 수 있어요.');return;}
-    const reg=swReg||await navigator.serviceWorker.ready;
-    let sb=await reg.pushManager.getSubscription();
+    PU.step='sw';render();
+    let reg=swReg;if(!reg){reg=await PU_T(navigator.serviceWorker.register('sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready),10000,'E_PU_SW');swReg=reg;}
+    PU.step='sub';render();
+    let sb=await PU_T(reg.pushManager.getSubscription(),10000,'E_PU_SUB');
     if(sb&&sb.options&&sb.options.applicationServerKey){const cur=new Uint8Array(sb.options.applicationServerKey);const want=unb64u(D.set.push_public);if(cur.length!==want.length||cur.some((x,i)=>x!==want[i])){await sb.unsubscribe();sb=null;}}
-    if(!sb)sb=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(D.set.push_public)});
-    const j=sb.toJSON();await rpc('m_push_sub',{p_token:L.token,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
-    PU.sub=sb;PU.synced=true;await refresh(true);toast('알림을 켰어요');}
-  catch(e){toast(String(e.message||e).startsWith('E_')?errText(e):'알림을 켜지 못했어요: '+(e.message||e));}
-  finally{PU.busy=false;render();}}
+    if(!sb)sb=await PU_T(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(D.set.push_public)}),20000,'E_PU_SUB');
+    PU.step='srv';render();
+    const j=sb.toJSON();await PU_T(rpc('m_push_sub',{p_token:L.token,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth}),15000,'E_PU_SRV');
+    PU.sub=sb;PU.synced=true;PU.fail=null;await refresh(true);toast('알림을 켰어요');}
+  catch(e){const m=String(e.message||e);const k=(m.match(/E_PU_[A-Z]+/)||[])[0];
+    if(k){const t=typeof PU_MSG[k]==='function'?PU_MSG[k]():PU_MSG[k];PU.fail=t;toast(t.split('\n')[0]);}
+    else if(/AbortError|push service/i.test(m)){PU.fail=PU_MSG.E_PU_SUB();toast(PU.fail.split('\n')[0]);}
+    else toast(m.startsWith('E_')?errText(e):'알림을 켜지 못했어요: '+m);}
+  finally{PU.busy=false;PU.step=null;render();}}
 async function pushOff(){if(PU.busy)return;PU.busy=true;try{const sb=PU.sub;if(sb){const ep=sb.endpoint;await sb.unsubscribe();await rpc('m_push_unsub',{p_token:L.token,p_endpoint:ep});}PU.sub=null;await refresh(true);toast('알림을 껐어요');}catch(e){toast(errText(e));}finally{PU.busy=false;render();}}
 function pushCard(){const r=D.recent||[];let st,btn='';
   if(!D.set.push_public){st='관리자가 알림 설정을 마치면 켤 수 있어요.';}
@@ -281,6 +296,8 @@ function pushCard(){const r=D.recent||[];let st,btn='';
   else if(typeof Notification!=='undefined'&&Notification.permission==='denied'){st='알림이 차단돼 있어요. 휴대폰 <b style="color:var(--ink)">설정 → 알림</b>에서 이 앱을 허용해 주세요.';}
   else if(PU.sub&&D.push_n){st='<b style="color:var(--brand2)">켜짐</b> · 예약 취소 · 데스크 예약 · 대기 승격 · 휴회 결과를 알려 드려요.';btn=`<div class="btns"><button class="btn sm" data-a="push-test" ${PU.busy?'disabled':''}>테스트 알림 보내기</button><button class="btn line sm" data-a="push-off" ${PU.busy?'disabled':''}>끄기</button></div>`;}
   else{st='데스크에서 예약을 취소하거나 잡아 줄 때, 대기가 예약으로 바뀔 때 휴대폰으로 알려 드려요.';btn=`<button class="btn pri" data-a="push-on" ${PU.busy?'disabled':''}>${PU.busy?'켜는 중…':'알림 켜기'}</button>`;}
+  if(PU.fail&&!(PU.sub&&D.push_n))st+=`<div class="sub" style="white-space:pre-line;color:var(--warn);margin-top:6px">${esc(PU.fail)}</div>`;
+  if(PU.busy)btn=`<button class="btn pri" disabled>${({perm:'허용 창 기다리는 중…',sw:'알림 수신기 준비 중…',sub:'푸시 서비스 연결 중…',srv:'서버에 등록 중…'})[PU.step]||'켜는 중…'}</button>`;
   return `<section class="card push-card"><div class="row"><h2>알림</h2><span class="sp"></span>${PU.sub&&D.push_n?'<span class="chip">켜짐</span>':''}</div><div class="sub" style="line-height:1.7">${st}</div>${btn}
    ${IB.ok?`<button class="btn line sm" data-a="inbox" data-v="all" style="align-self:flex-start">알림함 열기${IB.unread?' · 새 알림 '+IB.unread:''}</button>`:''}
    ${r.length&&!IB.ok?`<div class="sub" style="margin-top:4px">최근 알림</div>${r.map(x=>`<div class="li" style="font-size:14px"><span>${esc(x.msg)}</span><span class="sub" style="white-space:nowrap">${esc(x.at)}</span></div>`).join('')}`:''}</section>`;}
