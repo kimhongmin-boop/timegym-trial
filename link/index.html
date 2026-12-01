@@ -116,6 +116,7 @@ input[type=date].f::-webkit-date-and-time-value{text-align:left}
 .priv h3{font-size:14px;margin:12px 0 4px}.priv h3:first-child{margin-top:0}.priv div{font-size:13px;line-height:1.6;color:var(--ink)}
 .mr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);padding:10px 0;color:var(--ink);font:inherit}.mr:first-of-type{border-top:0}.mr:disabled{opacity:1}.mr-t{flex:1;min-width:0;display:flex;flex-direction:column}.mr-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mr-v{display:flex;flex-direction:column;align-items:flex-end}.mr-v b{font-size:17px}
 .mr-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mr-sum>div{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:center}.mr-sum b{font-size:22px}
+.pp.reg{border:1px dashed var(--line);background:transparent}.pp.reg.me{border-style:solid}
 .note{background:rgba(242,196,109,.12);border:1px solid rgba(242,196,109,.45);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}
 .notice.desk{background:#1b2a21;border-color:#2D613A;color:#d7e3da}.notice.desk b{background:#c8102e;color:#fff;border-radius:6px;padding:0 6px}html[data-theme=light] .notice.desk{background:#e6f1e9;border-color:#9cc8a8;color:#1b2420}
 .ib-it{border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}.ib-it.desk{border-color:var(--brand)}.ib-it.new{background:rgba(45,97,58,.18)}.ib-tag{background:#c8102e;color:#fff;border-radius:6px;padding:0 6px;font-size:12px;font-weight:700}.ib-dot{width:8px;height:8px;border-radius:50%;background:#c8102e;display:inline-block}
@@ -304,7 +305,7 @@ function setD(r){if(IB.ok&&r.me&&r.me.np&&r.me.np.desk==null)r.me.np.desk=IB.des
   const days=[...new Set(D.classes.map(c=>c.d))];if(!ui.day||!days.includes(ui.day))ui.day=D.now.slice(0,10);}
 async function refresh(force){if(!L.token||!L.in)return;L.seen=Date.now();saveL();
   try{const r=await rpc('m_state',{p_token:L.token});const key=JSON.stringify(Object.assign({},r,{now:'',events:[]}));
-    await ibLoad(false);const k2=key+'|'+IB.unread+'|'+(IB.items[0]||{}).id;const changed=k2!==ui.last;ui.last=k2;setD(r);if(IB.ok)D.me.np.desk=IB.desk;
+    await ibLoad(false);if(Date.now()-RG.at>60000)rgLoad();const k2=key+'|'+IB.unread+'|'+(IB.items[0]||{}).id;const changed=k2!==ui.last;ui.last=k2;setD(r);if(IB.ok)D.me.np.desk=IB.desk;
     const typing=document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
     if(force||(changed&&!typing&&!ui.sheet)||(r.events&&r.events.length&&!typing))render();else syncDot();}
   catch(e){if(String(e.message).startsWith('E_AUTH'))logout(true);else syncDot();}}
@@ -381,8 +382,14 @@ const hrs=m=>m%60===0?(m/60)+'시간':m+'분';
 function top(){return `<header class="top">${emb()}<b>TIME</b><span class="sub">${esc(D?D.me.branch:'')}</span>${PROD?'':'<span class="chip warn">연동 테스트</span>'}<span class="sp"></span><span class="sync ${ui.online?'':'off'}"><i></i> ${ui.online?'연결됨':'연결 끊김'}</span></header>`;}
 function tabs(){return `<nav class="tab">${[['home','홈'],['book','예약'],['record','기록'],['me','내 정보']].map(([k,l])=>`<a href="#${k}" class="${ui.tab===k?'on':''}" data-a="tab" data-v="${k}">${svg(icon[k])}${l}</a>`).join('')}</nav>`;}
 
-function rosterLine(c){const r=c.roster||[];if(!r.length)return `<span class="sub" style="font-size:12px">아직 예약한 회원이 없어요</span>`;const vis=r.filter(x=>x.nm);const hid=r.length-vis.length;
- return `<div class="ros">${vis.slice(0,6).map(x=>`<span class="pp ${x.me?'me':''}">${esc(x.me?'나 · '+x.nm:x.nm)}</span>`).join('')}${vis.length>6||hid?`<span class="sub">${vis.length>6?'+'+(vis.length-6):''}${hid?' 비공개 '+hid+'명':''}</span>`:''}</div>`;}
+// 주 이용 회원 (예약 없이 늘 그 시간에 오는 회원) · v5 서버
+let RG={list:null,me:null,at:0,busy:false};
+async function rgLoad(){if(RG.busy||!L.token)return;RG.busy=true;try{const r=await rpc('m_regulars',{p_token:L.token});RG.list=r.list||{};RG.me=r.me;}catch(e){RG.list={};}RG.busy=false;RG.at=Date.now();if(D)render();}
+function regOf(c){if(!RG.list||c.off)return null;const g=RG.list[c.t];return g&&g.n?g:null;}
+function regLine(c){const g=regOf(c);if(!g)return '';const nm=g.names||[];const hid=g.n-nm.length;
+ return `<div class="ros"><span class="sub" style="font-size:12px;flex:none">주 이용 ${g.n}명</span>${nm.slice(0,4).map(x=>`<span class="pp reg ${x==='나'?'me':''}">${esc(x)}</span>`).join('')}${nm.length>4||hid?`<span class="sub" style="font-size:12px">${nm.length>4?'+'+(nm.length-4):''}${hid?' 비공개 '+hid:''}</span>`:''}</div>`;}
+function rosterLine(c){const r=c.roster||[];if(!r.length)return regOf(c)?`<span class="sub" style="font-size:12px">아직 예약한 회원은 없어요</span>${regLine(c)}`:`<span class="sub" style="font-size:12px">아직 예약한 회원이 없어요</span>`;const vis=r.filter(x=>x.nm);const hid=r.length-vis.length;
+ return `<div class="ros">${vis.slice(0,6).map(x=>`<span class="pp ${x.me?'me':''}">${esc(x.me?'나 · '+x.nm:x.nm)}</span>`).join('')}${vis.length>6||hid?`<span class="sub">${vis.length>6?'+'+(vis.length-6):''}${hid?' 비공개 '+hid+'명':''}</span>`:''}</div>${regLine(c)}`;}
 
 /* 주간 시간표: 시간 × 7일, 칸 = 남은 자리 */
 function weekGrid(){const t=D.now.slice(0,10);const days=[0,1,2,3,4,5,6].map(i=>addD(t,i));const times=[...new Set(D.classes.map(c=>c.t))].sort();
@@ -399,6 +406,7 @@ function vBook(){const days=[...new Set(D.classes.map(c=>c.d))];const t=D.now.sl
  <div class="sub">${lim?'하루 '+lim+'개 수업':'예약 한도 없음'} · 취소 · 변경은 수업 ${D.set.cutoff_min/60}시간 전까지 <span class="chip gray">오픈박스 제외</span></div>`;
  if(ui.bv==='week')return head+weekGrid()+`<div class="tline">${PROD?'':'연동 테스트 · '}5초마다 데스크와 맞춰요 · ${VER}</div>`;
  return head+`<div class="days">${all.map(d=>`<button class="${d===ui.day?'on':''} ${days.includes(d)?'':'off'}" data-a="day" data-v="${d}" aria-pressed="${d===ui.day}"><span style="font-size:12px">${d===t?'오늘':DOW[dow(d)]}</span><b>${Number(d.slice(8))}</b></button>`).join('')}</div>
+ ${RG.me?`<div class="sub" style="font-size:13px">내 주 이용 시간 <b style="color:var(--ink)">${esc(RG.me)}</b> · 예약 없이 와도 되는 시간이에요</div>`:''}
  <div class="row sub" style="font-size:13px;flex-wrap:wrap">${meDisp()?'명단에 <b style="color:var(--ink)">'+esc(meDisp())+'</b>'+ro(meDisp()).slice(meDisp().length)+' 보여요':'내 이름은 명단에 보이지 않아요'} · <a href="#me" data-a="tab" data-v="me">공개 설정</a></div>
  ${onHold?'<div class="card"><b>휴회 기간입니다</b><div class="sub">이 날은 예약할 수 없어요.</div></div>':''}
  ${xs.length?xs.map(c=>{const my=c.my;const mine=isBk(c);const full=c.taken>=c.cap&&!mine;const ob=!mine&&c.counts&&lim===1?otherBk(c):null;
@@ -691,7 +699,7 @@ function mpSheet(){const e=ui.mp||{};const k=e.kind||'weight';const o={};const r
 function sheetHTML(){if(ui.sheet==='priv')return privSheet();if(ui.sheet==='mp')return mpSheet();if(ui.sheet==='inbox')return inboxSheet();if(ui.sheet==='install')return installSheet();if(ui.sheet==='qr')return qrSheet();if(ui.sheet==='notice')return noticeSheet();if(ui.sheet==='fb')return fbSheet();if(ui.sheet&&ui.sheet.startsWith('ros|')){const [,d,t]=ui.sheet.split('|');const c=D.classes.find(x=>x.d===d&&x.t===t);if(!c)return '';const r=c.roster||[];const vis=r.filter(x=>x.nm);const hid=r.length-vis.length;
   return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="수업 명단"><h2>${ko(d)} ${t} ${esc(c.n)}</h2><div class="sub">${esc(c.c)} 코치 · 예약 ${c.taken}/${c.cap}${c.taken>=c.cap?' · 마감':''}</div>
   <div style="display:flex;flex-wrap:wrap;gap:6px">${vis.map(x=>`<span class="pp ${x.me?'me':''}" style="font-size:14px;padding:4px 10px">${esc(x.me?'나 · '+x.nm:x.nm)}</span>`).join('')||`<span class="sub">${r.length?'이름을 공개한 회원이 없어요':'아직 예약한 회원이 없어요'}</span>`}</div>
-  ${hid?`<div class="sub">이름을 공개하지 않은 회원 ${hid}명</div>`:''}<div class="sub">명단에는 이름을 공개하기로 한 회원만 보여요. 내 공개 설정은 내 정보에서 바꿀 수 있어요.</div><button class="btn" data-a="sheet-x">닫기</button></div></div>`;}
+  ${hid?`<div class="sub">이름을 공개하지 않은 회원 ${hid}명</div>`:''}${(g=>g?`<h3 style="font-size:15px;margin:8px 0 0">주 이용 회원 ${g.n}명 <span class="sub" style="font-weight:400">예약 없이 늘 이 시간에 오는 회원</span></h3><div style="display:flex;flex-wrap:wrap;gap:6px">${(g.names||[]).map(x=>`<span class="pp reg ${x==='나'?'me':''}" style="font-size:14px;padding:4px 10px">${esc(x)}</span>`).join('')}${g.n-(g.names||[]).length?`<span class="sub">비공개 ${g.n-(g.names||[]).length}명</span>`:''}</div>`:'')(regOf(c))}<div class="sub">명단에는 이름을 공개하기로 한 회원만 보여요. 내 공개 설정은 내 정보에서 바꿀 수 있어요.</div><button class="btn" data-a="sheet-x">닫기</button></div></div>`;}
  if(ui.sheet==='cf'&&ui.cf){const f=ui.cf;return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="${esc(f.h)}"><h2>${esc(f.h)}</h2><div class="sub" style="font-size:15px;color:var(--ink)">${f.b}</div>${f.n?`<div class="sub">${f.n}</div>`:''}<div class="btns"><button class="btn line" data-a="sheet-x">그대로 두기</button><button class="btn pri" data-a="${f.ok}" data-v="${f.v}">${esc(f.l)}</button></div></div></div>`;}return '';}
 
 function flashKey(v){} // 누른 숫자 표시는 하지 않음 (PIN 노출 방지) — 점(●)만 채워짐
@@ -842,7 +850,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.sheet){qrStop();
 setInterval(()=>{if(document.visibilityState==='visible')refresh(false);},5000);
 window.addEventListener('popstate',()=>{const h=location.hash.slice(1);if(ui.sheet){ui.sheet=null;ui.cf=null;}if(['home','book','record','me'].includes(h)){ui.tab=h;render();}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){L.seen=Date.now();saveL();return;}if(pinRelock())render();else refresh(false);});
-window.TGL={get D(){return D},get L(){return L},refresh,PU,set recAny(v){ui.recAny=!!v;render();}};  // recAny: 시험용 (서버가 같은 규칙을 다시 검사)
+window.TGL={get D(){return D},get L(){return L},refresh,PU,rg:()=>rgLoad(),set recAny(v){ui.recAny=!!v;render();}};  // recAny: 시험용 (서버가 같은 규칙을 다시 검사)
 render();if(L.token&&L.in)refresh(true);
 }
 </script>
