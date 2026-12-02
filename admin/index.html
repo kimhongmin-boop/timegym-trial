@@ -499,7 +499,7 @@ body.bd-mouse .bd-fs{opacity:.9}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.65';
+const APP_VERSION = '0.1.66';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -1368,7 +1368,7 @@ function rosterHTML(){
   const tab=ui.cls.rtab||(slot?'reg':'bk');
   const attSeg=(mid,e,keys)=>can?`<span class="seg">${keys.map(k=>`<button class="${e&&e.att===k?'on':''}" data-a="reg-att" data-v="${mid}" data-k="${k}">${ATT[k][0]}</button>`).join('')}</span>`:(e&&e.att?dot(ATT[e.att][0],ATT[e.att][1]):'');
   const moveBtn=mid=>`<button class="btn sm ghost" data-a="slot-move" data-v="${mid}" title="주 이용 시간 변경">변경</button>`;
-  const nameCell=(m,extra)=>`<a href="#" data-a="${coach?'mcard':'member-go'}" data-v="${m.id}">${esc(m.name)}</a> ${extra||''}`;
+  const nameCell=(m,extra)=>`<a href="#" data-a="${coach?'mcard':'member-go'}" data-v="${m.id}">${esc(m.name)}</a> ${m.branchId!==c.branchId?badge(brName(m.branchId).replace('점','')+' 방문','warn')+' ':''}${extra||''}`;
   const tel=m=>`<a class="icon tel" href="tel:${normPhone(m.phone)}" title="${esc(m.phone)} 전화" aria-label="전화">☎</a>`;
   const tracked=S.bookings.some(b=>b.classId===c.id&&b.att&&b.date<today()&&b.date>=D.add(today(),-14));
   const absent2w=m=>tracked&&recent(m.id)===0&&(currentMembership(S,m.id,today())||{start:today()}).start<=D.add(today(),-14);
@@ -1786,7 +1786,9 @@ function pickerSearch(input){
   const key=input.dataset.pick;const p=ui.pickers[key];const q=input.value.trim();const list=input.nextElementSibling;
   if(!q){list.style.display='none';return;}
   const qd=normPhone(q);
-  const res=S.members.filter(m=>(p.branchId?m.branchId===p.branchId:inScope(m.branchId))&&(m.name.includes(q)||(qd.length>=3&&normPhone(m.phone).includes(qd)))).slice(0,12);
+  // 수업 명단(예약 · 다른 시간)에서는 다른 지점 회원도 찾음: 이름 전체 또는 연락처 8자리 이상 (12/2 방문 수업)
+  const vis=(key==='bk'||key==='extra')&&p.branchId;const hit=m=>m.name.includes(q)||(qd.length>=3&&normPhone(m.phone).includes(qd));const hitX=m=>m.name===q||(qd.length>=8&&normPhone(m.phone).includes(qd));
+  const res=S.members.filter(m=>(p.branchId?m.branchId===p.branchId:inScope(m.branchId))&&hit(m)).concat(vis?S.members.filter(m=>m.branchId!==p.branchId&&hitX(m)):[]).slice(0,12);
   list.innerHTML=res.length?res.map(m=>{const s=memberState(m);return `<div data-a="pick" data-k="${key}" data-v="${m.id}" style="padding:8px;cursor:pointer;border-bottom:1px solid var(--line2)"><b>${esc(m.name)}</b> <span class="sub">${esc(m.phone)} · ${brName(m.branchId)} · ${esc(slotLabel(m.slot,m.branchId))}</span> ${badge(s.label,s.cls)}</div>`;}).join(''):'<div class="sub" style="padding:8px">일치하는 회원이 없습니다.</div>';
   list.style.display='block';
 }
@@ -2053,7 +2055,7 @@ function withdrawHold(id){const h=S.holds.find(x=>x.id===id);modal({title:'휴�
 function regYield(mid,date,classId){const c=S.classes.find(x=>x.id===classId);if(!c||!slotOfClass(c))return 0;let n=0;
   S.bookings.filter(b=>b.memberId===mid&&b.date===date&&b.classId!==classId&&b.source==='auto'&&b.status==='booked'&&!b.att).forEach(b=>{b.status='cancelled';b.cancelReason=c.time+' 수업으로 옮김 (그날 주 이용 빠짐)';b.cancelledAt=nowStamp();promote(b.classId,date,true);n++;});return n;}
 function canBook(m,c,date){
-  if(m.branchId!==c.branchId) return '소속 지점('+brName(m.branchId)+') 수업만 예약할 수 있습니다';
+  // 다른 지점 수업도 예약 가능 (12/2 · 회원권 · 휴회는 소속 지점 그대로)
   if(nowStamp()>=classStartStamp(c,date)) return '이미 시작한 수업입니다';
   if(S.bookings.some(b=>b.classId===c.id&&b.date===date&&b.memberId===m.id&&(b.status==='booked'||b.status==='waiting'))) return '이미 예약(또는 대기)한 수업입니다';
   if(approvedHoldOn(S,m.id,date)) return '휴회 기간이라 예약할 수 없습니다';
@@ -2146,11 +2148,10 @@ function markRegular(classId,date,mid,k,source){
   let e=S.bookings.find(b=>b.classId===classId&&b.date===date&&b.memberId===mid&&b.status==='booked');
   if(!e){
     const m=member(mid);
-    if(m.branchId!==c.branchId){toast('소속 지점('+brName(m.branchId)+') 회원만 출석할 수 있습니다','bad');return;}
     if(approvedHoldOn(S,mid,date)){toast('휴회 기간인 회원입니다','bad');return;}
     const ok=currentMembership(S,mid,date)||S.memberships.find(x=>x.memberId===mid&&!x.voided&&x.kind==='count'&&x.start<=date&&x.end>=date&&x.used<x.sessions);
     if(!ok){toast('수업일에 유효한 회원권이 없습니다','bad');return;}
-    e={id:uid('BK'),classId,date,memberId:mid,status:'booked',source:source||(slotOfClass(c)===m.slot?'regular':'extra'),createdAt:nowStamp(),att:null,attBy:null};S.bookings.push(e);
+    e={id:uid('BK'),classId,date,memberId:mid,status:'booked',source:source||(m.branchId===c.branchId&&slotOfClass(c)===m.slot?'regular':'extra'),createdAt:nowStamp(),att:null,attBy:null};S.bookings.push(e);
     if(k==='present')regYield(mid,date,classId);
   }
   setAttendance(e.id,k,true);
@@ -3336,12 +3337,13 @@ function syPushSoon(){if(!syOn())return;clearTimeout(sy.pushT);sy.pushT=setTimeo
 // 예약 상태를 서버 상태로
 function sySt(b){if(b.status==='waiting')return 'wait';if(b.status==='booked')return b.att==='noshow'||b.att==='absent'?'absent':b.att?'att':'bk';return 'cancel';}
 function syTime(b){const c=S.classes.find(x=>x.id===b.classId);return c?c.time:null;}
+function syBr(b){const c=S.classes.find(x=>x.id===b.classId);return c?brName(c.branchId):null;}
 async function syFlush(){
   if(!syOn())return;const from=D.add(D.realToday(),-1);
   const list=S.bookings.filter(b=>b.date>=from&&!isWalk(b)&&(b.srvId||b.status==='booked'||b.status==='waiting')&&sySt(b)!==b.srvSt);
   const walk=S.bookings.filter(b=>b.date>=from&&isWalk(b)&&b.att&&sySt(b)!==b.srvSt); // 예약 없이 출석
   const all=list.concat(walk).filter(b=>syTime(b));if(!all.length)return;
-  try{const r=await syRpc('a_sync_put_many',{p:all.map(b=>({k:b.id,ext:b.memberId,d:b.date,t:syTime(b),st:sySt(b),id:b.srvId||null}))});
+  try{const r=await syRpc('a_sync_put_many',{p:all.map(b=>({k:b.id,ext:b.memberId,d:b.date,t:syTime(b),br:syBr(b),st:sySt(b),id:b.srvId||null}))});
     r.forEach(x=>{const b=S.bookings.find(k=>k.id===x.k);if(!b||x.err)return;const sent=all.find(k=>k.id===x.k);b.srvSt=sySt(sent);if(x.id)b.srvId=x.id;if(x.at)b.srvAt=x.at;});save();sy.err='';}
   catch(e){sy.err=e.message;}}
 function syFlushSoon(){if(!syOn())return;clearTimeout(sy.flushT);sy.flushT=setTimeout(syFlush,800);}
@@ -3362,14 +3364,15 @@ function syApply(r){
   const n={bk:0,hold:0,msgs:[]};const ST={wait:'waiting',cancel:'cancelled'};
   (r.bookings||[]).forEach(x=>{
     const m=member(x.ext);if(!m)return;
-    const c=S.classes.find(k=>k.branchId===m.branchId&&k.time===x.t&&classOn(k,x.d));if(!c)return;
+    const bb=x.br&&BRANCHES.find(k=>k.name===x.br);const bid=bb?bb.id:m.branchId; // 수업 지점 (다른 지점 방문 예약)
+    const c=S.classes.find(k=>k.branchId===bid&&k.time===x.t&&classOn(k,x.d));if(!c)return;
     let b=S.bookings.find(k=>k.srvId===x.id);
     if(!b)b=S.bookings.find(k=>!k.srvId&&k.memberId===m.id&&k.date===x.d&&k.classId===c.id&&(k.status==='booked'||k.status==='waiting'));
     if(b&&b.srvAt&&x.updated_at<=b.srvAt)return; // 이미 반영 · 내가 보낸 것
     const st=ST[x.st]||'booked';const att=x.st==='att'?'present':x.st==='absent'?'noshow':null;
     if(!b){if(x.st==='cancel')return;
       b={id:uid('BK'),classId:c.id,date:x.d,memberId:m.id,status:st,source:x.src==='app'?'app':x.src==='reg'?'auto':'extra',createdAt:String(x.created_at).slice(0,16).replace(' ','T'),att,attBy:null,srvId:x.id,srvAt:x.updated_at,srvSt:x.st,attAt:att==='present'?Date.now():undefined,attQR:/QR/.test(x.note||'')};
-      S.bookings.push(b);n.bk++;if(x.src==='reg'){n.auto=(n.auto||0)+1;return;}n.msgs.push(`${m.name} ${D.md(x.d)} ${x.t} ${x.st==='wait'?'대기':'예약'}`);return;}
+      S.bookings.push(b);n.bk++;if(x.src==='reg'){n.auto=(n.auto||0)+1;return;}n.msgs.push(`${m.name} ${bid!==m.branchId?brName(bid).replace('점','')+' ':''}${D.md(x.d)} ${x.t} ${x.st==='wait'?'대기':'예약'}`);return;}
     const before=sySt(b);b.srvId=x.id;b.srvAt=x.updated_at;b.srvSt=x.st;
     if(before===x.st)return;
     if(x.st==='cancel'){b.status='cancelled';b.cancelReason=x.note&&x.note.includes('주 이용 빠짐')?x.note:x.note==='주 이용 변경'?'주 이용 자동 예약 정리 (휴회 · 시간 변경 · 회원권)':x.note&&x.note.startsWith('휴강')?x.note+' (회원 앱 · 서버)':x.note&&x.note.includes('승격')?'대기 승격으로 자동 취소 (회원 앱)':x.note&&x.note.includes('변경')?'회원 앱에서 '+x.note:'회원 앱 취소';b.cancelledAt=nowStamp();}
@@ -5498,6 +5501,7 @@ ISSUE_REDECIDE.push(
  ['직원 실명 교체 · 기록 합치기','12/1 받은 실제 직원 · 시간표 적용 (실데이터 파일에서 한 번). 예시 직원은 퇴사로 돌려 기록만 남김. 직원 연락처는 이 PC에만 (12/1)','rd12'],
  ['지점별 실제 주간 시간표','12/1 시간표: 월~금 같은 시간표 · 모두 크로스핏 · 장기 06:40 새벽반 · 범물 1월부터 김정민 9 · 10 · 19 · 21 / 김예나 14 · 17 · 20 · 22. 정원은 12/2에 26명으로 변경','rd13'],
  ['회원 앱 휴회 · 예약 셀프 처리','예약 · 취소 · 대기 · 시간 변경 · 휴회 신청은 앱에서 회원이 직접. 휴회 승인 · 승인 뒤 변경은 데스크가 승인 (12/2)','rd14'],
+ ['이용 지점','모든 회원이 다른 지점 수업 예약 가능 · 다른 지점은 수업 전날 21시부터(소속 지점은 7일 전부터) · 방문 인원 제한 없음 · 하루 한도는 지점 합쳐서. 회원권 · 결제 · 휴회 · 주 이용은 소속 지점 그대로 (12/2)','rd16'],
  ['주 이용 회원 자리 잡기','주 이용 회원은 그 시간 수업에 자동 예약(정원에서 먼저 빠짐), 다른 회원은 남은 자리만. 못 오면 앱에서 [취소] = 그날만 빠짐, 그날 다른 시간 예약 · 출석하면 그날만 빠짐. 정원은 26명(12/2). 정원보다 많으면 먼저 정한 회원부터, 홈에 경고','rd15']);
 setTimeout(()=>{if(typeof S==='undefined'||!S||!S.issues)return;const before=S.issues.filter(i=>i.status!=='done').length;applyRedecide(S);const after=S.issues.filter(i=>i.status!=='done').length;if(after<before){save();if(ui.tab==='policy'||ui.tab==='home')render();}},950);
 
