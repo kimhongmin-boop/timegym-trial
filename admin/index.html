@@ -499,7 +499,7 @@ body.bd-mouse .bd-fs{opacity:.9}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.69';
+const APP_VERSION = '0.1.70';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -2156,7 +2156,8 @@ function markRegular(classId,date,mid,k,source){
   }
   setAttendance(e.id,k,true);
   if(e.att)mark(e.source==='extra'?'6b':'6a');
-  if(isWalk(e)&&!e.att){S.bookings=S.bookings.filter(b=>b!==e);} // 출석을 해제하면 기록도 지움
+  // 출석을 해제하면 기록도 지움 · 서버에 이미 올라간 출석은 '취소'로 남겨 서버에도 알림 (12/2: 지워도 서버에서 다시 받아와 계속 보이던 문제)
+  if(isWalk(e)&&!e.att){if(e.srvId){e.status='cancelled';e.cancelledAt=nowStamp();e.cancelNote='출석 해제';}else S.bookings=S.bookings.filter(b=>b!==e);}
   if(me().role==='coach')mark('4b');
   render();
 }
@@ -3341,7 +3342,7 @@ function syBr(b){const c=S.classes.find(x=>x.id===b.classId);return c?brName(c.b
 async function syFlush(){
   if(!syOn())return;const from=D.add(D.realToday(),-1);
   const list=S.bookings.filter(b=>b.date>=from&&!isWalk(b)&&(b.srvId||b.status==='booked'||b.status==='waiting')&&sySt(b)!==b.srvSt);
-  const walk=S.bookings.filter(b=>b.date>=from&&isWalk(b)&&b.att&&sySt(b)!==b.srvSt); // 예약 없이 출석
+  const walk=S.bookings.filter(b=>b.date>=from&&isWalk(b)&&(b.att||b.srvId)&&sySt(b)!==b.srvSt); // 예약 없이 출석
   const all=list.concat(walk).filter(b=>syTime(b));if(!all.length)return;
   try{const r=await syRpc('a_sync_put_many',{p:all.map(b=>({k:b.id,ext:b.memberId,d:b.date,t:syTime(b),br:syBr(b),st:sySt(b),id:b.srvId||null}))});
     r.forEach(x=>{const b=S.bookings.find(k=>k.id===x.k);if(!b||x.err)return;const sent=all.find(k=>k.id===x.k);b.srvSt=sySt(sent);if(x.id)b.srvId=x.id;if(x.at)b.srvAt=x.at;});save();sy.err='';}
