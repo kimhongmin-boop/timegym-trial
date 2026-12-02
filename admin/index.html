@@ -492,6 +492,7 @@ body.bd-mouse .bd-fs{opacity:.9}
 .wsbox h2{margin:4px 0 0;font-size:20px}.wsbox .tg-emb{align-self:flex-start}
 .wssteps{display:flex;gap:6px;font-size:12px;color:#8a949c}.wssteps span{padding:3px 8px;border-radius:999px;background:#f1f3f5}.wssteps .on{background:#2D613A;color:#fff}.wssteps .done{background:#dcefe3;color:#2D613A}
 .wsbox .f{width:100%;box-sizing:border-box}.wsbox .btn{justify-content:center;width:100%;padding:10px}.wsbox .err{color:var(--bad);font-size:13px;min-height:1em;line-height:1.6}
+.webver .btn:not(.pri){background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45)}.webver .btn:not(.pri):hover{background:rgba(255,255,255,.12)}
 .webver{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:300;background:#1b2a20;color:#fff;padding:8px 10px 8px 16px;border-radius:12px;display:flex;gap:8px;align-items:center;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
@@ -499,7 +500,7 @@ body.bd-mouse .bd-fs{opacity:.9}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.71';
+const APP_VERSION = '0.1.72';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -5761,7 +5762,7 @@ if(WEB){const _webRender=render;render=function(){if(web.setup){if(!document.que
 async function webVerCheck(){if(!WEB)return;try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});const j=await r.json();
   if(j&&j.v&&j.v!==APP_VERSION&&web.newVer!==j.v){web.newVer=j.v;webVerBanner();}}catch(_){}}
 function webVerBanner(){if(!web.newVer||document.getElementById('webver'))return;const d=document.createElement('div');d.id='webver';d.className='webver';
-  d.innerHTML=`새 버전 <b>v${esc(web.newVer)}</b>이 있습니다 <button class="btn sm pri" data-a="wv-go">새로고침</button><button class="btn sm" data-a="wv-later">나중에</button>`;document.body.appendChild(d);}
+  d.innerHTML=`<span>새 버전 <b>v${esc(web.newVer)}</b>이 있습니다</span><button class="btn sm pri" data-a="wv-go">새로고침</button><button class="btn sm" data-a="wv-later">나중에</button>`;document.body.appendChild(d);}
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(a!=='wv-go'&&a!=='wv-later')return;e.preventDefault();
   if(a==='wv-later'){const d=document.getElementById('webver');if(d)d.remove();return;}
   el.textContent='장부 올리는 중…';try{save(true);if(typeof lgOn==='function'&&lgOn())await lgSync('force');}catch(_){}
