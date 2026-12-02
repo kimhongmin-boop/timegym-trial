@@ -499,7 +499,7 @@ body.bd-mouse .bd-fs{opacity:.9}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.68';
+const APP_VERSION = '0.1.69';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -1228,7 +1228,7 @@ function memberDetail(m){
   return `<div class="dtabs">${tabs.map(x=>`<button class="dtab ${ui.dtab===x[0]?'on':''}" data-a="dtab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
   <div class="crumb">${ui.from?`<a href="#" data-a="nav-back">${esc(ui.from.label)}</a> › `:`<a href="#" data-a="member-close">회원</a> › ${esc(slotLabel(m.slot,m.branchId))} › `}<b>${esc(m.name)}</b>${ui.from?`<button class="btn sm" data-a="nav-back" style="margin-left:auto">‹ ${esc(ui.from.short)}으로</button>`:''}</div>
   <div class="dhead"><button class="btn sm mobile-back" data-a="${ui.from?'nav-back':'member-close'}">‹ ${ui.from?esc(ui.from.short):'목록'}</button><span class="nm">${esc(m.name)}</span>${badge(st.label,st.cls)}${m.group!=='일반'?badge(m.group):''}
-   <span class="sub">${m.gender} · ${age(m.birth)}세 · ${esc(m.phone)} · ${brName(m.branchId)} · 주 이용 <b>${esc(slotLabel(m.slot,m.branchId))}</b> <a href="#" data-a="slot-move" data-v="${m.id}">변경</a></span><span class="sp" style="flex:1"></span>
+   <span class="sub">${m.gender} · ${age(m.birth)}세 · ${esc(m.phone)} · ${brName(m.branchId)} · 주 이용 <b>${esc(slotLabel(m.slot,m.branchId))}</b> <a href="#" data-a="slot-move" data-v="${m.id}">변경</a>${m.slot&&m.regAuto===false?' · '+badge('앱 자동 예약 끔','warn'):m.slot&&m.regDows&&m.regDows.length?' · '+badge(regPrefText(m)+' 자동','blue'):''}</span><span class="sp" style="flex:1"></span>
    <button class="btn pri" data-a="pay" data-v="${m.id}">${st.ms?'재결제':'결제'}</button><button class="btn" data-a="hold-new" data-v="${m.id}">휴회 신청</button><button class="btn" data-a="contact-new" data-v="${m.id}">컨택 기록</button>${!syReady()?'':`<button class="btn" data-a="sy-invite" data-v="${m.id}" title="회원 앱 초대 코드 발급">앱 초대${sy.devices&&sy.devices[m.id]?' · 연결됨':''}</button>`}</div>
   <div class="pbody pad" data-sk="detail">
    ${m.review&&m.review.length?`<div class="card" style="background:#fbe6ec;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b style="color:var(--red)">엑셀 가져오기 확인 필요</b><div class="sub">${esc(m.review.join(' · '))}</div></div><button class="btn sm" data-a="member-edit" data-v="${m.id}">정보 수정</button><button class="btn sm" data-a="review-done" data-v="${m.id}">확인 완료</button></div>`:''}
@@ -1263,7 +1263,7 @@ function detailTab(m){
     const list=S.contacts.filter(c=>c.memberId===m.id).sort((a,b)=>a.date<b.date?1:-1);
     return `<div style="margin-bottom:8px"><button class="btn sm" data-a="contact-new" data-v="${m.id}">＋ 컨택 기록</button></div>`+(list.length?`<table class="t"><thead><tr><th>날짜</th><th>방법</th><th>결과</th><th>메모</th><th>기록</th><th></th></tr></thead><tbody>${list.map(c=>`<tr><td>${c.date}</td><td>${esc(c.channel)}</td><td>${esc(c.result)}</td><td>${esc(c.note)}</td><td class="sub">${esc(c.by==='seed'?'—':c.by)}${c.editedBy?' <span class="sub">(수정 '+esc(c.editedBy)+')</span>':''}</td><td class="num nowrap">${canEditContact(c)?`<button class="btn sm" data-a="contact-edit" data-v="${c.id}">수정</button> <button class="btn sm ghost" data-a="contact-del" data-v="${c.id}" style="color:var(--red)">삭제</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">컨택 기록이 없습니다.</div>');
   }
-  return `<dl class="dl"><dt>이름</dt><dd>${esc(m.name)}</dd><dt>별명 (순위 표시)</dt><dd>${esc(m.nick)||'<span class="muted">없음 · '+esc(pubName(m))+'로 표시</span>'}</dd><dt>성별 · 생년월일</dt><dd>${m.gender} · ${m.birth} (만 ${age(m.birth)}세)</dd><dt>연락처</dt><dd>${esc(m.phone)}</dd><dt>소속 지점</dt><dd>${brName(m.branchId)}</dd><dt>주 이용 시간</dt><dd>${esc(slotLabel(m.slot,m.branchId))} <a href="#" data-a="slot-move" data-v="${m.id}">변경</a>${(m.slotHistory||[]).length?`<div class="sub">${m.slotHistory.slice(-5).reverse().map(h=>D.md(h.date)+' '+esc(slotLabel(h.from))+' → '+esc(slotLabel(h.to))+' ('+esc(h.by)+')').join('<br>')}</div>`:''}</dd><dt>회원 구분</dt><dd>${esc(m.group)}</dd><dt>최초 등록</dt><dd>${m.firstJoin||'—'}</dd><dt>기초반 담당 코치</dt><dd>${esc(m.basicCoach)||'—'}</dd><dt>소개자</dt><dd>${esc(m.referrer)||'—'}</dd><dt>메모</dt><dd style="white-space:pre-wrap">${esc(m.memo)||'—'}</dd><dt>운동 메모</dt><dd>${(m.notes||[]).length?m.notes.slice().reverse().map(n=>`<div>${esc(n.text)} <span class="sub">${D.md(n.date)} · ${esc(n.by)}</span></div>`).join(''):'—'} <a href="#" data-a="note-add" data-v="${m.id}">추가</a></dd></dl><div style="margin-top:16px"><button class="btn" data-a="member-edit" data-v="${m.id}">정보 수정</button></div>`;
+  return `<dl class="dl"><dt>이름</dt><dd>${esc(m.name)}</dd><dt>별명 (순위 표시)</dt><dd>${esc(m.nick)||'<span class="muted">없음 · '+esc(pubName(m))+'로 표시</span>'}</dd><dt>성별 · 생년월일</dt><dd>${m.gender} · ${m.birth} (만 ${age(m.birth)}세)</dd><dt>연락처</dt><dd>${esc(m.phone)}</dd><dt>소속 지점</dt><dd>${brName(m.branchId)}</dd><dt>주 이용 시간</dt><dd>${esc(slotLabel(m.slot,m.branchId))} <a href="#" data-a="slot-move" data-v="${m.id}">변경</a>${regPrefHTML(m)}${(m.slotHistory||[]).length?`<div class="sub">${m.slotHistory.slice(-5).reverse().map(h=>D.md(h.date)+' '+esc(slotLabel(h.from))+' → '+esc(slotLabel(h.to))+' ('+esc(h.by)+')').join('<br>')}</div>`:''}</dd><dt>회원 구분</dt><dd>${esc(m.group)}</dd><dt>최초 등록</dt><dd>${m.firstJoin||'—'}</dd><dt>기초반 담당 코치</dt><dd>${esc(m.basicCoach)||'—'}</dd><dt>소개자</dt><dd>${esc(m.referrer)||'—'}</dd><dt>메모</dt><dd style="white-space:pre-wrap">${esc(m.memo)||'—'}</dd><dt>운동 메모</dt><dd>${(m.notes||[]).length?m.notes.slice().reverse().map(n=>`<div>${esc(n.text)} <span class="sub">${D.md(n.date)} · ${esc(n.by)}</span></div>`).join(''):'—'} <a href="#" data-a="note-add" data-v="${m.id}">추가</a></dd></dl><div style="margin-top:16px"><button class="btn" data-a="member-edit" data-v="${m.id}">정보 수정</button></div>`;
 }
 function bkBadge(b){if(b.source==='auto'&&b.status==='booked'&&!b.promotedAt)return badge('주 이용','ok');if(b.source==='regular')return badge('예약 없이 출석','');if(b.source==='extra')return badge('다른 시간 출석','blue');return b.status==='booked'?(b.promotedAt?badge('승격 확정','blue'):badge('예약','ok')):b.status==='waiting'?badge('대기','warn'):b.status==='auto_cancelled'?badge('자동 취소','bad'):badge('취소','');}
 
@@ -1377,7 +1377,7 @@ function rosterHTML(){
     const absentees=regs.filter(r=>r.ok&&!(r.e&&r.e.att));
     body=!slot?'<div class="empty">이 수업은 주 이용 시간대가 없습니다. 예약 탭을 사용하세요.</div>':
     `<div style="display:flex;align-items:center;gap:8px;padding:8px 16px"><span class="sub" style="flex:1">주 이용 시간 <b>${esc(slot)}</b> 회원 · 온 회원만 출석을 누르세요${canAtt?'':' (수업일에 출석 처리 가능)'}</span>${absentees.length?`<button class="btn sm" data-a="group-sms" data-v="${absentees.map(r=>r.m.id).join(',')}">${date<=today()?'미출석자':'주 이용 회원'} 문자 ${absentees.length}</button>`:''}</div>
-    <table class="t"><tbody>${regs.filter(r=>r.ok||r.st.k==='hold').map(({m,st,ok,e})=>`<tr class="${ok?'':'void'}"><td>${nameCell(m,(st.k==='near'?badge('만료 임박 '+dday(st.left),'bad'):st.k==='hold'?badge('휴회','warn'):!ok?badge(st.k==='expired'?'만료':'이용 불가',''):'')+(ok&&absent2w(m)?' '+badge('2주 미출석','warn'):''))}<div class="sub">${ok?'최근 2주 '+recent(m.id)+'회':''}${e&&!isWalk(e)?' · 예약자':''}</div></td><td class="num nowrap">${tel(m)} ${ok?attSeg(m.id,e,['present','late']):''} ${moveBtn(m.id)}</td></tr>`).join('')||'<tr><td class="muted">이 시간대 회원이 없습니다.</td></tr>'}</tbody></table>
+    <table class="t"><tbody>${regs.filter(r=>r.ok||r.st.k==='hold').map(({m,st,ok,e})=>`<tr class="${ok?'':'void'}"><td>${nameCell(m,regPrefBadge(m)+(st.k==='near'?badge('만료 임박 '+dday(st.left),'bad'):st.k==='hold'?badge('휴회','warn'):!ok?badge(st.k==='expired'?'만료':'이용 불가',''):'')+(ok&&absent2w(m)?' '+badge('2주 미출석','warn'):''))}<div class="sub">${ok?'최근 2주 '+recent(m.id)+'회':''}${e&&!isWalk(e)?' · 예약자':''}</div></td><td class="num nowrap">${tel(m)} ${ok?attSeg(m.id,e,['present','late']):''} ${moveBtn(m.id)}</td></tr>`).join('')||'<tr><td class="muted">이 시간대 회원이 없습니다.</td></tr>'}</tbody></table>
     ${(n=>n?`<div class="sub" style="padding:8px 16px">만료·이용 불가 ${n}명은 숨겼습니다. 재결제는 <a href="#" data-a="tab" data-v="expiry">만료 관리</a>에서 할 수 있습니다.</div>`:'')(regs.filter(r=>!r.ok&&r.st.k!=='hold').length)}
     ${extras.length?`<div class="sect">다른 시간에서 온 회원 (${extras.length})</div><table class="t"><tbody>${extras.map(b=>{const m=member(b.memberId);return `<tr><td>${nameCell(m,badge(slotLabel(m.slot,m.branchId),''))}</td><td class="num nowrap">${attSeg(m.id,b,['present','late'])} ${moveBtn(m.id)}</td></tr>`;}).join('')}</tbody></table>`:''}`;
   } else if(tab==='bk'){
@@ -3482,7 +3482,8 @@ const _syPush2=syPush;syPush=async function(silent){await _syPush2(silent);await
 const _syFlush2=syFlush;syFlush=async function(){await _syFlush2();await syRecFlush();};
 function syApplyMembers(list){let n=0;const msgs=[];(list||[]).forEach(x=>{const m=member(x.ext);if(!m)return;
   if(x.nick!=null&&(m.nick||'')!==x.nick){msgs.push(`${m.name} 별명 → ${x.nick||'(없음)'}`);m.nick=x.nick;n++;}
-  if(x.show&&m.appShow!==x.show){m.appShow=x.show;}});return {n,msgs};}
+  if(x.show&&m.appShow!==x.show){m.appShow=x.show;}
+  if('reg_auto' in x){const a=x.reg_auto!==false,dw=x.reg_dows||null;if(m.regAuto!==a||JSON.stringify(m.regDows||null)!==JSON.stringify(dw)){if(m.regAuto!==undefined||!a||dw)msgs.push(`${m.name} 주 이용 자동 예약 ${regPrefText({regAuto:a,regDows:dw})}`);m.regAuto=a;m.regDows=dw;n++;}}});return {n,msgs};}
 const _syApply2=syApply;syApply=function(r){const n=_syApply2(r);const x=syApplyRecs(r.records);const y=syApplyMembers(r.members);n.bk+=x.n+y.n;n.msgs.push(...x.msgs,...y.msgs);return n;};
 async function syRecMark(id,ok){const r=(S.records||[]).find(k=>k.id===id);if(!r||!r.srvId)return;
   try{const j=await syRpc('a_record_mark',{p_id:r.srvId,p_ok:ok});const m=member(r.memberId);
@@ -5504,6 +5505,7 @@ ISSUE_REDECIDE.push(
  ['예약 취소 마감','회원 앱 취소 · 변경은 수업 1시간 전까지 (2시간 → 1시간, 12/2). 기존 예약에 못 가면 그 수업 시작 후 같은 날 다른 수업 예약 가능','rd17'],
  ['이용 지점','모든 회원이 다른 지점 수업 예약 가능 · 다른 지점은 수업 전날 21시부터(소속 지점은 7일 전부터) · 방문 인원 제한 없음 · 하루 한도는 지점 합쳐서. 회원권 · 결제 · 휴회 · 주 이용은 소속 지점 그대로 (12/2)','rd16'],
  ['주 이용 회원 자리 잡기','주 이용 회원은 그 시간 수업에 자동 예약(정원에서 먼저 빠짐), 다른 회원은 남은 자리만. 못 오면 앱에서 [취소] = 그날만 빠짐, 그날 다른 시간 예약 · 출석하면 그날만 빠짐. 정원은 26명(12/2). 정원보다 많으면 먼저 정한 회원부터, 홈에 경고','rd15']);
+ISSUE_REDECIDE.push(['주 이용 회원 자리 잡기','주 이용 회원은 그 시간 수업에 자동 예약(정원에서 먼저 빠짐), 다른 회원은 남은 자리만. 못 오면 앱에서 [취소] = 그날만 빠짐, 그날 다른 시간 예약 · 출석하면 그날만 빠짐. 정원은 26명(12/2). 정원보다 많으면 먼저 정한 회원부터, 홈에 경고. 회원이 앱 내 정보에서 자동 예약 켬/끔 · 요일 선택(기본 켬, 끄면 앞으로의 자동 예약 취소 안내 후 취소 · 12/2)','rd18']);
 setTimeout(()=>{if(typeof S==='undefined'||!S||!S.issues)return;const before=S.issues.filter(i=>i.status!=='done').length;applyRedecide(S);const after=S.issues.filter(i=>i.status!=='done').length;if(after<before){save();if(ui.tab==='policy'||ui.tab==='home')render();}},950);
 
 /* ---------- 서버로 보내는 것 늘리기: 휴회 전체 · 회원권 요약 · 배지 ---------- */
@@ -5677,6 +5679,19 @@ function bkConfirm(cs,d){const t=today();let split=0;const touched=[];
     ui.bulk.ids=[];render();toast(`수업 ${cs.length}개를 바꿨습니다${split?' · '+D.md(d.from)+'부터 적용':''}`,'ok');};
   if(clash.length){modal({title:'코치 수업 시간 겹침',body:`${esc(staff(d.coach).name)} 코치는 같은 요일 · 시간에 이미 다른 수업이 있습니다: ${clash.map(c=>DOWK[c.dow]+' '+c.time).join(', ')}<br>그래도 바꿀까요?`,ok:'그래도 적용',onOk:go});return;}
   go();}
+
+/* 12/2 주 이용 자동 예약: 회원이 앱에서 켬/끔 · 요일 선택 (기본 켬) · 데스크가 대신 바꿀 수 있음 */
+const RPDOW=['일','월','화','수','목','금','토'];
+function regPrefText(m){if(m.regAuto===false)return '끔';if(m.regDows&&m.regDows.length)return m.regDows.map(d=>RPDOW[d]).join('·')+'만';return '켬';}
+function regPrefBadge(m){if(m.regAuto===false)return badge('자동 예약 끔','warn')+' ';if(m.regDows&&m.regDows.length)return badge(regPrefText(m)+' 자동','blue')+' ';return '';}
+function regPrefHTML(m){if(!m.slot||!syOn())return '';return `<div class="sub">앱 자동 예약 <b>${esc(regPrefText(m))}</b> · <a href="#" data-a="regpref" data-v="${m.id}">${m.regAuto===false?'켜기':'끄기'}</a> <span class="muted">(회원이 앱 내 정보에서 바꿀 수 있음)</span></div>`;}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a="regpref"]');if(!t)return;e.preventDefault();e.stopPropagation();
+  const m=member(t.dataset.v);if(!m)return;const on=m.regAuto===false;
+  const run=async()=>{try{const r=await syRpc('a_reg_auto',{p_ext:m.id,p_on:on,p_dows:null});m.regAuto=on;m.regDows=null;commit('주 이용 자동 예약',`${m.name} · ${on?'켬':'끔'}`);
+    toast(`${m.name} 자동 예약 ${on?'켬':'끔'}${r&&r.cancelled?' · 자동 예약 '+r.cancelled+'건 취소':''}`,'ok');if(typeof syPull==='function')syPull(true);render();}
+    catch(err){toast('바꾸지 못했습니다: '+(err.message||err),'bad');}};
+  if(on)return run();
+  modal({title:'주 이용 자동 예약 끄기',body:`<b>${esc(m.name)}</b> 회원의 주 이용 자동 예약을 끕니다.<br>앞으로 잡혀 있는 자동 예약은 <b>취소</b>되고 자리는 대기자에게 넘어갑니다. (수업 1시간 전이 지난 자리는 그대로)`,ok:'끄기',danger:true,onOk:run});},true);
 
 /* ===== 관리자툴 웹 앱 (PWA) · 12/2 =====
    GitHub Pages /admin/ 에 실데이터 없이 올림. 데이터는 로그인 뒤 서버 암호화 장부에서 받음.
