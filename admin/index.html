@@ -494,13 +494,18 @@ body.bd-mouse .bd-fs{opacity:.9}
 .wsbox .f{width:100%;box-sizing:border-box}.wsbox .btn{justify-content:center;width:100%;padding:10px}.wsbox .err{color:var(--bad);font-size:13px;min-height:1em;line-height:1.6}
 .webver .btn:not(.pri){background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45)}.webver .btn:not(.pri):hover{background:rgba(255,255,255,.12)}
 .webver{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:300;background:#1b2a20;color:#fff;padding:8px 10px 8px 16px;border-radius:12px;display:flex;gap:8px;align-items:center;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+
+/* 12/2 앱 아이콘 */
+.appic{display:inline-flex;align-items:center;gap:1px;margin-left:4px;vertical-align:-2px;flex:none}.appic.on{color:#1D9E75}.appic.old{color:#9aa0a6}.appic.big svg:first-child{width:16px;height:16px}
+/* 12/2 탭 줄 · 상세 탭 줄에 생기던 세로 스크롤 화살표(▲▼) 없앰 · 가로 넘침은 그대로 스크롤 */
+.ribbon,.dtabs{overflow-y:hidden;scrollbar-width:none}.ribbon::-webkit-scrollbar,.dtabs::-webkit-scrollbar{display:none}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.73';
+const APP_VERSION = '0.1.74';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -1187,6 +1192,7 @@ function memberRows(){
     if(ui.tgNear&&s.k!=='near')return false;
     if(ui.tgHold&&s.k!=='hold')return false;
     if(ui.tgReview&&!(m.review&&m.review.length))return false;
+    if(ui.tgNoApp&&(appInfo(m.id)||!['active','near'].includes(s.k)))return false;
     if(ui.tgNoContact){const c=lastContact(m.id);if(!(s.left!=null&&s.left<=S.settings.expiryFar&&!s.renewed&&(!c||D.diff(c.date,t)>14)))return false;}
     return true;
   });
@@ -1199,8 +1205,8 @@ function memberListHTML(){
   if(!rows.length) return '<div class="empty">조건에 맞는 회원이 없습니다.</div>';
   const by={};rows.forEach(r=>(by[r.m.slot]=by[r.m.slot]||[]).push(r));
   const ord={near:0,hold:1,active:2,future:3,expired:4};
-  const filtered=!!(ui.q.trim()||ui.tgNear||ui.tgHold||ui.tgNoContact||ui.tgReview);
-  const row=({m,s:st})=>`<tr class="row ${ui.memberId===m.id?'sel':''}" data-a="member" data-v="${m.id}"><td class="ind"><div class="who">${multi?brChip(m.branchId):''}<span class="nm">${esc(m.name)}</span>${m.group!=='일반'?badge(m.group):''}${m.review&&m.review.length?badge('확인','red'):''}</div></td><td>${dot(st.label,st.cls==='bad'?'bad':st.cls==='warn'?'warn':st.cls==='blue'?'blue':st.cls==='gray'?'gray':'ok')}</td><td class="num">${st.left!=null?dday(st.left):'—'}</td></tr>`;
+  const filtered=!!(ui.q.trim()||ui.tgNear||ui.tgHold||ui.tgNoContact||ui.tgReview||ui.tgNoApp);
+  const row=({m,s:st})=>`<tr class="row ${ui.memberId===m.id?'sel':''}" data-a="member" data-v="${m.id}"><td class="ind"><div class="who">${multi?brChip(m.branchId):''}<span class="nm">${esc(m.name)}</span>${appIcon(m)}${m.group!=='일반'?badge(m.group):''}${m.review&&m.review.length?badge('확인','red'):''}</div></td><td>${dot(st.label,st.cls==='bad'?'bad':st.cls==='warn'?'warn':st.cls==='blue'?'blue':st.cls==='gray'?'gray':'ok')}</td><td class="num">${st.left!=null?dday(st.left):'—'}</td></tr>`;
   const body=SLOT_SECTIONS.map(([key,title,slots])=>{
     const ss=slots.filter(s=>by[s]);if(!ss.length)return '';
     const n=ss.reduce((a,s)=>a+by[s].length,0);const secCol=!filtered&&ui.collapsed['sec:'+key];
@@ -1216,9 +1222,9 @@ function mlistBar(){
 function pageMembers(){
   const total=S.members.filter(m=>inScope(m.branchId)).length;const shown=memberRows().length;
   const m=ui.memberId?member(ui.memberId):null;
-  return `<section class="pane left master"><div class="phead"><h3>회원</h3><span class="sp"></span><span class="meta" id="mcount">${shown} / ${total}</span><button class="icon" title="회원 등록" data-a="member-new">＋</button><button class="icon" title="새로 고침" data-a="refresh">⟳</button></div>
+  return `<section class="pane left master"><div class="phead"><h3>회원</h3><span class="sp"></span><span class="meta" id="mcount">${shown} / ${total}</span>${appOn()?`<span class="meta" title="회원 앱을 연결한 회원 수 (이용 중 · 만료 임박 회원 기준)">· 앱 ${appYesCount()} / ${appBase().length}</span>`:''}<button class="icon" title="회원 등록" data-a="member-new">＋</button><button class="icon" title="새로 고침" data-a="refresh">⟳</button></div>
    <input class="f search" id="msearch" placeholder="검색: 이름 · 연락처 · 상품 · 수업 · 코치" value="${esc(ui.q)}" style="width:calc(100% - 32px)">
-   <div class="toggles"><span class="tg ${ui.tgNear?'on':''}" data-a="tg" data-v="tgNear"><i></i>만료 임박</span><span class="tg ${ui.tgHold?'on':''}" data-a="tg" data-v="tgHold"><i></i>휴회</span><span class="tg ${ui.tgNoContact?'on':''}" data-a="tg" data-v="tgNoContact"><i></i>미컨택</span>${S.members.some(m=>inScope(m.branchId)&&m.review&&m.review.length)?`<span class="tg ${ui.tgReview?'on':''}" data-a="tg" data-v="tgReview"><i></i>확인 필요 <b style="color:var(--red)">${S.members.filter(m=>inScope(m.branchId)&&m.review&&m.review.length).length}</b></span>`:''}</div>
+   <div class="toggles"><span class="tg ${ui.tgNear?'on':''}" data-a="tg" data-v="tgNear"><i></i>만료 임박</span><span class="tg ${ui.tgHold?'on':''}" data-a="tg" data-v="tgHold"><i></i>휴회</span><span class="tg ${ui.tgNoContact?'on':''}" data-a="tg" data-v="tgNoContact"><i></i>미컨택</span>${appOn()?`<span class="tg ${ui.tgNoApp?'on':''}" data-a="tg" data-v="tgNoApp" title="앱을 아직 연결하지 않은 회원 (초대 코드 줄 대상)"><i></i>앱 미연결 <b>${appNoCount()}</b></span>`:''}${S.members.some(m=>inScope(m.branchId)&&m.review&&m.review.length)?`<span class="tg ${ui.tgReview?'on':''}" data-a="tg" data-v="tgReview"><i></i>확인 필요 <b style="color:var(--red)">${S.members.filter(m=>inScope(m.branchId)&&m.review&&m.review.length).length}</b></span>`:''}</div>
    <div id="mbar">${mlistBar()}</div><div class="pbody" id="mlist">${memberListHTML()}</div></section>
    <section class="pane fill detail">${m?memberDetail(m):'<div class="empty">왼쪽 목록에서 회원을 선택하세요.<br><br><button class="btn pri" data-a="member-new">회원 등록</button></div>'}</section>`;
 }
@@ -1228,7 +1234,7 @@ function memberDetail(m){
   const lc=lastContact(m.id);
   return `<div class="dtabs">${tabs.map(x=>`<button class="dtab ${ui.dtab===x[0]?'on':''}" data-a="dtab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
   <div class="crumb">${ui.from?`<a href="#" data-a="nav-back">${esc(ui.from.label)}</a> › `:`<a href="#" data-a="member-close">회원</a> › ${esc(slotLabel(m.slot,m.branchId))} › `}<b>${esc(m.name)}</b>${ui.from?`<button class="btn sm" data-a="nav-back" style="margin-left:auto">‹ ${esc(ui.from.short)}으로</button>`:''}</div>
-  <div class="dhead"><button class="btn sm mobile-back" data-a="${ui.from?'nav-back':'member-close'}">‹ ${ui.from?esc(ui.from.short):'목록'}</button><span class="nm">${esc(m.name)}</span>${badge(st.label,st.cls)}${m.group!=='일반'?badge(m.group):''}
+  <div class="dhead"><button class="btn sm mobile-back" data-a="${ui.from?'nav-back':'member-close'}">‹ ${ui.from?esc(ui.from.short):'목록'}</button><span class="nm">${esc(m.name)}</span>${appIcon(m,true)}${badge(st.label,st.cls)}${m.group!=='일반'?badge(m.group):''}
    <span class="sub">${m.gender} · ${age(m.birth)}세 · ${esc(m.phone)} · ${brName(m.branchId)} · 주 이용 <b>${esc(slotLabel(m.slot,m.branchId))}</b> <a href="#" data-a="slot-move" data-v="${m.id}">변경</a>${m.slot&&m.regAuto===false?' · '+badge('앱 자동 예약 끔','warn'):m.slot&&m.regDows&&m.regDows.length?' · '+badge(regPrefText(m)+' 자동','blue'):''}</span><span class="sp" style="flex:1"></span>
    <button class="btn pri" data-a="pay" data-v="${m.id}">${st.ms?'재결제':'결제'}</button><button class="btn" data-a="hold-new" data-v="${m.id}">휴회 신청</button><button class="btn" data-a="contact-new" data-v="${m.id}">컨택 기록</button>${!syReady()?'':`<button class="btn" data-a="sy-invite" data-v="${m.id}" title="회원 앱 초대 코드 발급">앱 초대${sy.devices&&sy.devices[m.id]?' · 연결됨':''}</button>`}</div>
   <div class="pbody pad" data-sk="detail">
@@ -2266,7 +2272,7 @@ document.addEventListener('click',e=>{
       const pane=document.querySelector('.pane.detail'),main=document.getElementById('main');
       if(ui.tab==='members'&&pane&&main){document.querySelectorAll('#mlist tr.sel').forEach(r=>r.classList.remove('sel'));el.classList.add('sel');pane.innerHTML=memberDetail(member(v));main.classList.add('has-detail');restoreScroll();navRecord();refreshNavButtons();const rc=document.querySelector('.recent');if(rc)rc.outerHTML=recentHTML();}
       else render();break;}
-    case 'member-go':if(!isAdmin()){drawer('mcard',{memberId:v});mark('7a');break;}ui.from=ui.tab!=='members'?fromLabel():null;pushRecent(v);forgetScroll('detail');ui.tab='members';ui.memberId=v;ui.q='';ui.tgNear=ui.tgHold=ui.tgNoContact=false;if(ui.dtab==='info')ui.dtab='ms';closeDrawer();render();break;
+    case 'member-go':if(!isAdmin()){drawer('mcard',{memberId:v});mark('7a');break;}ui.from=ui.tab!=='members'?fromLabel():null;pushRecent(v);forgetScroll('detail');ui.tab='members';ui.memberId=v;ui.q='';ui.tgNear=ui.tgHold=ui.tgNoContact=ui.tgNoApp=false;if(ui.dtab==='info')ui.dtab='ms';closeDrawer();render();break;
     case 'member-close':ui.memberId=null;ui.from=null;render();break;
     case 'nav-back':if(navIdx>0)history.back();else toast('첫 화면입니다');break;
     case 'nav-fwd':if(navIdx<navStack.length-1)history.forward();break;
@@ -3354,7 +3360,7 @@ function syFlushSoon(){if(!syOn())return;clearTimeout(sy.flushT);sy.flushT=setTi
 async function syPull(manual){
   if(!syOn()||sy.busy)return;sy.busy=true;
   try{const c=syCfg();const since=c.since?new Date(new Date(c.since).getTime()-60000).toISOString():null; // 1분 겹쳐 받아 빠짐 방지
-    const r=await syRpc('a_sync_pull',{p_since:since});sy.devices=r.devices||{};
+    const r=await syRpc('a_sync_pull',{p_since:since});sy.devices=r.devices||{};if(r.apps){sy.apps=r.apps;try{localStorage.setItem('tg.apps.v1',JSON.stringify(r.apps));}catch(_){}}
     const n=syApply(r);c.since=r.at;c.lastPull=new Date().toISOString();sy.err='';save();
     if(n.bk||n.hold){commit('회원 앱 반영',n.msgs.slice(0,6).join(' · ')+(n.msgs.length>6?` 외 ${n.msgs.length-6}건`:''));
       const typing=document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&document.getElementById('root').contains(document.activeElement);
@@ -5696,6 +5702,21 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a="regpref
   modal({title:'주 이용 자동 예약 끄기',body:`<b>${esc(m.name)}</b> 회원의 주 이용 자동 예약을 끕니다.<br>앞으로 잡혀 있는 자동 예약은 <b>취소</b>되고 자리는 대기자에게 넘어갑니다. (수업 1시간 전이 지난 자리는 그대로)`,ok:'끄기',danger:true,onOk:run});},true);
 
 ISSUE_REDECIDE.push(['이용 지점','모든 회원이 다른 지점 수업 예약 가능 · 시간 제한 없음(내 지점처럼 7일 전부터, 12/2 전날 21시 제한 없앰) · 방문 인원 제한 없음 · 하루 한도는 지점 합쳐서. 회원권 · 결제 · 휴회 · 주 이용은 소속 지점 그대로','rd19']);
+
+/* 12/2 회원 목록 앱 아이콘: 초록 = 앱 사용 중(2주 안) · 회색 = 연결했지만 2주 넘게 안 씀 · 종 = 알림 켬 · 없음 = 미연결 */
+let _appCache=null;
+function appMap(){if(typeof sy!=='undefined'&&sy.apps)return sy.apps;if(_appCache)return _appCache;try{_appCache=JSON.parse(localStorage.getItem('tg.apps.v1')||'null');}catch(_){}return _appCache;}
+function appOn(){return typeof syOn==='function'&&syOn()&&!!appMap();}
+function appInfo(id){const m=appMap();return m?m[id]||null:null;}
+function appRecent(a){return a&&a.last&&D.diff(a.last,D.realToday())<=14;}
+const APP_SVG='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/></svg>';
+const BELL_SVG='<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>';
+function appIcon(m,big){if(!appOn())return '';const a=appInfo(m.id);if(!a)return '';const on=appRecent(a);
+  const tip=`앱 연결 · 휴대폰 ${a.n}대 · 마지막 사용 ${a.last?D.md(a.last):'—'}${a.push?' · 알림 켬':' · 알림 꺼짐'}${on?'':' · 2주 넘게 안 씀'}`;
+  return `<span class="appic ${on?'on':'old'} ${big?'big':''}" title="${esc(tip)}" aria-label="${esc(tip)}">${APP_SVG}${a.push?BELL_SVG:''}</span>`;}
+function appBase(){return S.members.filter(m=>inScope(m.branchId)&&['active','near'].includes(memberState(m).k));}
+function appYesCount(){return appBase().filter(m=>appInfo(m.id)).length;}
+function appNoCount(){return appBase().filter(m=>!appInfo(m.id)).length;}
 
 /* ===== 관리자툴 웹 앱 (PWA) · 12/2 =====
    GitHub Pages /admin/ 에 실데이터 없이 올림. 데이터는 로그인 뒤 서버 암호화 장부에서 받음.
