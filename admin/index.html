@@ -499,7 +499,7 @@ body.bd-mouse .bd-fs{opacity:.9}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.66';
+const APP_VERSION = '0.1.67';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -1368,7 +1368,7 @@ function rosterHTML(){
   const tab=ui.cls.rtab||(slot?'reg':'bk');
   const attSeg=(mid,e,keys)=>can?`<span class="seg">${keys.map(k=>`<button class="${e&&e.att===k?'on':''}" data-a="reg-att" data-v="${mid}" data-k="${k}">${ATT[k][0]}</button>`).join('')}</span>`:(e&&e.att?dot(ATT[e.att][0],ATT[e.att][1]):'');
   const moveBtn=mid=>`<button class="btn sm ghost" data-a="slot-move" data-v="${mid}" title="주 이용 시간 변경">변경</button>`;
-  const nameCell=(m,extra)=>`<a href="#" data-a="${coach?'mcard':'member-go'}" data-v="${m.id}">${esc(m.name)}</a> ${m.branchId!==c.branchId?badge(brName(m.branchId).replace('점','')+' 방문','warn')+' ':''}${extra||''}`;
+  const nameCell=(m,extra)=>`<a href="#" data-a="${coach?'mcard':'member-go'}" data-v="${m.id}">${esc(m.name)}</a> ${m.branchId!==c.branchId?`<span class="b b-${m.branchId}">${esc(brName(m.branchId).replace('점',''))} 방문</span>`+' ':''}${extra||''}`;
   const tel=m=>`<a class="icon tel" href="tel:${normPhone(m.phone)}" title="${esc(m.phone)} 전화" aria-label="전화">☎</a>`;
   const tracked=S.bookings.some(b=>b.classId===c.id&&b.att&&b.date<today()&&b.date>=D.add(today(),-14));
   const absent2w=m=>tracked&&recent(m.id)===0&&(currentMembership(S,m.id,today())||{start:today()}).start<=D.add(today(),-14);

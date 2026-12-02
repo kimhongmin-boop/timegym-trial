@@ -116,8 +116,12 @@ input[type=date].f::-webkit-date-and-time-value{text-align:left}
 .priv h3{font-size:14px;margin:12px 0 4px}.priv h3:first-child{margin-top:0}.priv div{font-size:13px;line-height:1.6;color:var(--ink)}
 .mr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);padding:10px 0;color:var(--ink);font:inherit}.mr:first-of-type{border-top:0}.mr:disabled{opacity:1}.mr-t{flex:1;min-width:0;display:flex;flex-direction:column}.mr-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mr-v{display:flex;flex-direction:column;align-items:flex-end}.mr-v b{font-size:17px}
 .mr-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mr-sum>div{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:center}.mr-sum b{font-size:22px}
-.pp .vf{font-style:normal;font-size:10px;margin-left:4px;padding:0 4px;border-radius:6px;background:rgba(240,180,60,.22);color:var(--warn)}
-.seg.brs button{flex:1;line-height:1.2}.seg.brs small{display:block;font-size:10px;opacity:.7}.card.vis{border:1px solid rgba(240,180,60,.45);padding:10px 12px;gap:2px}
+.pp .vf{font-style:normal;font-size:10px;margin-left:4px;padding:0 5px;border-radius:6px}
+/* 지점 색 (관리툴과 같은 색 · 어두운 화면은 같은 계열 진한 바탕) */
+.vf.bc-JG{background:#1d3a66;color:#cfe0ff}.vf.bc-BM{background:#0f4a50;color:#c8f1f4}.vf.bc-CG{background:#3b2d6b;color:#e2d8ff}.vf.bc-X{background:#33403a;color:#d6e3da}
+html[data-theme=light] .vf.bc-JG{background:#e1ebfb;color:#1d4f9c}html[data-theme=light] .vf.bc-BM{background:#dff3f5;color:#0b6672}html[data-theme=light] .vf.bc-CG{background:#ece6fb;color:#5a3fb0}
+.seg.brs button.on.bc-JG{box-shadow:inset 0 -3px 0 #5b8fe0}.seg.brs button.on.bc-BM{box-shadow:inset 0 -3px 0 #2fb4c2}.seg.brs button.on.bc-CG{box-shadow:inset 0 -3px 0 #9a7fe6}
+.seg.brs button{flex:1;line-height:1.2}.seg.brs small{display:block;font-size:10px;opacity:.7}.card.vis{border:1px solid rgba(240,180,60,.45);padding:10px 12px;gap:2px}.card.vis.bc-JG{border-color:#5b8fe0}.card.vis.bc-BM{border-color:#2fb4c2}.card.vis.bc-CG{border-color:#9a7fe6}
 .wk button.shut{opacity:.45}
 .pp.reg{border:1.5px dashed #7cc98f;background:transparent;color:var(--ink)}html[data-theme=light] .pp.reg{border-color:#2D613A;background:transparent}.pp.reg.me{background:rgba(63,138,85,.22)}
 .cls.mine:not(.reg){background:#1f4a2e;border:2px solid #2D613A}html[data-theme=light] .cls.mine:not(.reg){background:#cfe6d7;border-color:#2D613A}
@@ -212,7 +216,7 @@ html[data-fs="1"] #app{zoom:1.1}html[data-fs="2"] #app{zoom:1.22}
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://mysatjwuvpnwbcyqiqar.supabase.co';
 const SBKEY='sb_publishable_IzGFdS3hWwGI9c5LTK03qw_20k5b3dF';
-const VER='link-1.5';const PROD='0'==='1';
+const VER='link-1.6';const PROD='0'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -375,6 +379,7 @@ function pushCard(){const r=D.recent||[];let st,btn='';
 let XB={br:null,classes:null,busy:false,at:0};
 const curBr=()=>ui.br&&D&&ui.br!==D.me.branch?ui.br:null;
 const CLS=()=>{const b=curBr();return b?(XB.br===b&&XB.classes||[]):D.classes;};
+const brK=b=>({'장기점':'JG','범물점':'BM','칠곡점':'CG'})[b]||'X';
 const brShort=b=>String(b||'').replace(/점$/,'');
 async function xbLoad(){const b=curBr();if(!b||XB.busy||!L.token)return;XB.busy=true;
  try{const r=await rpc('m_branch_classes',{p_token:L.token,p_branch:b});if(curBr()===b){r.classes.forEach(c=>{c.br=b;if(c.my&&c.my.st==='cancel'&&!c.off)c.my=null;});XB.br=b;XB.classes=r.classes;XB.at=Date.now();}}
@@ -436,7 +441,7 @@ function regOf(c){if(curBr()||!RG.list||c.off)return null;const g=RG.list[c.t];r
 function regLine(c){const g=regOf(c);if(!g)return '';const nm=g.names||[];const hid=g.n-nm.length;
  return `<div class="ros"><span class="sub" style="font-size:12px;flex:none">주 이용 ${g.n}명</span>${nm.slice(0,4).map(x=>`<span class="pp reg ${x==='나'?'me':''}">${esc(x)}</span>`).join('')}${nm.length>4||hid?`<span class="sub" style="font-size:12px">${nm.length>4?'+'+(nm.length-4):''}${hid?' 비공개 '+hid:''}</span>`:''}</div>`;}
 function regOut(c){if(curBr()||RG.me!==c.t||isBk(c)||c.off)return '';if(D.holds.some(h=>h.st==='ok'&&c.d>=h.s&&c.d<=h.e))return '휴회';return c.my&&c.my.st==='cancel'?'취소':'빠짐';}
-function ppName(x){return esc(x.me?'나 · '+x.nm:x.nm)+(x.from?`<i class="vf" aria-label="${esc(x.from)}에서 방문">${esc(brShort(x.from))}</i>`:'');}
+function ppName(x){return esc(x.me?'나 · '+x.nm:x.nm)+(x.from?`<i class="vf bc-${brK(x.from)}" aria-label="${esc(x.from)}에서 방문">${esc(brShort(x.from))}</i>`:'');}
 function rosterLine(c){const r=c.roster||[];if(!r.length)return c.started?'':`<span class="sub" style="font-size:12px">예약 없음</span>`;const vis=r.filter(x=>x.nm);const hid=r.length-vis.length;
  return `<div class="ros">${vis.slice(0,6).map(x=>`<span class="pp ${x.me?'me':''} ${x.reg?'reg':''}" ${x.reg?'title="주 이용" aria-label="'+ppName(x)+' 주 이용"':''}>${ppName(x)}</span>`).join('')}${vis.length>6||hid?`<span class="sub">${vis.length>6?'+'+(vis.length-6):''}${hid?' 비공개 '+hid+'명':''}</span>`:''}</div>`;}
 
@@ -453,8 +458,8 @@ function vBook(){const xb=curBr();const days=[...new Set(CLS().map(c=>c.d))];con
  const onHold=D.holds.some(h=>h.st==='ok'&&ui.day>=h.s&&ui.day<=h.e);
  const head=`<div class="row"><h1>수업 예약</h1><span class="sp"></span><div class="seg" style="width:160px" role="group" aria-label="보기"><button class="${ui.bv!=='week'?'on':''}" data-a="bv" data-v="list">날짜별</button><button class="${ui.bv==='week'?'on':''}" data-a="bv" data-v="week">주간</button></div></div>
  <div class="sub">${lim?'하루 '+lim+'개 수업':'예약 한도 없음'}${lim&&(D.branches||[]).length>1?' (지점 합쳐서)':''} · 취소 · 변경은 수업 ${D.set.cutoff_min/60}시간 전까지 <span class="chip gray">오픈박스 제외</span></div>
- ${(D.branches||[]).length>1?`<div class="seg brs" role="group" aria-label="지점">${brOrder().map(b=>`<button class="${(xb||D.me.branch)===b?'on':''}" data-a="br" data-v="${esc(b)}" aria-pressed="${(xb||D.me.branch)===b}">${esc(b)}${b===D.me.branch?' <small>내 지점</small>':''}</button>`).join('')}</div>`:''}
- ${xb?`<div class="card vis"><b>${esc(xb)} 방문 수업</b><div class="sub">다른 지점 수업은 <b style="color:var(--ink)">수업 전날 밤 9시</b>부터 예약할 수 있어요 · 회원권 · 휴회는 ${esc(D.me.branch)} 그대로</div></div>`:''}`;
+ ${(D.branches||[]).length>1?`<div class="seg brs" role="group" aria-label="지점">${brOrder().map(b=>`<button class="bc-${brK(b)} ${(xb||D.me.branch)===b?'on':''}" data-a="br" data-v="${esc(b)}" aria-pressed="${(xb||D.me.branch)===b}">${esc(b)}${b===D.me.branch?' <small>내 지점</small>':''}</button>`).join('')}</div>`:''}
+ ${xb?`<div class="card vis bc-${brK(xb)}"><b>${esc(xb)} 방문 수업</b><div class="sub">다른 지점 수업은 <b style="color:var(--ink)">수업 전날 밤 9시</b>부터 예약할 수 있어요 · 회원권 · 휴회는 ${esc(D.me.branch)} 그대로</div></div>`:''}`;
  if(xb&&!(XB.br===xb&&XB.classes))return head+'<div class="card"><b>불러오는 중…</b><div class="sub">'+esc(xb)+' 시간표를 가져오고 있어요.</div></div>';
  if(ui.bv==='week')return head+weekGrid()+`<div class="tline">${PROD?'':'연동 테스트 · '}5초마다 데스크와 맞춰요 · ${VER}</div>`;
  return head+`<div class="days">${all.map(d=>`<button class="${d===ui.day?'on':''} ${days.includes(d)?'':'off'}" data-a="day" data-v="${d}" aria-pressed="${d===ui.day}"><span style="font-size:12px">${d===t?'오늘':DOW[dow(d)]}</span><b>${Number(d.slice(8))}</b></button>`).join('')}</div>
@@ -535,7 +540,7 @@ function vHome(){const t=D.now.slice(0,10);const m=D.me;const end=m.ms_end;const
   ${left!=null&&left<=7&&left>=0?'<div class="sub" style="color:var(--warn)">곧 만료돼요. 재등록은 데스크에서 해 주세요.</div>':''}
   ${pend?`<div class="sub" style="color:var(--warn)">휴회 신청 승인 대기 · ${md(pend.s)} ~ ${md(pend.e)}</div>`:''}</section>
  <section class="card"><div class="row"><span class="lbl">다음 수업</span><span class="sp"></span><a href="#book" data-a="tab" data-v="book">주간 시간표</a></div>
-  ${nc?`<div><div class="row" style="align-items:baseline;gap:10px"><b style="font-size:28px;font-variant-numeric:tabular-nums">${nc.t}</b><span class="sub" style="font-size:15px">${nc.d===t?'오늘':ko(nc.d)}</span></div><b>${esc(nc.n)}</b>${nc.away?` <span class="chip">${esc(nc.br)} 방문</span>`:''}<div class="sub">${esc(nc.c)} 코치 · ${nc.taken}/${nc.cap}명${m.np&&m.np.pre&&D.push_n?' · '+hrs(D.set.pre_min)+' 전에 알려 드려요':''}</div></div></div>
+  ${nc?`<div><div class="row" style="align-items:baseline;gap:10px"><b style="font-size:28px;font-variant-numeric:tabular-nums">${nc.t}</b><span class="sub" style="font-size:15px">${nc.d===t?'오늘':ko(nc.d)}</span></div><b>${esc(nc.n)}</b>${nc.away?` <span class="chip vf bc-${brK(nc.br)}">${esc(nc.br)} 방문</span>`:''}<div class="sub">${esc(nc.c)} 코치 · ${nc.taken}/${nc.cap}명${m.np&&m.np.pre&&D.push_n?' · '+hrs(D.set.pre_min)+' 전에 알려 드려요':''}</div></div></div>
    <div class="btns">${inWin(nc)?'<button class="btn pri sm" data-a="qr">QR 출석</button>':`<button class="btn line sm" data-a="cancel" data-v="${nc.d}|${nc.t}" ${nc.cut?'disabled':''}>예약 취소</button>`}<button class="btn sm" data-a="tab" data-v="book">다른 시간</button></div>
    ${nc.cut&&!inWin(nc)?`<div class="sub">수업 ${D.set.cutoff_min/60}시간 전부터는 취소할 수 없어요</div>`:''}`:'<div class="sub">예정된 수업이 없어요. 예약 탭에서 수업을 골라 주세요.</div>'}
   ${waits.map(c=>{const h=hotWait(c.d+'|'+c.t);return `<div class="li ${h?'hot':''}" style="align-items:center"><span><span class="chip warn">대기</span> ${c.d===t?'오늘':ko(c.d)} ${c.t} · <b>${c.my.no}번</b>${h?` <span class="chip">방금 ${h.from}번 → ${c.my.no}번</span>`:''}</span><button class="btn line sm" data-a="cancel" data-v="${c.d}|${c.t}">대기 취소</button></div>`;}).join('')}</section>
