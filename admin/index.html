@@ -499,7 +499,7 @@ body.bd-mouse .bd-fs{opacity:.9}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.70';
+const APP_VERSION = '0.1.71';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -5693,6 +5693,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a="regpref
     catch(err){toast('바꾸지 못했습니다: '+(err.message||err),'bad');}};
   if(on)return run();
   modal({title:'주 이용 자동 예약 끄기',body:`<b>${esc(m.name)}</b> 회원의 주 이용 자동 예약을 끕니다.<br>앞으로 잡혀 있는 자동 예약은 <b>취소</b>되고 자리는 대기자에게 넘어갑니다. (수업 1시간 전이 지난 자리는 그대로)`,ok:'끄기',danger:true,onOk:run});},true);
+
+ISSUE_REDECIDE.push(['이용 지점','모든 회원이 다른 지점 수업 예약 가능 · 시간 제한 없음(내 지점처럼 7일 전부터, 12/2 전날 21시 제한 없앰) · 방문 인원 제한 없음 · 하루 한도는 지점 합쳐서. 회원권 · 결제 · 휴회 · 주 이용은 소속 지점 그대로','rd19']);
 
 /* ===== 관리자툴 웹 앱 (PWA) · 12/2 =====
    GitHub Pages /admin/ 에 실데이터 없이 올림. 데이터는 로그인 뒤 서버 암호화 장부에서 받음.
