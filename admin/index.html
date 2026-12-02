@@ -499,13 +499,19 @@ body.bd-mouse .bd-fs{opacity:.9}
 .appic{display:inline-flex;align-items:center;gap:1px;margin-left:4px;vertical-align:-2px;flex:none}.appic.on{color:#1D9E75}.appic.old{color:#9aa0a6}.appic.big svg:first-child{width:16px;height:16px}
 /* 12/2 탭 줄 · 상세 탭 줄에 생기던 세로 스크롤 화살표(▲▼) 없앰 · 가로 넘침은 그대로 스크롤 */
 .ribbon,.dtabs{overflow-y:hidden;scrollbar-width:none}.ribbon::-webkit-scrollbar,.dtabs::-webkit-scrollbar{display:none}
+
+/* 12/2 확인 필요 항목별 카드 */
+.rvcard{background:#fbe6ec;display:flex;flex-direction:column;gap:8px}
+.rv{display:flex;align-items:center;gap:10px;background:#fff;border-radius:8px;padding:8px 10px}.rv.done{opacity:.65}.rv.done .rvt b{text-decoration:line-through}
+.rvi{width:22px;height:22px;border-radius:11px;display:grid;place-items:center;font-weight:700;font-size:12px;background:var(--red);color:#fff;flex:none}.rv.done .rvi{background:var(--ok)}
+.rvt{flex:1;min-width:0}.rvb{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.74';
+const APP_VERSION = '0.1.75';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -1238,7 +1244,7 @@ function memberDetail(m){
    <span class="sub">${m.gender} · ${age(m.birth)}세 · ${esc(m.phone)} · ${brName(m.branchId)} · 주 이용 <b>${esc(slotLabel(m.slot,m.branchId))}</b> <a href="#" data-a="slot-move" data-v="${m.id}">변경</a>${m.slot&&m.regAuto===false?' · '+badge('앱 자동 예약 끔','warn'):m.slot&&m.regDows&&m.regDows.length?' · '+badge(regPrefText(m)+' 자동','blue'):''}</span><span class="sp" style="flex:1"></span>
    <button class="btn pri" data-a="pay" data-v="${m.id}">${st.ms?'재결제':'결제'}</button><button class="btn" data-a="hold-new" data-v="${m.id}">휴회 신청</button><button class="btn" data-a="contact-new" data-v="${m.id}">컨택 기록</button>${!syReady()?'':`<button class="btn" data-a="sy-invite" data-v="${m.id}" title="회원 앱 초대 코드 발급">앱 초대${sy.devices&&sy.devices[m.id]?' · 연결됨':''}</button>`}</div>
   <div class="pbody pad" data-sk="detail">
-   ${m.review&&m.review.length?`<div class="card" style="background:#fbe6ec;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b style="color:var(--red)">엑셀 가져오기 확인 필요</b><div class="sub">${esc(m.review.join(' · '))}</div></div><button class="btn sm" data-a="member-edit" data-v="${m.id}">정보 수정</button><button class="btn sm" data-a="review-done" data-v="${m.id}">확인 완료</button></div>`:''}
+   ${reviewCardHTML(m)}
    ${st.ms?`<div class="card" style="display:flex;gap:24px;flex-wrap:wrap;align-items:center"><div><div class="sub">${st.k==='expired'?'마지막 회원권':st.k==='future'?'시작 예정 회원권':'현재 회원권'}</div><b>${esc(st.ms.name)}</b></div><div><div class="sub">기간</div>${D.md(st.ms.start)} ~ ${D.md(st.ms.end)} ${st.ms.end.slice(0,4)!==t.slice(0,4)?'('+st.ms.end.slice(0,4)+')':''}</div><div><div class="sub">남은 기간</div>${progress(st.ms,t)} ${dday(st.left??D.diff(t,st.ms.end))}</div><div><div class="sub">최종 컨택</div>${lc?D.md(lc.date)+' '+esc(lc.channel)+' · '+esc(lc.result):'<span class="muted">없음</span>'}</div></div>`:''}
    ${detailTab(m)}
   </div>`;
@@ -1249,7 +1255,7 @@ function detailTab(m){
     const list=S.memberships.filter(x=>x.memberId===m.id).sort((a,b)=>a.start<b.start?1:-1);
     if(!list.length) return '<div class="empty">회원권이 없습니다. 결제를 등록하면 회원권이 발급됩니다.</div>';
     return `<table class="t"><thead><tr><th>상품</th><th>시작</th><th>종료</th><th>남은 기간</th><th>상태</th><th>비고</th></tr></thead><tbody>${list.map(x=>{const s=msStatus(x,t);const ext=S.holds.filter(h=>h.membershipId===x.id&&h.status==='approved').reduce((a,h)=>a+h.days,0);
-      return `<tr class="${x.voided?'void':''}"><td>${esc(x.name)}${x.kind==='count'?' '+badge('횟수형','blue'):''}</td><td>${x.start}</td><td>${x.end}</td><td>${s[0]==='이용 중'||s[0]==='휴회'?progress(x,t)+' '+dday(D.diff(t,x.end)):x.kind==='count'?x.used+'/'+x.sessions+'회':''}</td><td>${badge(s[0],s[1])}</td><td class="sub">${ext?'휴회 연장 +'+ext+'일':''}${x.voided?'결제 취소로 무효':''}</td></tr>`;}).join('')}</tbody></table>`;
+      return `<tr class="${x.voided?'void':''}"><td>${esc(x.name)}${x.kind==='count'?' '+badge('횟수형','blue'):''}</td><td>${x.start}</td><td>${x.end}</td><td>${s[0]==='이용 중'||s[0]==='휴회'?progress(x,t)+' '+dday(D.diff(t,x.end)):x.kind==='count'?x.used+'/'+x.sessions+'회':''}</td><td>${badge(s[0],s[1])}</td><td class="sub">${ext?'휴회 연장 +'+ext+'일':''}${x.voided?'결제 취소로 무효':''}${x.edits&&x.edits.length?`<span title="${esc(x.edits.map(k=>k.at.replace('T',' ')+' '+k.by+' · '+k.before+' → '+k.after+' ('+k.why+')').join('\n'))}"> 수정됨 ${x.edits.length}</span>`:''}${!x.voided&&edCanEdit()?` <button class="btn sm ghost" data-a="ms-edit" data-v="${x.id}">${x.kind==='count'?'횟수 · 기간 수정':'기간 수정'}</button>`:''}</td></tr>`;}).join('')}</tbody></table>`;
   }
   if(ui.dtab==='pay'){
     const list=S.payments.filter(p=>p.memberId===m.id).sort((a,b)=>a.date<b.date?1:-1);
@@ -1277,8 +1283,8 @@ function bkBadge(b){if(b.source==='auto'&&b.status==='booked'&&!b.promotedAt)ret
 /* ===== 결제 테이블 ===== */
 function payTable(list,showMember){
   return `<table class="t"><thead><tr><th>결제일</th>${showMember?'<th>지점</th><th>회원</th>':''}<th>항목</th><th class="num">정가</th><th class="num">할인</th><th class="num">실결제</th><th>수단</th><th>할인 사유</th><th>상태</th><th></th></tr></thead><tbody>${list.map(p=>{const m=p.memberId?member(p.memberId):null;const refunded=S.payments.filter(r=>r.refOf===p.id&&r.status==='ok').reduce((a,r)=>a-r.paid,0);
-   return `<tr class="${p.status==='cancelled'?'void':''}"><td class="nowrap">${p.date}</td>${showMember?`<td>${brChip(p.branchId)}</td><td>${m?`<a href="#" data-a="member-go" data-v="${m.id}">${esc(m.name)}</a>`:'<span class="muted">비회원</span>'}</td>`:''}<td>${esc(p.item)}${p.type==='etc'?' '+badge('기타'):p.type==='refund'?' '+badge('환불','bad'):''}</td><td class="num amt">${p.type==='refund'?'':won(p.list)}</td><td class="num amt">${p.discount?'-'+won(p.discount):''}</td><td class="num amt"><b>${won(p.paid)}</b></td><td>${p.splits&&p.splits.length>1?`<span title="${esc(methodLabel(p))}">${esc(methodLabel(p,false))} <span class="b">분할</span></span>`:METHODS[p.method]||''}</td><td>${esc(p.reason||'')}</td><td>${p.status==='cancelled'?`${badge('취소','bad')} <span class="sub" title="${esc(p.cancelReason)}">${esc(p.cancelReason)}</span>`:refunded?badge('부분 환불 '+won(refunded),'warn'):badge('정상','ok')}</td>
-   <td class="num nowrap">${p.status==='ok'&&p.type!=='refund'&&isAdmin()?`<button class="btn sm ghost" data-a="pay-cancel" data-v="${p.id}">취소</button>${p.type==='membership'?`<button class="btn sm ghost" data-a="refund" data-v="${p.id}">환불</button>`:''}`:''}</td></tr>`;}).join('')}</tbody></table>`;
+   return `<tr class="${p.status==='cancelled'?'void':''}"><td class="nowrap">${p.date}</td>${showMember?`<td>${brChip(p.branchId)}</td><td>${m?`<a href="#" data-a="member-go" data-v="${m.id}">${esc(m.name)}</a>`:'<span class="muted">비회원</span>'}</td>`:''}<td>${esc(p.item)}${p.type==='etc'?' '+badge('기타'):p.type==='refund'?' '+badge('환불','bad'):''}</td><td class="num amt">${p.type==='refund'?'':won(p.list)}</td><td class="num amt">${p.discount?'-'+won(p.discount):''}</td><td class="num amt"><b>${won(p.paid)}</b></td><td>${p.splits&&p.splits.length>1?`<span title="${esc(methodLabel(p))}">${esc(methodLabel(p,false))} <span class="b">분할</span></span>`:METHODS[p.method]||''}</td><td>${esc(p.reason||'')}</td><td>${p.edits&&p.edits.length?`<span class="b" title="${esc(p.edits.map(k=>k.at.replace('T',' ')+' '+k.by+' · '+k.before+' → '+k.after+' ('+k.why+')').join('\n'))}">수정됨</span> `:''}${p.status==='cancelled'?`${badge('취소','bad')} <span class="sub" title="${esc(p.cancelReason)}">${esc(p.cancelReason)}</span>`:refunded?badge('부분 환불 '+won(refunded),'warn'):badge('정상','ok')}</td>
+   <td class="num nowrap">${p.status==='ok'&&p.type!=='refund'&&isAdmin()?`<button class="btn sm ghost" data-a="pay-edit" data-v="${p.id}">수정</button><button class="btn sm ghost" data-a="pay-cancel" data-v="${p.id}">취소</button>${p.type==='membership'?`<button class="btn sm ghost" data-a="refund" data-v="${p.id}">환불</button>`:''}`:''}</td></tr>`;}).join('')}</tbody></table>`;
 }
 
 /* ===== 매출 ===== */
@@ -2104,7 +2110,7 @@ function setAttendance(id,k,noRender){
   const b=S.bookings.find(x=>x.id===id);const c=S.classes.find(x=>x.id===b.classId);
   if(me().role==='coach'&&c.coachId!==me().id){toast('본인 담당 수업만 출석 처리할 수 있습니다','bad');return;}
   if(b.date>today()){toast('수업일 이후에 출석을 처리할 수 있습니다','bad');return;}
-  const deduct=x=>x==='present'||x==='late'||(x==='noshow'&&S.settings.noshowDeduct);
+  const deduct=x=>!b.noDeduct&&(x==='present'||x==='late'||(x==='noshow'&&S.settings.noshowDeduct)); // noDeduct: 횟수권 수정에서 '차감 안 함'으로 뺀 출석
   // 횟수권만 있는 회원은 차감
   const cnt=!currentMembership(S,b.memberId,b.date)?S.memberships.find(x=>x.memberId===b.memberId&&!x.voided&&x.kind==='count'&&x.start<=b.date&&x.end>=b.date):null;
   const before=b.att;b.att=b.att===k?null:k;b.attBy=me().id;b.attAt=nowStamp();
@@ -5717,6 +5723,95 @@ function appIcon(m,big){if(!appOn())return '';const a=appInfo(m.id);if(!a)return
 function appBase(){return S.members.filter(m=>inScope(m.branchId)&&['active','near'].includes(memberState(m).k));}
 function appYesCount(){return appBase().filter(m=>appInfo(m.id)).length;}
 function appNoCount(){return appBase().filter(m=>!appInfo(m.id)).length;}
+
+/* ===== 12/2 회원권 기간 수정 · 횟수권 사용 체크 · 결제 수정 · 확인 필요 항목별 수정 =====
+   · 본사 · 지점 관리자만 · 사유 필수 · 수정 이력(edits)과 작업 기록에 남김
+   · 확인 필요(엑셀 가져오기) 카드: 항목마다 지금 값 + 알맞은 수정 버튼 · 고치면 자동 해결 · [이대로 맞음] */
+const ED_DEDUCT=b=>b.att==='present'||b.att==='late'||(b.att==='noshow'&&S.settings.noshowDeduct);
+function edCanEdit(){return isAdmin();}
+// 횟수권 사용 내역: 기간 안의 출석 중 기간권이 없는 날 (기간권이 있으면 횟수권에서 빠지지 않음)
+function cntUses(ms){return S.bookings.filter(b=>b.memberId===ms.memberId&&b.status==='booked'&&ED_DEDUCT(b)&&b.date>=ms.start&&b.date<=ms.end&&!currentMembership(S,ms.memberId,b.date))
+  .sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);}
+function edClsLabel(b){const c=S.classes.find(x=>x.id===b.classId);return c?c.time+' '+c.type+(c.branchId!==member(b.memberId).branchId?' ('+brName(c.branchId)+')':''):'';}
+function msEditOpen(id,revKey){const ms=S.memberships.find(x=>x.id===id);if(!ms)return;const m=member(ms.memberId);
+  if(!edCanEdit()){toast('본사 · 지점 관리자만 수정할 수 있습니다','bad');return;}
+  const cnt=ms.kind==='count';const uses=cnt?cntUses(ms):[];const tracked=uses.filter(b=>!b.noDeduct).length;const base=cnt?Math.max(0,(ms.used||0)-tracked):0;
+  ui.msEd={id,start0:ms.start,end0:ms.end,dur:D.diff(ms.start,ms.end),revKey};
+  modal({title:(cnt?'횟수권 수정 · ':'회원권 기간 수정 · ')+m.name,body:`<div class="sub" style="margin-bottom:8px">${esc(ms.name)} · 지금 ${ms.start} ~ ${ms.end}${cnt?` · 사용 ${ms.used||0}/${ms.sessions}회`:''}</div>
+    <div class="row2"><div class="fld"><label>시작일</label><input class="f" type="date" id="mse-s" value="${ms.start}"></div><div class="fld"><label>종료일</label><input class="f" type="date" id="mse-e" value="${ms.end}"></div></div>
+    <label class="sub" style="display:flex;gap:6px;align-items:center;margin:4px 0 8px"><input type="checkbox" id="mse-keep" checked> 기간 그대로 옮기기 (시작일을 바꾸면 종료일도 같은 일수만큼)</label>
+    ${cnt?`<div class="row2"><div class="fld"><label>총 횟수</label><input class="f" type="number" min="0" id="mse-tot" value="${ms.sessions||0}"></div><div class="fld"><label>앱 · 툴 밖에서 쓴 횟수 <span class="sub">(엑셀 등)</span></label><input class="f" type="number" min="0" id="mse-base" value="${base}"></div></div>
+     ${tracked>(ms.used||0)?`<div class="sub" style="color:var(--warn);margin-bottom:6px">출석 기록(${tracked}회)이 저장된 사용 횟수(${ms.used||0}회)보다 많습니다. 차감하지 않을 출석은 체크를 빼 주세요.</div>`:''}
+     <div class="fld"><label>출석 기록별 차감 <span class="sub">체크 = 1회 사용 · 체크를 빼면 차감하지 않음</span></label>
+      <div class="am-sel" id="mse-uses" style="border:1px solid var(--line);border-radius:8px;padding:4px 8px">${uses.length?uses.map(b=>`<label style="display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)"><input type="checkbox" class="mse-u" data-b="${b.id}" ${b.noDeduct?'':'checked'}><span style="flex:1">${D.md(b.date)} (${'일월화수목금토'[new Date(b.date+'T00:00:00').getDay()]}) ${esc(edClsLabel(b))}</span><span class="sub">${b.att==='late'?'지각':b.att==='noshow'?'노쇼':'출석'}</span></label>`).join(''):'<div class="sub" style="padding:6px 0">이 기간에 출석 기록이 없습니다.</div>'}</div></div>`:''}
+    <div class="fld"><label>수정 사유 <span style="color:var(--bad)">*</span></label><input class="f" id="mse-why" placeholder="예: 등록일 오기입"></div>
+    <div class="sub" id="mse-pv" style="background:var(--gray-bg);border-radius:8px;padding:8px 10px"></div><div class="err" id="mse-err"></div>`,
+    ok:'저장',collect:()=>{const s=document.getElementById('mse-s').value,e=document.getElementById('mse-e').value,why=document.getElementById('mse-why').value.trim();const er=document.getElementById('mse-err');
+      if(!s||!e){er.textContent='시작일과 종료일을 넣어 주세요.';return null;}if(e<s){er.textContent='종료일이 시작일보다 빠릅니다.';return null;}if(!why){er.textContent='수정 사유를 입력해 주세요.';document.getElementById('mse-why').focus();return null;}
+      const o={s,e,why};if(cnt){o.tot=Math.max(0,+document.getElementById('mse-tot').value||0);o.base=Math.max(0,+document.getElementById('mse-base').value||0);o.on=[...document.querySelectorAll('.mse-u')].map(x=>[x.dataset.b,x.checked]);
+        const used=o.base+o.on.filter(x=>x[1]).length;if(used>o.tot){er.textContent=`사용 ${used}회가 총 ${o.tot}회보다 많습니다.`;return null;}o.used=used;}return o;},
+    onOk:o=>{const before=`${ms.start}~${ms.end}${cnt?` · ${ms.used||0}/${ms.sessions}회`:''}`;ms.start=o.s;ms.end=o.e;
+      if(cnt){ms.sessions=o.tot;ms.used=o.used;o.on.forEach(([bid,on])=>{const b=S.bookings.find(x=>x.id===bid);if(b){if(on)delete b.noDeduct;else b.noDeduct=true;}});}
+      const after=`${ms.start}~${ms.end}${cnt?` · ${ms.used}/${ms.sessions}회`:''}`;(ms.edits=ms.edits||[]).push({at:nowStamp(),by:me().name,before,after,why:o.why});
+      revMark(m,'date');if(cnt)revMark(m,'count');commit(cnt?'횟수권 수정':'회원권 기간 수정',`${m.name} · ${ms.name} · ${before} → ${after} (${o.why})`);toast('저장했습니다 · '+after,'ok');render();}});
+  msEdPreview();}
+function msEdPreview(){const st=ui.msEd;const pv=document.getElementById('mse-pv');if(!st||!pv)return;const s=document.getElementById('mse-s').value,e=document.getElementById('mse-e').value;
+  let t=`${s} ~ ${e}`;if(s&&e){t+=e<s?' · 종료일이 시작일보다 빠릅니다':' · '+(D.diff(s,e)+1)+'일 · 남은 기간 '+dday(D.diff(today(),e));}
+  const tot=document.getElementById('mse-tot');if(tot){const used=(+document.getElementById('mse-base').value||0)+document.querySelectorAll('.mse-u:checked').length;t+=` · 사용 ${used}/${+tot.value||0}회 (남은 ${Math.max(0,(+tot.value||0)-used)}회)`;}
+  pv.textContent='미리보기: '+t;}
+document.addEventListener('input',e=>{const id=e.target.id;if(!ui.msEd||!document.getElementById('mse-pv'))return;
+  if(id==='mse-s'&&document.getElementById('mse-keep').checked&&e.target.value){document.getElementById('mse-e').value=D.add(e.target.value,ui.msEd.dur);}
+  if(/^mse-|mse-u/.test(id||e.target.className))msEdPreview();},true);
+document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('mse-u'))msEdPreview();},true);
+
+function payEditOpen(id,revKey){const p=S.payments.find(x=>x.id===id);if(!p)return;const m=p.memberId?member(p.memberId):null;
+  if(!edCanEdit()){toast('본사 · 지점 관리자만 수정할 수 있습니다','bad');return;}
+  const ms=p.membershipId?S.memberships.find(x=>x.id===p.membershipId):null;
+  const prods=S.products.filter(x=>x.branchId===p.branchId&&(!ms||x.kind===ms.kind)&&(p.type!=='membership'||x.kind));
+  modal({title:'결제 수정 · '+(m?m.name:'비회원'),body:`<div class="sub" style="margin-bottom:8px">지금 ${p.date} · ${esc(p.item)} · 정가 ${won(p.list)} · 실결제 <b>${won(p.paid)}</b> · ${esc(methodLabel(p))}</div>
+    <div class="row2"><div class="fld"><label>결제일</label><input class="f" type="date" id="pye-d" value="${p.date}"></div><div class="fld"><label>상품</label><select class="f" id="pye-p"><option value="">${esc(p.item)} (그대로)</option>${prods.filter(x=>x.id!==p.productId).map(x=>`<option value="${x.id}">${esc(x.name)} · ${won(x.price)}원</option>`).join('')}</select></div></div>
+    <div class="row2"><div class="fld"><label>정가</label><input class="f" type="number" min="0" step="1000" id="pye-l" value="${p.list}"></div><div class="fld"><label>실결제</label><input class="f" type="number" min="0" step="1000" id="pye-a" value="${p.paid}"></div></div>
+    <div class="row2"><div class="fld"><label>결제수단</label><select class="f" id="pye-m" ${p.splits&&p.splits.length>1?'disabled':''}>${Object.entries(METHODS).map(([k,v])=>`<option value="${k}" ${p.method===k?'selected':''}>${v}</option>`).join('')}</select>${p.splits&&p.splits.length>1?'<div class="sub">분할 결제 · 금액이 바뀌면 마지막 분할 금액에서 맞춥니다</div>':''}</div><div class="fld"><label>할인 사유</label><input class="f" id="pye-r" value="${esc(p.reason||'')}"></div></div>
+    <div class="fld"><label>수정 사유 <span style="color:var(--bad)">*</span></label><input class="f" id="pye-why" placeholder="예: 엑셀 금액 오기입"></div>
+    <div class="sub" id="pye-pv" style="background:var(--gray-bg);border-radius:8px;padding:8px 10px"></div><div class="err" id="pye-err"></div>`,
+    ok:'저장',collect:()=>{const g=i=>document.getElementById(i);const o={d:g('pye-d').value,pid:g('pye-p').value,l:Math.max(0,+g('pye-l').value||0),a:Math.max(0,+g('pye-a').value||0),mth:g('pye-m').value,r:g('pye-r').value.trim(),why:g('pye-why').value.trim()};
+      if(!o.d){g('pye-err').textContent='결제일을 넣어 주세요.';return null;}if(!o.why){g('pye-err').textContent='수정 사유를 입력해 주세요.';g('pye-why').focus();return null;}return o;},
+    onOk:o=>{const before=`${p.date} · ${p.item} · ${won(p.paid)} · ${methodLabel(p)}`;const delta=o.a-p.paid;
+      if(o.pid){const np=product(o.pid);if(np){p.productId=np.id;p.item=np.name;if(ms){ms.productId=np.id;ms.name=np.name;if(ms.kind==='count'&&np.sessions)ms.sessions=np.sessions;}}}
+      p.date=o.d;p.list=Math.max(o.l,o.a);p.paid=o.a;p.discount=Math.max(0,p.list-p.paid);p.reason=o.r;
+      if(p.splits&&p.splits.length>1){const last=p.splits[p.splits.length-1];last.amount=Math.max(0,(last.amount||0)+delta);}else{p.method=o.mth;if(p.splits&&p.splits.length===1){p.splits[0].method=o.mth;p.splits[0].amount=o.a;}}
+      const after=`${p.date} · ${p.item} · ${won(p.paid)} · ${methodLabel(p)}`;(p.edits=p.edits||[]).push({at:nowStamp(),by:me().name,before,after,why:o.why});
+      if(m)revMark(m,'pay');commit('결제 수정',`${m?m.name:'비회원'} · ${before} → ${after} (${o.why})`);toast('결제를 고쳤습니다'+(delta?` · 매출 ${delta>0?'+':''}${won(delta)}원`:''),'ok');render();}});
+  payEdPreview(p);}
+function payEdPreview(p){p=p||S.payments.find(x=>x.id===ui.pyEd);const pv=document.getElementById('pye-pv');if(!p||!pv)return;ui.pyEd=p.id;
+  const a=+document.getElementById('pye-a').value||0,l=+document.getElementById('pye-l').value||0,d=document.getElementById('pye-d').value||p.date;const delta=a-p.paid;
+  pv.textContent=`미리보기: 실결제 ${won(p.paid)} → ${won(a)}원${delta?` (${delta>0?'+':''}${won(delta)})`:''} · 할인 ${won(Math.max(0,Math.max(l,a)-a))}원`+(delta||d!==p.date?` · ${d.slice(0,7)} 매출에 반영${d.slice(0,7)!==p.date.slice(0,7)?` (${p.date.slice(0,7)} 매출에서 빠짐)`:''}`:'');}
+document.addEventListener('input',e=>{if(/^pye-/.test(e.target.id||''))payEdPreview();},true);
+document.addEventListener('change',e=>{if(/^pye-/.test(e.target.id||''))payEdPreview();},true);
+
+/* 확인 필요 항목 */
+function revCat(t){if(/날짜|기간/.test(t))return 'date';if(/상품|금액|결제|분할|할인|횟수/.test(t))return 'pay';if(/전화|연락처/.test(t))return 'contact';return 'other';}
+function revMark(m,cat){if(!m.review)return;m.reviewSt=m.reviewSt||{};m.review.forEach(t=>{const c=revCat(t);if(c===cat||(cat==='count'&&/횟수/.test(t)))m.reviewSt[t]='fixed';});}
+function revDupOf(m){const p=normPhone(m.phone);return p.length>=10?S.members.find(x=>x.id!==m.id&&normPhone(x.phone)===p):null;}
+function revState(m,t){const st=(m.reviewSt||{})[t];if(st)return st;if(revCat(t)==='contact'){const p=normPhone(m.phone);if(/형식/.test(t)?p.length>=10:!revDupOf(m))return 'fixed';}return null;}
+function revLastMs(m){return S.memberships.filter(x=>x.memberId===m.id&&!x.voided).sort((a,b)=>a.start<b.start?1:-1)[0];}
+function revLastPay(m){const ms=revLastMs(m);return (ms&&S.payments.find(p=>p.id===ms.paymentId))||S.payments.filter(p=>p.memberId===m.id&&p.status==='ok').sort((a,b)=>a.date<b.date?1:-1)[0];}
+function reviewCardHTML(m){if(!(m.review&&m.review.length))return '';const ms=revLastMs(m),py=revLastPay(m);const ed=edCanEdit();
+  const rows=m.review.map((t,i)=>{const st=revState(m,t);const c=revCat(t);let cur='',btn='';
+    if(c==='date'){cur=ms?`${esc(ms.name)} · ${ms.start} ~ ${ms.end}`:'회원권 없음';btn=ms&&ed?`<button class="btn sm" data-a="ms-edit" data-v="${ms.id}">기간 수정</button>`:'';}
+    else if(c==='pay'){cur=py?`${esc(py.item)} · ${won(py.paid)}원 · ${esc(methodLabel(py))}`:'결제 없음';btn=py&&ed?`<button class="btn sm" data-a="pay-edit" data-v="${py.id}">결제 수정</button>`:'';
+      if(ms&&ms.kind==='count'&&ed)btn+=` <button class="btn sm" data-a="ms-edit" data-v="${ms.id}">횟수 확인</button>`;}
+    else if(c==='contact'){const d=revDupOf(m);cur=esc(m.phone)+(d?` · 같은 연락처: <a href="#" data-a="member-go" data-v="${d.id}">${esc(d.name)}</a> (${brName(d.branchId)})`:'');btn=`<button class="btn sm" data-a="member-edit" data-v="${m.id}">정보 수정</button>`;}
+    else{btn=`<button class="btn sm" data-a="member-edit" data-v="${m.id}">정보 수정</button>`;}
+    return `<div class="rv ${st?'done':''}"><span class="rvi">${st?'✓':'!'}</span><div class="rvt"><b>${esc(t)}</b>${cur?`<div class="sub">지금 값: ${cur}</div>`:''}</div>
+      <div class="rvb">${st?`<span class="sub" style="color:var(--ok)">${st==='ok'?'이대로 맞음':'해결'}</span>${st==='ok'?` <button class="btn sm ghost" data-a="rev-undo" data-v="${m.id}" data-k="${i}">되돌리기</button>`:''}`:`${btn} <button class="btn sm ghost" data-a="rev-ok" data-v="${m.id}" data-k="${i}">이대로 맞음</button>`}</div></div>`;}).join('');
+  const left=m.review.filter(t=>!revState(m,t)).length;
+  return `<div class="card rvcard"><div style="display:flex;align-items:center;gap:8px"><b style="color:var(--red)">엑셀 가져오기 확인 필요</b><span class="sub">${m.review.length}건 중 ${m.review.length-left}건 해결</span><span class="sp" style="flex:1"></span><button class="btn sm ${left?'':'pri'}" data-a="review-done" data-v="${m.id}" ${left?'disabled title="남은 항목을 고치거나 [이대로 맞음]을 눌러 주세요"':''}>모두 확인 완료</button></div>${rows}</div>`;}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
+  if(!['ms-edit','pay-edit','rev-ok','rev-undo'].includes(a))return;e.preventDefault();e.stopPropagation();
+  if(a==='ms-edit')return msEditOpen(t.dataset.v);if(a==='pay-edit')return payEditOpen(t.dataset.v);
+  const m=member(t.dataset.v);if(!m||!m.review)return;const k=m.review[+t.dataset.k];m.reviewSt=m.reviewSt||{};
+  if(a==='rev-ok'){m.reviewSt[k]='ok';commit('가져오기 확인',m.name+' · '+k+' · 이대로 맞음');}else{delete m.reviewSt[k];save();}render();},true);
 
 /* ===== 관리자툴 웹 앱 (PWA) · 12/2 =====
    GitHub Pages /admin/ 에 실데이터 없이 올림. 데이터는 로그인 뒤 서버 암호화 장부에서 받음.
