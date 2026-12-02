@@ -511,7 +511,7 @@ body.bd-mouse .bd-fs{opacity:.9}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.76';
+const APP_VERSION = '0.1.77';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -5551,9 +5551,11 @@ function hrHold(x){const m=member(x.ext);return S.holds.find(h=>(x.hold.srv&&h.s
   ||(m&&S.holds.find(h=>h.memberId===m.id&&h.status==='approved'&&h.start===x.hold.s&&h.end===x.hold.e));}
 const HRK={change:'기간 변경',cancel:'휴회 취소',early:'일찍 복귀'};
 function hrDesc(x,h){const ms=h&&S.memberships.find(y=>y.id===h.membershipId);
-  if(x.kind==='cancel')return `${D.md(x.hold.s)}~${D.md(x.hold.e)} 휴회 취소${h?' · 종료일 −'+h.days+'일':''}`;
+  // 12/3: 회원권 종료일이 언제에서 언제로 바뀌는지 날짜로 보여줌
+  const endTxt=d=>ms&&d?` · 회원권 종료일 ${D.md(ms.end)} → ${D.md(D.add(ms.end,d))} (${d>0?'+':''}${d}일)`:'';
+  if(x.kind==='cancel')return `${D.md(x.hold.s)}~${D.md(x.hold.e)} 휴회 취소${h?endTxt(-h.days):''}`;
   const nd=D.diff(x.s,x.e)+1;const delta=h?nd-h.days:0;
-  return `${D.md(x.hold.s)}~${D.md(x.hold.e)} → ${D.md(x.s)}~${D.md(x.e)}${x.kind==='early'?' ('+D.md(D.add(x.e,1))+'부터 운동)':''}${delta?' · 종료일 '+(delta>0?'+':'')+delta+'일':''}`;}
+  return `${D.md(x.hold.s)}~${D.md(x.hold.e)} → ${D.md(x.s)}~${D.md(x.e)}${x.kind==='early'?' ('+D.md(D.add(x.e,1))+'부터 운동)':''}${endTxt(delta)}`;}
 function hrCard(){if(!syOn()||!isAdmin())return '';setTimeout(()=>hrLoad(false),0);const l=hr.list||[];if(!l.length)return '';
   return `<div class="card" style="margin-bottom:12px;border-color:#f0dfb2;background:#fffaf0"><div style="display:flex;align-items:center;gap:8px"><b>휴회 변경 요청 ${l.length}</b><span style="flex:1"></span><button class="btn sm" data-a="hr-load">새로고침</button></div>
    <div class="sub" style="margin:4px 0 8px">회원이 앱에서 승인된 휴회를 바꿔 달라고 요청했습니다. 승인하면 휴회 기간과 회원권 종료일이 바로 바뀌고, 회원에게 알림이 갑니다.</div>
