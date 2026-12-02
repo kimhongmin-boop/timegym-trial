@@ -511,7 +511,7 @@ body.bd-mouse .bd-fs{opacity:.9}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.75';
+const APP_VERSION = '0.1.76';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -5546,7 +5546,9 @@ const _v59RegPush=syRegPush;syRegPush=async function(){await _v59RegPush();
 const hr={list:null,at:0,loading:false,err:''};
 async function hrLoad(force){if(!syOn()||hr.loading||!isAdmin())return;if(!force&&Date.now()-hr.at<20000)return;hr.loading=true;
   try{hr.list=await syRpc('a_hold_reqs',{p_branches:scopeIds().map(brName)})||[];hr.err='';}catch(e){hr.err=e.message;}finally{hr.loading=false;hr.at=Date.now();if(ui.tab==='home')render();}}
-function hrHold(x){return S.holds.find(h=>(x.hold.srv&&h.srvId===x.hold.srv)||h.id===x.hold.key);}
+function hrHold(x){const m=member(x.ext);return S.holds.find(h=>(x.hold.srv&&h.srvId===x.hold.srv)||h.id===x.hold.key)
+  // 12/3: 연결 번호가 없을 때 같은 회원 · 같은 기간의 승인된 휴회로 찾음
+  ||(m&&S.holds.find(h=>h.memberId===m.id&&h.status==='approved'&&h.start===x.hold.s&&h.end===x.hold.e));}
 const HRK={change:'기간 변경',cancel:'휴회 취소',early:'일찍 복귀'};
 function hrDesc(x,h){const ms=h&&S.memberships.find(y=>y.id===h.membershipId);
   if(x.kind==='cancel')return `${D.md(x.hold.s)}~${D.md(x.hold.e)} 휴회 취소${h?' · 종료일 −'+h.days+'일':''}`;
@@ -5555,7 +5557,7 @@ function hrDesc(x,h){const ms=h&&S.memberships.find(y=>y.id===h.membershipId);
 function hrCard(){if(!syOn()||!isAdmin())return '';setTimeout(()=>hrLoad(false),0);const l=hr.list||[];if(!l.length)return '';
   return `<div class="card" style="margin-bottom:12px;border-color:#f0dfb2;background:#fffaf0"><div style="display:flex;align-items:center;gap:8px"><b>휴회 변경 요청 ${l.length}</b><span style="flex:1"></span><button class="btn sm" data-a="hr-load">새로고침</button></div>
    <div class="sub" style="margin:4px 0 8px">회원이 앱에서 승인된 휴회를 바꿔 달라고 요청했습니다. 승인하면 휴회 기간과 회원권 종료일이 바로 바뀌고, 회원에게 알림이 갑니다.</div>
-   <table class="t"><tbody>${l.map(x=>{const m=member(x.ext);const h=hrHold(x);return `<tr><td class="nowrap">${m?esc(m.name):'?'}</td><td>${badge(HRK[x.kind],'warn')} <span class="sub">${esc(hrDesc(x,h))}</span>${h?'':' <span class="sub" style="color:var(--bad)">· 툴에서 휴회를 찾지 못함</span>'}</td><td class="sub nowrap">${esc(x.at)}</td><td class="num nowrap"><button class="btn sm blue" data-a="hr-ok" data-v="${x.id}" ${h?'':'disabled'}>승인</button> <button class="btn sm" data-a="hr-no" data-v="${x.id}">반려</button></td></tr>`;}).join('')}</tbody></table></div>`;}
+   <table class="t"><tbody>${l.map(x=>{const m=member(x.ext);const h=hrHold(x);return `<tr><td class="nowrap">${m?esc(m.name):'?'}</td><td>${badge(HRK[x.kind],'warn')} <span class="sub">${esc(hrDesc(x,h))}</span>${h?'':' <span class="sub" style="color:var(--bad)">· 툴에 기록 없음 (승인하면 앱 휴회만 반영)</span>'}</td><td class="sub nowrap">${esc(x.at)}</td><td class="num nowrap"><button class="btn sm blue" data-a="hr-ok" data-v="${x.id}">승인</button> <button class="btn sm" data-a="hr-no" data-v="${x.id}">반려</button></td></tr>`;}).join('')}</tbody></table></div>`;}
 async function hrDecide(id,ok){const x=(hr.list||[]).find(y=>String(y.id)===String(id));if(!x)return;const m=member(x.ext);const h=hrHold(x);
   const go=async()=>{if(ok&&h){if(x.kind==='cancel'){holdShift(h,-h.days);h.status='withdrawn';h.decidedAt=h.decidedAt||today();h.note='회원 요청으로 휴회 취소';}
       else{const days=D.diff(x.s,x.e)+1;const delta=days-h.days;holdShift(h,delta);
@@ -5566,7 +5568,10 @@ async function hrDecide(id,ok){const x=(hr.list||[]).find(y=>String(y.id)===Stri
     try{await syRpc('a_hold_req_mark',{p_id:x.id,p_ok:ok});}catch(e){toast('서버에 결정을 보내지 못했습니다: '+e.message,'bad');}
     hr.list=hr.list.filter(y=>y!==x);syRegPush();render();toast(ok?'요청을 승인했습니다 · 회원에게 알림':'요청을 반려했습니다 · 회원에게 알림',ok?'ok':'');};
   if(!ok){go();return;}
-  if(!h){toast('관리자툴에서 이 휴회를 찾지 못했습니다','bad');return;}
+  if(!h){ // 12/3: 툴에 그 휴회가 없으면 서버 휴회에만 반영하고 승인 (전에는 승인 버튼이 아무 반응 없었음)
+    modal({title:'휴회 '+HRK[x.kind]+' 승인',body:`<b>${m?esc(m.name):''}</b> · ${esc(hrDesc(x,null))}<div class="sub" style="margin-top:8px;color:var(--warn)">관리자툴에 이 휴회 기록이 없습니다 (다른 PC · 앱에서만 처리된 휴회).<br>승인하면 <b>회원 앱의 휴회</b>만 ${x.kind==='cancel'?'취소':'새 기간으로 바뀌고'} 회원에게 알림이 갑니다.<br>회원권 종료일은 회원 화면 › 회원권 › <b>[기간 수정]</b>에서 확인해 주세요.</div>`,ok:'승인',
+      onOk:async()=>{try{await syRpc('a_hold_req_mark',{p_id:x.id,p_ok:true,p_apply:true});commit('휴회 '+HRK[x.kind]+' 승인',`${m?m.name:''} · ${hrDesc(x,null)} · 서버 휴회만 반영`);
+        hr.list=hr.list.filter(y=>y!==x);render();toast('요청을 승인했습니다 · 회원에게 알림','ok');}catch(e){toast('승인하지 못했습니다: '+e.message,'bad');}}});return;}
   if(x.kind!=='cancel'){const cl=S.holds.find(y=>y!==h&&y.memberId===h.memberId&&y.status==='approved'&&!(y.end<x.s||y.start>x.e));if(cl){toast('다른 휴회('+D.md(cl.start)+'~'+D.md(cl.end)+')와 겹칩니다 · 반려하거나 휴회 화면에서 고쳐 주세요','bad');return;}}
   modal({title:'휴회 '+HRK[x.kind]+' 승인',body:`<b>${m?esc(m.name):''}</b> · ${esc(hrDesc(x,h))}<div class="sub" style="margin-top:6px">${x.kind==='cancel'?'자동 취소됐던 예약은 되살리지 않습니다.':'새로 휴회에 들어간 날의 예약은 자동 취소됩니다.'}</div>`,ok:'승인',onOk:go});}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(!a.startsWith('hr-'))return;e.preventDefault();
