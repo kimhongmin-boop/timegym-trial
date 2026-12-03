@@ -786,7 +786,7 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.75}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.126';
+const APP_VERSION = '0.1.127';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -1101,7 +1101,7 @@ function member(id){return S.members.find(m=>m.id===id);}
 function staff(id){return S.staff.find(s=>s.id===id);}
 // 수업 담당 가능 인원: 코치 + '수업 진행'을 켠 지점·본사 관리자
 // 직원 = 관리 역할(본사·지점, 여러 개) + 수업 진행 지점(여러 개) + 소속 지점
-function fixPrices(st){if(!st||!st.products||!st.meta)return;
+function fixPrices(st){if(!st||!st.products||!st.meta)return;try{if(st.bookings)bkDedupe(st);}catch(e){}
   if(!st.meta.px1203){st.products.forEach(p=>{if(p.name==='크로스핏 6개월'&&p.price===960000)p.price=940000;});st.meta.px1203=1;}
   if(!st.meta.px1203w){BRANCHES.forEach(b=>[1,2,3,4].forEach(n=>{const nm='크로스핏 '+n+'주';if(!st.products.some(p=>p.branchId===b.id&&p.name===nm))st.products.push({id:'P_'+b.id+'_W'+n,branchId:b.id,name:nm,kind:'period',months:0,weeks:n,sessions:0,price:0,cat:'크로스핏',basic:false,active:true});}));st.meta.px1203w=1;}
   if(!st.meta.grp1203){(st.members||[]).forEach(m=>{if(['소방','경찰','군인'].includes(m.group))m.group=GRP_SVC;});st.meta.grp1203=1;}
@@ -1255,6 +1255,16 @@ if(typeof document!=='undefined'){
   document.addEventListener('keydown',e=>{const t=e.target;if(!t||t.type!=='date'||e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.key==='Enter'||e.key===' '){e.preventDefault();try{t.showPicker&&t.showPicker();}catch(_){}return;}
     if(/^[0-9]$/.test(e.key)||e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();try{t.showPicker&&t.showPicker();}catch(_){}}},true);}
+
+/* 12/4 예약 중복 정리: 같은 회원 · 같은 날 · 같은 수업에 살아 있는 예약(예약 · 대기)이 2개 이상이면 1개만 남김
+   남길 것: 출석 기록 있는 것 > 서버 연결(srvId) > 앱 · 데스크 예약 > 먼저 만든 것. 나머지는 지우되, 따로 서버 예약이 있으면 '중복 정리'로 취소 */
+function bkDedupe(st){st=st||S;const live=b=>b.status==='booked'||b.status==='waiting';const g=new Map();
+  (st.bookings||[]).forEach(b=>{if(!live(b))return;const k=b.memberId+'|'+b.date+'|'+b.classId;(g.get(k)||g.set(k,[]).get(k)).push(b);});
+  const drop=new Set();let n=0;
+  g.forEach(l=>{if(l.length<2)return;const sc=b=>(b.att&&b.att!=='noshow'?8:0)+(b.srvId?4:0)+(b.source==='app'||b.source==='extra'?2:0)+(b.status==='booked'?1:0);
+    l.sort((a,b)=>(sc(b)-sc(a))||String(a.createdAt||'').localeCompare(String(b.createdAt||'')));const keep=l[0];
+    l.slice(1).forEach(b=>{n++;if(b.srvId&&b.srvId!==keep.srvId){b.status='cancelled';b.cancelReason='중복 예약 정리';b.cancelledAt=typeof nowStamp==='function'?nowStamp():'';}else drop.add(b);});});
+  if(drop.size)st.bookings=st.bookings.filter(b=>!drop.has(b));return n;}
 
 /* ===== 화면 상태 (저장 안 함) ===== */
 const ui={tab:'home',memberId:null,dtab:'ms',q:'',tgNear:false,tgHold:false,tgNoContact:false,tgReview:false,scrollMem:{},collapsed:{},
@@ -1470,6 +1480,7 @@ function pageHome(){
     ${todo(pend,'휴회 승인 대기','승인하면 종료일이 연장됩니다','승인하기','holds',pend>0)}
     ${todo(nearList.length,S.settings.expiryNear+'일 이내 만료 · 재결제 전',`그중 2주간 컨택 없음 ${noContact}명`,'컨택하기',noContact?'members-nc':'expiry',nearList.length>0)}
     <div class="todo"><span class="n ${miss.length?'hot':''}">${miss.length}</span><span class="txt"><b>출석 체크 안 한 수업</b><span class="sub">${miss.length?miss.slice(0,3).map(x=>x.c.time+' '+brName(x.c.branchId)).join(' · '):'끝난 수업은 모두 체크했습니다'}</span></span>${miss.length?`<button class="btn sm" data-a="open-class" data-v="${miss[0].c.id}" data-d="${t}">체크하기</button>`:''}</div>
+    ${(()=>{const o=dayOver(ids);return o.length?`<div class="todo"><span class="n hot">${o.length}</span><span class="txt"><b>하루 예약 한도 초과</b><span class="sub">${o.slice(0,2).map(x=>esc(member(x.mid).name)+' '+D.md(x.date)+' '+x.l.map(b=>syTime(b)).join('·')).join(' / ')}</span></span><button class="btn sm" data-a="dov-fix">정리하기</button></div>`:'';})()}
     ${todo(issN,'정책 질문 미해결','확인 · 결정이 필요한 항목','하나씩 정리','policy',false)}
     ${me().role==='hq'&&backupDue()?`<div class="todo"><span class="n hot">${backupAge()==null?'!':backupAge()}</span><span class="txt"><b>백업할 때가 됐습니다</b><span class="sub">${backupAge()==null?'아직 백업한 적이 없습니다':'마지막 백업 '+backupAge()+'일 전'} · 매주 월요일 정기 백업</span></span><button class="btn sm" data-a="backup">전체 백업</button></div>`:''}
     <div class="todo"><span class="n">${payN}</span><span class="txt"><b>오늘 결제 <span class="sub" style="display:inline">건수만</span></b><span class="sub">금액은 매출 탭에서 확인</span></span></div>
@@ -2585,6 +2596,7 @@ function saveClass(id,force){
   if(dupe.length){setErr('e-cls','같은 코치·시각의 수업이 이미 있습니다: '+dupe.map(d=>'일월화수목금토'[d]).join(', '));return;}
   days.forEach(d=>{const nc={id:uid('CL'),branchId:bid,dow:d,time,dur,type:val('f-ct'),name:val('f-cn').trim()||'크로스핏',coachId,capacity:cap,from:val('f-from')||today(),to:val('f-to')||null};S.classes.push(nc);
     /* 12/3 지운 수업의 앞으로 예약 → 같은 요일 · 시각 새 수업으로 */S.bookings.filter(b=>b.date>=nc.from&&(!nc.to||b.date<=nc.to)&&D.dow(b.date)===d&&(b.status==='booked'||b.status==='waiting')).forEach(b=>{const oc=S.classes.find(x=>x.id===b.classId);if(oc&&oc!==nc&&!oc.event&&oc.branchId===bid&&oc.time===time&&(oc.deleted||(oc.to&&oc.to<b.date)))b.classId=nc.id;});});
+  bkDedupe();
   ui.cls.branch=bid;commit('수업 등록',`${brName(bid)} ${days.map(d=>'일월화수목금토'[d]).join('')} ${time} ${val('f-ct')} · ${staff(coachId).name}`);closeDrawer();render();toast(`주간 반복 수업 ${days.length}개를 등록했습니다`);
 }
 function endClass(id){const c=S.classes.find(x=>x.id===id);modal({title:'수업 종료',body:`${brName(c.branchId)} ${'일월화수목금토'[c.dow]} ${c.time} ${esc(clsTitle(c))} 수업을 오늘 이후로 운영하지 않습니다. 지난 기록은 남습니다.`,ok:'수업 종료',danger:true,onOk:()=>{c.to=D.add(today(),-1);commit('수업 종료',c.time+' '+c.type);closeDrawer();ui.cls.sel=null;render();toast('수업을 종료했습니다');}});}
@@ -3869,7 +3881,7 @@ function syApply(r){
     const bb=x.br&&BRANCHES.find(k=>k.name===x.br);const bid=bb?bb.id:m.branchId; // 수업 지점 (다른 지점 방문 예약)
     const c=S.classes.find(k=>k.branchId===bid&&k.time===x.t&&classOn(k,x.d));if(!c)return;
     let b=S.bookings.find(k=>k.srvId===x.id);
-    if(!b)b=S.bookings.find(k=>!k.srvId&&k.memberId===m.id&&k.date===x.d&&k.classId===c.id&&(k.status==='booked'||k.status==='waiting'));
+    if(!b)b=S.bookings.find(k=>!k.srvId&&k.memberId===m.id&&k.date===x.d&&(k.classId===c.id||((S.classes.find(z=>z.id===k.classId)||{}).time===x.t&&(S.classes.find(z=>z.id===k.classId)||{}).branchId===bid))&&(k.status==='booked'||k.status==='waiting'));if(b&&b.classId!==c.id)b.classId=c.id; // 12/4: 지운 수업에 남은 예약도 같은 시각이면 같은 예약으로
     if(b&&b.srvAt&&x.updated_at<=b.srvAt)return; // 이미 반영 · 내가 보낸 것
     const st=ST[x.st]||'booked';const att=x.st==='att'?'present':x.st==='absent'?'noshow':null;
     if(!b){if(x.st==='cancel')return;
@@ -3891,6 +3903,7 @@ function syApply(r){
     else if(h&&x.st==='cancel'&&h.status==='requested'){h.status='withdrawn';h.note='회원 앱에서 철회';n.hold++;n.msgs.push(`${m.name} 휴회 철회`);}
   });
   if(n.auto)n.msgs.unshift('주 이용 자리 '+n.auto+'건');
+  bkDedupe();
   return n;}
 
 /* --- 기존 동작에 연동 붙이기 --- */
@@ -7605,6 +7618,20 @@ function evNextClass(bid){const now=new Date();const nowS=String(now.getHours())
   if(left){left.className='bd-wod bd-off';left.innerHTML=`<div class="bd-tag" style="color:#9aa3ad"><i style="background:#6b737c"></i>${['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'][D.dow(t)]}</div><div class="bd-title">오늘은 휴무</div><div class="bd-wait">편히 쉬고 다음 수업에서 만나요</div>${nx?`<div class="bd-offnx"><b class="bd-next">NEXT</b> <b style="color:#f4f5f6">${'일월화수목금토'[D.dow(nx.d)]} ${nx.c.time}</b> ${esc(clsTitle(nx.c))}</div>`:''}`;}
   const pn=document.querySelector('.bd-panel');if(pn&&!pn.querySelector('.bd-row')){pn.innerHTML=`<div class="bd-lh"><span class="bd-label">COMING UP</span></div>${ev.length?ev.slice(0,2).map(c=>`<div class="bd-ev"><span class="bd-evt">★ EVENT</span><div class="bd-evn">${esc(c.name)}</div><div class="bd-evd">${D.md(c.from)} (${'일월화수목금토'[D.dow(c.from)]}) ${c.time}${evGroupOf(c).length>1?' · 합동':''}</div>${c.note?`<div class="bd-evs">${esc(c.note)}</div>`:''}</div>`).join(''):'<div class="bd-empty">다가오는 이벤트가 없어요</div>'}`;}
   const bt=document.querySelector('.bd-bottom');if(bt)bt.innerHTML=`<span>${closedDows(bid).map(d=>'일월화수목금토'[d]+'요일').join(' · ')} 정기 휴무</span><span style="flex:1"></span>${nx?`<b class="bd-next">NEXT</b><span><b>${D.md(nx.d)} ${nx.c.time}</b> ${esc(clsTitle(nx.c))}</span>`:''}`;}catch(e){}};}
+
+/* 12/4 하루 예약 한도 초과 찾기 · 정리 — 같은 회원이 같은 날 (이벤트 · 오픈박스 · PT 제외) 수업을 한도보다 많이 예약한 경우
+   (시간표를 다시 짜는 사이 옛 예약이 남거나, 데스크 · 동기화로 한도를 넘어 들어온 예약) */
+function dayOver(ids){const lim=S.settings.appDayLimit??1;if(!lim)return [];const t=today();const g=new Map();
+  S.bookings.forEach(b=>{if(b.date<t||!(b.status==='booked'||b.status==='waiting')||(b.att&&b.att!=='noshow'))return;const c=S.classes.find(x=>x.id===b.classId);if(!c||c.deleted||c.event||!syCounts(c)||!classOn(c,b.date))return;if(ids&&!ids.includes(c.branchId))return;
+    const k=b.memberId+'|'+b.date;(g.get(k)||g.set(k,[]).get(k)).push(b);});
+  const out=[];g.forEach((l,k)=>{const ok=l.filter(b=>b.status==='booked');if(ok.length>lim){const [mid,date]=k.split('|');out.push({mid,date,l:ok.sort((a,b)=>syTime(a)<syTime(b)?-1:1)});}});return out.sort((a,b)=>a.date<b.date?-1:1);}
+function dovFix(){const o=dayOver(scopeIds());if(!o.length){toast('한도를 넘은 예약이 없습니다','ok');return;}const lim=S.settings.appDayLimit??1;
+  const latest=l=>l.slice().sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')))[0];
+  modal({title:'하루 예약 한도 초과 정리',body:`<div class="sub" style="margin-bottom:10px">회원 앱 하루 한도 ${lim}개 · 남길 수업을 고르세요 (기본: 가장 최근에 잡은 예약) · 나머지는 취소되고 회원 앱에도 반영돼요</div>
+   <div style="display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto">${o.map((x,i)=>{const kp=latest(x.l);return `<div class="card" style="margin:0"><b>${esc(member(x.mid).name)}</b> <span class="sub">${D.ko(x.date)}</span><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${x.l.map(b=>{const c=S.classes.find(z=>z.id===b.classId);return `<label class="rm-o" style="padding:6px 10px"><input type="radio" name="dov${i}" value="${b.id}" ${b===kp?'checked':''}> <span><b>${syTime(b)}</b> ${esc(clsTitle(c))}<br><span class="sub">${b.source==='app'?'앱 예약':b.source==='auto'||b.source==='regular'?'주 이용':'데스크'}${b.createdAt?' · '+esc(String(b.createdAt).slice(5,16).replace('T',' ')):''}</span></span></label>`;}).join('')}</div></div>`;}).join('')}</div>`,
+   ok:'정리하기',collect:()=>o.map((x,i)=>(document.querySelector(`input[name=dov${i}]:checked`)||{}).value),
+   onOk:keep=>{let n=0;o.forEach((x,i)=>x.l.forEach(b=>{if(b.id!==keep[i]){b.status='cancelled';b.cancelReason='하루 예약 한도 정리';b.cancelledAt=nowStamp();n++;}}));commit('예약 정리',`하루 한도 초과 ${o.length}명 · 취소 ${n}건`);if(typeof syFlushSoon==='function')syFlushSoon();render();toast(`${o.length}명 · ${n}건을 취소했습니다 · 회원 앱에도 반영돼요`,'ok');}});}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a="dov-fix"]');if(!el)return;e.preventDefault();e.stopPropagation();dovFix();},true);
 
 boot();
 </script></body></html>
