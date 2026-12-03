@@ -637,13 +637,18 @@ html.mo-on .webver{margin-top:env(safe-area-inset-top)}
 
 /* 12/3 앱 버전 표시 */
 .lk-ver{margin-left:auto;font-size:12px;opacity:.55;font-variant-numeric:tabular-nums}
+
+/* 12/3 회원 삭제 · 탈퇴 */
+.md-zone{margin-top:18px;padding-top:12px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.md-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0;font-size:13px}.md-grid ul{margin:4px 0 0 16px;padding:0;line-height:1.6}
+@media(max-width:560px){.md-grid{grid-template-columns:1fr}}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.103';
+const APP_VERSION = '0.1.104';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -907,6 +912,7 @@ function msStatus(ms,d){
   return ['이용 중','ok'];
 }
 function memberState(m){
+  if(m&&m.withdrawn)return {k:'gone',label:'탈퇴',cls:''};
   const d=today();
   if(approvedHoldOn(S,m.id,d)) return {k:'hold',label:'휴회',cls:'warn'};
   const cur=currentMembership(S,m.id,d);
@@ -1329,6 +1335,7 @@ function pageCoachHome(){
 function memberRows(){
   const ids=scopeIds();const q=ui.q.trim().toLowerCase();const qd=normPhone(q);const t=today();
   return S.members.filter(m=>ids.includes(m.branchId)).map(m=>({m,s:memberState(m)})).filter(({m,s})=>{
+    if(m.withdrawn&&!q.includes('탈퇴'))return false; /* 12/3 탈퇴 회원은 '탈퇴'로 찾을 때만 */
     if(q){const hay=(m.name+' '+m.slot+' '+slotLabel(m.slot,m.branchId)+' '+(m.group||'')+' '+(s.ms?s.ms.name:'')+' '+(m.basicCoach||'')+' '+(m.referrer||'')).toLowerCase();if(!(hay.includes(q)||(qd.length>=3&&normPhone(m.phone).includes(qd))))return false;}
     if(ui.tgNear&&s.k!=='near')return false;
     if(ui.tgHold&&s.k!=='hold')return false;
@@ -2022,7 +2029,7 @@ const DRAWERS={
      <div class="fld"><label>기초반 담당 코치</label><select class="f" id="f-coach"><option value="">없음</option>${coachOpts(bid)}</select></div></div>
      <div class="fld"><label>별명 <span class="sub">선택 · WOD 순위와 회원용 화면에 표시</span></label><input class="f" id="f-nick" value="${esc(m?.nick||'')}" placeholder="비우면 '${esc(m?pubName(Object.assign({},m,{nick:''})):'홍○○')}'로 표시" maxlength="12"><div class="hint" id="h-nick"></div></div>
      <div class="fld"><label>소개자</label><input class="f" id="f-ref" value="${esc(m?.referrer||'')}" placeholder="소개한 회원 이름"></div>
-     <div class="fld"><label>메모</label><textarea class="f" id="f-memo" placeholder="운동 경력, 부상, 특이 사항">${esc(m?.memo||'')}</textarea></div>`,
+     <div class="fld"><label>메모</label><textarea class="f" id="f-memo" placeholder="운동 경력, 부상, 특이 사항">${esc(m?.memo||'')}</textarea></div>${m&&typeof mdBtn==='function'?mdBtn(m):''}`,
     foot:m?'<button class="btn" data-a="drawer-x">취소</button><button class="btn pri" data-a="member-save" data-v="'+m.id+'">저장</button>':'<button class="btn" data-a="drawer-x">취소</button><button class="btn" data-a="member-save" data-k="only">등록만</button><button class="btn pri" data-a="member-save" data-k="pay">등록 후 결제</button>',
     after:()=>dupCheck(m?m.id:null)};
   },
@@ -3497,7 +3504,7 @@ function syPayload(){
   const t=D.realToday();const seen=new Set();let dup=0;
   const slots=[];S.classes.filter(c=>!c.deleted&&(!c.to||c.to>=t)).sort((a,b)=>(a.from||'')<(b.from||'')?-1:1).forEach(c=>{const k=c.branchId+'|'+c.dow+'|'+c.time;if(seen.has(k)){dup++;const x=slots.find(y=>y._k===k);if(x)x.cap+=c.capacity;return;}seen.add(k); // 같은 시간 수업은 정원을 합쳐 한 칸으로
     slots.push({_k:k,ext:c.id,branch:brName(c.branchId),dow:c.dow,t:c.time,name:c.type,coach:(staff(c.coachId)||{}).name||'',cap:c.capacity,counts:syCounts(c)});});
-  slots.forEach(x=>delete x._k);return {dup,p:{branches:BRANCHES.map(b=>b.name),members:S.members.map(m=>({ext:m.id,name:syName(m),nick:m.nick||'',branch:brName(m.branchId),ms_end:syEnd(m.id)})),slots,day_limit:S.settings.appDayLimit??1}};}
+  slots.forEach(x=>delete x._k);return {dup,p:{branches:BRANCHES.map(b=>b.name),members:S.members.filter(m=>!m.withdrawn).map(m=>({ext:m.id,name:syName(m),nick:m.nick||'',branch:brName(m.branchId),ms_end:syEnd(m.id)})),slots,day_limit:S.settings.appDayLimit??1}};}
 async function syPush(silent){
   if(!syOn())return;const {dup,p}=syPayload();
   try{const r=await syRpc('a_sync_push',{p});syRegPush();const c=syCfg();c.lastPush=new Date().toISOString();c.pushInfo={members:r.members,slots:r.slots,skipped:(r.skipped||0)+dup};sy.err='';save();
@@ -6078,7 +6085,7 @@ function moMemDetail(m){const s=memberState(m);const t=today();const coach=moCoa
    ${ms?`<div class="mo-ms"><span>${esc(ms.name)}${ms.kind==='count'?` · ${ms.used||0}/${ms.sessions}회`:''}</span><b>${D.md(ms.end)} 종료 · ${dday(D.diff(t,ms.end))}</b></div>`:'<div class="mo-ms"><span>회원권 없음</span></div>'}
    <div class="mo-grid">${coach?'':`<a class="mo-btn" href="tel:${normPhone(m.phone)}">${MO_SVG.tel} 전화</a><button class="mo-btn" data-a="contact-new" data-v="${m.id}">컨택 기록</button><button class="mo-btn" data-a="hold-new" data-v="${m.id}">휴회 접수</button><button class="mo-btn" data-a="sy-invite" data-v="${m.id}">${typeof appInfo==='function'&&appInfo(m.id)?'앱 다시 초대':'앱 초대 보내기'}</button>`}<button class="mo-btn" data-a="mo-rec" data-v="${m.id}">${ui.mo.recAll?'최근 출석 접기':'최근 출석 더 보기'}</button></div></section>
    <section class="mo-card"><h3>최근 출석</h3>${rec.length?rec.map(b=>{const c=S.classes.find(x=>x.id===b.classId);return `<div class="mo-row"><span class="mo-grow">${D.md(b.date)} (${MO_DOW[D.dow(b.date)]}) ${c?esc(c.time+' '+c.type):''}</span><span class="mo-tag">${ATT[b.att][0]}</span></div>`;}).join(''):'<div class="mo-sub2">출석 기록이 없습니다.</div>'}</section>
-   ${coach?'':'<div class="mo-sub2" style="padding:0 4px">결제 · 회원권 기간 수정 · 엑셀은 PC 화면에서 할 수 있습니다.</div>'}</main>`;}
+   ${coach?'':'<div class="mo-sub2" style="padding:0 4px">결제 · 회원권 기간 수정 · 엑셀은 PC 화면에서 할 수 있습니다.</div>'}${typeof mdBtn==='function'?mdBtn(m):''}</main>`;}
 function moMore(){const u=me();if(ui.mo.sbHist&&typeof sbHistory==='function')return `${moHead('대타 기록',true)}<main class="mo-main">${sbHistory()}</main>`;
   return `${moHead('더보기')}<main class="mo-main"><section class="mo-card"><div class="mo-row" style="border:0"><div class="mo-grow"><b>${esc(u.name)}</b><div class="mo-sub2">${esc(ROLE_NAME[u.role])} · ${esc(scopeLabel())} · v${APP_VERSION}</div></div></div>
     ${isLive()?`<button class="mo-row" data-a="lk-lock"><span class="mo-grow">지금 잠그기</span><span class="mo-sub2">휴대폰은 2분 뒤 자동 잠금</span></button>`:''}
@@ -6628,6 +6635,57 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
   else if(a==='sb-back'){ui.mo.sbHist=false;render();}
 },true);
 {const _cl2=cmLoad;cmLoad=async function(f){await _cl2(f);sbLoad(f);};}
+
+/* ===== 12/3 회원 삭제 · 탈퇴 (서버 v5-27) =====
+   A 잘못 등록 삭제: 결제 · 회원권 · 출석 기록이 하나도 없는 회원만 → 장부 · 서버에서 완전히 삭제
+   B 탈퇴 처리(개인정보 파기): 이름 · 연락처 · 메모 등 지우고 "탈퇴 회원 #N" · 결제 금액 · 날짜 · 출석 수는 남김 (매출 · 통계)
+   · 둘 다 서버에서는 회원을 지움 → 회원 앱 로그인 · 예약 · 기록 · 알림이 함께 지워짐
+   · 본사 · 지점 관리자만 · 이름(A) 또는 '탈퇴'(B)를 직접 입력해야 실행 */
+function mdRecs(id){const pay=S.payments.filter(p=>p.memberId===id).length,ms=S.memberships.filter(x=>x.memberId===id&&!x.voided).length;
+  const att=S.bookings.filter(b=>b.memberId===id&&(b.att==='present'||b.att==='late')).length;const past=S.bookings.filter(b=>b.memberId===id&&b.date<today()).length;
+  return {pay,ms,att,past,any:pay+ms+att+past>0};}
+function mdCan(){return isAdmin();}
+function mdBtn(m){if(!mdCan()||!m||m.withdrawn)return '';return `<div class="md-zone"><div class="sub">회원 삭제 · 탈퇴</div><button type="button" class="btn ghost" data-a="md-open" data-v="${m.id}" style="color:var(--bad)">회원 삭제 · 탈퇴 처리</button></div>`;}
+/* 서버에서도 지우기 (실패하면 대기열에 두고 다음에 다시) */
+function mdQ(){S.meta.rmQ=S.meta.rmQ||[];return S.meta.rmQ;}
+async function mdFlush(){const q=mdQ();if(!q.length||!(typeof syOn==='function'&&syOn()))return;
+  for(const ext of q.slice()){try{await syRpc('a_member_remove',{p_ext:ext});const i=q.indexOf(ext);if(i>=0)q.splice(i,1);}catch(e){if(/E_ADMIN|권한/.test(e.message))break;}}
+  save();}
+setInterval(()=>{try{mdFlush();}catch(_){}},60000);
+function mdA(m){const id=m.id;const nm=m.name;
+  S.bookings=S.bookings.filter(b=>b.memberId!==id);S.holds=S.holds.filter(h=>h.memberId!==id);S.contacts=S.contacts.filter(c=>c.memberId!==id);
+  S.records=(S.records||[]).filter(r=>r.memberId!==id);S.memberships=S.memberships.filter(x=>x.memberId!==id);S.payments=S.payments.filter(p=>p.memberId!==id);
+  S.members=S.members.filter(x=>x.id!==id);mdQ().push(id);
+  commit('회원 삭제 (잘못 등록)',brName(m.branchId)+' · '+nm);mdFlush();}
+function mdB(m){const id=m.id;const old=m.name;const t=today();const n=S.members.filter(x=>x.withdrawn).length+1;const anon='탈퇴 회원 #'+n;
+  Object.assign(m,{name:anon,nick:'',phone:'',gender:'',birth:'',group:'',basicCoach:'',referrer:'',memo:'',slot:'',regAuto:false,withdrawn:true,withdrawnAt:t});
+  ['email','addr','emergency','photo','note','consent'].forEach(k=>{if(k in m)delete m[k];});
+  S.bookings=S.bookings.filter(b=>!(b.memberId===id&&b.date>=t));S.holds=S.holds.filter(h=>!(h.memberId===id&&h.end>=t&&h.status!=='approved'));
+  S.contacts=S.contacts.filter(c=>c.memberId!==id);S.records=(S.records||[]).filter(r=>r.memberId!==id);
+  S.payments.forEach(p=>{if(p.memberId===id){['memo','note','payer','card','refundNote'].forEach(k=>{if(p[k])p[k]='';});}});
+  S.memberships.forEach(x=>{if(x.memberId===id){['memo','note'].forEach(k=>{if(x[k])x[k]='';});}});
+  /* 기록(로그)에 남은 이름도 지움 */
+  if(old&&old.length>=2)S.log.forEach(l=>{['text','detail','msg','what'].forEach(k=>{if(typeof l[k]==='string'&&l[k].includes(old))l[k]=l[k].split(old).join(anon);});});
+  mdQ().push(id);commit('회원 탈퇴 처리',brName(m.branchId)+' · '+anon);mdFlush();return anon;}
+function mdOpen(id){const m=member(id);if(!m||!mdCan())return;const r=mdRecs(id);
+  if(!r.any){
+    modal({title:'회원 삭제 (잘못 등록)',body:`<div class="sub" style="line-height:1.7"><b>${esc(m.name)}</b> (${esc(brName(m.branchId))}) 님은 결제 · 회원권 · 출석 기록이 <b>하나도 없습니다</b>. 장부와 서버에서 <b>완전히 지웁니다</b>.<br>· 회원 앱 연결 · 예약 · 알림도 함께 지워집니다<br>· <b style="color:var(--bad)">되돌릴 수 없습니다</b></div>
+      <div class="sub" style="margin-top:10px">확인을 위해 회원 이름 <b>${esc(m.name)}</b>을(를) 입력하세요</div><input class="f" id="md-conf" autocomplete="off" style="width:100%;margin-top:4px">
+      <div class="sub" style="margin-top:10px">실제 회원이 탈퇴하는 경우라면 아래 <b>탈퇴 처리</b>를 쓰세요.</div><button type="button" class="btn sm ghost" data-a="md-b" data-v="${m.id}" style="margin-top:4px">탈퇴 처리로 하기</button>`,
+      ok:'완전히 삭제',danger:true,collect:()=>({c:(document.getElementById('md-conf')||{}).value||''}),onOk:p=>{if(p.c.trim()!==m.name){toast('이름이 맞지 않아 삭제하지 않았습니다','bad');return;}
+        closeDrawer&&closeDrawer();if(moIs&&moIs()){ui.mo.mem=null;}mdA(m);toast(m.name+' 님을 삭제했습니다','ok');render();}});
+    return;}
+  mdBOpen(m,r);}
+function mdBOpen(m,r){r=r||mdRecs(m.id);
+  modal({title:'탈퇴 처리 (개인정보 파기)',body:`<div class="sub" style="line-height:1.7"><b>${esc(m.name)}</b> (${esc(brName(m.branchId))}) 님을 탈퇴 처리합니다.${r.any?`<br>결제 ${r.pay}건 · 회원권 ${r.ms}개 · 출석 ${r.att}회 기록이 있어 <b>완전 삭제 대신 탈퇴 처리</b>만 할 수 있어요.`:''}</div>
+    <div class="md-grid"><div><b style="color:var(--bad)">지우는 것</b><ul><li>이름 · 연락처 · 별명 · 생년월일 · 성별 · 메모 · 추천인</li><li>주 이용 시간 · 앞으로의 예약 · 컨택 기록 · 운동 기록</li><li>회원 앱 연결 · 알림 · 서버의 회원 정보</li><li>결제 · 회원권 메모, 작업 기록 속 이름</li></ul></div>
+    <div><b style="color:var(--ok,#2d613a)">남기는 것</b><ul><li>결제 금액 · 날짜 · 방법 (매출 · 세무)</li><li>회원권 기간 · 횟수, 지난 출석 수 (통계)</li><li>이름은 <b>"탈퇴 회원 #N"</b>으로 바뀜</li></ul></div></div>
+    <div class="sub" style="color:var(--bad)">되돌릴 수 없습니다. 개인정보는 다시 살릴 수 없어요.</div>
+    <div class="sub" style="margin-top:10px">확인을 위해 <b>탈퇴</b>를 입력하세요</div><input class="f" id="md-conf" autocomplete="off" style="width:100%;margin-top:4px">`,
+    ok:'탈퇴 처리',danger:true,collect:()=>({c:(document.getElementById('md-conf')||{}).value||''}),onOk:p=>{if(p.c.trim()!=='탈퇴'){toast('「탈퇴」를 입력하지 않아 처리하지 않았습니다','bad');return;}
+      const nm=m.name;closeDrawer&&closeDrawer();const anon=mdB(m);toast(`${nm} 님을 탈퇴 처리했습니다 · ${anon}`,'ok');render();}});}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(a!=='md-open'&&a!=='md-b')return;e.preventDefault();e.stopPropagation();
+  if(a==='md-open')mdOpen(el.dataset.v);else{const m=member(el.dataset.v);if(m)mdBOpen(m);}},true);
 
 /* ===== 12/3 앱 링크 공유 · 회원 초대 코드 보내기 =====
    ① 회원 [앱 초대 보내기]: 초대 코드(7일 · 1회)를 만들고 주소와 함께 문자 · 공유 · 복사 (휴대폰 · PC)
