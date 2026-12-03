@@ -784,7 +784,7 @@ input[type=date].bad-date{border-color:var(--red,#c0392b)!important;background:#
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.124';
+const APP_VERSION = '0.1.125';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -1728,7 +1728,7 @@ function pageClasses(){
   if(coach){}  else if(ui.cls.coach) cls=cls.filter(c=>c.coachId===ui.cls.coach||days.some(d=>clsCoach(c,d)===ui.cls.coach));
   if(ui.cls.ctype) cls=cls.filter(c=>ui.cls.ctype==='__old'?!ctNames().includes(c.type):c.type===ui.cls.ctype);
   const cby=clsColorBy();
-  const times=[...new Set(cls.map(c=>c.time))].sort();
+  const times=[...new Set(cls.filter(c=>days.some(d=>classOn(c,d))).map(c=>c.time))].sort(); /* 12/4: 이번 주에 실제 있는 수업 시각만 (지운 · 끝난 수업 시각 줄은 안 보임) */
   const t=today();const sel=ui.cls.sel;
   const coaches=coach?[]:instructors(bid);
   const multi=scopeIds().length>1;
