@@ -783,7 +783,7 @@ html.gd-pon .main{margin-right:380px}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.121';
+const APP_VERSION = '0.1.122';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -1877,9 +1877,10 @@ function ctChipsHTML(bid,days){const all=S.classes.filter(c=>!c.deleted&&!c.even
    <span class="sp" style="flex:1"></span><span class="sub">색 기준</span><span class="seg sm"><button class="${cby==='type'?'on':''}" data-a="cls-cby" data-v="type">수업 종류</button><button class="${cby==='coach'?'on':''}" data-a="cls-cby" data-v="coach">코치</button></span></div>`;}
 const CT_PAL=['#2a9d8f','#e76f51','#264653','#8ab17d','#d4a017','#7b2cbf','#0077b6','#d62828'];
 function ctNewRow(){const n=document.querySelectorAll?document.querySelectorAll('#ctm-l .ctm-r[data-i=new]').length:0;const c=CT_PAL[(ctypes().length+n)%CT_PAL.length];
-  return `<div class="ctm-r" data-i="new" style="display:flex;gap:8px;align-items:center"><input type="color" class="ctm-c" value="${c}" style="width:40px;height:34px;border:0;background:none;padding:0"><input class="f ctm-n" placeholder="＋ 새 종류 이름 (예: Gymnastics)" maxlength="20" style="flex:1;margin:0"><span class="sub" style="width:60px"></span><button type="button" class="btn sm ghost ctm-del" data-a="ctm-del" data-n="">삭제</button></div>`;}
-function ctManage(){if(me().role!=='hq')return;const l=ctypes();const used=n=>S.classes.filter(c=>!c.deleted&&c.type===n).length;
-  modal({title:'수업 종류 관리',body:`<div class="sub" style="margin-bottom:10px">시간표 색 · WOD(종류별) · 회원 앱에 쓰여요. 전 지점 공통이에요.</div><div id="ctm-l" style="display:flex;flex-direction:column;gap:8px">${l.map((x,i)=>`<div class="ctm-r" data-i="${i}" style="display:flex;gap:8px;align-items:center"><input type="color" class="ctm-c" value="${x.c}" style="width:40px;height:34px;border:0;background:none;padding:0"><input class="f ctm-n" value="${esc(x.n)}" maxlength="20" style="flex:1;margin:0" ${used(x.n)?'readonly title="수업에 쓰는 중이라 이름은 그대로 (색만 바꿀 수 있어요)"':''}><span class="sub" style="width:60px;text-align:right">수업 ${used(x.n)}개</span><button type="button" class="btn sm ghost ctm-del" data-a="ctm-del" data-n="${esc(x.n)}" title="${used(x.n)?'수업에 쓰는 중이라 지울 수 없어요 · 수업 종류를 먼저 바꿔 주세요':'이 종류 지우기'}" ${used(x.n)?'disabled':''}>삭제</button></div>`).join('')}
+  return `<div class="ctm-r" data-i="new" style="display:flex;gap:8px;align-items:center"><input type="color" class="ctm-c" value="${c}" style="width:40px;height:34px;border:0;background:none;padding:0"><input class="f ctm-n" placeholder="＋ 새 종류 이름 (예: Gymnastics)" maxlength="20" style="flex:1;margin:0"><span class="sub" style="width:120px"></span><button type="button" class="btn sm ghost ctm-del" data-a="ctm-del" data-n="">삭제</button></div>`;}
+function ctManage(){if(me().role!=='hq')return;const l=ctypes();const t0=today();const usedL=n=>S.classes.filter(c=>!c.deleted&&!c.event&&c.type===n&&(!c.to||c.to>=t0));const used=n=>usedL(n).length; /* 12/4: 끝난 수업(오늘까지만 운영)은 빼고 · 지점별로 */
+  const usedT=n=>{const g={};usedL(n).forEach(c=>g[c.branchId]=(g[c.branchId]||0)+1);return Object.entries(g).map(([b,k])=>brName(b).replace('점','')+' '+k).join(' · ');};
+  modal({title:'수업 종류 관리',body:`<div class="sub" style="margin-bottom:10px">시간표 색 · WOD(종류별) · 회원 앱에 쓰여요. 전 지점 공통이에요.</div><div id="ctm-l" style="display:flex;flex-direction:column;gap:8px">${l.map((x,i)=>`<div class="ctm-r" data-i="${i}" style="display:flex;gap:8px;align-items:center"><input type="color" class="ctm-c" value="${x.c}" style="width:40px;height:34px;border:0;background:none;padding:0"><input class="f ctm-n" value="${esc(x.n)}" maxlength="20" style="flex:1;margin:0" ${used(x.n)?'readonly title="수업에 쓰는 중이라 이름은 그대로 (색만 바꿀 수 있어요)"':''}><span class="sub" style="width:120px;text-align:right" title="운영 중인 수업 (끝난 수업 제외)">${used(x.n)?usedT(x.n):'수업 0개'}</span><button type="button" class="btn sm ghost ctm-del" data-a="ctm-del" data-n="${esc(x.n)}" title="${used(x.n)?'수업에 쓰는 중이라 지울 수 없어요 · 수업 종류를 먼저 바꿔 주세요':'이 종류 지우기'}" ${used(x.n)?'disabled':''}>삭제</button></div>`).join('')}
    ${ctNewRow()}</div>
    <button type="button" class="btn sm" data-a="ctm-more" style="margin-top:8px">＋ 종류 하나 더</button>
    <div class="sub" style="margin-top:10px">새 종류는 이름을 적고 색을 고르세요 · 여러 개 한 번에 추가할 수 있어요 · [삭제]는 수업에 쓰지 않는 종류만 · [저장]을 눌러야 반영돼요</div>`,ok:'저장',
