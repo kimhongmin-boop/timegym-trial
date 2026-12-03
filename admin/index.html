@@ -640,7 +640,7 @@ html.mo-on .webver{margin-top:env(safe-area-inset-top)}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.98';
+const APP_VERSION = '0.1.99';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -6091,7 +6091,7 @@ function moStaff(){setTimeout(()=>stLoad(false),0);const sc=scopeIds(),all=sc.le
   const l=S.staff.filter(s=>s.active!==false&&!s.deleted&&stCanFor(s)).filter(s=>{const bs=stBrs(s);return bs.length?bs.some(b=>sc.includes(b)):all;})
     .sort((a,b)=>rk[stRole(a)]-rk[stRole(b)]||Math.min(...stBrs(a).map(bo),9)-Math.min(...stBrs(b).map(bo),9)||a.name.localeCompare(b.name,'ko'));
   const tag=s=>{const r=stRole(s);const bs=stBrs(s);return (r==='hq'?'<span class="mo-tag">본사</span>':bs.map(b=>`<span class="b b-${b}">${esc(brName(b).replace('점',''))}</span>`).join(' '))+` <span class="mo-tag">${esc(ROLE_NAME[r])}</span>`;};
-  return `<div class="mo-sub2" style="padding:8px 0 2px">${esc(all?'전 지점':sc.map(brName).join(' · '))} · ${l.length}명</div>`+(l.map(s=>{const ds=stDevs(s.id),iv=stInv(s.id);return `<div class="mo-row"><div class="mo-grow"><b>${esc(s.name)}</b> ${tag(s)}<div class="mo-sub2">${ds.length?`<a href="#" data-a="st-devs" data-v="${s.id}">📱 앱 ${ds.length}대 · ${esc([...new Set(ds.map(d=>stUa(d.ua).split(' · ')[0]))].join(' · '))}</a>`:iv?'초대 대기 · '+esc(iv.exp)+'까지':'앱 미연결'}${normPhone(s.phone||'').length<10?' · <span style="color:var(--red)">전화번호 없음</span>':''}</div></div><button class="mo-btn ${ds.length||iv?'':'pri'}" data-a="st-invite" data-v="${s.id}">${ds.length||iv?'다시 초대':'초대'}</button>${ds.length||iv?`<button class="mo-btn" data-a="st-revoke" data-v="${s.id}">끊기</button>`:''}</div>`;}).join('')||'<div class="mo-sub2" style="padding:8px 0">초대할 직원이 없습니다.</div>');}
+  return `<div class="mo-sub2" style="padding:8px 0 2px">${esc(all?'전 지점':sc.map(brName).join(' · '))} · ${l.length}명</div>`+(l.map(s=>{const ds=stDevs(s.id),iv=stInv(s.id);return `<div class="mo-row"><div class="mo-grow"><b>${esc(s.name)}</b>${stIcon(s)} ${tag(s)}<div class="mo-sub2">${ds.length?`<a href="#" data-a="st-devs" data-v="${s.id}">📱 앱 ${ds.length}대 · ${esc([...new Set(ds.map(d=>stUa(d.ua).split(' · ')[0]))].join(' · '))}</a>`:iv?'초대 대기 · '+esc(iv.exp)+'까지':'앱 미연결'}${ds.length?stPushTxt(s):''}${normPhone(s.phone||'').length<10?' · <span style="color:var(--red)">전화번호 없음</span>':''}</div></div><button class="mo-btn ${ds.length||iv?'':'pri'}" data-a="st-invite" data-v="${s.id}">${ds.length||iv?'다시 초대':'초대'}</button>${ds.length||iv?`<button class="mo-btn" data-a="st-revoke" data-v="${s.id}">끊기</button>`:''}</div>`;}).join('')||'<div class="mo-sub2" style="padding:8px 0">초대할 직원이 없습니다.</div>');}
 function moWod(){const t=today();const ids=scopeIds();
   const blk=ids.map(b=>{const l=partsOf(b,t);if(!l.length)return '';return `<div class="mo-row" style="display:block"><span class="b b-${b}">${esc(brName(b))}</span>${l.map(w=>`<div style="margin-top:6px"><b>${esc(partOf(w))}. ${esc(w.title||'WOD')}</b>${w.type?` <span class="mo-tag">${esc(w.type)}</span>`:''}<div class="mo-sub2" style="white-space:pre-wrap">${esc(w.desc||'')}</div></div>`).join('')}</div>`;}).join('');
   return `${blk||'<div class="mo-sub2" style="padding:8px 0">오늘 등록된 WOD가 없습니다.</div>'}<div class="mo-sub2" style="padding:6px 0 8px">WOD 입력 · 수정은 PC 화면에서 할 수 있습니다.</div>`;}
@@ -6175,7 +6175,7 @@ function stMsgRender(withPin){const box=document.getElementById('st-msgbox');if(
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='st-pin')stMsgRender(e.target.checked);},true);
 const stf={list:null,at:0,busy:false};
 async function stLoad(force){if(!syOn()||!['hq','branch'].includes(me().role)||stf.busy)return;if(!force&&Date.now()-stf.at<30000)return;stf.busy=true;
-  try{stf.list=await syRpc('a_staff_list',{});if(await stSync())stf.list=await syRpc('a_staff_list',{});stf.sig=stSig();if(me().role==='hq')await stDirPut();}catch(_){}stf.busy=false;stf.at=Date.now();if(ui.tab==='staff'||(typeof moIs==='function'&&moIs()&&ui.mo&&ui.mo.open==='staff'))render();}
+  try{stf.list=await syRpc('a_staff_list',{});if(await stSync())stf.list=await syRpc('a_staff_list',{});stf.sig=stSig();if(me().role==='hq')await stDirPut();}catch(_){}stf.busy=false;stf.at=Date.now();if(ui.tab==='staff'||(typeof moIs==='function'&&moIs()&&ui.mo&&ui.mo.open==='staff')||(ui.cm&&ui.cm.open))render();}
 /* 12/3 v5-19: 직급 · 이름 · 퇴사가 바뀌면 서버가 기억하는 앱 권한도 맞춤 (본사 기기가 자동으로)
    · 장부 직급과 다르면 a_staff_set · 삭제 · 비활성 직원은 a_staff_revoke (앱 끊기) */
 function stWant(id){return S.staff.find(x=>x.id===id);}
@@ -6201,9 +6201,9 @@ function stInv(id){return ((stf.list&&stf.list.invites)||[]).find(d=>d.ext===id)
 function stUa(ua){ua=ua||'';const os=/iPhone/.test(ua)?'아이폰':/iPad/.test(ua)?'아이패드':/Android/.test(ua)?'안드로이드':/Windows/.test(ua)?'윈도우 PC':/Macintosh/.test(ua)?'맥':'기기';
   const br=/SamsungBrowser/.test(ua)?'삼성 인터넷':/CriOS|Chrome\//.test(ua)?'크롬':/FxiOS|Firefox/.test(ua)?'파이어폭스':/Edg/.test(ua)?'엣지':/Safari/.test(ua)?'사파리':(/iPhone|iPad/.test(ua)?'홈 화면 앱':'');return os+(br?' · '+br:'');}
 function stDevsOpen(id){const s=staff(id);if(!s)return;const ds=stDevs(id);const can=stCanFor(s);
-  modal({title:'연결된 기기 · '+s.name,body:ds.length?`<div class="sub" style="margin-bottom:6px">같은 휴대폰으로 다시 연결하면 예전 연결은 자동으로 정리됩니다. 안 쓰는 기기만 골라 끊을 수 있습니다.</div>${ds.map(d=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)"><div style="flex:1"><b>${esc(stUa(d.ua))}</b><div class="sub">연결 ${esc(d.at||'')} · 마지막 사용 ${esc(d.seen||'아직 없음')}</div></div>${can?`<button class="btn sm ghost" data-a="st-devx" data-v="${s.id}" data-k="${d.id}">이 기기 끊기</button>`:''}</div>`).join('')}`:'연결된 기기가 없습니다.',ok:''});}
+  modal({title:'연결된 기기 · '+s.name,body:ds.length?`<div class="sub" style="margin-bottom:6px">같은 휴대폰으로 다시 연결하면 예전 연결은 자동으로 정리됩니다. 안 쓰는 기기만 골라 끊을 수 있습니다.</div>${ds.map(d=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)"><div style="flex:1"><b>${esc(stUa(d.ua))}</b><div class="sub">연결 ${esc(d.at||'')} · 마지막 사용 ${esc(d.seen||'아직 없음')} · ${d.push?'<span style="color:var(--green)">🔔 알림 켜짐</span>':'🔕 알림 꺼짐'}</div></div>${can?`<button class="btn sm ghost" data-a="st-devx" data-v="${s.id}" data-k="${d.id}">이 기기 끊기</button>`:''}</div>`).join('')}`:'연결된 기기가 없습니다.',ok:''});}
 function stCell(s){if(!stCan()||s.active===false||(me().role!=='hq'&&!stCanFor(s)))return '';const ds=stDevs(s.id),iv=stInv(s.id);
-  return `<div class="sub" style="margin-top:2px">${ds.length?`<a href="#" data-a="st-devs" data-v="${s.id}">📱 앱 ${ds.length}대</a> · 마지막 ${esc(ds.map(d=>d.seen||d.at).sort().pop()||'')}`:iv?`초대 대기 · ${esc(iv.exp)}까지`:'앱 미연결'}</div>`;}
+  return `<div class="sub" style="margin-top:2px">${ds.length?`<a href="#" data-a="st-devs" data-v="${s.id}">📱 앱 ${ds.length}대</a> · 마지막 ${esc(ds.map(d=>d.seen||d.at).sort().pop()||'')}${stPushTxt(s)}`:iv?`초대 대기 · ${esc(iv.exp)}까지`:'앱 미연결'}</div>`;}
 function stBtns(s){if(!stCan()||!stCanFor(s))return ''; /* 12/3: 자기 자신은 초대 안 됨 */const ds=stDevs(s.id),iv=stInv(s.id);
   return `<button class="btn sm ${ds.length||iv?'':'blue'}" data-a="st-invite" data-v="${s.id}">${ds.length||iv?'다시 초대':'앱 초대'}</button> ${ds.length||iv?`<button class="btn sm ghost" data-a="st-revoke" data-v="${s.id}">앱 끊기</button> `:''}`;}
 async function stInvite(id){const s=staff(id);if(!s)return;if(s.id===me().id){toast('자기 자신에게는 초대를 보낼 수 없습니다. 다른 본사 관리자에게 부탁하거나 데스크 계정으로 연결하세요','bad');return;}if(!stCan()){toast('본사 · 지점 관리자, 서버 연동 · 장부 연결이 켜져 있어야 합니다','bad');return;}if(stPlace(s)){toast('담당 미정은 실제 직원이 아니라 초대할 수 없습니다. 담당 코치를 정한 뒤 그 코치에게 보내 주세요','bad');return;}if(!stCanFor(s)){toast('지점 관리자는 맡은 지점의 코치에게만 초대를 보낼 수 있습니다','bad');return;}
@@ -6246,6 +6246,13 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
 /* 12/3 v5-24: 본사 기기가 직원 명부(이름 · 직급 · 지점)를 서버에 맞춤 → 아침 브리핑 · 이탈 위험 · 대타 대상 계산 (연락처 없음) */
 async function stDirPut(force){const l=S.staff.filter(x=>!x.deleted&&!(typeof stPlace==='function'&&stPlace(x))).map(x=>({ext:x.id,name:x.name,role:stRole(x),brs:(typeof stBrs==='function'?stBrs(x):[]).map(brName),on:x.active!==false}));
   const sig=JSON.stringify(l);if(!force&&stf.dirSig===sig)return;try{await syRpc('a_staff_dir_put',{p_list:l});stf.dirSig=sig;}catch(_){}}
+
+/* 12/3 v5-25: 직원도 회원처럼 앱 · 알림 아이콘 (📱 앱 연결 · 🔔 휴대폰 알림 켬) */
+function stPushN(id){return ((stf.list&&stf.list.push)||{})[id]||0;}
+function stIcon(s){if(!stf.list)return '';const ds=stDevs(s.id);const pn=stPushN(s.id);if(!ds.length&&!pn)return '';
+  const tip=`${ds.length?'앱 연결 · 기기 '+ds.length+'대':'데스크 PC 로그인'}${pn?' · 알림 켬 ('+pn+'대)':' · 알림 꺼짐'}`;
+  return `<span class="appic ${ds.length||pn?'on':'old'}" title="${esc(tip)}" aria-label="${esc(tip)}">${typeof APP_SVG!=='undefined'?APP_SVG:'📱'}${pn&&typeof BELL_SVG!=='undefined'?BELL_SVG:''}</span>`;}
+function stPushTxt(s){if(!stf.list)return '';const ds=stDevs(s.id);if(!ds.length&&!stPushN(s.id))return '';return stPushN(s.id)?' · <span style="color:var(--green)">🔔 알림 켜짐</span>':' · <span style="color:var(--tx3)">🔕 알림 꺼짐</span>';}
 
 /* ===== 12/3 직원 소통: 공지 · 할 일 · 건의 (서버 v5-22 · v5-24) =====
    · 공지 · 할 일: 본사 → 누구나 / 지점 관리자 → 맡은 지점 코치
@@ -6349,7 +6356,7 @@ function cmDetail(m){const out=!!m.to;const u=me();
      ${m.kind==='idea'?`<span class="mo-tag ${m.st==='new'?'bad':m.st==='done'?'cm-okt':'cm-ambt'}">${CM_ST[m.st]}</span>`:''}</div></section>`;
   if(out&&m.kind!=='idea'){const t=m.to||[];const k=m.kind==='notice'?'read':'done';const n=t.filter(x=>x[k]).length;const pc=t.length?Math.round(n*100/t.length):0;
     h+=`<details class="mo-card cm-stat" ${t.length<=8?'open':''}><summary><b>${m.kind==='notice'?'읽음':'완료'} ${n} / ${t.length}명</b> <span class="mo-sub2">${pc}%${t.length-n?` · ${m.kind==='notice'?'안 읽음':'남음'}: ${esc(t.filter(x=>!x[k]).map(x=>x.name).slice(0,4).join(', '))}${t.length-n>4?' 외':''}`:''}</span></summary><div class="cm-prog"><i style="width:${pc}%"></i></div>
-      ${t.map(x=>`<div class="mo-row">${cmAv(x.name,1)}<div class="mo-grow">${esc(x.name)}</div>${m.kind==='notice'?(x.read?'<span class="mo-tag">읽음</span>':'<span class="mo-tag bad">안 읽음</span>'):(x.done?`<span class="mo-tag cm-okt">완료 ${esc(x.doneAt||'')}</span>`:x.ack?'<span class="mo-tag cm-ambt">확인함</span>':x.read?'<span class="mo-tag">읽음</span>':'<span class="mo-tag bad">확인 전</span>')}</div>`).join('')}</details>`;}
+      ${(typeof stCan==='function'&&stCan()?(setTimeout(()=>stLoad(false),0),''):'')}${t.map(x=>`<div class="mo-row">${cmAv(x.name,1)}<div class="mo-grow">${esc(x.name)}${stf.list?(stPushN(x.ext)?' <span class="mo-sub2" title="알림 켬">🔔</span>':' <span class="mo-sub2" title="휴대폰 알림 꺼짐 · 앱을 열어야 봐요">🔕</span>'):''}</div>${m.kind==='notice'?(x.read?'<span class="mo-tag">읽음</span>':'<span class="mo-tag bad">안 읽음</span>'):(x.done?`<span class="mo-tag cm-okt">완료 ${esc(x.doneAt||'')}</span>`:x.ack?'<span class="mo-tag cm-ambt">확인함</span>':x.read?'<span class="mo-tag">읽음</span>':'<span class="mo-tag bad">확인 전</span>')}</div>`).join('')}</details>`;}
   /* 대화 */
   h+=`<section class="mo-card cm-thread">${m.body?cmBubble(0,out?u.name:m.fromName,m.body,m.at,out):''}
     ${(m.cmts||[]).map(c=>c.sys?`<div class="cm-sys">${esc(c.body)} · ${esc(c.at)}</div>`:cmBubble(0,c.name,c.body,c.at,c.ext===u.id)).join('')}
@@ -6424,16 +6431,22 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
 const cmp={sub:null,checked:false,busy:false};
 function cmpAvail(){return !!window.__TG_WEB__&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
 function cmpIOSNeedHome(){return typeof shIOS==='function'&&shIOS()&&!(typeof moStandalone==='function'&&moStandalone());}
+function cmpAnd(){return /android/i.test(navigator.userAgent);}
+function cmpBr(){const u=navigator.userAgent;return /SamsungBrowser/i.test(u)?'삼성 인터넷':'Chrome';}
+function cmpSteps(){const sam=cmpBr()==='삼성 인터넷';return `<ol class="mo-steps"><li>휴대폰 <b>설정 › 애플리케이션 › ${cmpBr()} › 알림</b> › 허용</li><li><b>${sam?'삼성 인터넷 › 메뉴 › 설정 › 사이트 및 다운로드 › 알림':'Chrome › ⋮ › 설정 › 사이트 설정 › 알림'}</b> › '사이트에서 알림 전송 요청 가능' 켜기 · '조용한 메시지' 끄기</li><li>같은 화면 아래 <b>차단됨</b> 목록에 이 주소가 있으면 눌러서 <b>허용</b></li><li>삼성 갤럭시: <b>설정 › 배터리 › 백그라운드 사용 제한</b>에서 ${cmpBr()}을 절전 예외로</li></ol>`;}
+function cmpHelp(perm){modal({title:perm==='denied'?'알림이 차단돼 있어요':'알림 허용 창이 뜨지 않았어요',body:cmpAnd()?`<div class="sub" style="line-height:1.7">아래를 확인한 뒤 [휴대폰 알림 켜기]를 다시 눌러 주세요.</div>${cmpSteps()}`:`<div class="sub" style="line-height:1.7">${perm==='denied'?'휴대폰 <b>설정 › 알림</b>에서 TIME 스튜디오(또는 브라우저)의 알림을 허용해 주세요.':'알림 허용 창에 답해야 받을 수 있어요. 다시 눌러 주세요.'}</div>`,ok:''});}
 function cmpOn(){return !!cmp.sub&&typeof Notification!=='undefined'&&Notification.permission==='granted';}
 async function cmpCheck(){if(cmp.checked||!cmpAvail())return;cmp.checked=true;try{const r=await navigator.serviceWorker.getRegistration();cmp.sub=r&&r.pushManager?await r.pushManager.getSubscription():null;}catch(_){}render();}
 function cmpB64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');s+='==='.slice((s.length+3)%4);const b=atob(s);return Uint8Array.from(b,c=>c.charCodeAt(0));}
 function cmpState(){if(!cmpAvail())return cmpIOSNeedHome()?['home','홈 화면 아이콘으로 열면 켤 수 있어요']:['no','이 브라우저는 알림을 지원하지 않아요'];
   if(cmpIOSNeedHome())return ['home','홈 화면 아이콘으로 열면 켤 수 있어요'];
-  if(Notification.permission==='denied')return ['denied','알림이 막혀 있어요 · 휴대폰 설정에서 허용해 주세요'];
+  if(Notification.permission==='denied')return ['denied','알림이 막혀 있어요 · 눌러서 푸는 방법 보기'];
   return cmpOn()?['on','켜짐']:['off','꺼짐'];}
 async function cmpEnable(){if(cmp.busy)return;cmp.busy=true;
   try{if(!cmpAvail()||cmpIOSNeedHome())throw new Error(cmpState()[1]);
-    const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error('알림을 허용해야 받을 수 있어요');
+    /* 12/3: 안드로이드에서 허용 창이 안 뜨면(크롬 알림 꺼짐 · 조용한 메시지) 15초 뒤 방법 안내 */
+    let perm=Notification.permission;if(perm!=='granted'){perm=await Promise.race([Notification.requestPermission(),new Promise(r=>setTimeout(()=>r('timeout'),cmpAnd()?15000:60000))]);if(perm==='timeout'&&Notification.permission==='granted')perm='granted';}
+    if(perm!=='granted'){cmpHelp(perm);return;}
     const info=await syRpc('a_push_staff_info',{p_me:me().id});if(!info||!info.ready||!info.public)throw new Error('알림 서버가 아직 준비되지 않았습니다 (본사 · 앱 운영에서 알림 설정 필요)');
     let reg=await navigator.serviceWorker.getRegistration();if(!reg)reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
     let sb=await reg.pushManager.getSubscription();const want=cmpB64(info.public);
@@ -6449,7 +6462,7 @@ async function cmpDisable(){try{const r=await navigator.serviceWorker.getRegistr
 async function cmpTest(){try{const r=await syRpc('a_push_staff_test',{p_me:me().id});toast(r.n?'시험 알림을 보냈습니다 · 몇 초 안에 와요':'이 기기 알림이 서버에 없습니다. 끄고 다시 켜 주세요',r.n?'ok':'bad');}catch(e){toast('보내지 못했습니다: '+e.message,'bad');}}
 /* 소통 화면 맨 위: 알림 켜기 안내 */
 function cmpCard(){if(!window.__TG_WEB__)return '';setTimeout(cmpCheck,0);const [k,t]=cmpState();if(k==='on'||k==='no')return '';try{if(localStorage.getItem('tg.cmp.off'))return '';}catch(_){}
-  return `<section class="mo-card cm-push"><div style="display:flex;gap:10px;align-items:center"><div class="mo-grow"><b>휴대폰 알림 켜기</b><div class="mo-sub2">새 공지 · 할 일 · 건의 답변이 오면 알려 드려요${k!=='off'?' · '+esc(t):''}</div></div>${k==='off'?`<button class="mo-btn pri" data-a="cmp-on">켜기</button>`:''}<button class="mo-btn" data-a="cmp-hide" aria-label="닫기">✕</button></div></section>`;}
+  return `<section class="mo-card cm-push"><div style="display:flex;gap:10px;align-items:center"><div class="mo-grow"><b>휴대폰 알림 켜기</b><div class="mo-sub2">새 공지 · 할 일 · 건의 답변이 오면 알려 드려요${k!=='off'?' · '+esc(t):''}</div></div>${k==='off'?`<button class="mo-btn pri" data-a="cmp-on">켜기</button>`:k==='denied'?`<button class="mo-btn" data-a="cmp-why">방법 보기</button>`:''}<button class="mo-btn" data-a="cmp-hide" aria-label="닫기">✕</button></div></section>`;}
 /* 더보기 줄 */
 function cmpRow(){if(!window.__TG_WEB__)return '';setTimeout(cmpCheck,0);const [k,t]=cmpState();
   return `<button class="mo-row" data-a="${k==='on'?'cmp-menu':k==='off'?'cmp-on':'cmp-why'}"><span class="mo-grow">휴대폰 알림</span><span class="mo-sub2" style="${k==='on'?'color:var(--green)':''}">${esc(t)}</span></button>`;}
@@ -6463,7 +6476,7 @@ if(location.hash==='#msg'){setTimeout(()=>{try{cmpOpenMsg();history.replaceState
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(!a.startsWith('cmp-'))return;e.preventDefault();e.stopPropagation();
   if(a==='cmp-on')cmpEnable();
   else if(a==='cmp-hide'){try{localStorage.setItem('tg.cmp.off','1');}catch(_){}render();}
-  else if(a==='cmp-why')toast(cmpState()[1],'bad');
+  else if(a==='cmp-why'){const k=cmpState()[0];if(k==='denied')cmpHelp('denied');else toast(cmpState()[1],'bad');}
   else if(a==='cmp-menu')modal({title:'휴대폰 알림',body:`이 기기에서 새 공지 · 할 일 · 건의 답변 알림을 받고 있습니다.<div style="display:flex;gap:8px;margin-top:12px"><button class="btn" data-a="cmp-test">시험 알림 보내기</button><button class="btn ghost" data-a="cmp-off" style="color:var(--red)">알림 끄기</button></div>`,ok:''});
   else if(a==='cmp-test')cmpTest();
   else if(a==='cmp-off'){closeModal();cmpDisable();}},true);

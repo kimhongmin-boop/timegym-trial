@@ -225,7 +225,7 @@ html[data-fs="1"] #app{zoom:1.1}html[data-fs="2"] #app{zoom:1.22}
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-2.4';const PROD='1'==='1';
+const VER='link-2.5';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -350,13 +350,15 @@ const PU_T=(p,ms,code)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(
 const isAnd=/android/i.test(navigator.userAgent);
 const andBr=()=>{const u=navigator.userAgent;return /SamsungBrowser/i.test(u)?'삼성 인터넷':/EdgA/i.test(u)?'Edge':/Whale/i.test(u)?'웨일':/OPR\//i.test(u)?'오페라':/Firefox/i.test(u)?'Firefox':/; wv\)/i.test(u)?'앱 안 브라우저':/Chrome/i.test(u)?'Chrome':'기타';};
 const PU_MSG={
-  E_PU_PERM:'알림 허용 창에 답이 없어요. 다시 눌러 주세요.',
+  E_PU_PERM:()=>isAnd?`알림 허용 창이 뜨지 않았어요 (${andBr()}). 아래를 확인한 뒤 다시 눌러 주세요.\n① 휴대폰 설정 › 애플리케이션 › ${andBr()==='삼성 인터넷'?'삼성 인터넷':'Chrome'} › 알림 › 허용\n② ${andBr()==='삼성 인터넷'?'삼성 인터넷 › 메뉴 › 설정 › 사이트 및 다운로드 › 알림':'Chrome › ⋮ › 설정 › 사이트 설정 › 알림'} › '사이트에서 알림 전송 요청 가능' 켜기 · '조용한 메시지' 끄기\n③ 같은 화면 아래 '차단됨' 목록에 이 주소가 있으면 눌러서 허용`:'알림 허용 창에 답이 없어요. 다시 눌러 주세요.',
   E_PU_SW:'알림 수신기를 준비하지 못했어요. 앱을 완전히 닫았다가 다시 열어 주세요.',
   E_PU_SUB:()=>isAnd?`휴대폰의 푸시 서비스에 연결하지 못했어요 (${andBr()}).\n① Chrome으로 열어 홈 화면에 추가한 앱에서 켜 주세요\n② Play 스토어에서 Chrome · Google Play 서비스 업데이트\n③ 설정 › 애플리케이션 › Chrome › 배터리 '제한 없음' · 데이터 절약 끄기`:'푸시 서비스에 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요.',
   E_PU_SRV:'서버에 알림 등록을 하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'};
-async function pushOn(){if(PU.busy)return;PU.busy=true;PU.step='perm';render();
-  try{const perm=await PU_T(Notification.requestPermission(),60000,'E_PU_PERM');
-    if(perm!=='granted'){toast(perm==='denied'?'알림이 차단돼 있어요. 휴대폰 설정에서 이 앱의 알림을 허용해 주세요.':'알림을 허용해야 받을 수 있어요.');return;}
+async function pushOn(){if(PU.busy)return;PU.busy=true;PU.fail=null;PU.step='perm';render();
+  try{/* 12/3: 안드로이드에서 허용 창이 아예 안 뜨면(크롬 알림 꺼짐 · 조용한 메시지) 오래 기다리지 않고 바로 방법 안내 */
+    let perm=Notification.permission;
+    if(perm!=='granted'){try{perm=await PU_T(Notification.requestPermission(),isAnd?15000:60000,'E_PU_PERM');}catch(e){if(Notification.permission==='granted')perm='granted';else throw e;}}
+    if(perm!=='granted'){if(perm==='denied'&&isAnd){PU.fail=PU_MSG.E_PU_PERM().replace(/^[^\n]*/,'알림이 차단돼 있어요. 아래에서 허용해 주세요.');toast('알림이 차단돼 있어요');}else toast(perm==='denied'?'알림이 차단돼 있어요. 휴대폰 설정에서 이 앱의 알림을 허용해 주세요.':'알림을 허용해야 받을 수 있어요.');return;}
     PU.step='sw';render();
     let reg=swReg;if(!reg){reg=await PU_T(navigator.serviceWorker.register('sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready),10000,'E_PU_SW');swReg=reg;}
     PU.step='sub';render();
@@ -376,7 +378,7 @@ function pushCard(){const r=D.recent||[];let st,btn='';
   if(!D.set.push_public){st='관리자가 알림 설정을 마치면 켤 수 있어요.';}
   else if(isIOS&&!standalone()){st='아이폰은 <b style="color:var(--ink)">홈 화면에 추가한 앱</b>에서만 알림을 받을 수 있어요.<br>Safari 아래 <b style="color:var(--ink)">···</b> → <b style="color:var(--ink)">공유</b> → <b style="color:var(--ink)">홈 화면에 추가</b> → 홈 화면의 아이콘으로 다시 열어 주세요. (iOS 16.4 이상)';}
   else if(!PU.ok){st='이 브라우저는 알림을 지원하지 않아요. 안드로이드는 Chrome, 아이폰은 홈 화면에 추가한 앱에서 열어 주세요.';}
-  else if(typeof Notification!=='undefined'&&Notification.permission==='denied'){st='알림이 차단돼 있어요. 휴대폰 <b style="color:var(--ink)">설정 → 알림</b>에서 이 앱을 허용해 주세요.';}
+  else if(typeof Notification!=='undefined'&&Notification.permission==='denied'){st=isAnd?`알림이 차단돼 있어요.<div style="white-space:pre-line;margin-top:6px">${esc(PU_MSG.E_PU_PERM().split('\n').slice(1).join('\n'))}</div>`:'알림이 차단돼 있어요. 휴대폰 <b style="color:var(--ink)">설정 → 알림</b>에서 이 앱을 허용해 주세요.';}
   else if(PU.sub&&D.push_n){st='<b style="color:var(--brand2)">켜짐</b> · 예약 취소 · 데스크 예약 · 대기 승격 · 휴회 결과를 알려 드려요.';btn=`<div class="btns"><button class="btn sm" data-a="push-test" ${PU.busy?'disabled':''}>테스트 알림 보내기</button><button class="btn line sm" data-a="push-off" ${PU.busy?'disabled':''}>끄기</button></div>`;}
   else{st='데스크에서 예약을 취소하거나 잡아 줄 때, 대기가 예약으로 바뀔 때 휴대폰으로 알려 드려요.';btn=`<button class="btn pri" data-a="push-on" ${PU.busy?'disabled':''}>${PU.busy?'켜는 중…':'알림 켜기'}</button>`;}
   if(PU.fail&&!(PU.sub&&D.push_n))st+=`<div class="sub" style="white-space:pre-line;color:var(--warn);margin-top:6px">${esc(PU.fail)}</div>`;
