@@ -780,13 +780,26 @@ html.gd-pon .main{margin-right:380px}
 input[type=date].bad-date{border-color:var(--red,#c0392b)!important;background:#fff5f7}
 input[type=date]:not(:disabled){cursor:pointer;caret-color:transparent}
 input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.75}
+
+/* 12/4 상품 화면: 좁은 창 · 큰 글씨에서도 안 잘리게 */
+.px-list td.ind{padding-right:12px}
+.px-l2{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin-top:2px}
+.px-l2 .px-sum{white-space:normal;text-align:right;margin-left:auto;font-size:12.5px;color:var(--tx);font-weight:600;font-variant-numeric:tabular-nums}
+.px-need{display:inline-block;font-size:11px;font-weight:700;color:var(--red);background:#fdecef;border-radius:4px;padding:1px 6px}
+.px-det{max-width:820px;width:100%;min-width:0}
+.px-det .card{min-width:0}
+.px-kv{flex-wrap:wrap}
+.px-br{flex-wrap:wrap}.px-br .px-in{width:min(180px,100%)}
+.px-stats{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.pane.detail .phead{flex-wrap:wrap;gap:6px}
+.px-freebox .sub{flex-basis:100%;margin-left:24px}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.127';
+const APP_VERSION = '0.1.128';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -7294,8 +7307,8 @@ function pxGroups(){const cols=pxCols();const m=new Map();
   const l=[...m.values()];l.forEach(g=>{const ps=cols.map(b=>g.ps[b]).filter(Boolean);g.on=ps.some(p=>p.active);g.free=ps.some(p=>p.free);g.zero=ps.some(p=>p.active&&!sellable(p));});
   return l.sort((a,b)=>{if(a.etc!==b.etc)return a.etc?1:-1;const ca=PX_CATS.indexOf(a.head.cat),cb=PX_CATS.indexOf(b.head.cat);if(ca!==cb)return (ca<0?9:ca)-(cb<0?9:cb);return pxDur(a.head)-pxDur(b.head);});}
 function pxSum(g){const cols=pxCols();const vs=cols.map(b=>g.ps[b]).filter(p=>p&&p.active);if(!vs.length)return '숨김';
-  if(vs.every(p=>p.free))return '0원 · 무상';const pr=[...new Set(vs.map(p=>p.price))];if(pr.length===1)return pr[0]>0?won(pr[0])+'원':'가격 미입력';
-  return cols.map(b=>g.ps[b]&&g.ps[b].active?brName(b).replace('점','')+' '+(g.ps[b].price>0?(g.ps[b].price/1e4)+'만':'미입력'):'').filter(Boolean).join(' · ');}
+  if(vs.every(p=>p.free))return '0원 · 무상';const pr=[...new Set(vs.map(p=>p.price))];if(pr.length===1&&!vs.some(p=>p.free))return pr[0]>0?won(pr[0])+'원':'가격 미입력';
+  return cols.map(b=>g.ps[b]&&g.ps[b].active?brName(b).replace('점','')+' '+(g.ps[b].free?'무상':g.ps[b].price>0?(g.ps[b].price/1e4)+'만':'미입력'):'').filter(Boolean).join(' · ');}
 
 /* --- 판매 현황 --- */
 function pxStats(g){const cols=pxCols();const t=today(),ym=D.ym(t);
@@ -7310,8 +7323,8 @@ function pageProducts(){const u=pxUI();const cols=pxCols();
   const q=(u.q||'').trim();const all=pxGroups();const nz=all.filter(g=>g.on&&g.zero).length;
   const gs=all.filter(g=>(u.hide||g.on)&&(!u.zero||(g.on&&g.zero))&&(!q||nmHit(g.name,q)));
   if(u.sel&&!all.some(g=>g.k===u.sel))u.sel=null;
-  const row=g=>`<tr class="row ${u.sel===g.k&&!u.table?'sel':''} ${g.on?'':'void'}" data-a="px-sel" data-v="${esc(g.k)}"><td class="ind"><div class="who">${g.zero&&g.on?'<i class="px-dot" title="가격 미입력"></i>':''}<span class="nm">${esc(g.name)}</span>${g.head.basic?' <span class="b">기초반</span>':''}${g.free?' <span class="px-free">무상</span>':''}</div><div class="sub">${pxUnit(g.head)}</div></td><td class="num px-sum ${g.zero&&g.on?'px-red':''}">${esc(pxSum(g))}</td></tr>`;
-  const sec=(t,l)=>l.length?`<tr class="grp"><td colspan="2"><b>${t}</b> <span class="sub">${l.length}</span></td></tr>${l.map(row).join('')}`:'';
+  const row=g=>`<tr class="row ${u.sel===g.k&&!u.table?'sel':''} ${g.on?'':'void'}" data-a="px-sel" data-v="${esc(g.k)}"><td class="ind"><div class="who">${g.zero&&g.on?'<i class="px-dot" title="가격 미입력"></i>':''}<span class="nm">${esc(g.name)}</span>${g.head.basic?' <span class="b">기초반</span>':''}${g.free?' <span class="px-free">무상</span>':''}</div><div class="px-l2"><span class="sub">${pxUnit(g.head)}</span><span class="px-sum ${g.zero&&g.on?'px-red':''}">${g.zero&&g.on?'<span class="px-need">가격 미입력</span>':esc(pxSum(g))}</span></div></td></tr>`;
+  const sec=(t,l)=>l.length?`<tr class="grp"><td><b>${t}</b> <span class="sub">${l.length}</span></td></tr>${l.map(row).join('')}`:'';
   const left=`<section class="pane left master"><div class="phead"><h3>상품</h3><span class="sp"></span><button class="btn sm ${u.table?'blue':''}" data-a="px-table">${u.table?'상세 보기':'표로 한눈에'}</button><button class="btn sm pri" data-a="px-new">＋ 상품 추가</button></div>
    <div style="padding:0 16px 8px"><input class="f" id="px-q" type="search" placeholder="상품 이름 검색" value="${esc(u.q||'')}" style="margin:0"></div>
    <div style="display:flex;gap:14px;padding:0 16px 8px;flex-wrap:wrap"><label class="px-tg"><input type="checkbox" id="px-zero" ${u.zero?'checked':''}> 가격 미입력만${nz?` <b class="px-red">${nz}</b>`:''}</label><label class="px-tg"><input type="checkbox" id="px-hide" ${u.hide?'checked':''}> 숨긴 상품도</label></div>
