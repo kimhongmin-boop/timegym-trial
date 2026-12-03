@@ -258,6 +258,8 @@ html[data-skin=studio] .rk.me .n{color:#b8002e}html[data-skin=studio] .toast{bac
 /* 글자 크기 */
 html[data-fs="1"] #app{zoom:1.1}html[data-fs="2"] #app{zoom:1.22}
 .since{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 2px;padding:10px 12px;border-radius:10px;background:var(--bg2,rgba(127,127,127,.08));font-size:14px}.since b{color:var(--brand2)}
+.days button{position:relative}.evstar{position:absolute;top:-5px;right:-3px;background:#e0a100;color:#fff;border-radius:8px;font-size:9px;font-style:normal;padding:0 4px;line-height:15px}
+.cls.ev{border:2px solid #e0a100!important;background:rgba(224,161,0,.07)}.evlab{display:inline-block;background:#e0a100;color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;margin-right:4px}
 </style>
 </head>
 <body>
@@ -267,7 +269,7 @@ html[data-fs="1"] #app{zoom:1.1}html[data-fs="2"] #app{zoom:1.22}
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.2';const PROD='1'==='1';
+const VER='link-3.3';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -519,13 +521,14 @@ function vBook(){const xb=curBr();const days=[...new Set(CLS().map(c=>c.d))];con
  ${xb?`<div class="card vis bc-${brK(xb)}"><b>${esc(xb)} 방문 수업</b><div class="sub">${XB.br===xb&&(XB.classes||[]).some(c=>c.open===false)?'다른 지점 수업은 <b style="color:var(--ink)">수업 전날 '+esc((XB.classes.find(c=>c.open===false)||{}).open_at||'').slice(6)+'</b>부터 예약할 수 있어요':'다른 지점 수업도 바로 예약할 수 있어요'} · 회원권 · 휴회는 ${esc(D.me.branch)} 그대로</div></div>`:''}`;
  if(xb&&!(XB.br===xb&&XB.classes))return head+'<div class="card"><b>불러오는 중…</b><div class="sub">'+esc(xb)+' 시간표를 가져오고 있어요.</div></div>';
  if(ui.bv==='week')return head+weekGrid()+`<div class="tline">${PROD?'':'연동 테스트 · '}5초마다 데스크와 맞춰요 · ${VER}</div>`;
- return head+`<div class="days">${all.map(d=>`<button class="${d===ui.day?'on':''} ${days.includes(d)?'':'off'}" data-a="day" data-v="${d}" aria-pressed="${d===ui.day}"><span style="font-size:12px">${d===t?'오늘':DOW[dow(d)]}</span><b>${Number(d.slice(8))}</b></button>`).join('')}</div>
+ return head+`<div class="days">${all.map(d=>`<button class="${d===ui.day?'on':''} ${days.includes(d)?'':'off'}" data-a="day" data-v="${d}" aria-pressed="${d===ui.day}"><span style="font-size:12px">${d===t?'오늘':DOW[dow(d)]}</span><b>${Number(d.slice(8))}</b>${CLS().some(c=>c.d===d&&isEvN(c.n))?'<i class="evstar">★</i>':''}</button>`).join('')}</div>
  ${RG.me&&!xb?`<div class="sub" style="font-size:13px">내 주 이용 시간 <b style="color:var(--ink)">${esc(RG.me)}</b>${onHold?'':' (<b style="color:#7cc98f">↻</b> 테두리 카드)'} · ${onHold?'이 날은 휴회라 주 이용에서 빠져요':(RG.on===false?'자동 예약은 꺼져 있어요 (내 정보에서 켤 수 있어요)':'이 시간은 자동으로 예약돼요. 못 오는 날만 [취소]해 주세요 (그날만 취소돼요)')}${RG.over&&!onHold?' · 지금은 주 이용 회원이 정원보다 많아 자동 예약이 안 되는 날이 있어요':''}</div>`:''}
  <div class="row sub" style="font-size:13px;flex-wrap:wrap">${meDisp()?'명단에 <b style="color:var(--ink)">'+esc(meDisp())+'</b>'+ro(meDisp()).slice(meDisp().length)+' 보여요':'내 이름은 명단에 보이지 않아요'} · <a href="#me" data-a="tab" data-v="me">공개 설정</a></div>
  ${onHold?'<div class="card"><b>휴회 기간입니다</b><div class="sub">이 날은 예약할 수 없어요.'+(RG.me?' 주 이용 자리도 이 날은 비워 둬요.':'')+'</div></div>':''}${pastN&&!ui.showPast?`<button class="btn line" data-a="show-past" style="width:100%">지난 수업 ${pastN}개 ›</button>`:''}
  ${xs.length?xs.filter(c=>ui.showPast||!c.started||isBk(c)).map(c=>{const my=c.my;const mine=isBk(c);const full=c.taken>=c.cap&&!mine;const ob=!mine&&c.counts&&lim===1?otherBk(c):null;
    const nBk=allMine().filter(x=>x.d===c.d&&x.counts&&holdsDay(x)).length;let s,btn,bar=true;const v=`${c.d}|${c.t}`;const hw=hotWait(v);
-   if(c.off){bar=false;s='휴강 · '+esc(c.off)+(my&&my.st==='cancel'?'<br>내 예약은 자동 취소됐어요 (횟수 차감 없음)':'');btn='<span class="chip warn">휴강</span>';}
+   if(isEvN(c.n)&&!c.off&&(c.started||mine)){bar=!c.started;s=c.started?(mine?'참가 신청한 이벤트 · 종료':'종료'):'참가 신청 완료 · '+c.taken+'/'+c.cap+' · 출석 횟수에는 안 들어가요';btn=c.started?'<span class="sub">종료</span>':`<button class="btn line sm act" data-a="cancel" data-v="${v}" ${c.cut?'disabled':''}>취소</button>`;}
+   else if(c.off){bar=false;s='휴강 · '+esc(c.off)+(my&&my.st==='cancel'?'<br>내 예약은 자동 취소됐어요 (횟수 차감 없음)':'');btn='<span class="chip warn">휴강</span>';}
    else if(c.started){bar=false;s=my&&my.st==='att'?'출석 완료':mine&&inWin(c)?'출석 대상 수업':mine?'출석하지 않았어요 · 오늘 다른 수업을 예약할 수 있어요':'';btn=my&&my.st==='att'?'<span class="chip">출석</span>':mine&&inWin(c)?`<button class="btn pri sm act" data-a="qr">QR 출석</button>`:'<span class="sub">종료</span>';}
    else if(my&&my.st==='att'){s='출석 완료';btn='<span class="chip">출석</span>';}
    else if(mine&&my.src==='reg'){s='예약됨 · '+c.taken+'/'+c.cap;btn=inWin(c)?`<button class="btn pri sm act" data-a="qr">QR 출석</button>`:`<button class="btn line sm act" data-a="cancel" data-v="${v}" ${c.cut?'disabled':''}>취소</button>`;}
@@ -537,7 +540,8 @@ function vBook(){const xb=curBr();const days=[...new Set(CLS().map(c=>c.d))];con
    else if(ob){s='남은 자리 '+(c.cap-c.taken)+' · 지금 '+obL(ob)+' 예약 중';btn=`<button class="btn sm act" data-a="move" data-v="${v}">이 시간으로 변경</button>`;}
    else if(c.counts&&lim>1&&nBk>=lim){s='오늘 예약 한도('+lim+'개)를 채웠어요';btn='<button class="btn sm act" disabled>한도</button>';}
    else{s='남은 자리 '+(c.cap-c.taken)+' · '+c.taken+'/'+c.cap+(regN(c)?' (주 이용 '+regN(c)+'명 포함)':'')+(regOut(c)?' · 내 주 이용 시간 · 이 날은 '+(regOut(c)==='휴회'?'휴회':'빠짐'):'');btn=`<button class="btn pri sm act" data-a="book" data-v="${v}" ${onHold?'disabled':''}>예약</button>`;}
-   return `<div class="cls ${my&&my.st!=='absent'&&my.st!=='cancel'?'mine':''} ${mine&&my.src==='reg'&&!c.started?'reg':''} ${c.started?'past':''} ${c.off?'off':''} ${hw?'hot':''}" data-k="${v}" style="${ctCol(ctOfN(c.n))?'border-left:5px solid '+ctCol(ctOfN(c.n)):''}"><div class="t"><b>${c.t}</b>${mine&&my.src==='reg'&&!c.started?'<span class="rp" title="주 이용 (자동 예약)" aria-label="주 이용 자동 예약">↻</span>':''}<span class="sub">${esc(c.c)}</span></div><div style="flex:1;display:flex;flex-direction:column;gap:4px;cursor:pointer;min-width:0" data-a="ros" data-v="${v}" role="button" aria-label="${c.t} ${esc(c.n)} 예약 명단 보기"><div>${clsNm(c.n)} <span class="sub" style="font-size:12px">명단 ›</span><div class="sub" style="${my&&my.st==='wait'||c.off?'color:var(--warn)':''}">${s}</div>${bar?seatBar(c):''}</div>${c.off?'':rosterLine(c)}</div>${btn}</div>`;}).join(''):'<div class="card"><b>휴무일</b><div class="sub">이 날은 수업이 없어요.</div></div>'}
+   if(isEvN(c.n)&&!mine&&!c.started&&!c.off&&!(my&&my.st==='wait'))s+=' · 이벤트 · 출석 횟수에는 안 들어가요';
+   return `<div class="cls ${isEvN(c.n)?'ev':''} ${my&&my.st!=='absent'&&my.st!=='cancel'?'mine':''} ${mine&&my.src==='reg'&&!c.started?'reg':''} ${c.started?'past':''} ${c.off?'off':''} ${hw?'hot':''}" data-k="${v}" style="${ctCol(ctOfN(c.n))?'border-left:5px solid '+ctCol(ctOfN(c.n)):''}"><div class="t"><b>${c.t}</b>${mine&&my.src==='reg'&&!c.started?'<span class="rp" title="주 이용 (자동 예약)" aria-label="주 이용 자동 예약">↻</span>':''}<span class="sub">${esc(c.c)}</span></div><div style="flex:1;display:flex;flex-direction:column;gap:4px;cursor:pointer;min-width:0" data-a="ros" data-v="${v}" role="button" aria-label="${c.t} ${esc(c.n)} 예약 명단 보기"><div>${clsNm(c.n)} <span class="sub" style="font-size:12px">명단 ›</span><div class="sub" style="${my&&my.st==='wait'||c.off?'color:var(--warn)':''}">${s}</div>${bar?seatBar(c):''}</div>${c.off?'':rosterLine(c)}</div>${btn}</div>`;}).join(''):(dow(ui.day)===0?'<div class="card" style="text-align:center"><b>정기 휴무</b><div class="sub">매주 일요일은 쉬어요 · 이 날은 수업이 없어요.</div></div>':'<div class="card"><b>휴무일</b><div class="sub">이 날은 수업이 없어요.</div></div>')}
  <div class="tline">${PROD?'':'연동 테스트 · '}5초마다 데스크와 맞춰요 · ${VER}</div>`;}
 
 /* ---- WOD 기록 해석 (관리자 툴과 같은 규칙) ---- */
@@ -667,11 +671,11 @@ const WCT_PRE={BL:'Blue',RD:'Red',FB:'Fat Burning'};
 const ctOfP=p=>{p=String(p||'');const i=p.lastIndexOf('-');if(i<1)return '';const k=p.slice(0,i);return WCT_PRE[k]||k;};
 const pLab=p=>{p=String(p||'');const i=p.lastIndexOf('-');return i<1?p:p.slice(i+1);};
 /* 수업 종류 색 (관리자 앱 기본값과 같게 · 그 밖의 종류는 회색 띠) */
-const CT_COL={Blue:'#4f8fe8',Red:'#e0574a','Fat Burning':'#e0a030',Hyrox:'#9b7be0'};const CT_COL_L={Blue:'#1d4f9c',Red:'#c0392b','Fat Burning':'#b26a00',Hyrox:'#6b3fb0'};const ctCol=n=>(document.documentElement.dataset.theme==='light'?CT_COL_L:CT_COL)[n]||'';
+const CT_COL={Blue:'#4f8fe8',Red:'#e0574a','Fat Burning':'#e0a030',Hyrox:'#9b7be0','이벤트':'#e0a100'};const CT_COL_L={Blue:'#1d4f9c',Red:'#c0392b','Fat Burning':'#b26a00',Hyrox:'#6b3fb0','이벤트':'#b07c00'};const isEvN=n=>String(n||'').startsWith('이벤트 · ');const ctCol=n=>(document.documentElement.dataset.theme==='light'?CT_COL_L:CT_COL)[n]||'';
 /* 12/3: 수업 이름 = '종류 · 수업명' (예: Blue · 크로스핏) — 종류는 색 글씨, 수업명은 기본 글씨 */
 const ctOfN=n=>{n=String(n||'');const i=n.indexOf(' · ');return i>0?n.slice(0,i):n;};
 const isSt=()=>document.documentElement.dataset.skin==='studio';
-const clsNm=n=>{n=String(n||'');const i=n.indexOf(' · ');
+const clsNm=n=>{n=String(n||'');const i=n.indexOf(' · ');if(isEvN(n))return `<span class="evlab">★ 이벤트</span> <b class="s-nm">${esc(n.slice(i+3))}</b>`;
   if(isSt()){const t=i>0?n.slice(0,i):(WCTS.includes(n)?n:'');const nm=i>0?n.slice(i+3):(t?'':n);return `${t?`<span class="s-ct" style="color:${ctCol(t)||'var(--sub)'}">${esc(t)}</span>`:''}${nm?`<b class="s-nm">${esc(nm)}</b>`:''}`;}if(i<0)return `<b style="${ctCol(n)?'color:'+ctCol(n):''}">${esc(n)}</b>`;const t=n.slice(0,i);return `<b style="${ctCol(t)?'color:'+ctCol(t):''}">${esc(t)}</b> <b>${esc(n.slice(i+3))}</b>`;};
 const WCTS=['Blue','Red','Fat Burning','Hyrox'];
 function myCt(){const t=D.now.slice(0,10);const cs=(D.classes||[]).filter(c=>c.d===t);const mine=cs.find(c=>c.my&&['bk','att'].includes(c.my.st));if(mine&&mine.n)return ctOfN(mine.n);
