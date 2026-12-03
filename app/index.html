@@ -225,7 +225,7 @@ html[data-fs="1"] #app{zoom:1.1}html[data-fs="2"] #app{zoom:1.22}
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-2.6';const PROD='1'==='1';
+const VER='link-2.7';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -294,7 +294,7 @@ const MP_NAMES=['Back Squat 1RM','Front Squat 1RM','Deadlift 1RM','Clean 1RM','P
 const MP_KIND={weight:'무게',fortime:'시간',reps:'횟수',amrap:'라운드+횟수'};
 function mpGuess(n){return /1RM|RM$|squat|press|clean|snatch|jerk|deadlift|thruster/i.test(n)?'weight':/^max|double under/i.test(n)?'reps':'fortime';}   // 알림함 (v5 서버: 데스크에서 보낸 알림)
 async function ibLoad(open){if(!L.token)return;try{const r=await rpc('m_inbox',{p_token:L.token,p_open:!!open});IB={ok:true,desk:r.desk,unread:r.unread,items:r.items||[]};if(r.consent!=null&&r.consent<PRIV_VER&&(L.cv||0)>=PRIV_VER)rpc('m_consent',{p_token:L.token,p_ver:L.cv}).catch(()=>{});if(D)D.me.np.desk=IB.desk;}catch(e){if(!String(e.message).startsWith('E_'))IB.ok=false;}}
-let ui={tab:(['home','book','record','me'].includes(location.hash.slice(1))?location.hash.slice(1):'home'),rk:'br',rx:'rx',rt:'wod',bv:'list',focus:null,draft:{},capOn:null,waitPrev:null,waitHot:{},pendQR:ui_pendQR,part:null,unit:{},team:{},teamSig:{},draftBy:{},scale:'Rx',day:null,err:'',pinBuf:'',pinStep:0,pinFirst:'',sheet:null,cf:null,busy:false,online:true,last:''};
+let ui={tab:(['home','book','record','me'].includes(location.hash.slice(1))?location.hash.slice(1):'home'),rk:(()=>{try{return localStorage.getItem('tg.m.rk')||'all';}catch(_){return 'all';}})(),rx:'rx',rt:'wod',bv:'list',focus:null,draft:{},capOn:null,waitPrev:null,waitHot:{},pendQR:ui_pendQR,part:null,unit:{},team:{},teamSig:{},draftBy:{},scale:'Rx',day:null,err:'',pinBuf:'',pinStep:0,pinFirst:'',sheet:null,cf:null,busy:false,online:true,last:''};
 
 /* ---- 서버 호출 ---- */
 const MSG={E_REC_OLD:'지난 7일 안의 기록만 남길 수 있어요.',E_REC_EARLY:'수업이 시작된 뒤에 기록할 수 있어요. (오늘 예약 · 출석한 수업)',E_REC_RANGE:'값이 너무 크거나 작아요. 다시 확인해 주세요.',E_REC_CAP:'타임캡보다 길어요. 못 끝냈으면 [캡에 걸림]을 눌러 주세요',E_MANY:'너무 많이 보냈어요. 잠시 뒤에 다시 해 주세요.',E_AUTH:'연결이 끊겼어요. 데스크에서 초대 코드를 다시 받아 주세요.',E_LIMIT:'하루에 한 수업만 예약할 수 있어요.',E_FULL:'방금 자리가 찼어요. 대기를 걸어 주세요.',
@@ -559,9 +559,10 @@ function vHome(){const t=D.now.slice(0,10);const m=D.me;const end=m.ms_end;const
    <div class="btns">${inWin(nc)?'<button class="btn pri sm" data-a="qr">QR 출석</button>':`<button class="btn line sm" data-a="cancel" data-v="${nc.d}|${nc.t}" ${nc.cut?'disabled':''}>예약 취소</button>`}<button class="btn sm" data-a="tab" data-v="book">다른 시간</button></div>
    ${nc.cut&&!inWin(nc)?`<div class="sub">수업 ${cutL()} 전부터는 취소할 수 없어요</div>`:''}`:'<div class="sub">예정된 수업이 없어요. 예약 탭에서 수업을 골라 주세요.</div>'}
   ${waits.map(c=>{const h=hotWait(c.d+'|'+c.t);return `<div class="li ${h?'hot':''}" style="align-items:center"><span><span class="chip warn">대기</span> ${c.d===t?'오늘':ko(c.d)} ${c.t} · <b>${c.my.no}번</b>${h?` <span class="chip">방금 ${h.from}번 → ${c.my.no}번</span>`:''}</span><button class="btn line sm" data-a="cancel" data-v="${c.d}|${c.t}">대기 취소</button></div>`;}).join('')}</section>
- <section class="card wod"><div class="row"><span class="lbl">오늘의 WOD</span><span class="sp"></span>${w?`<span class="chip gray">${WK[w.kind]||'WOD'}${w.cap?' · 캡 '+w.cap+'분':''}</span>`:''}</div>
-  ${w?`<h2 style="font-size:22px">${esc(w.title)}${D.parts.length>1?` <span class="sub" style="font-size:14px">외 파트 ${D.parts.length-1}개</span>`:''}</h2>${w.descr&&D.parts.length<2?`<pre>${esc(w.descr)}</pre>`:''}
-  <div class="row"><span class="sub">${(w.scale||[]).length?'스케일 가이드 있음 · ':''}${D.rec?'내 기록 '+esc(D.rec.display)+' · '+(D.rec.st==='ok'?'코치 확인':'확인 대기'):'아직 기록이 없어요'}</span><span class="sp"></span><button class="btn pri sm" data-a="tab" data-v="record">${D.rec?'순위 보기':'기록하기'}</button></div>`:'<div class="sub">오늘 WOD가 아직 올라오지 않았어요.</div>'}</section>
+ <section class="card wod">${(()=>{const hp=ctFilter(D.parts||[]);const hw=hp.find(x=>x.kind!=='none')||hp[0];const ct=hw?ctOfP(hw.p):'';const W=hw?{title:hw.title,kind:hw.kind,cap:hw.cap,descr:hw.descr,scale:hw.scale||[]}:w;const R=hw?hw.rec:D.rec;const n=hw?hp.length:(D.parts||[]).length;
+  return `<div class="row"><span class="lbl">오늘의 WOD${ct?' · '+esc(ct):''}</span><span class="sp"></span>${W?`<span class="chip gray">${WK[W.kind]||'WOD'}${W.cap?' · 캡 '+W.cap+'분':''}</span>`:''}</div>
+  ${W?`<h2 style="font-size:22px">${esc(W.title)}${n>1?` <span class="sub" style="font-size:14px">외 파트 ${n-1}개</span>`:''}</h2>${W.descr&&n<2?`<pre>${esc(W.descr)}</pre>`:''}
+  <div class="row"><span class="sub">${(W.scale||[]).length?'스케일 가이드 있음 · ':''}${R?'내 기록 '+esc(R.display)+' · '+(R.st==='ok'?'코치 확인':'확인 대기'):'아직 기록이 없어요'}</span><span class="sp"></span><button class="btn pri sm" data-a="tab" data-v="record">${R?'순위 보기':'기록하기'}</button></div>`:'<div class="sub">오늘 WOD가 아직 올라오지 않았어요.</div>'}`;})()}</section>
  <section class="card"><div class="row"><span class="lbl">${Number(t.slice(5,7))}월 출석</span><span class="sp"></span><b style="color:var(--brand2)">${D.att.length}회${streakW()?' · '+streakW()+'주 연속':''}</b></div>
   <div class="bar"><i style="width:${Math.min(100,D.att.length*10)}%"></i></div><div class="sub">${D.att.length>=10?'이번 달 10회 달성! 배지를 받았어요':'이번 달 10회 출석하면 배지를 받아요 · '+(10-D.att.length)+'회 남음'} · <a href="#record" data-a="pr" style="white-space:nowrap">배지 보기</a></div></section>
  ${D.wod_next?wodCard(D.wod_next,'내일 WOD 미리 보기'):''}
@@ -585,7 +586,7 @@ function vHist(){if(MR.list===null||(Date.now()-MR.at>30000&&!MR.busy)){if(!MR.b
  <div class="mr-sum"><div><b>${n}</b><span class="sub">전체 기록</span></div><div><b>${days30}</b><span class="sub">최근 30일 운동한 날</span></div><div><b>${ok}</b><span class="sub">코치 확인</span></div></div>
  ${days.map(d=>`<section class="card" style="gap:6px"><div class="row"><b>${ko(d)}</b><span class="sp"></span>${d>=addD(D.now.slice(0,10),-7)?'<span class="sub">눌러서 고치기</span>':''}</div>${by[d].map(x=>mrRow(x)).join('')}</section>`).join('')}
  <div class="sub">지난 7일 기록은 눌러서 고칠 수 있어요. 코치가 확인한 기록은 코치에게 말해 주세요.</div>`;}
-function prBanner(){const p=D.pr_new;return p?`<div class="prb"><b style="font-size:17px">새 PR 달성!${p.p&&D.parts&&D.parts.length>1?' · 파트 '+esc(p.p):''}</b><span>${esc(p.title)} ${esc(p.prev)} → <b>${esc(p.now)}</b></span></div>`:'';}
+function prBanner(){const p=D.pr_new;return p?`<div class="prb"><b style="font-size:17px">새 PR 달성!${p.p&&D.parts&&D.parts.length>1?' · '+(ctOfP(p.p)?esc(ctOfP(p.p))+' ':'')+'파트 '+esc(pLab(p.p)):''}</b><span>${esc(p.title)} ${esc(p.prev)} → <b>${esc(p.now)}</b></span></div>`:'';}
 // 기록은 오늘 예약 · 출석한 수업이 시작된 뒤에만 (서버도 같은 규칙)
 function recOpen(){if(ui.recAny)return true;const t=D.now.slice(0,10);return allMine().some(c=>c.d===t&&c.my&&(c.my.st==='bk'||c.my.st==='att')&&c.started);}
 function recWhy(){const t=D.now.slice(0,10);const c=allMine().find(c=>c.d===t&&c.my&&(c.my.st==='bk'||c.my.st==='att'));
@@ -594,44 +595,56 @@ function recWhy(){const t=D.now.slice(0,10);const c=allMine().find(c=>c.d===t&&c
 let RD={days:null,d:null,data:null,busy:false};
 async function rdDays(){try{RD.days=await rpc('m_rec_days',{p_token:L.token})||[];}catch(e){RD.days=[];}}
 async function rdLoad(d){RD.busy=true;render();try{RD.data=await rpc('m_wod_day',{p_token:L.token,p_d:d});RD.d=d;}catch(e){toast(errText(e));RD.d=null;RD.data=null;}RD.busy=false;render();}
-const curParts=()=>RD.d&&RD.data?(RD.data.parts||[]):(D.parts||[]);
+/* 12/3: 수업 종류별 WOD (파트 키 BL-A · RD-A · FB-A) — 예약한 수업 종류 → 지금 시간 수업 종류 → 공통 */
+const WCT_PRE={BL:'Blue',RD:'Red',FB:'Fat Burning'};const WCTS=['Blue','Red','Fat Burning'];
+const ctOfP=p=>{const m=/^(BL|RD|FB)-/.exec(p||'');return m?WCT_PRE[m[1]]:'';};
+const pLab=p=>String(p||'').replace(/^(BL|RD|FB)-/,'');
+function myCt(){const t=D.now.slice(0,10);const cs=(D.classes||[]).filter(c=>c.d===t);const mine=cs.find(c=>c.my&&['bk','att'].includes(c.my.st));if(mine&&WCTS.includes(mine.n))return mine.n;
+ const toM=s=>+s.slice(0,2)*60+ +s.slice(3,5);const nm=toM(D.now.slice(11,16));const c=cs.find(c=>nm>=toM(c.t)-10&&nm<toM(c.t)+60)||cs.find(c=>toM(c.t)>nm);return c&&WCTS.includes(c.n)?c.n:'';}
+const ctList=all=>['',...WCTS].filter(k=>all.some(x=>ctOfP(x.p)===k));
+function ctCur(all){const l=ctList(all);if(ui.ct!=null&&l.includes(ui.ct))return ui.ct;const m=RD.d?'':myCt();if(m&&l.includes(m))return m;if(l.includes(''))return '';return l[0]||'';}
+const ctFilter=all=>{if(!all.length)return all;const k=ctCur(all);return all.filter(x=>ctOfP(x.p)===k);};
+const allParts=()=>RD.d&&RD.data?(RD.data.parts||[]):(D.parts||[]);
+function ctBar(){const all=allParts();const l=ctList(all);if(!l.some(k=>k))return '';const cur=ctCur(all);const mine=RD.d?'':myCt();
+ return `<div class="fl" role="group" aria-label="수업 종류">${l.map(k=>`<button class="${k===cur?'on':''}" data-a="wct" data-v="${k}">${k?esc(k):'공통'}${k&&k===mine?' · 내 수업':''}</button>`).join('')}</div>`;}
+const curParts=()=>ctFilter(allParts());
 function rdBar(){if(RD.days===null){RD.days=[];rdDays().then(render);return '';}if(!RD.days.length&&!RD.d)return '';const t=D.now.slice(0,10);
  return `<div class="fl" role="group" aria-label="기록할 날" style="margin-bottom:-4px"><button class="${RD.d?'':'on'}" data-a="rd" data-v="">오늘</button>${RD.days.map(x=>`<button class="${RD.d===x.d?'on':''}" data-a="rd" data-v="${x.d}">${md(x.d)}${x.done>=x.n?' ✓':x.done?' '+x.done+'/'+x.n:''}</button>`).join('')}<span class="sub" style="align-self:center">지난 7일 기록 남기기</span></div>`;}
-function vWodPast(){const ps=RD.data.parts||[];if(!ps.length)return `${rdBar()}<div class="card"><b>${md(RD.d)}에는 WOD가 없어요</b></div>`;
+function vWodPast(){const ps=curParts();if(!ps.length)return `${rdBar()}<div class="card"><b>${md(RD.d)}에는 WOD가 없어요</b></div>`;
  const P=curPart();const multi=ps.length>1;const r=P.rec;const locked=r&&r.st==='ok';const rx=r?r.rx!==false:ui.scale==='Rx';
- return `${rdBar()}<div><h1>${ko(RD.d)} 기록</h1><div class="sub">지난 WOD · 파트 ${ps.length}개 · 코치가 확인하면 순위 · PR에 반영돼요</div></div>
- ${multi?`<div class="seg" role="tablist" aria-label="파트">${ps.map(x=>`<button class="${x===P?'on':''}" data-a="part" data-v="${x.p}" role="tab" aria-selected="${x===P}" style="font-size:13px;line-height:1.25">${x.p}${x.rec?' ✓':''}<br><span style="font-size:11px;opacity:.8">${esc(String(x.title).slice(0,10))}</span></button>`).join('')}</div>`:''}
- <section class="card wod"><div class="row"><b style="font-size:17px">${P.p} · ${esc(P.title)}</b><span class="sp"></span><span class="chip gray">${WK[P.kind]||''}${P.cap?' · 캡 '+P.cap+'분':''}</span></div>${P.descr?`<pre>${esc(P.descr)}</pre>`:''}</section>
- ${P.kind==='none'?'<div class="card"><div class="sub">이 파트는 기록하지 않아요.</div></div>':`<section class="card"><div class="row"><h2>${multi?P.p+' · ':''}내 기록</h2><span class="sp"></span>${r?`<span class="chip ${r.st==='ok'?'':'warn'}">${r.st==='ok'?'코치 확인':'확인 대기'}</span>`:''}</div>
+ return `${rdBar()}${ctBar()}<div><h1>${ko(RD.d)} 기록</h1><div class="sub">지난 WOD · 파트 ${ps.length}개 · 코치가 확인하면 순위 · PR에 반영돼요</div></div>
+ ${multi?`<div class="seg" role="tablist" aria-label="파트">${ps.map(x=>`<button class="${x===P?'on':''}" data-a="part" data-v="${x.p}" role="tab" aria-selected="${x===P}" style="font-size:13px;line-height:1.25">${pLab(x.p)}${x.rec?' ✓':''}<br><span style="font-size:11px;opacity:.8">${esc(String(x.title).slice(0,10))}</span></button>`).join('')}</div>`:''}
+ <section class="card wod"><div class="row"><b style="font-size:17px">${pLab(P.p)} · ${esc(P.title)}</b><span class="sp"></span><span class="chip gray">${WK[P.kind]||''}${P.cap?' · 캡 '+P.cap+'분':''}</span></div>${P.descr?`<pre>${esc(P.descr)}</pre>`:''}</section>
+ ${P.kind==='none'?'<div class="card"><div class="sub">이 파트는 기록하지 않아요.</div></div>':`<section class="card"><div class="row"><h2>${multi?pLab(P.p)+' · ':''}내 기록</h2><span class="sp"></span>${r?`<span class="chip ${r.st==='ok'?'':'warn'}">${r.st==='ok'?'코치 확인':'확인 대기'}</span>`:''}</div>
   ${recInput(P,r,locked)}<div class="err" id="res-err" role="alert">${esc(ui.err)}</div>
   <div class="seg" role="group" aria-label="강도"><button class="${rx?'on':''}" data-a="scale" data-v="Rx" ${locked?'disabled':''}>Rx</button><button class="${!rx?'on':''}" data-a="scale" data-v="Scaled" ${locked?'disabled':''}>Scaled</button></div>
-  ${locked?'<div class="sub">코치가 확인한 기록이에요. 고치려면 코치에게 말해 주세요.</div>':!RD.data.ok?'<div class="note">이 날 예약 · 출석한 수업이 없어 기록할 수 없어요.</div>':`<button class="btn pri" data-a="save-rec" ${ui.busy?'disabled':''}>${multi?P.p+' ':''}${r?'기록 수정':'기록 저장'}</button>${r?'<button class="btn line sm" data-a="del-rec" style="align-self:flex-start">내 기록 지우기</button>':''}<div class="sub">팀 기록은 당일에만 함께 넣을 수 있어요. 지난 기록은 나만 저장돼요.</div>`}</section>`}`;}
+  ${locked?'<div class="sub">코치가 확인한 기록이에요. 고치려면 코치에게 말해 주세요.</div>':!RD.data.ok?'<div class="note">이 날 예약 · 출석한 수업이 없어 기록할 수 없어요.</div>':`<button class="btn pri" data-a="save-rec" ${ui.busy?'disabled':''}>${multi?pLab(P.p)+' ':''}${r?'기록 수정':'기록 저장'}</button>${r?'<button class="btn line sm" data-a="del-rec" style="align-self:flex-start">내 기록 지우기</button>':''}<div class="sub">팀 기록은 당일에만 함께 넣을 수 있어요. 지난 기록은 나만 저장돼요.</div>`}</section>`}`;}
 function curPart(){const ps=curParts();return ps.find(x=>x.p===ui.part)||ps.find(x=>x.kind!=='none')||ps[0];}
 function teamHTML(P,locked){if(!P.team)return '';const sel=ui.team[P.p]||(ui.team[P.p]=new Set((P.rec&&P.rec.mates)||[]));const mates=D.mates||[];const max=P.team-1;
  return `<div class="lbl">팀원 (${P.team}인 팀 · 오늘 같은 수업 회원 중 ${max}명)</div><div class="fl" role="group" aria-label="팀원 고르기"><span class="pp me">나 · ${esc(D.me.disp||D.me.nick||D.me.name)}</span>${mates.length?mates.map(x=>`<button class="${sel.has(x.id)?'on':''}" data-a="mate" data-v="${x.id}" ${locked?'disabled':''} aria-pressed="${sel.has(x.id)}">${esc(x.nm)}${sel.has(x.id)?' ✓':''}</button>`).join(''):'<span class="sub">같은 수업 예약 회원이 없어요 (혼자 기록돼요)</span>'}</div>
  ${sel.size?`<div class="sub">저장하면 <b style="color:var(--ink)">${[...sel].map(id=>esc((mates.find(m=>m.id===id)||{}).nm||'')).join(', ')}</b> 님 기록에도 같은 값이 들어가요.</div>`:''}`;}
 function vWod(){if(RD.d&&RD.data)return vWodPast();if(RD.busy)return rdBar()+'<div class="card"><b>불러오는 중…</b></div>';const w=D.wod;const t=D.now.slice(0,10);const nx=D.wod_next?wodCard(D.wod_next,'내일 WOD 미리 보기'):'';
- if(!w||!D.parts.length)return `${rdBar()}<h1>기록 · 순위</h1><div class="card"><b>오늘은 WOD가 없어요</b><div class="sub">코치가 WOD를 올리면 여기에 보여요.</div></div>${nx}`;
- const P=curPart();const multi=D.parts.length>1;const r=P.rec;const locked=r&&r.st==='ok';const rx=r?r.rx!==false:ui.scale==='Rx';
- return `${rdBar()}<div><h1>${multi?'오늘 WOD':esc(P.title)}</h1><div class="sub">${ko(t)}${multi?' · 파트 '+D.parts.length+'개 · 파트마다 기록':' · '+(WK[P.kind]||'')+(P.cap?' · 타임캡 '+P.cap+'분':'')}</div></div>
- ${multi?`<div class="seg" role="tablist" aria-label="파트">${D.parts.map(x=>`<button class="${x===P?'on':''}" data-a="part" data-v="${x.p}" role="tab" aria-selected="${x===P}" title="${esc(x.title)}" style="font-size:13px;line-height:1.25">${x.p}${x.rec?' ✓':''}<br><span style="font-size:11px;opacity:.85">${esc(x.title.length>9?x.title.slice(0,8)+'…':x.title)}</span></button>`).join('')}</div>`:''}
+ if(!w||!D.parts.length||!curParts().length)return `${rdBar()}<h1>기록 · 순위</h1><div class="card"><b>오늘은 WOD가 없어요</b><div class="sub">코치가 WOD를 올리면 여기에 보여요.</div></div>${nx}`;
+ const P=curPart();const PS=curParts();const multi=PS.length>1;const r=P.rec;const locked=r&&r.st==='ok';const rx=r?r.rx!==false:ui.scale==='Rx';const ct=ctOfP(P.p);
+ return `${rdBar()}${ctBar()}<div><h1>${multi?'오늘 WOD':esc(P.title)}</h1><div class="sub">${ko(t)}${ct?' · '+esc(ct):''}${multi?' · 파트 '+PS.length+'개 · 파트마다 기록':' · '+(WK[P.kind]||'')+(P.cap?' · 타임캡 '+P.cap+'분':'')}</div></div>
+ ${multi?`<div class="seg" role="tablist" aria-label="파트">${PS.map(x=>`<button class="${x===P?'on':''}" data-a="part" data-v="${x.p}" role="tab" aria-selected="${x===P}" title="${esc(x.title)}" style="font-size:13px;line-height:1.25">${pLab(x.p)}${x.rec?' ✓':''}<br><span style="font-size:11px;opacity:.85">${esc(x.title.length>9?x.title.slice(0,8)+'…':x.title)}</span></button>`).join('')}</div>`:''}
  ${prBanner()}
- <section class="card wod">${multi?`<div class="row"><b style="font-size:17px">${P.p} · ${esc(P.title)}</b><span class="sp"></span><span class="chip gray">${WK[P.kind]||''}${P.cap?' · 캡 '+P.cap+'분':''}${P.team?' · '+P.team+'인 팀':''}</span></div>`:''}${P.descr?`<pre>${esc(P.descr)}</pre>`:''}${scaleHTML(P,rx)}</section>
- ${P.kind==='none'?'<div class="card"><div class="sub">이 파트는 기록하지 않아요.</div></div>':`<section class="card"><div class="row"><h2>${multi?P.p+' · ':''}내 기록</h2><span class="sp"></span>${r?`<span class="chip ${r.st==='ok'?'':'warn'}">${r.st==='ok'?'코치 확인':'확인 대기'}</span>`:''}</div>
+ <section class="card wod">${multi?`<div class="row"><b style="font-size:17px">${pLab(P.p)} · ${esc(P.title)}</b><span class="sp"></span><span class="chip gray">${WK[P.kind]||''}${P.cap?' · 캡 '+P.cap+'분':''}${P.team?' · '+P.team+'인 팀':''}</span></div>`:''}${P.descr?`<pre>${esc(P.descr)}</pre>`:''}${scaleHTML(P,rx)}</section>
+ ${P.kind==='none'?'<div class="card"><div class="sub">이 파트는 기록하지 않아요.</div></div>':`<section class="card"><div class="row"><h2>${multi?pLab(P.p)+' · ':''}내 기록</h2><span class="sp"></span>${r?`<span class="chip ${r.st==='ok'?'':'warn'}">${r.st==='ok'?'코치 확인':'확인 대기'}</span>`:''}</div>
   ${P.rec_no&&!r?'<div class="sub" style="color:var(--bad)">이전 기록이 반려됐어요. 다시 입력해 주세요.</div>':''}
   ${teamHTML(P,locked)}
   ${recInput(P,r,locked)}<div class="err" id="res-err" role="alert">${esc(ui.err)}</div>
   <div class="seg" role="group" aria-label="강도"><button class="${rx?'on':''}" data-a="scale" data-v="Rx" ${locked?'disabled':''}>Rx</button><button class="${!rx?'on':''}" data-a="scale" data-v="Scaled" ${locked?'disabled':''}>Scaled</button></div>
-  ${locked?'<div class="sub">코치가 확인한 기록이에요. 고치려면 코치에게 말해 주세요.</div>':!r&&!recOpen()?`<div class="note">${recWhy()}</div>`:`<button class="btn pri" data-a="save-rec" ${ui.busy?'disabled':''}>${multi?P.p+' ':''}${P.team&&(ui.team[P.p]||new Set()).size?'팀 ':''}${r?'기록 수정':'기록 저장'}</button>${r?`<button class="btn line sm" data-a="del-rec" style="align-self:flex-start">내 기록 지우기</button>`:''}<div class="sub">저장하면 코치가 확인하기 전까지 '확인 대기'로 보여요. 확인 전 기록은 우리 지점 순위에만 보이고, 전 지점 순위에는 코치가 확인한 뒤 올라가요.</div>`}</section>
+  ${locked?'<div class="sub">코치가 확인한 기록이에요. 고치려면 코치에게 말해 주세요.</div>':!r&&!recOpen()?`<div class="note">${recWhy()}</div>`:`<button class="btn pri" data-a="save-rec" ${ui.busy?'disabled':''}>${multi?pLab(P.p)+' ':''}${P.team&&(ui.team[P.p]||new Set()).size?'팀 ':''}${r?'기록 수정':'기록 저장'}</button>${r?`<button class="btn line sm" data-a="del-rec" style="align-self:flex-start">내 기록 지우기</button>`:''}<div class="sub">저장하면 코치가 확인하기 전까지 '확인 대기'로 보여요. 확인 전 기록은 우리 지점 순위에만 보이고, 전 지점 순위에는 코치가 확인한 뒤 올라가요.</div>`}</section>
  ${rankHTML(P)}`}${nx}`;}
-function rankHTML(P){const base=(ui.rk==='all'?P.rank_all:P.rank_br)||[];const list=base.filter(x=>ui.rx==='all'||(ui.rx==='rx'?x.rx:!x.rx));let n=0;
+function rankHTML(P){ui.rx='rx';const base=(ui.rk==='all'?P.rank_all:P.rank_br)||[];const list=base.filter(x=>x.rx);let n=0; /* 12/3: 순위는 RX만 */
  const rows=list.map(x=>Object.assign({},x,{n:ui.rx==='all'&&!x.rx?null:++n}));const pod=rows.filter(x=>x.n&&x.n<=3);const usePod=pod.length===3;
  const rest=usePod?rows.filter(x=>!(x.n&&x.n<=3)):rows;const all=ui.rk==='all';const me=rows.find(x=>x.me);
  const cheer=x=>x.id==null?'':x.me?(x.ch?`<span class="cheer mine" aria-label="받은 응원 ${x.ch}">👏 ${x.ch}</span>`:''):`<button class="cheer ${x.mc?'on':''}" data-a="cheer" data-v="${x.id}" aria-pressed="${x.mc}" aria-label="${esc(x.nm)} 응원${x.mc?' 취소':''}">👏 ${x.ch||'응원'}</button>`;
  const fl=(k,v,l)=>`<button class="${ui[k]===v?'on':''}" data-a="rkf" data-v="${k}|${v}">${l}</button>`;
- return `<div class="row"><h2>${D.parts.length>1?P.p+' · ':''}오늘 순위${P.team?' <span class="sub" style="font-size:13px">팀</span>':''}</h2><span class="sp"></span>${me&&rows.length>5?'<button class="btn line sm" data-a="myrank">내 순위로</button>':''}</div>
+ return `<div class="row"><h2>${curParts().length>1?pLab(P.p)+' · ':''}${ctOfP(P.p)?esc(ctOfP(P.p))+' ':''}오늘 순위${P.team?' <span class="sub" style="font-size:13px">팀</span>':''}</h2><span class="sp"></span>${me&&rows.length>5?'<button class="btn line sm" data-a="myrank">내 순위로</button>':''}</div>
  ${me&&me.ch?`<div class="cheerme">👏 내 기록에 응원 <b>${me.ch}</b>개를 받았어요</div>`:''}${rows.some(x=>!x.me&&x.id!=null)?'<div class="sub" style="margin:-4px 0 2px">다른 회원 기록의 <b style="color:var(--ink)">👏</b>를 누르면 응원 알림이 가요 · 한 번 더 누르면 취소</div>':''}
- <div class="fl" role="group" aria-label="순위 필터">${fl('rk','br',esc(D.me.branch))}${fl('rk','all','전 지점')}<span style="width:6px"></span>${fl('rx','rx','Rx')}${fl('rx','sc','Scaled')}${fl('rx','all','전체')}</div>
+ <div class="fl" role="group" aria-label="순위 필터">${fl('rk','all','전 지점')}${fl('rk','br',esc(D.me.branch))}<span class="sub" style="align-self:center;margin-left:4px">RX 기록만</span></div>
  ${usePod?`<div class="pod">${[pod[1],pod[0],pod[2]].map(x=>`<div class="${x.me?'me':''}" ${x.me?'id="myrank"':''}><span class="nm">${x.me?'나 · ':''}${esc(x.nm)}</span><span class="rv">${esc(x.display)}</span><div class="p p${x.n}">${x.n}</div>${cheer(x)}</div>`).join('')}</div>`:''}
  ${rest.length?`<div style="display:flex;flex-direction:column;gap:6px">${rest.map(x=>`<div class="rk ${x.me?'me':''}" ${x.me?'id="myrank"':''}><span class="n ${x.n===1?'g1':x.n===2?'g2':x.n===3?'g3':''}">${x.n??'–'}</span><span style="flex:1;min-width:0">${x.me?'나 · ':''}${esc(x.nm)} ${all?`<span class="sub">${esc(x.b)}</span>`:''}${x.st==='wait'?' <span class="chip warn">확인 대기</span>':''}</span><span class="sub">${x.rx?'Rx':'Sc'}</span><span class="r">${esc(x.display)}</span>${cheer(x)}</div>`).join('')}</div>`:usePod?'':'<div class="card"><div class="sub">아직 기록이 없어요. 첫 기록을 남겨 보세요.</div></div>'}
  <div class="tline">순위에는 별명(없으면 이름 일부)으로 보여요 · 명단 비공개 회원은 '회원'으로 보여요</div>`;}
@@ -944,7 +957,8 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
   case 'hold-cancel-ok':await act('m_hold_cancel',{},'휴회 신청을 취소했어요');break;
   case 'refresh':await refresh(true);toast('새로 받았어요');break;
   case 'push-on':await pushOn();break;
-  case 'rkf':{const [k,x]=v.split('|');ui[k]=x;render();break;}
+  case 'rkf':{const [k,x]=v.split('|');ui[k]=x;if(k==='rk'){try{localStorage.setItem('tg.m.rk',x);}catch(_){}}render();break;}
+  case 'wct':{keepDraft();ui.ct=v;ui.part=null;ui.draft={};ui.err='';render();break;}
   case 'scale':{keepDraft();ui.scale=v;const P=curPart();if(P&&P.rec&&P.rec.st!=='ok')P.rec.rx=v==='Rx';render();break;}
   case 'rt':ui.rt=v;ui.err='';render();scrollTo(0,0);break;
   case 'pr':ui.tab='record';ui.rt='pr';render();scrollTo(0,0);break;
@@ -1000,7 +1014,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
    catch(err){ui.err=errText(err);}MP.busy=false;render();break;}
   case 'mp-del':{const e=v?MP.items.find(x=>String(x.id)===v)||ui.mp:ui.mp;if(!e)break;ui.cf={h:'내 PR 지우기',b:`<b>${esc(e.name)}</b> ${esc(e.display||'')} 기록을 지울까요?`,n:'',ok:'mp-del-ok',v:String(e.id),l:'지우기'};ui.sheet='cf';render();break;}
   case 'mp-del-ok':try{MP.items=await rpc('m_mypr_del',{p_token:L.token,p_id:+v});ui.sheet=null;ui.cf=null;render();toast('지웠어요');}catch(err){toast(errText(err));}break;
-  case 'del-rec':{const P=curPart();ui.cf={h:'내 기록 지우기',b:`<b>${esc(P.p)} · ${esc(P.title)}</b> 내 기록(${esc(P.rec?P.rec.display:'')})을 지울까요?`,n:P.rec&&P.rec.team?'팀 기록이면 내 기록만 지워지고 팀원 기록은 남아요.':'코치가 확인하기 전에만 지울 수 있어요.',ok:'del-rec-ok',v:P.p,l:'지우기'};ui.sheet='cf';render();break;}
+  case 'del-rec':{const P=curPart();ui.cf={h:'내 기록 지우기',b:`<b>${esc(pLab(P.p))} · ${esc(P.title)}</b> 내 기록(${esc(P.rec?P.rec.display:'')})을 지울까요?`,n:P.rec&&P.rec.team?'팀 기록이면 내 기록만 지워지고 팀원 기록은 남아요.':'코치가 확인하기 전에만 지울 수 있어요.',ok:'del-rec-ok',v:P.p,l:'지우기'};ui.sheet='cf';render();break;}
   case 'del-rec-ok':{ui.draft={};const a2={p_part:v};if(RD.d)a2.p_d=RD.d;if(await act('m_record_del',a2,'기록을 지웠어요')){if(RD.d){await rdLoad(RD.d);rdDays().then(render);}mrLoad();}break;}
   case 'save-rec':{const P=curPart();const raw=recRaw(P);const x=parseResult(P,raw);if(x.err){ui.err=x.err;keepDraft();render();break;}ui.err='';
    const rx=P.rec&&P.rec.st!=='ok'?P.rec.rx!==false:ui.scale==='Rx';const tm=P.team?[...(ui.team[P.p]||[])]:null;
