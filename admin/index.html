@@ -640,7 +640,7 @@ html.mo-on .webver{margin-top:env(safe-area-inset-top)}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.97';
+const APP_VERSION = '0.1.98';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -6645,7 +6645,8 @@ function webSetupHTML(){const s=web.step;
   if(s==='code')return `<div class="websetup"><div class="wsbox">${tgEmb(28)}<h2>TIME 스튜디오 시작하기</h2>
    <div class="wssteps"><span class="on">1 초대 코드</span><span>2 내 PIN</span></div>
    <div class="sub" style="line-height:1.7">본사 관리자에게 받은 <b>초대 코드 12자리</b>를 넣으세요. 서버 연결과 회원 장부가 한 번에 준비됩니다.</div>
-   <input class="f" id="ws-code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" style="font-size:20px;letter-spacing:.1em;text-align:center;text-transform:uppercase">
+   <input class="f" id="ws-code" autocomplete="one-time-code" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX" style="font-size:20px;letter-spacing:.1em;text-align:center;text-transform:uppercase">
+   <div class="sub" style="font-size:12px;margin-top:-4px">- 는 넣지 않아도 자동으로 들어가요</div>
    <button class="btn pri" data-a="ws-code" ${web.busy?'disabled':''}>${web.busy?'연결 중… (몇 초)':'시작하기'}</button>
    <div class="err" id="ws-err">${esc(web.err)}</div>
    <button class="btn ghost" data-a="ws-mail" style="margin-top:6px">본사 관리자 · 데스크 계정으로 로그인</button>
@@ -6739,6 +6740,11 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a="web-wi
 const _webTools=typeof pageTools==='function'?pageTools:null;
 if(_webTools){pageTools=function(){const h=_webTools();const card=`<div class="card"><b>이 PC 데이터 지우기</b><div class="sub" style="margin:8px 0">PC를 바꾸거나 처분할 때 이 PC에 남은 회원 정보를 지웁니다. 서버 장부와 다른 PC는 그대로입니다.</div><button class="btn danger" data-a="web-wipe">이 PC 데이터 지우기</button></div>`;
   const i=h.lastIndexOf('</div></section>');return i<0?h+card:h.slice(0,i)+card+h.slice(i);};}
+
+/* 12/3: 초대 코드 입력 — 대문자 · '-' 자동 (4자리마다) · 붙여넣기도 정리 */
+function webCodeFmt(v){const s=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);return s.replace(/(.{4})(?=.)/g,'$1-');}
+document.addEventListener('input',e=>{const t=e.target;if(!t||t.id!=='ws-code')return;const before=t.value;const atEnd=t.selectionStart===before.length;const f=webCodeFmt(before);
+  if(f!==before){const raw=before.slice(0,t.selectionStart).replace(/[^A-Za-z0-9]/g,'').length;t.value=f;let p=atEnd?f.length:0;if(!atEnd){let n=0;for(p=0;p<f.length&&n<raw;p++)if(f[p]!=='-')n++;}try{t.setSelectionRange(p,p);}catch(_){}}},true);
 
 boot();
 </script></body></html>
