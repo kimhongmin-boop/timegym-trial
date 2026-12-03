@@ -640,7 +640,7 @@ html.mo-on .webver{margin-top:env(safe-area-inset-top)}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.99';
+const APP_VERSION = '0.1.100';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -5702,7 +5702,7 @@ const _v59RegPush=syRegPush;syRegPush=async function(){await _v59RegPush();
 /* ---------- C-3: 휴회 변경 요청 (앱 → 관리자툴 홈) ---------- */
 const hr={list:null,at:0,loading:false,err:''};
 async function hrLoad(force){if(!syOn()||hr.loading||!isAdmin())return;if(!force&&Date.now()-hr.at<20000)return;hr.loading=true;
-  try{hr.list=await syRpc('a_hold_reqs',{p_branches:scopeIds().map(brName)})||[];hr.err='';}catch(e){hr.err=e.message;}finally{hr.loading=false;hr.at=Date.now();if(ui.tab==='home')render();}}
+  try{hr.list=await syRpc('a_hold_reqs',{p_branches:scopeIds().map(brName)})||[];hr.err='';}catch(e){hr.err=e.message;}finally{hr.loading=false;hr.at=Date.now();const ae=document.activeElement;if(ui.tab==='home'&&!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))render();}}
 function hrHold(x){const m=member(x.ext);return S.holds.find(h=>(x.hold.srv&&h.srvId===x.hold.srv)||h.id===x.hold.key)
   // 12/3: 연결 번호가 없을 때 같은 회원 · 같은 기간의 승인된 휴회로 찾음
   ||(m&&S.holds.find(h=>h.memberId===m.id&&h.status==='approved'&&h.start===x.hold.s&&h.end===x.hold.e));}
@@ -5984,7 +5984,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
 const MO_KEY='tg.mo.view';
 function moPref(){try{return localStorage.getItem(MO_KEY)||'auto';}catch(_){return 'auto';}}
 function moIs(){const p=moPref();if(p==='m')return true;if(p==='pc')return false;return !!(window.matchMedia&&matchMedia('(max-width:760px)').matches);}
-window.addEventListener('resize',()=>{clearTimeout(moIs.t);moIs.t=setTimeout(()=>{if(moPref()==='auto')render();},150);});
+/* 12/3: 안드로이드는 키보드가 올라오면 화면 높이가 바뀌어 resize 가 옴 → 예전엔 매번 다시 그려 검색칸이 새로 만들어지고 키보드가 바로 내려감
+   · 휴대폰 ↔ PC 화면이 실제로 바뀔 때만 다시 그림 · 글자 입력 중에는 다시 그리지 않음 */
+window.addEventListener('resize',()=>{clearTimeout(moIs.t);moIs.t=setTimeout(()=>{if(moPref()!=='auto')return;
+  const was=document.documentElement.classList.contains('mo-on');if(moIs()===was)return;
+  const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;render();},150);});
 ui.mo=ui.mo||{tab:'home',cls:null,mem:null,q:''};
 const moCoach=()=>me().role==='coach';
 const moMask=p=>{const d=normPhone(p);return d.length>=8?d.slice(0,3)+'-****-'+d.slice(-4):'—';};
