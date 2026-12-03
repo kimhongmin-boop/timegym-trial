@@ -587,7 +587,7 @@ html.mo-on .webver{margin-top:env(safe-area-inset-top)}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.87';
+const APP_VERSION = '0.1.88';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -6084,7 +6084,20 @@ function stMsgRender(withPin){const box=document.getElementById('st-msgbox');if(
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='st-pin')stMsgRender(e.target.checked);},true);
 const stf={list:null,at:0,busy:false};
 async function stLoad(force){if(!syOn()||me().role!=='hq'||stf.busy)return;if(!force&&Date.now()-stf.at<30000)return;stf.busy=true;
-  try{stf.list=await syRpc('a_staff_list',{});}catch(_){}stf.busy=false;stf.at=Date.now();if(ui.tab==='staff'||(typeof moIs==='function'&&moIs()&&ui.mo&&ui.mo.open==='staff'))render();}
+  try{stf.list=await syRpc('a_staff_list',{});if(await stSync())stf.list=await syRpc('a_staff_list',{});stf.sig=stSig();}catch(_){}stf.busy=false;stf.at=Date.now();if(ui.tab==='staff'||(typeof moIs==='function'&&moIs()&&ui.mo&&ui.mo.open==='staff'))render();}
+/* 12/3 v5-19: 직급 · 이름 · 퇴사가 바뀌면 서버가 기억하는 앱 권한도 맞춤 (본사 기기가 자동으로)
+   · 장부 직급과 다르면 a_staff_set · 삭제 · 비활성 직원은 a_staff_revoke (앱 끊기) */
+function stWant(id){return S.staff.find(x=>x.id===id);}
+async function stSync(){if(!stCan()||!stf.list)return false;let n=0;
+  const l=[...(stf.list.devs||[]),...(stf.list.invites||[])];
+  for(const id of [...new Set(l.map(d=>d.ext))]){const s=stWant(id);
+    if(!s)continue; /* 이 기기 장부에 아직 없는 직원(다른 PC에서 막 추가)은 건드리지 않음 */
+    try{if(s.active===false||s.deleted){await syRpc('a_staff_revoke',{p_ext:id});n++;continue;}
+      const role=stRole(s);if(l.some(d=>d.ext===id&&(d.role!==role||d.name!==s.name))){await syRpc('a_staff_set',{p_ext:id,p_role:role,p_name:s.name});n++;}}catch(_){}}
+  return n>0;}
+function stSig(){return S.staff.map(s=>s.id+':'+stRole(s)+':'+s.name+':'+(s.active!==false&&!s.deleted?1:0)).join('|');}
+/* 직원 정보가 바뀌면(이 기기에서 고쳤거나 새 장부를 받았을 때) 바로 맞춤 */
+setInterval(()=>{try{if(stCan()&&stf.sig!==stSig())stLoad(true);}catch(_){}},15000);
 function stCan(){return me().role==='hq'&&syOn()&&typeof lgOn==='function'&&lgOn();}
 function stDevs(id){return ((stf.list&&stf.list.devs)||[]).filter(d=>d.ext===id);}
 function stInv(id){return ((stf.list&&stf.list.invites)||[]).find(d=>d.ext===id);}
