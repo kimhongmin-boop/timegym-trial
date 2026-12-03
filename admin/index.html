@@ -840,13 +840,14 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 .lg-banner{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none;background:#fff6e0;color:#6b4a00;padding:6px 16px;font-size:12px;border-bottom:1px solid #f0d9a8;line-height:1.5}
 .lg-banner.red{background:#fdecea;color:#8a1f17;border-bottom-color:#f3c2bd}
 .lg-banner .btn{margin-left:auto}.lg-banner .lg-why{opacity:.8}
+.t.lg-dev td,.t.lg-dev th{font-size:12px;padding:6px 8px;white-space:nowrap}.t.lg-dev tr.lg-old td{color:var(--mut)}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.138';
+const APP_VERSION = '0.1.139';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -2006,7 +2007,7 @@ function pageTools(){
    ${typeof lgCard==='function'?lgCard():''}
    ${lkRecCard()}
    <div class="card"><b>운영 모드</b> ${isLive()?'<span class="b green">사용 중</span>':'<span class="b">꺼짐 · 시연 모드</span>'}<div class="sub" style="margin:8px 0">${isLive()?'시연 기능을 숨기고 실제 오늘 날짜로 운영 중입니다. 툴을 열면 잠금 화면에서 직원이 이름 + PIN으로 로그인합니다.':'시연 띠(역할 바꾸기 · 가상 날짜 · 초기화)를 숨기고, 실제 오늘 날짜와 사용자 선택으로 운영합니다. 시범 운영 전에 집에서 먼저 써 보세요.'}</div>${isLive()?'<button class="btn" data-a="live-off">시연 모드로 돌아가기</button>':'<button class="btn pri" data-a="live-on">운영 모드로 전환</button>'}</div>
-   <div class="card"><b>JSON 백업</b><div class="sub" style="margin:8px 0">전체 데이터를 JSON으로 저장하거나 복원합니다. 데이터 버전 v${SCHEMA_VERSION}만 복원합니다.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="backup">전체 백업 (JSON + 명부 xlsx)</button><button class="btn" data-a="json-out">JSON 내보내기</button><button class="btn" data-a="json-in">JSON 가져오기</button></div><div class="sub" style="margin-top:8px">${(a=>a==null?'아직 백업한 적이 없습니다':'마지막 백업 '+(a===0?'오늘':a+'일 전')+' · '+esc(S.meta.lastBackup.by)+' · '+esc(S.meta.lastBackup.reason||''))(backupAge())} · 담당: 본사 관리자 · 매주 월요일 + 큰 작업 전 · 내려받은 파일은 관리자 PC 백업 폴더로 옮겨 주세요</div></div>
+   <div class="card"><b>JSON 백업</b><div class="sub" style="margin:8px 0">전체 데이터를 JSON으로 저장하거나 복원합니다. 데이터 버전 v${SCHEMA_VERSION}만 복원합니다.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="backup">전체 백업 (JSON + 명부 xlsx)</button><button class="btn" data-a="json-out">JSON 내보내기</button><button class="btn" data-a="json-in">JSON 가져오기</button></div><div class="sub" style="margin-top:8px">${(a=>a==null?'아직 백업한 적이 없습니다':'마지막 백업 '+(a===0?'오늘':a+'일 전')+' · '+esc(bkWho()))(backupAge())} · 담당: 본사 관리자 · 매주 월요일 + 큰 작업 전 · 내려받은 파일은 관리자 PC 백업 폴더로 옮겨 주세요</div></div>
    <div class="card"><b>데이터 정보</b><div class="sub" style="margin-top:8px;line-height:1.8">앱 v${APP_VERSION} · 데이터 버전 v${S.meta.schema}<br>회원 ${S.members.length} · 회원권 ${S.memberships.length} · 결제 ${S.payments.length} · 예약 ${S.bookings.length}<br>저장: ${memoryMode?'메모리 모드':'브라우저 저장소 (자동)'} · 마지막 저장 ${S.meta.savedAt?new Date(S.meta.savedAt).toLocaleString('ko-KR'):'—'}</div><div style="margin-top:8px"><button class="btn danger" data-a="reset">데이터 초기화</button></div></div>
   </div>
   <div class="sect">운영 설정 ${demoTag()}</div>
@@ -3407,7 +3408,7 @@ let bkPending=null;
 function confirmBackup(label,go){
   if(backupAge()===0){go();return;}
   bkPending=go;const a=backupAge();
-  modal({title:'먼저 백업할까요?',body:`<b>${esc(label)}</b>은(는) 되돌리기 어려운 작업입니다. 진행 전에 전체 백업을 받아 두면 문제가 생겼을 때 바로 되돌릴 수 있습니다.<div class="sub" style="margin-top:8px">마지막 백업: ${a==null?'없음':a+'일 전 ('+esc(S.meta.lastBackup.by)+')'}</div><div style="margin-top:12px"><button class="btn sm ghost" data-a="bk-skip">백업 없이 진행</button></div>`,ok:'백업하고 진행',cancel:'취소',onOk:()=>{const g=bkPending;bkPending=null;fullBackup(label+' 전');setTimeout(()=>g&&g(),900);}});
+  modal({title:'먼저 백업할까요?',body:`<b>${esc(label)}</b>은(는) 되돌리기 어려운 작업입니다. 진행 전에 전체 백업을 받아 두면 문제가 생겼을 때 바로 되돌릴 수 있습니다.<div class="sub" style="margin-top:8px">마지막 백업: ${a==null?'없음':a+'일 전 ('+esc(bkWho())+')'}</div><div style="margin-top:12px"><button class="btn sm ghost" data-a="bk-skip">백업 없이 진행</button></div>`,ok:'백업하고 진행',cancel:'취소',onOk:()=>{const g=bkPending;bkPending=null;fullBackup(label+' 전');setTimeout(()=>g&&g(),900);}});
 }
 function importJSON(f){
   f.text().then(t=>{let st;try{st=JSON.parse(t);}catch(e){toast('JSON 형식이 아닙니다','bad');return;}
@@ -5476,6 +5477,7 @@ async function lgSync(why){
       }
       changedLocal=lgH(lgIndex(M))!==lgH(base||{});
       if(!changedLocal){lg.dirty=false;break;}
+      lgDevTouch();M=lgShared(S);
       const blob=await lgEnc(key,await lgPack(M));
       const who=(staff(S.demo.userId)||{}).name||'';
       const p=await syRpc('a_ledger_put',{p_base:lgCfg().ver,p_blob:blob,p_note:who+' · '+(S.log[0]?S.log[0].act:'')});
@@ -5513,7 +5515,8 @@ function lgCard(){const c=lgCfg();if(lg.cfgKnown===undefined&&SYS&&!c.on)setTime
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${u.role==='hq'?'<button class="btn" data-a="lg-new">장부 만들기</button>':''}<button class="btn pri" data-a="lg-join">장부 비밀번호로 연결</button></div>`;
   else body=`<div class="sub" style="line-height:1.8">판 <b>${c.ver}</b> · 마지막 맞춤 <b>${hm(lg.lastSync)}</b>${lg.lastBy?' · 최근 저장 '+esc(lg.lastBy):''}${lg.conf?` · 겹친 수정 ${lg.conf}건 (이 PC 쪽을 남김)`:''}</div>
     ${lg.err?`<div class="sub" style="color:var(--red)">${esc(lg.err)}</div>`:''}
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" data-a="lg-sync">지금 맞추기</button><button class="btn" data-a="lg-hist">이전 판 보기</button>${u.role==='hq'?'<button class="btn" data-a="lg-repw">장부 비밀번호 바꾸기</button>':''}<button class="btn" data-a="lg-off">이 PC 연결 끊기</button></div>`;
+    ${lgDevList()}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" data-a="lg-sync">지금 맞추기</button><button class="btn" data-a="lg-devname">이 기기 이름 바꾸기</button><button class="btn" data-a="lg-hist">이전 판 보기</button>${u.role==='hq'?'<button class="btn" data-a="lg-repw">장부 비밀번호 바꾸기</button>':''}<button class="btn" data-a="lg-off">이 PC 연결 끊기</button></div>`;
   return `<div class="card"><b>지점 PC 장부 (암호화)</b> ${c.on?'<span class="b green">연결됨</span>':'<span class="b">이 PC만 사용</span>'}
    <div class="sub" style="margin:8px 0;line-height:1.7">여러 지점 PC가 <b>같은 장부</b>를 씁니다. 장부는 이 PC에서 <b>장부 비밀번호로 암호화</b>한 뒤 서버에 올라가며, 서버에는 읽을 수 없는 암호문만 남습니다. 저장하면 몇 초 안에 다른 PC에도 반영됩니다.</div>${body}</div>`;}
 async function lgCfgCheck(){if(!SYS||lgCfg().on)return;try{const h=await syRpc('a_ledger_head',{});const was=lg.cfgKnown;lg.cfgKnown=!!h.cfg;if(was!==lg.cfgKnown&&ui.tab==='tools')render();}catch(_){}}
@@ -5538,10 +5541,13 @@ async function lgJoin(){const pw=(document.getElementById('lg-pw')||{}).value||'
     try{localStorage.setItem(STORE_KEY+'.before-ledger',JSON.stringify(S));}catch(_){}
     await lgKeySave(key);const c=lgCfg();c.on=true;
     try{localStorage.setItem(lgKeepName(),JSON.stringify({rt:SYS.rt,email:SYS.email}));}catch(_){}
-    if(g.ver){const R=await lgUnpack(await lgDec(key,g.blob));lgApply(R);lgCfg().on=true;lgCfg().ver=g.ver;lgBaseSet(lgIndex(R));lg.lastBy=g.by||'';}
+    const jm=(document.querySelector('input[name="lg-jm"]:checked')||{}).value||'take';let added=0;
+    if(g.ver){const R=await lgUnpack(await lgDec(key,g.blob));
+      if(jm==='merge'){const L=lgShared(S);const r=lgMerge(R,L);added=lgH(lgIndex(r.st))!==lgH(lgIndex(R));lgApply(r.st);}else lgApply(R);
+      lgCfg().on=true;lgCfg().ver=g.ver;lgBaseSet(lgIndex(R));lg.lastBy=g.by||'';}
     else{lgCfg().ver=0;lgBaseSet(null);}
-    save(true);lg.lastSync=new Date();lg.err='';commit('장부 연결',g.ver?'서버 장부 판 '+g.ver+' 받음':'빈 장부');render();
-    if(typeof lk!=='undefined'&&lk.on)lkRender();toast('서버 장부로 바꿨습니다 · 이전 데이터는 이 PC에 따로 보관했습니다','ok');return true;}
+    save(true);lg.lastSync=new Date();lg.err='';commit('장부 연결',g.ver?'서버 장부 판 '+g.ver+' 받음'+(jm==='merge'?' · 이 PC 작업 합침':''):'빈 장부');render();if(added)lgSoon();
+    if(typeof lk!=='undefined'&&lk.on)lkRender();toast(jm==='merge'?'서버 장부를 받고 이 PC 작업을 합쳤습니다 · 곧 장부에 올립니다':'서버 장부로 바꿨습니다 · 이전 데이터는 이 PC에 따로 보관했습니다','ok');return true;}
   catch(e){er.textContent=e.message;return false;}}
 async function lgHist(){try{const list=await syRpc('a_ledger_list',{});
   modal({title:'장부 이전 판 (최근 40개)',body:`<div class="sub" style="margin-bottom:8px">잘못 지웠거나 고쳤을 때 이전 판으로 되돌릴 수 있습니다. 되돌리면 그 판이 <b>새 판</b>으로 올라가 모든 PC에 반영됩니다.</div>
@@ -5556,11 +5562,14 @@ async function lgRestore(ver){try{const key=await lgKeyLoad();const g=await syRp
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(!a.startsWith('lg-'))return;e.preventDefault();
   switch(a){
     case 'lg-go':ui.tab='tools';render();break;
+    case 'lg-devname':lgDevRename();break;
+    case 'lg-devdel':lgDevDel(el.dataset.id);break;
     case 'lg-sync':await lgSync('force');toast(lg.err||'장부를 맞췄습니다',lg.err?'bad':'ok');break;
     case 'lg-new':case 'lg-repw':{const reset=a==='lg-repw';
       modal({title:reset?'장부 비밀번호 바꾸기':'장부 만들기',body:`<div class="sub" style="line-height:1.7;margin-bottom:6px">${reset?'<b>이 PC의 지금 데이터</b>로 장부를 새로 만들고 새 비밀번호로 잠급니다. 다른 PC는 모두 새 비밀번호로 다시 연결해야 합니다. 서버의 예전 판은 지워집니다.':'<b>이 PC의 지금 데이터</b>를 첫 장부로 올립니다.'}<br>· 10자 이상, 숫자와 글자를 섞어 주세요<br>· <b>잊으면 서버 장부를 아무도 풀 수 없습니다.</b> 종이에 적어 금고에 보관하세요<br>· 지점 관리자에게는 직접 알려 주세요 (카톡 · 문자 전달 금지)</div>
         ${lgPwField('lg-p1','장부 비밀번호')}${lgPwField('lg-p2','한 번 더')}<div class="err" id="lg-err" style="margin-top:6px"></div>`,ok:reset?'바꾸기':'만들기',collect:()=>{if(!lg.mbusy){lg.mbusy=true;lgCreate(reset).then(ok=>{lg.mbusy=false;if(ok)closeModal();});}return null;}});break;}
-    case 'lg-join':modal({title:'장부 비밀번호로 연결',body:`<div class="sub" style="line-height:1.7;margin-bottom:6px">본사 관리자에게 받은 장부 비밀번호를 넣으세요. 연결하면 <b>이 PC의 데이터가 서버 장부로 바뀝니다</b> (지금 데이터는 이 PC 안에 따로 보관).</div>${lgPwField('lg-pw','장부 비밀번호')}<div class="err" id="lg-err" style="margin-top:6px"></div>`,ok:'연결',collect:()=>{if(!lg.mbusy){lg.mbusy=true;lgJoin().then(ok=>{lg.mbusy=false;if(ok)closeModal();});}return null;}});break;
+    case 'lg-join':modal({title:'장부 비밀번호로 연결',body:`<div class="sub" style="line-height:1.7;margin-bottom:6px">본사 관리자에게 받은 장부 비밀번호를 넣으세요. 비밀번호는 이 PC에 한 번만 넣으면 기억되므로, 지점 직원은 몰라도 됩니다.</div>${lgPwField('lg-pw','장부 비밀번호')}
+      <div class="lg-jm" style="margin-top:10px;line-height:1.6;font-size:12.5px"><label style="display:block;margin-bottom:6px"><input type="radio" name="lg-jm" value="take" checked> <b>서버 장부 받기</b> (권장) · 처음 쓰는 PC나 오래 안 쓴 PC. 이 PC 데이터는 서버 장부로 바뀌고, 지금 데이터는 PC 안에 따로 보관됩니다.</label><label style="display:block"><input type="radio" name="lg-jm" value="merge"> <b>이 PC 작업도 합쳐 올리기</b> · 이 PC에서만 해 둔 작업(예: 시간표 등록)이 있을 때. 서버 장부를 받고, 이 PC에만 있는 항목을 더합니다. 같은 항목이 다르면 서버 쪽을 남깁니다.</label></div><div class="err" id="lg-err" style="margin-top:6px"></div>`,ok:'연결',collect:()=>{if(!lg.mbusy){lg.mbusy=true;lgJoin().then(ok=>{lg.mbusy=false;if(ok)closeModal();});}return null;}});break;
     case 'lg-off':modal({title:'이 PC 장부 연결 끊기',body:'이 PC는 더 이상 다른 PC와 장부를 맞추지 않습니다. 지금 데이터는 이 PC에 그대로 남습니다. 다시 연결하면 서버 장부로 바뀝니다.',ok:'끊기',onOk:()=>{const c=lgCfg();c.on=false;lgKeyForget();lgBaseSet(null);try{localStorage.removeItem(lgKeepName());}catch(_){}save(true);render();toast('장부 연결을 끊었습니다');}});break;
     case 'lg-hist':await lgHist();break;
     case 'lg-restore':closeModal();await lgRestore(el.dataset.v);break;
@@ -5587,6 +5596,45 @@ function lgBanner(){if(SY_BOARD)return '';const c=S.meta&&S.meta.ledger;
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&lgOn()&&lg.dirty){clearTimeout(lg.t);lgSync();}});
 window.addEventListener('beforeunload',e=>{if(lgOn()&&(lg.dirty||lg.busy)){clearTimeout(lg.t);lgSync();e.preventDefault();e.returnValue='아직 장부에 올리지 못한 변경이 있습니다. 몇 초 뒤에 닫아 주세요.';return e.returnValue;}});
 setTimeout(lgOffCheck,1200);setInterval(()=>{if(!lgCfg().on&&document.visibilityState==='visible')lgOffCheck();},120000);
+
+/* --- 12/4 연결된 기기 목록 · 공용 백업 기록 --- */
+// 기기마다 고유 번호(이 브라우저에만 저장) + 이름. 장부 안의 S.devices에 기기별 한 줄씩 기록 → 3-way 합치기로 다른 기기 줄과 겹치지 않음
+function lgDevId(){let id=null;try{id=localStorage.getItem('tg.device.id');if(!id){id='DV'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);localStorage.setItem('tg.device.id',id);}}catch(_){id=id||'DV-mem';}return id;}
+function lgDevGuess(){const u=navigator.userAgent||'';const os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Mac OS X/.test(u)?'Mac':/Windows/.test(u)?'Windows PC':'PC';
+  const br=/Edg\//.test(u)?'Edge':/Whale/.test(u)?'Whale':/SamsungBrowser/.test(u)?'삼성 인터넷':/CriOS|Chrome\//.test(u)?'Chrome':/Safari/.test(u)?'Safari':'브라우저';
+  const sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;return os+' · '+(sa?'홈 화면 앱':br);}
+function lgDevName(){let n='';try{n=localStorage.getItem('tg.device.name')||'';}catch(_){}return n||lgDevGuess();}
+function lgDevMine(){return (S.devices||[]).find(d=>d.id===lgDevId());}
+function lgDevTouch(extra){S.devices=Array.isArray(S.devices)?S.devices:[];let d=lgDevMine();
+  if(!d){d={id:lgDevId(),first:new Date().toISOString()};S.devices.push(d);}
+  Object.assign(d,{name:lgDevName(),who:(staff(S.demo.userId)||{}).name||'',lastPut:new Date().toISOString()},extra||{});return d;}
+const lgLD=iso=>{const t=new Date(iso);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');};
+const lgAgo=iso=>{if(!iso)return '—';const t=new Date(iso),m=Math.round((Date.now()-t)/6e4);if(m<1)return '방금';if(m<60)return m+'분 전';if(m<60*24&&t.getDate()===new Date().getDate())return '오늘 '+t.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
+  const dd=Math.round((new Date(D.realToday())-new Date(lgLD(iso)))/864e5);return dd<=1?'어제 '+t.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}):dd+'일 전';};
+function lgDevList(){const ds=(S.devices||[]).slice().sort((a,b)=>(b.lastPut||'').localeCompare(a.lastPut||''));const mine=lgDevId(),hq=me().role==='hq';
+  if(!ds.length)return '<div class="sub" style="margin-top:8px">연결된 기기 기록이 아직 없습니다. 이 PC가 장부에 한 번 올리면 목록이 생깁니다.</div>';
+  const rows=ds.map(d=>{const old=d.lastPut&&(Date.now()-new Date(d.lastPut))>14*864e5;
+    return `<tr class="${old?'lg-old':''}"><td><b>${esc(d.name||'이름 없는 기기')}</b>${d.id===mine?' <span class="b green">이 기기</span>':''}${old?' <span class="b">2주 넘게 안 씀</span>':''}</td><td>${lgAgo(d.lastPut)}</td><td>${esc(d.who||'—')}</td><td>${d.lastBackup?lgAgo(d.lastBackup):'<span style="color:var(--mut)">—</span>'}</td><td>${hq&&d.id!==mine?`<button class="btn sm" data-a="lg-devdel" data-id="${esc(d.id)}">목록에서 빼기</button>`:''}</td></tr>`;}).join('');
+  return `<div style="margin-top:10px"><b style="font-size:13px">연결된 기기 ${ds.length}대</b><div class="sub" style="margin:2px 0 6px">어느 기기가 언제 마지막으로 장부에 올렸는지 보여줍니다. 잃어버렸거나 모르는 기기가 있으면 <b>장부 비밀번호 바꾸기</b>로 막으세요.</div>
+   <div style="overflow-x:auto"><table class="t lg-dev"><thead><tr><th>기기</th><th>마지막 올림</th><th>마지막 사용자</th><th>마지막 백업</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;}
+function lgDevRename(){modal({title:'이 기기 이름',body:`<div class="sub" style="margin-bottom:6px">예) 집 PC · 회사 노트북 · 장기점 데스크 · 내 아이폰</div><input class="f" id="lg-dn" maxlength="20" value="${esc(lgDevName())}">`,ok:'저장',
+  collect:()=>{const v=(document.getElementById('lg-dn').value||'').trim();if(!v){toast('이름을 입력해 주세요','bad');return null;}return v;},
+  onOk:v=>{try{localStorage.setItem('tg.device.name',v);}catch(_){}
+    lgDevTouch();commit('기기 이름',v);render();toast('이 기기 이름을 "'+v+'"(으)로 저장했습니다','ok');}});}
+function lgDevDel(id){const d=(S.devices||[]).find(x=>x.id===id);if(!d)return;
+  modal({title:'목록에서 빼기',body:`<b>${esc(d.name||'')}</b>을(를) 목록에서 뺍니다.<div class="sub" style="margin-top:6px;line-height:1.6">목록에서만 빠집니다. 그 기기가 다시 장부에 올리면 목록에 다시 나타납니다. 잃어버린 기기를 <b>막으려면 장부 비밀번호를 바꾸세요.</b></div>`,ok:'빼기',
+    onOk:()=>{S.devices=S.devices.filter(x=>x.id!==id);commit('기기 목록에서 빼기',d.name||id);render();}});}
+// 백업 기록: 어느 기기에서 받았든 장부로 공유 → 다른 PC에서 중복으로 조르지 않음
+const _lgBkAge=backupAge;backupAge=function(){const own=_lgBkAge();const ds=(S.devices||[]).map(d=>d.lastBackup).filter(Boolean).sort();
+  if(!ds.length)return own;const sh=D.diff(lgLD(ds[ds.length-1]),D.realToday());return own==null?sh:Math.min(own,sh);};
+const _lgFull=fullBackup;fullBackup=function(reason){if(lgCfg().on)lgDevTouch({lastBackup:new Date().toISOString()});_lgFull(reason);};
+// 첫 연결 · 이름 바뀜 → 장부에 기기 줄 올리기
+setTimeout(()=>{if(lgOn()){const d=lgDevMine();if(!d||d.name!==lgDevName()){lgDevTouch();lgSoon();}}},6000);
+// 백업 알림: 7일 넘으면 본사 관리자에게 하루 한 번 알림
+setTimeout(()=>{try{if(SY_BOARD||me().role!=='hq')return;const a=backupAge();if(a!=null&&a<7)return;const k='tg.bkremind';if(localStorage.getItem(k)===D.realToday())return;localStorage.setItem(k,D.realToday());
+  toast(a==null?'아직 전체 백업을 받은 적이 없습니다 · 홈의 [전체 백업]으로 받아 주세요':'마지막 전체 백업이 '+a+'일 전입니다 · 홈의 [전체 백업]으로 받아 주세요','bad');}catch(_){}},4000);
+function bkWho(){const own=S.meta&&S.meta.lastBackup;const sh=(S.devices||[]).filter(d=>d.lastBackup).sort((a,b)=>b.lastBackup.localeCompare(a.lastBackup))[0];
+  if(sh&&(!own||lgLD(sh.lastBackup)>=own.date))return (sh.who||'')+' · '+(sh.name||'');return own?(own.by||'')+(own.reason?' · '+own.reason:''):'';}
 
 /* ===== 앱 운영 (회원 앱으로 나가는 것들) =====
    ① 공지 ② 휴강 ③ 알림 시간 ④ WOD 스케일 가이드 · 전날 공개 ⑤ QR 출석 데스크 화면
