@@ -212,6 +212,25 @@ html[data-theme=light] .wk td button.wait{background:#f8ecc9}html[data-theme=lig
 html[data-theme=light] .bdg .c{background:#eef2ef;border-color:#cfd8d2}html[data-theme=light] .bdg .got .c{background:#2D613A;border-color:#2D613A}
 html[data-theme=light] .avatar{background:#dcefe2!important;color:#1d3d26}html[data-theme=light] .hot{animation-name:hotl}@keyframes hotl{0%,50%{background:#f8ecc9}}
 html[data-theme=light] .toast{background:#15211a;color:#fff}
+/* ===== 12/3 스튜디오 테마 (TIME 스튜디오와 같은 결: 밝은 회색 바탕 · 흰 카드 · 진한 머리띠 · 빨간 포인트) ===== */
+html[data-skin=studio]{--bg:#eef0f3;--s1:#ffffff;--s2:#eef0f3;--line:#e1e4e8;--ink:#1d232a;--sub:#555d66;--mut:#6b7280;--brand:#1f2722;--brand2:#b8002e;--warn:#8a5d00;--bad:#b8002e;--r:14px}
+html[data-skin=studio] .top{background:#1f2722!important;color:#fff;border-bottom-color:#1f2722}html[data-skin=studio] .top .sub{color:#aeb8b2}html[data-skin=studio] .top .sync{color:#c9d1cc}
+html[data-skin=studio] .top .chip.warn{background:#3a321c;color:#f2c46d}
+html[data-skin=studio] .btn.pri{background:#b8002e;color:#fff}html[data-skin=studio] .btn.line{border-color:#c9ced5;color:#1d232a}
+html[data-skin=studio] nav.tab{background:#fff!important;border-top-color:#e1e4e8}html[data-skin=studio] nav.tab a.on{color:#b8002e}
+html[data-skin=studio] .card{border-color:#e1e4e8;box-shadow:0 1px 2px rgba(20,30,40,.04)}
+html[data-skin=studio] .chip{background:#fbe9ee;color:#b8002e}html[data-skin=studio] .chip.gray{background:#eef0f3;color:#555d66}html[data-skin=studio] .chip.warn{background:#fbefd9;color:#7a4b06}
+html[data-skin=studio] .seg{border-color:#e1e4e8;background:#eef0f3}html[data-skin=studio] .seg button.on{background:#1f2722;color:#fff}
+html[data-skin=studio] .days button{border-color:#e1e4e8}html[data-skin=studio] .days button.on{background:#1f2722;border-color:#1f2722;color:#fff}html[data-skin=studio] .days button.on *{color:#fff!important}
+html[data-skin=studio] .cls{border-color:#e1e4e8;box-shadow:0 1px 2px rgba(20,30,40,.04)}html[data-skin=studio] .cls.mine,html[data-skin=studio] .cls.mine:not(.reg){background:#fff;border:1.5px solid #1f2722}html[data-skin=studio] .cls.mine.reg{background:#fff!important}
+html[data-skin=studio] .cls.reg{border-color:#1f2722!important}html[data-skin=studio] .cls .rp{color:#b8002e}
+html[data-skin=studio] .rk{border-color:#e1e4e8}html[data-skin=studio] .rk.me{background:#fbe9ee;border-color:#f0b9c6}html[data-skin=studio] .rk.me *{color:#8a0022}
+html[data-skin=studio] .pp{background:#eef0f3;color:#39414a}html[data-skin=studio] .pp.reg{border-color:#1f2722}
+html[data-skin=studio] .bar,html[data-skin=studio] .seat{background:#e3e6ea}html[data-skin=studio] .bar i{background:#1f2722}
+html[data-skin=studio] .cal .a{background:#1f2722;color:#fff}html[data-skin=studio] .bdg .got .c{background:#1f2722;border-color:#1f2722}
+html[data-skin=studio] .tog.on{background:#b8002e}html[data-skin=studio] .avatar{background:#eef0f3!important;color:#1d232a}
+html[data-skin=studio] .wk td button{background:#eef2f7}html[data-skin=studio] .wk td button.mine{background:#1f2722;color:#fff}
+html[data-skin=studio] .big{color:#1d232a}html[data-skin=studio] .toast{background:#1f2722;color:#fff}
 .toast{position:fixed!important;left:50%!important;top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;max-width:min(88vw,400px);width:max-content;padding:9px 16px!important;border-radius:12px!important;font-size:14px!important;line-height:1.4;text-align:center;z-index:80;pointer-events:none}
 .top .sub,.sync{white-space:nowrap}
 /* 글자 크기 */
@@ -225,7 +244,7 @@ html[data-fs="1"] #app{zoom:1.1}html[data-fs="2"] #app{zoom:1.22}
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-2.9';const PROD='1'==='1';
+const VER='link-3.0';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -252,8 +271,9 @@ const PIN_LK={always:['매번',0],'10':['10분 지나면',600e3],off:['묻지 �
 function pinRelock(){if(!L.in||!pinSet())return false;const k=L.lk||'10';const ms=PIN_LK[k]?PIN_LK[k][1]:600e3;if(ms===Infinity)return false;
   if(Date.now()-(L.seen||0)>ms){L.in=false;saveL();return true;}return false;}
 if(L.in&&(L.lk==='always'||pinRelock()))L.in=false;   // 앱을 새로 열 때
-function applyLook(){const t=L.theme||'dark';let dark=t==='dark';try{if(t==='auto')dark=matchMedia('(prefers-color-scheme: dark)').matches;}catch(_){}
-  const h=document.documentElement;h.dataset.theme=dark?'dark':'light';h.dataset.fs=String(L.fs||0);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#0e1411':'#f3f6f4';}
+/* 12/3: 테마 = 스튜디오(기본 · 관리자 앱 TIME 스튜디오 스타일) · 밝게 · 어둡게 · 휴대폰 설정 */
+function applyLook(){const t=L.theme||'studio';const studio=t==='studio';let dark=t==='dark';try{if(t==='auto')dark=matchMedia('(prefers-color-scheme: dark)').matches;}catch(_){}
+  const h=document.documentElement;h.dataset.theme=dark?'dark':'light';if(studio)h.dataset.skin='studio';else delete h.dataset.skin;h.dataset.fs=String(L.fs||0);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=studio?'#1f2722':dark?'#0e1411':'#f3f6f4';}
 applyLook();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyLook);}catch(_){}
 /* QR 주소로 열렸을 때 (#qr=123456): 로그인 후 바로 출석 */
 let ui_pendQR=null;{const q=(location.hash.match(/qr=(\d{6})/)||[])[1];if(q){ui_pendQR=q;try{history.replaceState(null,'',location.pathname+location.search+'#home');}catch(_){}}}
@@ -600,7 +620,7 @@ const WCT_PRE={BL:'Blue',RD:'Red',FB:'Fat Burning'};
 const ctOfP=p=>{p=String(p||'');const i=p.lastIndexOf('-');if(i<1)return '';const k=p.slice(0,i);return WCT_PRE[k]||k;};
 const pLab=p=>{p=String(p||'');const i=p.lastIndexOf('-');return i<1?p:p.slice(i+1);};
 /* 수업 종류 색 (관리자 앱 기본값과 같게 · 그 밖의 종류는 회색 띠) */
-const CT_COL={Blue:'#4f8fe8',Red:'#e0574a','Fat Burning':'#e0a030',Hyrox:'#9b7be0'};const ctCol=n=>CT_COL[n]||'';
+const CT_COL={Blue:'#4f8fe8',Red:'#e0574a','Fat Burning':'#e0a030',Hyrox:'#9b7be0'};const CT_COL_L={Blue:'#1d4f9c',Red:'#c0392b','Fat Burning':'#b26a00',Hyrox:'#6b3fb0'};const ctCol=n=>(document.documentElement.dataset.theme==='light'?CT_COL_L:CT_COL)[n]||'';
 /* 12/3: 수업 이름 = '종류 · 수업명' (예: Blue · 크로스핏) — 종류는 색 글씨, 수업명은 기본 글씨 */
 const ctOfN=n=>{n=String(n||'');const i=n.indexOf(' · ');return i>0?n.slice(0,i):n;};
 const clsNm=n=>{n=String(n||'');const i=n.indexOf(' · ');if(i<0)return `<b style="${ctCol(n)?'color:'+ctCol(n):''}">${esc(n)}</b>`;const t=n.slice(0,i);return `<b style="${ctCol(t)?'color:'+ctCol(t):''}">${esc(t)}</b> <b>${esc(n.slice(i+3))}</b>`;};
@@ -713,8 +733,8 @@ function notifyCard(){const np=D.me.np||{};const on=!!(PU.sub&&D.push_n);
   ${row('wod','내일 WOD 공개','코치가 미리 공개하면 전날 밤 '+D.set.wod_hour+'시')}${row('cheer','응원','누가 내 기록을 응원했을 때')}${IB.ok?row('desk','데스크에서 보내는 알림','지점에서 나에게 직접 보내는 안내 · 꺼도 알림함에는 남아요'):''}
   <div class="li"><span>예약 · 대기 · 휴강 · 공지<br><span class="sub">꼭 필요한 알림이라 끌 수 없어요</span></span><span class="sub">항상</span></div></div>
   ${D.set.quiet_s!==D.set.quiet_e?`<div class="sub">밤 ${D.set.quiet_s}시 ~ 아침 ${D.set.quiet_e}시에는 예약 알림(수업 전 · 만료 · 내일 WOD)을 보내지 않아요.</div>`:''}</section>`;}
-function lookCard(){const t=L.theme||'dark',f=String(L.fs||0);return `<section class="card"><h2>화면</h2>
- <div class="fld"><label>테마</label><div class="seg" role="group" aria-label="테마">${[['light','밝게'],['dark','어둡게'],['auto','휴대폰 설정']].map(([k,l])=>`<button class="${t===k?'on':''}" data-a="theme" data-v="${k}">${l}</button>`).join('')}</div></div>
+function lookCard(){const t=L.theme||'studio',f=String(L.fs||0);return `<section class="card"><h2>화면</h2>
+ <div class="fld"><label>테마</label><div class="seg" role="group" aria-label="테마">${[['studio','스튜디오'],['light','밝게'],['dark','어둡게'],['auto','휴대폰']].map(([k,l])=>`<button class="${t===k?'on':''}" data-a="theme" data-v="${k}">${l}</button>`).join('')}</div></div>
  <div class="fld"><label>글자 크기</label><div class="seg" role="group" aria-label="글자 크기">${[['0','보통',14],['1','크게',16],['2','아주 크게',18]].map(([k,l,px])=>`<button class="${f===k?'on':''}" data-a="fs" data-v="${k}" style="font-size:${px}px">${l}</button>`).join('')}</div></div>
  <div class="fld"><label>다시 열 때 비밀번호</label><div class="seg" role="group" aria-label="다시 열 때 비밀번호">${Object.entries(PIN_LK).map(([k,[l]])=>`<button class="${(L.lk||'10')===k?'on':''}" data-a="lk" data-v="${k}">${l}</button>`).join('')}</div></div>
  <div class="sub">이 휴대폰에만 적용돼요.</div></section>`;}
