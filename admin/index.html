@@ -587,7 +587,7 @@ html.mo-on .webver{margin-top:env(safe-area-inset-top)}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.89';
+const APP_VERSION = '0.1.90';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -6005,8 +6005,14 @@ function moMore(){const u=me();
     <button class="mo-row mo-accb ${ui.mo.open==='wod'?'open':''}" data-a="mo-acc" data-v="wod" aria-expanded="${ui.mo.open==='wod'}"><span class="mo-grow">오늘의 WOD</span><span class="mo-chev">›</span></button>${ui.mo.open==='wod'?`<div class="mo-acc">${moWod()}</div>`:''}
     <button class="mo-row" data-a="mo-pc"><span class="mo-grow">PC 화면으로 보기</span><span class="mo-sub2">결제 · 매출 · 기간 수정 · 엑셀</span></button></section>
    </main>`;}
-function moStaff(){setTimeout(()=>stLoad(false),0);const l=S.staff.filter(s=>s.active!==false&&!s.deleted).sort((a,b)=>(b.hq-a.hq)||((b.manages||[]).length-(a.manages||[]).length)||a.name.localeCompare(b.name,'ko'));
-  return `${l.filter(s=>stCanFor(s)).map(s=>{const ds=stDevs(s.id),iv=stInv(s.id);return `<div class="mo-row"><div class="mo-grow"><b>${esc(s.name)}</b> <span class="mo-tag">${esc(ROLE_NAME[stRole(s)])}</span><div class="mo-sub2">${ds.length?'📱 앱 '+ds.length+'대':iv?'초대 대기 · '+esc(iv.exp)+'까지':'앱 미연결'}</div></div><button class="mo-btn ${ds.length||iv?'':'pri'}" data-a="st-invite" data-v="${s.id}">${ds.length||iv?'다시 초대':'초대'}</button>${ds.length||iv?`<button class="mo-btn" data-a="st-revoke" data-v="${s.id}">끊기</button>`:''}</div>`;}).join('')||'<div class="mo-sub2" style="padding:8px 0">초대할 직원이 없습니다.</div>'}`;}
+// 12/3: 직원 앱 초대 — 위 지점 칩으로 거르고, 지점 · 직급 함께 표시
+function stBrs(s){if(s.hq)return [];if((s.manages||[]).length)return s.manages;return [...new Set([s.home,s.branchId,...(s.teachAt||[])].filter(Boolean))];}
+function moStaff(){setTimeout(()=>stLoad(false),0);const sc=scopeIds(),all=sc.length===BRANCHES.length;const bo=b=>BRANCHES.findIndex(x=>x.id===b);
+  const rk={hq:0,branch:1,coach:2};
+  const l=S.staff.filter(s=>s.active!==false&&!s.deleted&&stCanFor(s)).filter(s=>{const bs=stBrs(s);return bs.length?bs.some(b=>sc.includes(b)):all;})
+    .sort((a,b)=>rk[stRole(a)]-rk[stRole(b)]||Math.min(...stBrs(a).map(bo),9)-Math.min(...stBrs(b).map(bo),9)||a.name.localeCompare(b.name,'ko'));
+  const tag=s=>{const r=stRole(s);const bs=stBrs(s);return (r==='hq'?'<span class="mo-tag">본사</span>':bs.map(b=>`<span class="b b-${b}">${esc(brName(b).replace('점',''))}</span>`).join(' '))+` <span class="mo-tag">${esc(ROLE_NAME[r])}</span>`;};
+  return `<div class="mo-sub2" style="padding:8px 0 2px">${esc(all?'전 지점':sc.map(brName).join(' · '))} · ${l.length}명</div>`+(l.map(s=>{const ds=stDevs(s.id),iv=stInv(s.id);return `<div class="mo-row"><div class="mo-grow"><b>${esc(s.name)}</b> ${tag(s)}<div class="mo-sub2">${ds.length?'📱 앱 '+ds.length+'대':iv?'초대 대기 · '+esc(iv.exp)+'까지':'앱 미연결'}</div></div><button class="mo-btn ${ds.length||iv?'':'pri'}" data-a="st-invite" data-v="${s.id}">${ds.length||iv?'다시 초대':'초대'}</button>${ds.length||iv?`<button class="mo-btn" data-a="st-revoke" data-v="${s.id}">끊기</button>`:''}</div>`;}).join('')||'<div class="mo-sub2" style="padding:8px 0">초대할 직원이 없습니다.</div>');}
 function moWod(){const t=today();const ids=scopeIds();
   const blk=ids.map(b=>{const l=partsOf(b,t);if(!l.length)return '';return `<div class="mo-row" style="display:block"><span class="b b-${b}">${esc(brName(b))}</span>${l.map(w=>`<div style="margin-top:6px"><b>${esc(partOf(w))}. ${esc(w.title||'WOD')}</b>${w.type?` <span class="mo-tag">${esc(w.type)}</span>`:''}<div class="mo-sub2" style="white-space:pre-wrap">${esc(w.desc||'')}</div></div>`).join('')}</div>`;}).join('');
   return `${blk||'<div class="mo-sub2" style="padding:8px 0">오늘 등록된 WOD가 없습니다.</div>'}<div class="mo-sub2" style="padding:6px 0 8px">WOD 입력 · 수정은 PC 화면에서 할 수 있습니다.</div>`;}
