@@ -778,13 +778,15 @@ html.gd-pon .main{margin-right:380px}
 .bd-evn{font-size:2.3vw;font-weight:800;margin-top:1.4vh}.bd-evd{font-size:1.6vw;color:#c4c9cf;margin-top:.8vh}.bd-evs{font-size:1.2vw;color:#9aa3ad;margin-top:1vh}
 .rm-o{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line,#dde0e5);border-radius:8px;cursor:pointer;line-height:1.5}.rm-o:has(input:checked){border:2px solid #1f2722;background:#f6f7f8}
 input[type=date].bad-date{border-color:var(--red,#c0392b)!important;background:#fff5f7}
+input[type=date]:not(:disabled){cursor:pointer;caret-color:transparent}
+input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.75}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.125';
+const APP_VERSION = '0.1.126';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -1247,6 +1249,12 @@ if(typeof document!=='undefined'){
 if(typeof document!=='undefined')document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-a]');if(!el)return;const box=el.closest('.drawer,.modal');if(!box)return;const a=el.dataset.a||'';if(!/save|ok|apply|go|post|done|confirm/.test(a))return;
   const bad=[...box.querySelectorAll('input[type=date]')].filter(i=>(i.validity&&i.validity.badInput)||(i.value&&!dateOk(i.value)));if(!bad.length)return;
   e.preventDefault();e.stopImmediatePropagation();bad.forEach(dateWarn);bad[0].focus();},true);
+/* 12/4 날짜는 달력에서 고르기: 칸을 누르면 달력이 바로 열림 · 숫자 직접 입력은 막음 (오타 방지) · 지우기(Backspace/Delete) · Tab은 그대로 */
+if(typeof document!=='undefined'){
+  document.addEventListener('click',e=>{const t=e.target;if(t&&t.type==='date'&&!t.disabled&&!t.readOnly&&typeof t.showPicker==='function'){try{t.showPicker();}catch(_){}}},true);
+  document.addEventListener('keydown',e=>{const t=e.target;if(!t||t.type!=='date'||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();try{t.showPicker&&t.showPicker();}catch(_){}return;}
+    if(/^[0-9]$/.test(e.key)||e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();try{t.showPicker&&t.showPicker();}catch(_){}}},true);}
 
 /* ===== 화면 상태 (저장 안 함) ===== */
 const ui={tab:'home',memberId:null,dtab:'ms',q:'',tgNear:false,tgHold:false,tgNoContact:false,tgReview:false,scrollMem:{},collapsed:{},
