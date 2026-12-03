@@ -692,13 +692,19 @@ html.gd-pon .main{margin-right:380px}
 .gd-ta{display:flex;gap:6px;margin-top:12px;align-items:center}
 .gd-tb{background:transparent;color:#c9d1cc;border:1px solid #4a554f;border-radius:6px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer}.gd-tb.pri{background:#fff;color:#1f2722;border:0;font-weight:700}
 .gd-ph .sp,.gd-ta .sp,.gd-pfoot .sp{flex:1}
+
+/* 12/3 상품 · 가격 */
+.px-wrap{overflow-x:auto;margin-top:10px}.px-t td,.px-t th{padding:6px 10px}
+.px-in{width:120px;margin:0;text-align:right;height:32px}.px-in.px-zero{border-color:#e7a1b0;background:#fff7f9}
+.px-tg{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--tx2);cursor:pointer}
+.px-log{margin-top:8px}.px-log summary{cursor:pointer}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.109';
+const APP_VERSION = '0.1.110';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -990,7 +996,9 @@ function member(id){return S.members.find(m=>m.id===id);}
 function staff(id){return S.staff.find(s=>s.id===id);}
 // 수업 담당 가능 인원: 코치 + '수업 진행'을 켠 지점·본사 관리자
 // 직원 = 관리 역할(본사·지점, 여러 개) + 수업 진행 지점(여러 개) + 소속 지점
-function fixPrices(st){if(!st||!st.products||!st.meta||st.meta.px1203)return;st.products.forEach(p=>{if(p.name==='크로스핏 6개월'&&p.price===960000)p.price=940000;});st.meta.px1203=1;}
+function fixPrices(st){if(!st||!st.products||!st.meta)return;
+  if(!st.meta.px1203){st.products.forEach(p=>{if(p.name==='크로스핏 6개월'&&p.price===960000)p.price=940000;});st.meta.px1203=1;}
+  if(!st.meta.px1203w){BRANCHES.forEach(b=>[1,2,3,4].forEach(n=>{const nm='크로스핏 '+n+'주';if(!st.products.some(p=>p.branchId===b.id&&p.name===nm))st.products.push({id:'P_'+b.id+'_W'+n,branchId:b.id,name:nm,kind:'period',months:0,weeks:n,sessions:0,price:0,cat:'크로스핏',basic:false,active:true});}));st.meta.px1203w=1;}}
 function normalizeStaff(st){fixPrices(st);st.staff.forEach(s=>{
   if(!Array.isArray(s.manages)){ // 예전 형식(역할 1개) → 겸직 형식
     s.hq=s.role==='hq';s.manages=s.role==='branch'&&s.branchId?[s.branchId]:[];
@@ -1079,14 +1087,8 @@ function toolsIns(h,c){const k='<div class="grid2 pad">';const i=h.indexOf(k);re
 function stLeft(st){if(!st||st.left==null)return st?st.left:null;if(st.label!=='재결제 완료'||!st.next)return st.left;
   const l=S.memberships.filter(x=>x.memberId===st.next.memberId&&!x.voided&&x.kind==='period'&&x.start>st.ms.end);const e=l.reduce((a,x)=>x.end>a?x.end:a,st.next.end);return D.diff(today(),e);}
 
-/* 12/3: 1~4주 기간 — 상품 이름 · 금액은 결제할 때 직접 입력 (상품 목록엔 저장 안 함) */
-function wkOpts(){return `<optgroup label="주 단위 (이름 · 금액 직접 입력)">${[1,2,3,4].map(n=>`<option value="WK${n}">${n}주 · 직접 입력</option>`).join('')}</optgroup>`;}
-function wkBox(px){return `<div class="wkbox" id="${px}-wkbox" style="display:none"><div class="row2"><div class="fld"><label>상품 이름 *</label><input class="f" id="${px}-wkname" placeholder="예: 크로스핏 2주"></div><div class="fld"><label>금액 (정가) *</label><input class="f num" id="${px}-wkprice" inputmode="numeric" placeholder="예: 120,000"></div></div></div>`;}
-function wkSync(px){const sel=document.getElementById(px+'-prod');const box=document.getElementById(px+'-wkbox');if(!sel||!box)return;const m=/^WK(\d)$/.exec(sel.value);box.style.display=m?'':'none';
-  if(m){const nm=document.getElementById(px+'-wkname');if(!nm.value||/^크로스핏 \d주$/.test(nm.value))nm.value='크로스핏 '+m[1]+'주';}}
-function pickProd(px){const sel=document.getElementById(px+'-prod');if(!sel)return null;const m=/^WK(\d)$/.exec(sel.value);if(!m)return product(sel.value);
-  const n=Number(m[1]);const name=(val(px+'-wkname')||'').trim()||('크로스핏 '+n+'주');const price=Number(normPhone(val(px+'-wkprice'))||0);
-  return {id:'WK'+n,custom:true,branchId:sel.dataset.bid||scopeIds()[0],name,kind:'period',weeks:n,months:0,sessions:0,price,cat:'크로스핏',basic:false,active:true};}
+/* 12/3: 주 단위 상품 (p.weeks) — 기간 = 7일 × 주 (시작 · 종료일 포함) */
+function pickProd(px){return product(val(px+'-prod'));}
 function pEnd(start,p){return p.weeks?D.add(start,p.weeks*7-1):calcEnd(start,p.months);}
 
 /* 12/3: 외자 회원(「이 현」) — 이름 검색은 띄어쓰기 무시 */
@@ -1792,7 +1794,7 @@ function readMethod(px){
 /* ===== 빠른 회원 등록 (회원 + 첫 결제) ===== */
 function qProds(bid){return S.products.filter(p=>p.branchId===bid&&p.active);}
 function qProdOpts(bid){const ps=qProds(bid);const def=ps.find(p=>p.cat==='크로스핏'&&/3개월/.test(p.name))||ps[0];
-  return ['크로스핏','새벽반','퍼블릭','PT'].map(cat=>{const xs=ps.filter(p=>p.cat===cat);return xs.length?`<optgroup label="${cat}">${xs.map(p=>`<option value="${p.id}" ${def&&p.id===def.id?'selected':''}>${esc(p.name)} · ${won(p.price)}원</option>`).join('')}</optgroup>`:'';}).join('')+wkOpts();}
+  return ['크로스핏','새벽반','퍼블릭','PT'].map(cat=>{const xs=ps.filter(p=>p.cat===cat);return xs.length?`<optgroup label="${cat}">${xs.map(p=>`<option value="${p.id}" ${def&&p.id===def.id?'selected':''} ${p.price>0?'':'disabled'}>${esc(p.name)} · ${p.price>0?won(p.price)+'원':'가격 미입력'}</option>`).join('')}</optgroup>`:'';}).join('');}
 function quickRegDrawer(){
   const ids=scopeIds();const bid=ids[0];
   return {title:'회원 등록',
@@ -1805,7 +1807,7 @@ function quickRegDrawer(){
      <div class="fld"><label>성별</label><span class="seg" id="f-gender">${['남','여'].map((g,i)=>`<button type="button" class="${i===0?'on':''}" data-a="seg-pick" data-v="${g}">${g}</button>`).join('')}</span></div></div>
     <div class="fld" ${ids.length===1?'style="display:none"':''}><label>소속 지점 *</label><select class="f" id="f-branch">${ids.map(b=>`<option value="${b}" ${b===bid?'selected':''}>${brName(b)}</option>`).join('')}</select></div>
     <div class="qsec">첫 결제 <span class="sub">[등록만]을 누르면 저장하지 않습니다</span></div>
-    <div class="fld"><label>상품 *</label><select class="f" id="q-prod">${qProdOpts(bid)}</select></div>${wkBox('q')}
+    <div class="fld"><label>상품 *</label><select class="f" id="q-prod">${qProdOpts(bid)}</select></div>
     <div class="row2"><div class="fld"><label>시작일 *</label><input class="f" type="date" id="q-start" value="${today()}"></div>
      <div class="fld"><label>실결제액 * <span class="sub" id="q-list"></span></label><input class="f num" id="q-paid" inputmode="numeric"><div class="err" id="e-qpaid"></div></div></div>
     <div class="fld"><label>할인 사유 <span class="sub" id="q-rhint"></span></label><select class="f" id="q-reason"><option value="">없음</option>${REASONS.map(r=>`<option>${r}</option>`).join('')}</select><div class="err" id="e-qreason"></div></div>
@@ -1823,9 +1825,9 @@ function quickRegDrawer(){
    after:()=>{dupCheck(null);qCalc(true);}};
 }
 function qCalc(reset){
-  const sel=document.getElementById('q-prod');if(!sel)return;sel.dataset.bid=val('f-branch')||sel.dataset.bid||'';wkSync('q');const p=pickProd('q');const paidEl=document.getElementById('q-paid');
+  const sel=document.getElementById('q-prod');if(!sel)return;const p=pickProd('q');const paidEl=document.getElementById('q-paid');
   if(!p){document.getElementById('q-sum').innerHTML='<span class="sub">이 지점에 등록된 상품이 없습니다</span>';return;}
-  if(reset||paidEl.dataset.pid!==p.id||(p.custom&&paidEl.dataset.lp!==String(p.price))){paidEl.value=p.price?won(p.price):'';paidEl.dataset.pid=p.id;paidEl.dataset.lp=String(p.price);}
+  if(reset||paidEl.dataset.pid!==p.id||paidEl.dataset.lp!==String(p.price)){paidEl.value=p.price?won(p.price):'';paidEl.dataset.pid=p.id;paidEl.dataset.lp=String(p.price);}
   const paid=Number(normPhone(paidEl.value)||0);const disc=p.price-paid;const start=val('q-start')||today();const end=p.kind==='period'?pEnd(start,p):null;
   document.getElementById('q-list').textContent='· 정가 '+won(p.price);
   const rh=document.getElementById('q-rhint');rh.textContent=disc>0?'· 정가와 달라 필수':'';rh.style.color=disc>0?'var(--red)':'';
@@ -1834,7 +1836,7 @@ function qCalc(reset){
   const go=document.getElementById('q-go');if(go)go.textContent='등록 + '+won(paid)+'원 결제';
 }
 function qCheckPay(){
-  const p=pickProd('q');if(!p){toast('결제할 상품이 없습니다','bad');return null;}if(p.custom&&!(p.price>0)){toast('주 단위 상품의 금액을 입력해 주세요','bad');return null;}
+  const p=pickProd('q');if(!p){toast('결제할 상품이 없습니다','bad');return null;}if(!(p.price>0)){toast('「'+p.name+'」 가격이 아직 없습니다 · 도구 › 상품 · 가격에서 넣어 주세요','bad');return null;}
   const paid=Number(normPhone(val('q-paid'))||0);let ok=true;
   setErr('e-qpaid',paid>p.price?'정가보다 클 수 없습니다.':paid<=0?'금액을 입력해 주세요. 결제 없이 등록하려면 [등록만]을 누르세요.':'');if(paid>p.price||paid<=0)ok=false;
   const disc=p.price-paid;const reason=val('q-reason');setErr('e-qreason',disc>0&&!reason?'금액이 정가와 다르면 할인 사유를 골라 주세요.':'');if(disc>0&&!reason)ok=false;
@@ -1845,8 +1847,8 @@ function qCheckPay(){
 }
 function issueMembership(m,o){
   const {p,disc,reason,start,method}=o;
-  const ms={id:uid('MS'),memberId:m.id,branchId:m.branchId,productId:p.custom?null:p.id,name:p.name,kind:p.kind,start,end:pEnd(start,p),sessions:p.sessions,used:0,voided:false};if(p.weeks)ms.weeks=p.weeks;
-  const py={id:uid('PY'),branchId:m.branchId,memberId:m.id,type:'membership',productId:p.custom?null:p.id,item:p.name,list:p.price,discount:disc,paid:p.price-disc,method,reason:reason||null,date:o.date||today(),status:'ok',membershipId:ms.id,by:me().name};if(o.splits)py.splits=o.splits;
+  const ms={id:uid('MS'),memberId:m.id,branchId:m.branchId,productId:p.id,name:p.name,kind:p.kind,start,end:pEnd(start,p),sessions:p.sessions,used:0,voided:false};if(p.weeks)ms.weeks=p.weeks;
+  const py={id:uid('PY'),branchId:m.branchId,memberId:m.id,type:'membership',productId:p.id,item:p.name,list:p.price,discount:disc,paid:p.price-disc,method,reason:reason||null,date:o.date||today(),status:'ok',membershipId:ms.id,by:me().name};if(o.splits)py.splits=o.splits;
   ms.paymentId=py.id;S.memberships.push(ms);S.payments.push(py);if(!m.firstJoin)m.firstJoin=start;return {ms,py};
 }
 
@@ -2116,7 +2118,7 @@ const DRAWERS={
     const defP=last?prods.find(p=>p.id===last.productId)||prods[2]:prods[2];
     return {title:m&&last?'재결제':'결제 등록',
     body:`<div class="fld" style="position:relative"><label>회원 *</label>${pickerHTML('pay',null,'회원 이름 또는 연락처 검색',m?.id)}<div class="err" id="e-member"></div></div>
-     <div class="fld"><label>상품 * <span class="sub">${brName(bid)} 상품</span></label><select class="f" id="f-prod" data-bid="${bid}">${['크로스핏','새벽반','퍼블릭','PT'].map(cat=>`<optgroup label="${cat}">${prods.filter(p=>p.cat===cat).map(p=>`<option value="${p.id}" ${defP&&p.id===defP.id?'selected':''}>${esc(p.name)} · ${won(p.price)}원</option>`).join('')}</optgroup>`).join('')}${wkOpts()}</select></div>${wkBox('f')}
+     <div class="fld"><label>상품 * <span class="sub">${brName(bid)} 상품</span></label><select class="f" id="f-prod">${['크로스핏','새벽반','퍼블릭','PT'].map(cat=>`<optgroup label="${cat}">${prods.filter(p=>p.cat===cat).map(p=>`<option value="${p.id}" ${defP&&p.id===defP.id?'selected':''} ${p.price>0?'':'disabled'}>${esc(p.name)} · ${p.price>0?won(p.price)+'원':'가격 미입력'}</option>`).join('')}</optgroup>`).join('')}</select></div>
      <div class="row2"><div class="fld"><label>시작일 *</label><input class="f" type="date" id="f-start"><div class="hint" id="h-start"></div></div><div class="fld"><label>종료일 (자동)</label><input class="f" id="f-end" disabled><div class="hint" id="h-end"></div></div></div>
      <div class="row3"><div class="fld"><label>정가</label><input class="f num" id="f-list" disabled></div><div class="fld"><label>할인</label><input class="f num" id="f-disc" inputmode="numeric" value="0"></div><div class="fld"><label>실결제액</label><input class="f num" id="f-paid" disabled style="font-weight:700"></div></div>
      <div class="fld"><label>할인 사유</label><select class="f" id="f-reason"><option value="">없음</option>${REASONS.map(r=>`<option>${r}</option>`).join('')}</select><div class="err" id="e-reason"></div></div>
@@ -2171,7 +2173,7 @@ function dupCheck(selfId){
   box.innerHTML=d.length?`<div class="warnbox">같은 연락처의 회원이 있습니다: ${d.map(m=>`<b>${esc(m.name)}</b> (${brName(m.branchId)} · ${esc(slotLabel(m.slot,m.branchId))})`).join(', ')}. 같은 사람이면 기존 회원에서 결제하세요.</div>`:'';
 }
 function payPrefill(first){
-  const mid=ui.pickers.pay&&ui.pickers.pay.value;wkSync('f');const p=pickProd('f');if(!p)return;
+  const mid=ui.pickers.pay&&ui.pickers.pay.value;const p=pickProd('f');if(!p)return;
   if(first||payPrefill.lastMember!==mid){
     payPrefill.lastMember=mid;
     if(mid){const m=member(mid);if(m.branchId!==p.branchId){refreshPayProducts(m.branchId);return;}const sg=suggestStart(mid);document.getElementById('f-start').value=p.kind==='period'?sg.date:today();document.getElementById('h-start').textContent=p.kind==='period'?'자동 제안: '+sg.note:'횟수권은 오늘 시작';}
@@ -2219,15 +2221,15 @@ function saveMember(id,next){
 }
 function savePayment(){
   const mid=ui.pickers.pay.value;if(!mid){setErr('e-member','회원을 선택해 주세요.');return;}
-  const m=member(mid);const p=pickProd('f');const start=val('f-start');if(p&&p.custom&&!(p.price>0)){toast('주 단위 상품의 금액을 입력해 주세요','bad');return;}
+  const m=member(mid);const p=pickProd('f');const start=val('f-start');if(p&&!(p.price>0)){toast('「'+p.name+'」 가격이 아직 없습니다 · 도구 › 상품 · 가격에서 넣어 주세요','bad');return;}
   if(p.branchId!==m.branchId){setErr('e-member','소속 지점 상품만 결제할 수 있습니다.');return;}
   if(!start){toast('시작일을 입력해 주세요','bad');return;}
   const disc=Number(normPhone(val('f-disc'))||0);if(disc>p.price){toast('할인이 정가보다 클 수 없습니다','bad');return;}
   const reason=val('f-reason');if(disc&&!reason){setErr('e-reason','할인이 있으면 사유를 골라 주세요.');return;}
   const pm=readMethod('f');if(pm.err)return;const method=pm.method;
   const hadBefore=!!lastPeriodMembership(mid);const sg=suggestStart(mid);
-  const ms={id:uid('MS'),memberId:mid,branchId:m.branchId,productId:p.custom?null:p.id,name:p.name,kind:p.kind,start,end:pEnd(start,p),sessions:p.sessions,used:0,voided:false};if(p.weeks)ms.weeks=p.weeks;
-  const py={id:uid('PY'),branchId:m.branchId,memberId:mid,type:'membership',productId:p.custom?null:p.id,item:p.name,list:p.price,discount:disc,paid:p.price-disc,method,reason:reason||null,date:val('f-date')||today(),status:'ok',membershipId:ms.id,by:me().name};if(pm.splits)py.splits=pm.splits;
+  const ms={id:uid('MS'),memberId:mid,branchId:m.branchId,productId:p.id,name:p.name,kind:p.kind,start,end:pEnd(start,p),sessions:p.sessions,used:0,voided:false};if(p.weeks)ms.weeks=p.weeks;
+  const py={id:uid('PY'),branchId:m.branchId,memberId:mid,type:'membership',productId:p.id,item:p.name,list:p.price,discount:disc,paid:p.price-disc,method,reason:reason||null,date:val('f-date')||today(),status:'ok',membershipId:ms.id,by:me().name};if(pm.splits)py.splits=pm.splits;
   ms.paymentId=py.id;S.memberships.push(ms);S.payments.push(py);if(!m.firstJoin)m.firstJoin=start;
   commit(hadBefore?'재결제':'결제',`${m.name} · ${p.name} · ${won(py.paid)}원 · ${methodLabel(py)}`);
   mark('1b');mark('12a');if(hadBefore&&p.kind==='period'&&start===sg.date)mark('1c');
@@ -2646,11 +2648,10 @@ document.addEventListener('input',e=>{
   if(t.id==='ssearch'){ui.sales.q=t.value;clearTimeout(t._t);t._t=setTimeout(()=>{render();const s=document.getElementById('ssearch');s.focus();s.setSelectionRange(s.value.length,s.value.length);},250);}
   if(t.dataset.pick){ui.pickers[t.dataset.pick].value=null;pickerSearch(t);}
   if(t.id==='f-phone')dupCheck(drawerState&&drawerState.arg.id);
-  if(t.id==='f-disc'||t.id==='f-start'||t.id==='f-wkprice'||t.id==='f-wkname')payPrefill();
+  if(t.id==='f-disc'||t.id==='f-start')payPrefill();
   if(t.id==='f-qty')etcCalc();
   if(t.classList&&t.classList.contains('sp-a')){const px=t.closest('.paymeth').dataset.px;splitCalc(px);}
   if(t.id==='q-paid'||t.id==='q-start'){qCalc();if(splitOn('q'))splitCalc('q');}
-  if(t.id==='q-wkprice'||t.id==='q-wkname')qCalc();
 });
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#q-method'))setTimeout(()=>qCalc(),0);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.querySelector('#modal [data-lock]'))return;if(document.getElementById('modal').innerHTML)closeModal();else if(drawerState)closeDrawer();}});
@@ -6987,6 +6988,60 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
 if(WEB){const _ph=pageHome;pageHome=function(){return webPcCard()+_ph.apply(this,arguments);};
   const _pt2=pageTools;pageTools=function(){const h=_pt2.apply(this,arguments);if(webPcIsPhone()||webPcInstalled())return h;return toolsIns(h,`<div class="card"><b>바탕화면에 설치</b><div class="sub" style="margin:8px 0">PC 바탕화면 · 작업 표시줄 아이콘으로 바로 열기 · 새 버전도 자동</div><button class="btn pri" data-a="pc-inst">바탕화면에 설치</button></div>`);};}
 
+/* ===== 12/3 도구 › 상품 · 가격 — 상품 · 가격은 이 화면 한 곳에서만 관리 =====
+   본사: 전 지점 수정 · 「전 지점 같이 바꾸기」 · 지점 관리자: 맡은 지점 수정 · 바꾼 가격은 다음 결제부터 (지난 결제는 그대로) */
+const px={all:true,hide:false};
+function pxCols(){const u=me();return u.role==='hq'?BRANCHES.map(b=>b.id):(u.manages||[]).slice();}
+function pxCan(bid){const u=me();return u.role==='hq'||(u.role==='branch'&&(u.manages||[]).includes(bid));}
+function pxUnit(p){return p.kind==='count'?p.sessions+'회 · '+p.months+'개월 안':p.weeks?p.weeks+'주':p.months+'개월';}
+function pxRows(){const cols=pxCols();const names=[];const seen=new Set();
+  const order=['크로스핏','새벽반','퍼블릭','PT'];
+  S.products.filter(p=>cols.includes(p.branchId)).forEach(p=>{if(!seen.has(p.name)){seen.add(p.name);names.push(p);}});
+  names.sort((a,b)=>{const ca=order.indexOf(a.cat),cb=order.indexOf(b.cat);if(ca!==cb)return (ca<0?9:ca)-(cb<0?9:cb);const da=a.kind==='count'?1e4+a.sessions:a.weeks?a.weeks*7:a.months*30+(a.basic?1:0);const db=b.kind==='count'?1e4+b.sessions:b.weeks?b.weeks*7:b.months*30+(b.basic?1:0);return da-db;});
+  return names.map(n=>({n,ps:cols.map(b=>S.products.find(p=>p.branchId===b&&p.name===n.name)||null)}));}
+function pxCard(){const cols=pxCols();if(!cols.length)return '';const hq=me().role==='hq';
+  const rows=pxRows().filter(r=>px.hide||r.ps.some(p=>p&&p.active));const nz=rows.filter(r=>r.ps.some(p=>p&&p.active&&!(p.price>0))).length;
+  const log=(S.meta.priceLog||[]).filter(x=>cols.includes(x.b)).slice(-8).reverse();
+  return `<div class="card px-card" style="grid-column:1/-1"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>상품 · 가격</b><span class="sub">가격표는 여기 한 곳에서만 관리합니다 · 바꾼 가격은 다음 결제부터 적용 (지난 결제는 그대로)</span><span class="sp" style="flex:1"></span>
+    ${hq&&cols.length>1?`<label class="px-tg"><input type="checkbox" id="px-all" ${px.all?'checked':''}> 전 지점 같이 바꾸기</label>`:''}
+    <label class="px-tg"><input type="checkbox" id="px-hide" ${px.hide?'checked':''}> 숨긴 상품도 보기</label><button class="btn sm pri" data-a="px-new">＋ 상품 추가</button></div>
+   ${nz?`<div class="warnbox" style="margin-top:8px">가격을 아직 넣지 않은 상품이 <b>${nz}개</b> 있습니다 · 가격을 넣기 전에는 결제 화면에서 고를 수 없어요</div>`:''}
+   <div class="px-wrap"><table class="t px-t"><thead><tr><th>상품</th><th>기간</th>${cols.map(b=>`<th class="num">${brName(b)}</th>`).join('')}<th></th></tr></thead><tbody>
+   ${rows.map(r=>{const on=r.ps.some(p=>p&&p.active);return `<tr class="${on?'':'void'}"><td><b>${esc(r.n.name)}</b>${r.n.basic?' <span class="b">기초반</span>':''}</td><td class="sub nowrap">${pxUnit(r.n)}</td>
+     ${r.ps.map((p,i)=>`<td class="num">${p?(pxCan(cols[i])&&p.active?`<input class="f num px-in ${p.price>0?'':'px-zero'}" data-v="${p.id}" inputmode="numeric" value="${p.price>0?won(p.price):''}" placeholder="가격 입력">`:`<span class="${p.active?'':'sub'}">${p.price>0?won(p.price):'—'}</span>`):'<span class="sub">없음</span>'}</td>`).join('')}
+     <td class="nowrap">${r.ps.some((p,i)=>p&&pxCan(cols[i]))?`<button class="btn sm ghost" data-a="px-act" data-v="${esc(r.n.name)}">${on?'숨기기':'다시 팔기'}</button>`:''}</td></tr>`;}).join('')}
+   </tbody></table></div>
+   ${log.length?`<details class="px-log"><summary class="sub">최근 변경 ${log.length}건</summary>${log.map(x=>`<div class="sub">${esc(x.at)} · ${esc(x.by)} · ${brName(x.b)} · ${esc(x.n)} · ${x.t==='price'?`${x.f>0?won(x.f):'미입력'} → <b>${won(x.to)}원</b>`:esc(x.t)}</div>`).join('')}</details>`:''}
+  </div>`;}
+function pxLog(b,n,t,f,to){(S.meta.priceLog||(S.meta.priceLog=[])).push({at:new Date().toLocaleString('sv-SE').slice(0,16),by:me().name,b,n,t,f,to});if(S.meta.priceLog.length>200)S.meta.priceLog.splice(0,S.meta.priceLog.length-200);}
+function pxSet(id,raw){const p=product(id);if(!p||!pxCan(p.branchId))return;const v=Number(normPhone(raw)||0);if(v===p.price)return;
+  if(v<0||v>20000000){toast('가격을 다시 확인해 주세요','bad');render();return;}
+  const hq=me().role==='hq';const tg=hq&&px.all?S.products.filter(x=>x.name===p.name&&x.active&&pxCan(x.branchId)):[p];
+  tg.forEach(x=>{pxLog(x.branchId,x.name,'price',x.price,v);x.price=v;});
+  commit('가격 변경',`${p.name} → ${won(v)}원${tg.length>1?' (전 지점)':' ('+brName(p.branchId)+')'}`);render();toast(`${p.name} 가격을 ${won(v)}원으로 바꿨습니다${tg.length>1?' · 전 지점':''} · 다음 결제부터 적용`,'ok');}
+function pxAct(name){const cols=pxCols();const ps=S.products.filter(p=>p.name===name&&cols.includes(p.branchId)&&pxCan(p.branchId));if(!ps.length)return;const on=ps.some(p=>p.active);
+  ps.forEach(p=>{p.active=!on;pxLog(p.branchId,p.name,on?'숨김':'다시 팔기');});commit(on?'상품 숨김':'상품 다시 팔기',name);render();toast(on?`${name}: 결제 목록에서 숨겼습니다 · 지난 결제는 그대로`:`${name}: 다시 결제 목록에 보입니다`,'ok');}
+function pxNew(pre){const cols=pxCols().filter(pxCan);
+  modal({title:'상품 추가',body:`<div class="fld"><label>상품 이름 *</label><input class="f" id="pn-name" placeholder="예: 크로스핏 2주 체험"></div>
+   <div class="row2"><div class="fld"><label>분류</label><select class="f" id="pn-cat">${['크로스핏','새벽반','퍼블릭','PT'].map(c=>`<option>${c}</option>`).join('')}</select></div>
+    <div class="fld"><label>종류</label><select class="f" id="pn-kind"><option value="period">기간권</option><option value="count">횟수권</option></select></div></div>
+   <div class="row2"><div class="fld"><label>기간 *</label><div style="display:flex;gap:6px"><input class="f num" id="pn-n" inputmode="numeric" value="1" style="flex:1"><select class="f" id="pn-u" style="width:90px"><option value="w">주</option><option value="m" selected>개월</option></select></div></div>
+    <div class="fld"><label>횟수 <span class="sub">횟수권만</span></label><input class="f num" id="pn-s" inputmode="numeric" placeholder="예: 10"></div></div>
+   <div class="row2"><div class="fld"><label>가격 *</label><input class="f num" id="pn-price" inputmode="numeric" placeholder="예: 150,000"></div>
+    <div class="fld"><label>지점</label><select class="f" id="pn-b">${cols.length>1?'<option value="ALL">전 지점</option>':''}${cols.map(b=>`<option value="${b}">${brName(b)}</option>`).join('')}</select></div></div>
+   <label class="px-tg"><input type="checkbox" id="pn-basic"> 기초반 포함</label><div class="err" id="pn-err"></div>`,
+   ok:'추가',collect:()=>({name:val('pn-name').trim(),cat:val('pn-cat'),kind:val('pn-kind'),n:Number(normPhone(val('pn-n'))||0),u:val('pn-u'),s:Number(normPhone(val('pn-s'))||0),price:Number(normPhone(val('pn-price'))||0),b:val('pn-b'),basic:document.getElementById('pn-basic').checked}),
+   onOk:o=>{const bad=!o.name?'상품 이름을 넣어 주세요':!(o.n>0)?'기간을 넣어 주세요':o.kind==='count'&&!(o.s>0)?'횟수를 넣어 주세요':!(o.price>0)?'가격을 넣어 주세요':'';
+     const bs=o.b==='ALL'?cols:[o.b];const dup=!bad&&S.products.some(p=>bs.includes(p.branchId)&&p.name===o.name);if(bad||dup){toast(bad||'같은 이름의 상품이 이미 있습니다','bad');pxNew(o);return;}
+     bs.forEach(b=>{const p={id:uid('P'),branchId:b,name:o.name,kind:o.kind,months:o.u==='m'?o.n:(o.kind==='count'?Math.max(1,Math.ceil(o.n/4)):0),weeks:o.u==='w'&&o.kind==='period'?o.n:0,sessions:o.kind==='count'?o.s:0,price:o.price,cat:o.cat,basic:o.basic,active:true};S.products.push(p);pxLog(b,o.name,'추가 · '+won(o.price)+'원');});
+     commit('상품 추가',o.name);render();toast(`${o.name} 상품을 추가했습니다`,'ok');}});
+  if(pre){const f=(i,v)=>{const e=document.getElementById(i);if(e&&v!=null&&v!=='')e.value=v;};f('pn-name',pre.name);f('pn-cat',pre.cat);f('pn-kind',pre.kind);f('pn-n',pre.n||'');f('pn-u',pre.u);f('pn-s',pre.s||'');f('pn-price',pre.price?won(pre.price):'');f('pn-b',pre.b);document.getElementById('pn-basic').checked=!!pre.basic;}}
+{const _pt=pageTools;pageTools=function(){const h=_pt.apply(this,arguments);if(!isAdmin()||!pxCols().length)return h;return toolsIns(h,pxCard());};}
+document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('px-in'))pxSet(t.dataset.v,t.value);else if(t.id==='px-all'){px.all=t.checked;}else if(t.id==='px-hide'){px.hide=t.checked;render();}});
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.classList&&t.classList.contains('px-in')){e.preventDefault();t.blur();}});
+document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('px-in')){const d=normPhone(t.value);t.value=d?won(Number(d)):'';}});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(a!=='px-new'&&a!=='px-act')return;e.preventDefault();e.stopPropagation();if(a==='px-new')pxNew();else pxAct(el.dataset.v);},true);
+
 /* ===== 12/3 PC 가이드 — A 화면별 도움말 패널 · B 따라 하기 하이라이트 · C 할 일 검색(F1) ===== */
 /* 단계: {t:설명, sel:강조할 요소(없으면 설명만), tab:먼저 열 탭} · 강조된 요소를 누르면 다음 단계로 자동 진행 */
 const GD_ROW='.pane.master tr.row';
@@ -7048,6 +7103,9 @@ const GD=[
     {sel:'[data-a=json-out]',t:'JSON 내보내기 로 전체 백업 파일을 받으세요 · 매주 한 번 권장'}]},
   {id:'t-pc',tab:'tools',ro:'hbc',need:()=>typeof WEB!=='undefined'&&WEB&&typeof webPcInstalled==='function'&&!webPcInstalled()&&!webPcIsPhone(),ti:'바탕화면에 설치',kw:'바탕화면 바로가기 설치 아이콘 작업표시줄',min:1,st:[
     {sel:'[data-a=pc-inst]',t:'바탕화면에 설치 를 누르세요 · 다음부터 아이콘으로 바로 열려요'}]},
+  {id:'t-px',tab:'tools',ro:'hb',ti:'상품 · 가격 바꾸기',kw:'가격 상품 정가 금액 변경 추가 숨기기 주 단위',min:1,st:[
+    {sel:'.px-card',t:'도구 맨 위 「상품 · 가격」 표에서 가격 칸을 눌러 고치고 Enter · 다음 결제부터 적용돼요 (본사는 「전 지점 같이 바꾸기」로 한 번에)'},
+    {sel:'[data-a=px-new]',t:'새 상품은 ＋ 상품 추가 · 안 파는 상품은 줄 끝 숨기기'}]},
   {id:'p-pay',tab:'sales',ro:'hb',ti:'결제 · 기타 매출 등록',kw:'매출 결제 기타 판매 환불',min:1,st:[
     {sel:'[data-a=pay]',t:'결제 등록 (회원권) 또는 옆의 기타 매출 (음료 · 용품) 을 누르세요'}]},
 ];
