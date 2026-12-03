@@ -563,13 +563,18 @@ html.mo-on .websetup{padding-top:env(safe-area-inset-top)}
 html.mo-on .webver{margin-top:env(safe-area-inset-top)}
 
 .st-code{font-size:28px;font-weight:800;letter-spacing:.12em;text-align:center;margin:4px 0;font-variant-numeric:tabular-nums;user-select:all}
+
+/* 12/3 공유 */
+.sh-btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.sh-btns .btn{flex:1;min-width:64px;justify-content:center;text-align:center;min-height:40px;display:inline-flex;align-items:center;text-decoration:none}
+.sh-card{display:flex;gap:10px;align-items:center}.sh-ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:10px;font-weight:800;flex:none}
+.sh-ic.g{background:#2D613A;color:#fff}.sh-ic.w{background:#fff;color:#2D613A;border:1px solid var(--line)}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.81';
+const APP_VERSION = '0.1.82';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -5968,16 +5973,20 @@ function moMemDetail(m){const s=memberState(m);const t=today();const coach=moCoa
   return `${moHead(m.name,true)}<main class="mo-main"><section class="mo-card"><div class="mo-row" style="border:0;padding:0"><div class="mo-grow"><b style="font-size:18px">${esc(m.name)}</b>${appIcon(m,true)}</div><span class="mo-tag ${s.cls==='bad'?'bad':''}">${esc(s.label)}</span></div>
    <div class="mo-sub2">${esc(brName(m.branchId))} · 주 이용 ${esc(slotLabel(m.slot,m.branchId))} · ${esc(phone)}</div>
    ${ms?`<div class="mo-ms"><span>${esc(ms.name)}${ms.kind==='count'?` · ${ms.used||0}/${ms.sessions}회`:''}</span><b>${D.md(ms.end)} 종료 · ${dday(D.diff(t,ms.end))}</b></div>`:'<div class="mo-ms"><span>회원권 없음</span></div>'}
-   <div class="mo-grid">${coach?'':`<a class="mo-btn" href="tel:${normPhone(m.phone)}">${MO_SVG.tel} 전화</a><button class="mo-btn" data-a="contact-new" data-v="${m.id}">컨택 기록</button><button class="mo-btn" data-a="hold-new" data-v="${m.id}">휴회 접수</button>`}<button class="mo-btn" data-a="mo-rec" data-v="${m.id}">${ui.mo.recAll?'최근 출석 접기':'최근 출석 더 보기'}</button></div></section>
+   <div class="mo-grid">${coach?'':`<a class="mo-btn" href="tel:${normPhone(m.phone)}">${MO_SVG.tel} 전화</a><button class="mo-btn" data-a="contact-new" data-v="${m.id}">컨택 기록</button><button class="mo-btn" data-a="hold-new" data-v="${m.id}">휴회 접수</button><button class="mo-btn" data-a="sy-invite" data-v="${m.id}">${typeof appInfo==='function'&&appInfo(m.id)?'앱 다시 초대':'앱 초대 보내기'}</button>`}<button class="mo-btn" data-a="mo-rec" data-v="${m.id}">${ui.mo.recAll?'최근 출석 접기':'최근 출석 더 보기'}</button></div></section>
    <section class="mo-card"><h3>최근 출석</h3>${rec.length?rec.map(b=>{const c=S.classes.find(x=>x.id===b.classId);return `<div class="mo-row"><span class="mo-grow">${D.md(b.date)} (${MO_DOW[D.dow(b.date)]}) ${c?esc(c.time+' '+c.type):''}</span><span class="mo-tag">${ATT[b.att][0]}</span></div>`;}).join(''):'<div class="mo-sub2">출석 기록이 없습니다.</div>'}</section>
    ${coach?'':'<div class="mo-sub2" style="padding:0 4px">결제 · 회원권 기간 수정 · 엑셀은 PC 화면에서 할 수 있습니다.</div>'}</main>`;}
 function moMore(){const u=me();
   return `${moHead('더보기')}<main class="mo-main"><section class="mo-card"><div class="mo-row" style="border:0"><div class="mo-grow"><b>${esc(u.name)}</b><div class="mo-sub2">${esc(ROLE_NAME[u.role])} · ${esc(scopeLabel())} · v${APP_VERSION}</div></div></div>
     ${isLive()?`<button class="mo-row" data-a="lk-lock"><span class="mo-grow">지금 잠그기</span><span class="mo-sub2">휴대폰은 2분 뒤 자동 잠금</span></button>`:''}
     <button class="mo-row" data-a="mo-inst"><span class="mo-grow">홈 화면에 추가 방법</span><span class="mo-sub2">${moStandalone()?'추가됨':'아이콘으로 바로 열기'}</span></button>
+    <button class="mo-row" data-a="sh-links"><span class="mo-grow">앱 링크 공유</span><span class="mo-sub2">회원 앱${moCoach()?'':' · TIME 스튜디오'} · QR</span></button>
+    ${u.role==='hq'&&typeof stCan==='function'&&stCan()?`<button class="mo-row" data-a="mo-staff"><span class="mo-grow">직원 앱 초대</span><span class="mo-chev">›</span></button>`:''}
     <button class="mo-row" data-a="mo-wod"><span class="mo-grow">오늘의 WOD</span><span class="mo-chev">›</span></button>
     <button class="mo-row" data-a="mo-pc"><span class="mo-grow">PC 화면으로 보기</span><span class="mo-sub2">결제 · 매출 · 기간 수정 · 엑셀</span></button></section>
-   ${ui.mo.wod?moWod():''}</main>`;}
+   ${ui.mo.staff?moStaff():''}${ui.mo.wod?moWod():''}</main>`;}
+function moStaff(){setTimeout(()=>stLoad(false),0);const l=S.staff.filter(s=>s.active!==false&&!s.deleted).sort((a,b)=>(b.hq-a.hq)||((b.manages||[]).length-(a.manages||[]).length)||a.name.localeCompare(b.name,'ko'));
+  return `<section class="mo-card"><h3>직원 앱 초대</h3>${l.map(s=>{const ds=stDevs(s.id),iv=stInv(s.id);return `<div class="mo-row"><div class="mo-grow"><b>${esc(s.name)}</b> <span class="mo-tag">${esc(ROLE_NAME[stRole(s)])}</span><div class="mo-sub2">${ds.length?'📱 앱 '+ds.length+'대':iv?'초대 대기 · '+esc(iv.exp)+'까지':'앱 미연결'}</div></div><button class="mo-btn ${ds.length||iv?'':'pri'}" data-a="st-invite" data-v="${s.id}">${ds.length||iv?'다시 초대':'초대'}</button>${ds.length||iv?`<button class="mo-btn" data-a="st-revoke" data-v="${s.id}">끊기</button>`:''}</div>`;}).join('')}</section>`;}
 function moWod(){const t=today();const ids=scopeIds();
   const blk=ids.map(b=>{const l=partsOf(b,t);if(!l.length)return '';return `<div class="mo-row" style="display:block"><span class="b b-${b}">${esc(brName(b))}</span>${l.map(w=>`<div style="margin-top:6px"><b>${esc(partOf(w))}. ${esc(w.title||'WOD')}</b>${w.type?` <span class="mo-tag">${esc(w.type)}</span>`:''}<div class="mo-sub2" style="white-space:pre-wrap">${esc(w.desc||'')}</div></div>`).join('')}</div>`;}).join('');
   return `<section class="mo-card"><h3>오늘의 WOD</h3>${blk||'<div class="mo-sub2">오늘 등록된 WOD가 없습니다.</div>'}<div class="mo-sub2" style="margin-top:6px">WOD 입력 · 수정은 PC 화면에서 할 수 있습니다.</div></section>`;}
@@ -6001,6 +6010,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
   else if(a==='mo-apall'){ui.mo.apAll=true;render();}
   else if(a==='mo-rec'){ui.mo.recAll=!ui.mo.recAll;render();}
   else if(a==='mo-wod'){ui.mo.wod=!ui.mo.wod;render();}
+  else if(a==='mo-staff'){ui.mo.staff=!ui.mo.staff;render();}
   else if(a==='mo-pc'){try{localStorage.setItem(MO_KEY,'pc');}catch(_){}render();toast('PC 화면으로 바꿨습니다 · 도구 탭 위쪽에서 휴대폰 화면으로 돌아갈 수 있습니다');}
 },true);
 // PC 화면에서 휴대폰 화면으로 돌아가기 (좁은 화면일 때만 띠로 안내)
@@ -6069,7 +6079,7 @@ async function stInvite(id){const s=staff(id);if(!s)return;if(!stCan()){toast('�
       setTimeout(()=>modal({title:'초대 코드 · '+s.name,body:`<div class="sub">초대 코드 (${esc(r.expires)}까지 · 한 번만)</div><div class="st-code">${code}</div>
         <div class="sub" style="margin-top:6px">임시 PIN (24시간)</div><div class="st-code" style="letter-spacing:.3em">${p}</div>
         <div class="sub" style="line-height:1.7;margin-top:8px">· <b>초대 코드는 문자로</b>, <b>임시 PIN은 직접 말로</b> 알려 주세요 (둘을 같은 곳에 보내지 않기)<br>· 이 창을 닫으면 다시 볼 수 없습니다. 잃어버리면 [다시 초대]</div>
-        <textarea class="f" id="st-msg" rows="6" readonly style="margin-top:8px;font-size:12px">${esc(msg)}</textarea>`,ok:'문구 복사',onOk:()=>{try{navigator.clipboard.writeText(msg);toast('초대 문구를 복사했습니다 (PIN은 빠져 있음)','ok');}catch(_){const t=document.getElementById('st-msg');if(t){t.select();document.execCommand('copy');}}}}),60);
+        <textarea class="f" id="st-msg" rows="6" readonly style="margin-top:8px;font-size:12px">${esc(msg)}</textarea>${typeof shButtons==='function'?shButtons(msg,{phone:s.phone,title:'TIME 스튜디오 초대'}):''}`,ok:''}),60);
       render();}
     catch(e){toast('초대를 만들지 못했습니다: '+e.message,'bad');}}});}
 function stRevoke(id){const s=staff(id);if(!s)return;
@@ -6079,6 +6089,41 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
   if(a==='st-invite')stInvite(el.dataset.v);else stRevoke(el.dataset.v);},true);
 // 퇴사 처리하면 앱도 함께 끊을지 물음
 {const _ps=typeof pageStaff==='function'?pageStaff:null;if(_ps)pageStaff=function(){setTimeout(()=>stLoad(false),0);return _ps.apply(this,arguments);};}
+
+/* ===== 12/3 앱 링크 공유 · 회원 초대 코드 보내기 =====
+   ① 회원 [앱 초대 보내기]: 초대 코드(7일 · 1회)를 만들고 주소와 함께 문자 · 공유 · 복사 (휴대폰 · PC)
+   ② 더보기 [앱 링크 공유]: 회원 앱 · TIME 스튜디오 링크 공유 · 복사 · QR (코치는 회원 앱만)
+   ③ 직원 [앱 초대] 창에 [공유] (임시 PIN은 문구에서 빠짐) */
+const APP_URL={member:'https://kimhongmin-boop.github.io/timegym-trial/app/',studio:'https://kimhongmin-boop.github.io/timegym-trial/admin/'};
+function shIOS(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
+function shSms(phone,body){const n=normPhone(phone);return 'sms:'+n+(shIOS()?'&':'?')+'body='+encodeURIComponent(body);}
+async function shCopy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg||'복사했습니다','ok');return true;}
+  catch(_){const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy');}catch(_){}t.remove();toast(ok?(msg||'복사했습니다'):'복사하지 못했습니다. 길게 눌러 직접 복사해 주세요',ok?'ok':'bad');return ok;}}
+async function shShare(text,title){if(navigator.share){try{await navigator.share({title:title||'TIME GYM',text});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+  shCopy(text,'공유 창을 열 수 없어 복사했습니다 · 카카오톡 · 문자에 붙여 넣으세요');}
+const shStore={};let shSeq=0;
+function shButtons(text,opt){const k='sh'+(++shSeq);shStore[k]=text;opt=opt||{};
+  return `<div class="sh-btns">${opt.phone?`<a class="btn ${moIs()?'pri':''}" href="${esc(shSms(opt.phone,text))}">문자로</a>`:''}<button class="btn ${opt.phone&&moIs()?'':'pri'}" data-a="sh-share" data-k="${k}" data-t="${esc(opt.title||'')}">공유</button><button class="btn" data-a="sh-copy" data-k="${k}">복사</button>${opt.qr?`<button class="btn" data-a="sh-qr" data-k="${k}" data-u="${esc(opt.qr)}" data-t="${esc(opt.title||'')}">QR</button>`:''}</div>`;}
+function shMemberMsg(m,code){return `[TIME GYM 회원 앱]\n${m.name} 님, 앱으로 수업 예약 · 출석 · 운동 기록을 할 수 있어요.\n1. 열기: ${APP_URL.member}\n2. 초대 코드: ${code} (7일 안에 1회)\n3. 홈 화면에 추가하면 앱처럼 쓸 수 있어요`;}
+function shLinkMsg(kind){return kind==='member'?`[TIME GYM 회원 앱]\n수업 예약 · 출석 · 운동 기록을 앱으로 하세요.\n열기: ${APP_URL.member}\n처음에는 데스크에서 받은 초대 코드를 넣어 주세요.`
+  :`[TIME 스튜디오 · 직원용]\n열기: ${APP_URL.studio}\n처음에는 본사에서 받은 초대 코드를 넣어 주세요.`;}
+// ① 회원 초대 (기존 syInvite 대신)
+syInvite=async function(mid){if(!syOn()){toast('서버 연동이 켜져 있어야 합니다 (도구 → 서버 연동)','bad');return;}
+  if(!isAdmin()){toast('회원 초대는 본사 · 지점 관리자만 할 수 있습니다','bad');return;}
+  const m=member(mid);try{await syPush(true);const r=await syRpc('a_invite_ext',{p_ext:mid});const msg=shMemberMsg(m,r.code);const on=typeof appInfo==='function'&&appInfo(m.id);
+    modal({title:'회원 앱 초대 · '+m.name,body:`${on?'<div class="sub" style="color:var(--warn);margin-bottom:6px">이미 앱을 쓰는 회원입니다. 새 휴대폰 등으로 다시 연결할 때만 보내세요.</div>':''}<div class="sub">초대 코드 (7일 안에 1회 · 다시 만들면 이전 코드는 못 씀)</div><div class="st-code" style="color:#2D613A">${r.code}</div>
+      <textarea class="f" rows="6" readonly style="font-size:12px;margin-top:6px">${esc(msg)}</textarea>${shButtons(msg,{phone:m.phone,title:'TIME GYM 회원 앱'})}`,ok:''});
+    commit('회원 앱 초대 코드',m.name);}
+  catch(e){toast(e.message,'bad');}};
+// ② 앱 링크 공유 시트
+function shLinksOpen(){const coach=me().role==='coach';
+  const card=(k,t,sub,ic)=>`<div class="sh-card"><span class="sh-ic ${ic}">TIME</span><div style="flex:1"><b>${t}</b><div class="sub">${sub}</div><div class="sub" style="word-break:break-all">${APP_URL[k]}</div></div></div>${shButtons(shLinkMsg(k),{qr:APP_URL[k],title:t})}`;
+  modal({title:'앱 링크 공유',body:card('member','회원 앱','회원 누구나 · 처음엔 초대 코드 필요 (회원 화면 › 앱 초대 보내기)','g')+(coach?'':'<div style="height:12px"></div>'+card('studio','TIME 스튜디오','직원용 · 처음엔 초대 코드 필요 (직원 화면 › 앱 초대)','w')),ok:''});}
+function shQr(url,title){const svg=TGQR.svg(url,260);
+  modal({title:(title||'')+' QR',body:`<div style="display:grid;place-items:center;padding:6px 0">${svg}</div><div class="sub" style="text-align:center">휴대폰 카메라로 찍으면 바로 열립니다<br>${esc(url)}</div>`,ok:''});}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(!['sh-share','sh-copy','sh-qr','sh-links'].includes(a))return;e.preventDefault();e.stopPropagation();
+  if(a==='sh-links')return shLinksOpen();const t=shStore[el.dataset.k]||'';
+  if(a==='sh-share')shShare(t,el.dataset.t);else if(a==='sh-copy')shCopy(t,'복사했습니다 · 카카오톡 · 문자에 붙여 넣으세요');else shQr(el.dataset.u,el.dataset.t);},true);
 
 /* ===== 관리자툴 웹 앱 (PWA) · 12/2 =====
    GitHub Pages /admin/ 에 실데이터 없이 올림. 데이터는 로그인 뒤 서버 암호화 장부에서 받음.
