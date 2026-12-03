@@ -830,7 +830,7 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.75}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.129';
+const APP_VERSION = '0.1.130';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -6425,7 +6425,7 @@ function moClassesToday(){const t=today();let l=S.classes.filter(c=>inScope(c.br
 function moAttN(c,d){return S.bookings.filter(b=>b.classId===c.id&&b.date===d&&(b.att==='present'||b.att==='late')).length;}
 function moRoster(c,d){const slot=slotOfClass(c);const bs=occBookings(c.id,d);const out=[];const seen=new Set();
   const okOn=m=>(currentMembership(S,m.id,d)||S.memberships.some(x=>x.memberId===m.id&&!x.voided&&x.kind==='count'&&x.start<=d&&x.end>=d&&x.used<x.sessions))&&!approvedHoldOn(S,m.id,d);
-  if(slot)S.members.filter(m=>m.branchId===c.branchId&&m.slot===slot&&okOn(m)).forEach(m=>{if(m.regAuto===false&&!bs.some(b=>b.memberId===m.id&&b.status==='booked'))return;seen.add(m.id);out.push({m,reg:true,e:bs.find(b=>b.memberId===m.id&&b.status==='booked')});});
+  if(slot)S.members.filter(m=>m.branchId===c.branchId&&m.slot===slot&&okOn(m)).forEach(m=>{const bk=bs.some(b=>b.memberId===m.id&&b.status==='booked');if(m.regAuto===false&&!bk)return;if(!bk&&bs.some(b=>b.memberId===m.id&&b.status!=='booked'))return; /* 12/4: 그날 취소 · 대기한 주 이용 회원은 명단에서 빼기 */seen.add(m.id);out.push({m,reg:true,e:bs.find(b=>b.memberId===m.id&&b.status==='booked')});});
   bs.filter(b=>b.status==='booked'&&!seen.has(b.memberId)).forEach(b=>{const m=member(b.memberId);if(!m)return;seen.add(m.id);out.push({m,reg:false,e:b,extra:isWalk(b)});});
   return out.sort((a,b)=>((b.e&&b.e.att?1:0)-(a.e&&a.e.att?1:0))||a.m.name.localeCompare(b.m.name,'ko'));}
 function moHead(title,back,nobr){const lk=isLive()?`<button class="mo-ic" data-a="lk-lock" aria-label="잠그기">${MO_SVG.lock}</button>`:'';
@@ -6472,8 +6472,8 @@ function moCls(){const t=today();if(ui.mo.cls){const c=S.classes.find(x=>x.id===
 function moClsDetail(c,d){const r=moRoster(c,d);const co=S.staff.find(s=>s.id===clsCoach(c,d));const coach=moCoach();const can=d<=today()&&(!coach||clsCoach(c,d)===me().id);
   const wait=occBookings(c.id,d).filter(b=>b.status==='waiting');const si=seatInfo(c,d,regularsOf(c));
   const att=(m,e,k)=>`<button class="mo-att ${e&&e.att===k?'on '+k:''}" data-a="mo-att" data-c="${c.id}" data-m="${m.id}" data-k="${k}" ${can?'':'disabled'}>${ATT[k][0]}</button>`;
-  return `${moHead(c.time+' '+c.type,true)}<main class="mo-main"><div class="mo-sub2" style="padding:0 4px">${D.md(d)} (${MO_DOW[D.dow(d)]}) · ${esc(brName(c.branchId))}${co?' · '+esc(co.name)+' 코치':''}${' · '+si.total+'/'+c.capacity+'명'} · 출석 <b>${moAttN(c,d)}</b></div>
-   ${typeof sbClsBox==='function'?sbClsBox(c,d):''}<section class="mo-card" style="padding:4px 12px">${r.length?r.map(({m,reg,e,extra})=>{const s=memberState(m);return `<div class="mo-row"><div class="mo-grow"><a href="#" data-a="mo-mem" data-v="${m.id}">${esc(m.name)}</a>${appIcon(m)} ${reg?'<span class="mo-tag">주 이용</span>':extra?'<span class="mo-tag">다른 시간</span>':'<span class="mo-tag">예약</span>'}${m.branchId!==c.branchId?` <span class="b b-${m.branchId}">${esc(brName(m.branchId).replace('점',''))} 방문</span>`:''}${s.k==='near'?` <span class="mo-tag bad">${dday(s.left)}</span>`:''}</div>${att(m,e,'present')}${att(m,e,'late')}</div>`;}).join(''):'<div class="mo-sub2" style="padding:10px 0">명단이 없습니다.</div>'}</section>
+  return `${moHead(c.time+' '+c.type,true)}<main class="mo-main"><div class="mo-sub2" style="padding:0 4px">${D.md(d)} (${MO_DOW[D.dow(d)]}) · ${esc(brName(c.branchId))}${co?' · '+esc(co.name)+' 코치':''}${' · '+Math.max(si.total,r.filter(x=>!x.extra).length)+'/'+c.capacity+'명'} · 출석 <b>${moAttN(c,d)}</b></div>
+   ${typeof sbClsBox==='function'?sbClsBox(c,d):''}<section class="mo-card" style="padding:4px 12px">${r.length?r.map(({m,reg,e,extra})=>{const s=memberState(m);return `<div class="mo-row"><div class="mo-grow"><a href="#" data-a="mo-mem" data-v="${m.id}">${esc(m.name)}</a>${appIcon(m)} ${reg?(e?'<span class="mo-tag">주 이용</span>':'<span class="mo-tag" title="주 이용 회원 · 이 날 자동 예약이 아직 없음 (시간표를 바꾼 날 등)">주 이용 · 예약 전</span>'):extra?'<span class="mo-tag">다른 시간</span>':'<span class="mo-tag">예약</span>'}${m.branchId!==c.branchId?` <span class="b b-${m.branchId}">${esc(brName(m.branchId).replace('점',''))} 방문</span>`:''}${s.k==='near'?` <span class="mo-tag bad">${dday(s.left)}</span>`:''}</div>${att(m,e,'present')}${att(m,e,'late')}</div>`;}).join(''):'<div class="mo-sub2" style="padding:10px 0">명단이 없습니다.</div>'}</section>
    ${wait.length?`<section class="mo-card"><h3>대기 ${wait.length}</h3>${wait.map((b,i)=>{const m=member(b.memberId);return `<div class="mo-row"><span class="mo-tag">${i+1}</span><div class="mo-grow">${m?esc(m.name):'?'}</div></div>`;}).join('')}</section>`:''}
    ${can?`<section class="mo-card"><h3>현장 참여 추가</h3><input class="mo-in" id="mo-walk" placeholder="이름 또는 연락처 뒤 4자리" value="${esc(ui.mo.wq||'')}" autocomplete="off"><div id="mo-walk-res">${moWalkRes(c)}</div></section>`:''}
    ${!can&&d>today()?'<div class="mo-sub2" style="padding:0 4px">수업일에 출석을 처리할 수 있습니다.</div>':''}
