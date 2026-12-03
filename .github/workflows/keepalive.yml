@@ -1,0 +1,37 @@
+# TIME GYM 서버 깨우기 — Supabase 무료 요금제는 1주일 동안 데이터 사용이 적으면 자동 중지됨
+# · 3일마다 서울(운영) · 도쿄(테스트) 서버의 m_ping() 을 한 번 부름 (작은 기록만 남김 · 회원 정보와 무관)
+# · Actions 탭 › Supabase keep-alive › Run workflow 로 직접 실행도 가능
+# · 여기 쓰는 키는 앱에도 들어 있는 공개용(publishable) 키뿐 — 비밀 키 없음
+name: Supabase keep-alive
+on:
+  schedule:
+    - cron: "17 3 */3 * *"   # 3일마다 03:17 UTC (한국 12:17)
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: 서울 (운영)
+            url: https://vhdevyprwnsekkpmmvoq.supabase.co
+            key: sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK
+          - name: 도쿄 (테스트)
+            url: https://mysatjwuvpnwbcyqiqar.supabase.co
+            key: sb_publishable_IzGFdS3hWwGI9c5LTK03qw_20k5b3dF
+    name: ${{ matrix.name }}
+    steps:
+      - name: Ping
+        run: |
+          for i in 1 2 3 4 5; do
+            code=$(curl -s -o out.json -w "%{http_code}" -X POST "${{ matrix.url }}/rest/v1/rpc/m_ping" \
+              -H "apikey: ${{ matrix.key }}" -H "Content-Type: application/json" -d '{}' --max-time 30 || echo 000)
+            echo "시도 $i: HTTP $code $(cat out.json 2>/dev/null)"
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep $((i*20))
+          done
+          echo "::error::${{ matrix.name }} 서버 응답 없음 — 중지됐을 수 있습니다. Supabase 대시보드에서 Resume project 를 눌러 주세요."
+          exit 1
