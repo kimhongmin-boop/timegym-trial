@@ -824,13 +824,14 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.75}
   .pane.px-dpane{flex:1 0 auto;min-height:55%}
   .px-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+.sy-hd{background:transparent;color:#fff;border-color:rgba(255,255,255,.35);margin-right:8px}.sy-hd:hover{background:rgba(255,255,255,.12)}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.130';
+const APP_VERSION = '0.1.131';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -1428,7 +1429,7 @@ function _render(){
   root.innerHTML=`<div class="app">
   <header class="appbar">${tgEmb(20)}<span class="appname">TIME GYM Studio</span><span class="appsub">${esc(scopeLabel())} · ${esc(ROLE_NAME[u.role])} ${esc(u.name)} · v${APP_VERSION}</span><span class="sp"></span>
    <span class="appinfo">${D.ko(today())} · 활성 회원 ${active}명</span>
-   <span class="pill ${memoryMode?'mem':'on'}" title="${memoryMode?'브라우저 저장소를 쓸 수 없어 메모리에만 보관 중':'브라우저 저장소에 자동 저장 · 탭 간 동기화'}">● ${memoryMode?'메모리 모드':'자동 저장'}</span></header>
+   ${typeof syOn==='function'&&syOn()?`<button class="btn sm sy-hd" data-a="sy-all" title="시간표 · 회원 · 주 이용을 서버로 보내고, 회원 앱 예약을 받아옵니다">⟳ 앱 동기화</button>`:''}<span class="pill ${memoryMode?'mem':'on'}" title="${memoryMode?'브라우저 저장소를 쓸 수 없어 메모리에만 보관 중':'브라우저 저장소에 자동 저장 · 탭 간 동기화'}">● ${memoryMode?'메모리 모드':'자동 저장'}</span></header>
   ${bandHTML()}
   ${memoryMode?'<div class="memo-banner">메모리 모드: 새로고침하면 변경 내용이 사라집니다. 도구 › JSON 내보내기로 백업하세요.</div>':''}
   <nav class="ribbon">${navButtons()}${tabs.map(t=>`<button class="rtab ${ui.tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}">${t[1]}${t[0]==='holds'&&pend?`<span class="cnt">${pend}</span>`:''}${t[0]==='comms'&&typeof cmCount==='function'&&cmCount()?`<span class="cnt">${cmCount()}</span>`:''}</button>`).join('')}${recentHTML()}</nav>
@@ -4009,6 +4010,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
       if(u!==c.url){SYS=null;sySave();c.on=false;c.since=null;S.bookings.forEach(b=>{delete b.srvId;delete b.srvAt;delete b.srvSt;});S.holds.forEach(h=>{delete h.srvId;});}
       c.url=u;c.key=k;commit('설정 변경','운영 서버 '+(u||'없음'));render();const e2=syServerErr();toast(e2||'서버 정보를 저장했습니다. 데스크 계정으로 로그인해 주세요',e2?'bad':'ok');break;}
     case 'sy-push':await syPush();break;
+    case 'sy-all':{el.disabled=true;el.textContent='동기화 중…';try{await syPush(true);await syRegPush();await syFlush();await syPull(true);toast(sy.err?sy.err:'회원 앱과 동기화했습니다 · 시간표 · 주 이용 자동 예약 반영','ok');}finally{render();}break;}
     case 'sy-pull':await syPull(true);break;
     case 'sy-invite':await syInvite(v);break;
   }});
