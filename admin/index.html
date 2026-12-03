@@ -568,13 +568,20 @@ html.mo-on .webver{margin-top:env(safe-area-inset-top)}
 .sh-btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.sh-btns .btn{flex:1;min-width:64px;justify-content:center;text-align:center;min-height:40px;display:inline-flex;align-items:center;text-decoration:none}
 .sh-card{display:flex;gap:10px;align-items:center}.sh-ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:10px;font-weight:800;flex:none}
 .sh-ic.g{background:#2D613A;color:#fff}.sh-ic.w{background:#fff;color:#2D613A;border:1px solid var(--line)}
+
+/* 12/3 모바일 지점 고르기 */
+.mo-brbar{position:sticky;top:calc(44px + env(safe-area-inset-top));z-index:4;display:flex;gap:6px;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+.mo-brc{flex:0 0 auto;padding:6px 14px;border-radius:16px;border:1px solid var(--line);background:#fff;color:var(--tx2);font:inherit;font-size:13px;cursor:pointer}
+.mo-brc.on{background:var(--bar);border-color:var(--bar);color:#fff;font-weight:600}
+.mo-brc.b-JG.on{background:#1d4f9c;border-color:#1d4f9c;color:#fff}.mo-brc.b-BM.on{background:#0b6672;border-color:#0b6672;color:#fff}.mo-brc.b-CG.on{background:#5a3fb0;border-color:#5a3fb0;color:#fff}
+.mo-brc:not(.on).b-JG,.mo-brc:not(.on).b-BM,.mo-brc:not(.on).b-CG{background:#fff}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.85';
+const APP_VERSION = '0.1.86';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -5911,7 +5918,12 @@ function moRoster(c,d){const slot=slotOfClass(c);const bs=occBookings(c.id,d);co
   bs.filter(b=>b.status==='booked'&&!seen.has(b.memberId)).forEach(b=>{const m=member(b.memberId);if(!m)return;seen.add(m.id);out.push({m,reg:false,e:b,extra:isWalk(b)});});
   return out.sort((a,b)=>((b.e&&b.e.att?1:0)-(a.e&&a.e.att?1:0))||a.m.name.localeCompare(b.m.name,'ko'));}
 function moHead(title,back){const lk=isLive()?`<button class="mo-ic" data-a="lk-lock" aria-label="잠그기">${MO_SVG.lock}</button>`:'';
-  return `<header class="mo-bar">${back?`<button class="mo-ic" data-a="mo-back" aria-label="뒤로">‹</button>`:tgEmb(18)}<b>${esc(title)}</b><span class="mo-sub">${esc(back?'':scopeLabel())}</span><span class="sp"></span>${isLive()?`<span class="mo-left" id="mo-left">${esc(lkLeftText().replace('자동 잠금 ',''))}</span>`:''}${lk}</header>`;}
+  return `<header class="mo-bar">${back?`<button class="mo-ic" data-a="mo-back" aria-label="뒤로">‹</button>`:tgEmb(18)}<b>${esc(title)}</b><span class="mo-sub">${esc(back?'':scopeLabel())}</span><span class="sp"></span>${isLive()?`<span class="mo-left" id="mo-left">${esc(lkLeftText().replace('자동 잠금 ',''))}</span>`:''}${lk}</header>${back?'':moBrBar()}`;}
+// 12/3: 본사 · 여러 지점 관리자 — 지점 고르기 (전체 · 장기 · 범물 · 칠곡)
+function moBrOpts(){const u=me();if(u.role==='hq')return BRANCHES.map(b=>b.id);if(u.role==='branch'&&u.manages.length>1)return u.manages;return null;}
+function moBrCur(){const u=me();return u.role==='hq'?S.demo.branch:(S.demo.mb==='ALL'?'ALL':u.branchId);}
+function moBrBar(){const o=moBrOpts();if(!o)return '';const cur=moBrCur();
+  return `<nav class="mo-brbar">${['ALL',...o].map(b=>`<button class="mo-brc ${b==='ALL'?'':'b-'+b} ${cur===b?'on':''}" data-a="mo-br" data-v="${b}">${b==='ALL'?'전체':esc(brName(b).replace('점',''))}</button>`).join('')}</nav>`;}
 const MO_SVG={lock:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
   home:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',
   cls:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
@@ -6002,6 +6014,7 @@ document.addEventListener('input',e=>{const id=e.target.id;
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||!moIs())return;const a=el.dataset.a;if(!a.startsWith('mo-'))return;e.preventDefault();e.stopPropagation();const v=el.dataset.v;
   if(a==='mo-tab'){ui.mo.tab=v;ui.mo.cls=null;ui.mo.mem=null;window.scrollTo(0,0);render();}
   else if(a==='mo-back'){if(ui.mo.mem&&ui.mo.from==='cls'){ui.mo.mem=null;ui.mo.tab='cls';ui.mo.from=null;}else if(ui.mo.mem)ui.mo.mem=null;else ui.mo.cls=null;ui.mo.recAll=false;render();}
+  else if(a==='mo-br'){const u=me();if(u.role==='hq')S.demo.branch=v;else{S.demo.mb=v;if(v!=='ALL')S.demo.branch=v;}if(v!=='ALL')ui.cls.branch=v;ui.mo.cls=null;save();render();}
   else if(a==='mo-cls'){ui.mo.tab='cls';ui.mo.cls=v;ui.mo.wq='';window.scrollTo(0,0);render();}
   else if(a==='mo-mem'){ui.mo.from=ui.mo.tab==='cls'&&ui.mo.cls?'cls':null;ui.mo.tab='mem';ui.mo.mem=v;window.scrollTo(0,0);render();}
   else if(a==='mo-att'){markRegular(el.dataset.c,today(),el.dataset.m,el.dataset.k);}
