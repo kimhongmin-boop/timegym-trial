@@ -1,12 +1,10 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>TIME GYM</title><meta name="theme-color" content="#0e1411">
-<meta http-equiv="Cache-Control" content="no-cache">
+<title>TIME GYM</title><meta name="theme-color" content="#0e1411"><meta http-equiv="Cache-Control" content="no-cache">
 <script>
-/* 12/3: 예전(첫 테스트판 link-0.1)이 이 주소에 남아 있어, 여기로 홈 화면에 추가한 휴대폰은 옛 화면이 열렸음
-   → 같은 서버를 쓰는 최신 테스트 앱(link/)으로 바로 넘김 · 로그인 정보는 그대로 (같은 저장 공간) */
-location.replace('./link/'+location.search+location.hash);
+/* 12/3: 예전 주소 → 운영 회원 앱(app/) */
+location.replace('./app/'+location.hash);
 </script>
-<meta http-equiv="refresh" content="0;url=./link/">
-<style>body{background:#0e1411;color:#e7ece9;font-family:-apple-system,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}a{color:#8fd19e}</style>
-</head><body><p>최신 회원 앱으로 이동 중… <a href="./link/">바로 열기</a></p></body></html>
+<meta http-equiv="refresh" content="0;url=./app/">
+<style>body{background:#0e1411;color:#e7ece9;font-family:-apple-system,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center;line-height:1.7}a{color:#8fd19e}</style>
+</head><body><p>TIME GYM 회원 앱으로 이동 중…<br><a href="./app/">바로 열기</a></p></body></html>
