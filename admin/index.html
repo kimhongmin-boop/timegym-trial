@@ -793,13 +793,44 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.75}
 .px-stats{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .pane.detail .phead{flex-wrap:wrap;gap:6px}
 .px-freebox .sub{flex-basis:100%;margin-left:24px}
+/* 12/4 홈 오늘의 WOD: 미리보기 + 펼치기 */
+.hw-t{display:block;padding:0;background:#fff;border-radius:8px;border:1px solid transparent}
+.hw-t.on{border-color:var(--line,#dde0e5)}
+.hw-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px 2px;cursor:pointer}
+.hw-h:hover{background:#f6f7f9;border-radius:8px}
+.hw-tt{font-size:14px;min-width:0;overflow-wrap:anywhere}.hw-tt.none{color:var(--tx3,#9aa0a6);font-weight:600}
+.hw-k{font-size:11.5px;color:#1d4f9c;background:#eaf1fb;border-radius:4px;padding:1px 6px;white-space:nowrap}
+.hw-top{margin-left:auto;font-size:12px;color:var(--tx2);white-space:nowrap}.hw-car{color:var(--tx3,#9aa0a6);font-size:11px}
+.hw-pv{padding:0;margin:0 10px 8px;font-size:12.5px;color:var(--tx2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;overflow-wrap:anywhere}
+.hw-full{padding:4px 12px 10px;border-top:1px solid var(--line2,#eceef1);margin-top:6px}
+.hw-p{padding:6px 0}.hw-ph{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px}
+.hw-pt{display:inline-flex;width:20px;height:20px;border-radius:5px;background:#b8002e;color:#fff;font-size:11px;align-items:center;justify-content:center}
+.hw-mv{margin:2px 0 4px 18px;padding:0;font-size:13px;line-height:1.6}
+.hw-rk{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:12.5px;border-top:1px dashed var(--line2,#eceef1);padding-top:8px;margin-top:4px}
+
+/* 12/4 상품 화면 반응형: 창 폭 · 글씨 크기 · 가이드 패널에 따라 자동 배치 (고정 폭 없음) */
+.main:has(.px-pane){container-type:inline-size;container-name:pxm}
+.pane.px-pane{width:clamp(260px,34%,400px)}
+.px-pane .phead{flex-wrap:wrap;gap:6px}
+.px-list .nm{overflow-wrap:anywhere}.px-list .who{flex-wrap:wrap;row-gap:2px}
+.px-dpane{min-width:0}.px-dpane .pbody{overflow-x:hidden}
+.px-dpane .phead h3{min-width:0;overflow-wrap:anywhere}
+.px-kv span{width:auto;min-width:80px;flex:0 0 auto}.px-kv b{min-width:0;overflow-wrap:anywhere}
+.px-det .card>div:first-child{row-gap:6px}
+.px-bn{flex:0 0 70px}
+@container pxm (max-width: 860px){
+  .main:has(.px-pane){flex-direction:column;overflow:auto}
+  .pane.px-pane{width:100%;max-height:45%;flex:none}
+  .pane.px-dpane{flex:1 0 auto;min-height:55%}
+  .px-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.128';
+const APP_VERSION = '0.1.129';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -3100,13 +3131,21 @@ function memberWodBrief(m){ensureWod();const r=S.records.filter(x=>x.memberId===
 function homeWodCard(ids){
   ensureWod();const t=today();const list=ids.map(b=>[b,scoredParts(b,t)[0]||wodOf(b,t)]);
   return `<div class="sect" style="padding-left:0;display:flex;align-items:center">오늘의 WOD<span style="flex:1"></span><button class="btn sm" data-a="tab" data-v="wod">WOD 관리</button></div>
-  <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">${list.map(([b,w])=>`<div class="card" style="margin:0"><div style="display:flex;align-items:center;gap:8px"><b>${brCell(b)}</b>${w?badge(WOD_TYPES[w.type],'blue'):''}<span style="flex:1"></span>${w?`<a href="#" data-a="w-goto" data-v="${b}|${t}">열기</a>`:''}<a href="#" data-a="w-board" data-v="${b}" title="${esc(brName(b))} TV 보드 열기">TV 보드</a></div>
-   ${w&&dayCts(b,t).length>1?homeWodTypes(b,t):w?`<div style="font-size:16px;font-weight:700;margin:4px 0">${esc(w.title)}${partsOf(b,t).length>1?` <span class="sub">+ 파트 ${partsOf(b,t).length-1}</span>`:''}</div>${ranking(w,{rx:'rx'}).slice(0,5).map(x=>`<div style="display:flex;gap:8px"><b class="rk rk${x.rank}" style="width:16px">${x.rank??'-'}</b><span style="flex:1">${esc(rankName(x))}</span><b>${esc(x.r.display)}</b></div>`).join('')||'<div class="sub">아직 기록 없음</div>'}`:`<div class="sub" style="margin:4px 0 8px">오늘 WOD가 아직 없습니다</div>${canEditWod(b)?`<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm pri" data-a="w-goto" data-v="${b}|${t}">WOD 등록</button>${list.some(([x,ww])=>x!==b&&ww)||BRANCHES.some(x=>x.id!==b&&wodOf(x.id,t))?`<button class="btn sm" data-a="w-pull" data-v="${b}">다른 지점 것 가져오기</button>`:''}</div>`:''}`}</div>`).join('')}</div>`;
+  <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">${list.map(([b,w])=>`<div class="card" style="margin:0"><div style="display:flex;align-items:center;gap:8px"><b>${brCell(b)}</b><span style="flex:1"></span>${w?`<a href="#" data-a="w-goto" data-v="${b}|${t}">열기</a>`:''}<a href="#" data-a="w-board" data-v="${b}" title="${esc(brName(b))} TV 보드 열기">TV 보드</a></div>
+   ${w?homeWodTypes(b,t):`<div class="sub" style="margin:4px 0 8px">오늘 WOD가 아직 없습니다</div>${canEditWod(b)?`<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm pri" data-a="w-goto" data-v="${b}|${t}">WOD 등록</button>${list.some(([x,ww])=>x!==b&&ww)||BRANCHES.some(x=>x.id!==b&&wodOf(x.id,t))?`<button class="btn sm" data-a="w-pull" data-v="${b}">다른 지점 것 가져오기</button>`:''}</div>`:''}`}</div>`).join('')}</div>`;
 }
 
-/* 12/3 홈: 수업 종류별 WOD가 여러 개면 종류마다 한 줄씩 (제목 · 1위) */
-function homeWodTypes(b,t){return `<div class="hw-types">${dayCts(b,t).map(ct=>{const ps=partsOf(b,t,ct,true);const w=ps[0];if(!w)return '';const sc=ps.find(p=>p.type!=='none')||w;const top=ranking(sc,{rx:'rx'})[0];
-  return `<a href="#" class="hw-t" data-a="w-goto" data-v="${b}|${t}|${esc(ct)}"><span class="hw-ct" style="--c:${ct?WCT_COL[ct]||'#555d66':'#555d66'}">${esc(ct||'공통')}</span><b class="hw-tt">${esc(w.title)}${ps.length>1?` <span class="sub">+${ps.length-1}</span>`:''}</b><span class="sub hw-top">${top?'1위 '+esc(rankName(top))+' '+esc(top.r.display):'기록 없음'}</span></a>`;}).join('')}</div>`;}
+/* 12/4 홈 「오늘의 WOD」: 수업 종류마다 한 줄 = 종류 · 제목 · 방식(캡) · 1위 + 동작 미리보기 2줄 · 누르면 전체 파트 · 동작 · 순위 펼침 */
+function hwKind(p){const T=WOD_TYPES[p.type]||'';return p.type==='none'?'':(p.cap?(p.type==='fortime'?'For Time · 캡 '+p.cap+'분':T+' '+p.cap+'분'):T)+(p.team?' · '+p.team+'인 팀':'');}
+function hwTitle(p){const t=bdTitle(p.title||'');return !t||t===WOD_TYPES[p.type]?'':t;}
+function hwMoves(p){const d=bdDesc(p.desc);return [d.scheme,...d.moves.map(m=>m.name+(m.load?' '+m.load:''))].filter(Boolean);}
+function homeWodTypes(b,t){const cts=dayCts(b,t);const ks=cts.length?cts:[''];const open=ui.hwOpen||(ui.hwOpen=new Set());
+  return `<div class="hw-types">${ks.map(ct=>{const ps=partsOf(b,t,ct,!!cts.length);const w=ps[0];if(!w)return '';const sc=ps.find(p=>p.type!=='none')||w;const top=ranking(sc,{rx:'rx'});const k=b+'|'+ct;const on=open.has(k);const tt=hwTitle(w);const mv=hwMoves(w);
+    return `<div class="hw-t ${on?'on':''}"><div class="hw-h" data-a="hw-tog" data-v="${esc(k)}" role="button" aria-expanded="${on}">${ct||cts.length>1?`<span class="hw-ct" style="--c:${ct?WCT_COL[ct]||'#555d66':'#555d66'}">${esc(ct||'공통')}</span>`:''}<b class="hw-tt ${tt?'':'none'}">${tt?esc(tt):'제목 없음'}${ps.length>1?` <span class="sub">+${ps.length-1} 파트</span>`:''}</b>${hwKind(w)?`<span class="hw-k">${esc(hwKind(w))}</span>`:''}<span class="hw-top">${top[0]?'1위 '+esc(rankName(top[0]))+' <b>'+esc(top[0].r.display)+'</b>':'기록 없음'}</span><span class="hw-car">${on?'▴':'▾'}</span></div>
+     ${on?`<div class="hw-full">${ps.map(p=>`<div class="hw-p">${ps.length>1?`<div class="hw-ph"><b class="hw-pt">${partOf(p)}</b> <b>${esc(hwTitle(p)||'제목 없음')}</b>${hwKind(p)?` <span class="hw-k">${esc(hwKind(p))}</span>`:''}</div>`:''}<ul class="hw-mv">${hwMoves(p).map(x=>`<li>${esc(x)}</li>`).join('')||'<li class="sub">동작 없음</li>'}</ul>${p.scaled?`<div class="sub">SCALED · ${esc(p.scaled)}</div>`:''}</div>`).join('')}
+       <div class="hw-rk"><span class="sub">RX 순위</span>${top.slice(0,3).map(x=>`<span><b class="rk rk${x.rank}">${x.rank}</b> ${esc(rankName(x))} <b>${esc(x.r.display)}</b></span>`).join('')||'<span class="sub">아직 기록 없음</span>'}<span style="flex:1"></span><a href="#" data-a="w-goto" data-v="${b}|${t}|${esc(ct)}">WOD 화면 ›</a></div></div>`
+     :mv.length?`<div class="hw-pv" data-a="hw-tog" data-v="${esc(k)}">${esc(mv.slice(0,4).join(' · '))}${mv.length>4?' …':''}</div>`:''}</div>`;}).join('')}</div>`;}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a="hw-tog"]');if(!el)return;e.preventDefault();e.stopPropagation();const o=ui.hwOpen||(ui.hwOpen=new Set());const k=el.dataset.v;o.has(k)?o.delete(k):o.add(k);render();},true);
 /* ----- 타이머: timer.js ----- */
 /* ----- 이벤트 (WOD) ----- */
 document.addEventListener('click',e=>{
@@ -7325,14 +7364,14 @@ function pageProducts(){const u=pxUI();const cols=pxCols();
   if(u.sel&&!all.some(g=>g.k===u.sel))u.sel=null;
   const row=g=>`<tr class="row ${u.sel===g.k&&!u.table?'sel':''} ${g.on?'':'void'}" data-a="px-sel" data-v="${esc(g.k)}"><td class="ind"><div class="who">${g.zero&&g.on?'<i class="px-dot" title="가격 미입력"></i>':''}<span class="nm">${esc(g.name)}</span>${g.head.basic?' <span class="b">기초반</span>':''}${g.free?' <span class="px-free">무상</span>':''}</div><div class="px-l2"><span class="sub">${pxUnit(g.head)}</span><span class="px-sum ${g.zero&&g.on?'px-red':''}">${g.zero&&g.on?'<span class="px-need">가격 미입력</span>':esc(pxSum(g))}</span></div></td></tr>`;
   const sec=(t,l)=>l.length?`<tr class="grp"><td><b>${t}</b> <span class="sub">${l.length}</span></td></tr>${l.map(row).join('')}`:'';
-  const left=`<section class="pane left master"><div class="phead"><h3>상품</h3><span class="sp"></span><button class="btn sm ${u.table?'blue':''}" data-a="px-table">${u.table?'상세 보기':'표로 한눈에'}</button><button class="btn sm pri" data-a="px-new">＋ 상품 추가</button></div>
+  const left=`<section class="pane left master px-pane"><div class="phead"><h3>상품</h3><span class="sp"></span><button class="btn sm ${u.table?'blue':''}" data-a="px-table">${u.table?'상세 보기':'표로 한눈에'}</button><button class="btn sm pri" data-a="px-new">＋ 상품 추가</button></div>
    <div style="padding:0 16px 8px"><input class="f" id="px-q" type="search" placeholder="상품 이름 검색" value="${esc(u.q||'')}" style="margin:0"></div>
    <div style="display:flex;gap:14px;padding:0 16px 8px;flex-wrap:wrap"><label class="px-tg"><input type="checkbox" id="px-zero" ${u.zero?'checked':''}> 가격 미입력만${nz?` <b class="px-red">${nz}</b>`:''}</label><label class="px-tg"><input type="checkbox" id="px-hide" ${u.hide?'checked':''}> 숨긴 상품도</label></div>
    <div class="pbody"><table class="t px-list"><tbody>${PX_CATS.map(c=>sec(c,gs.filter(g=>!g.etc&&!g.free&&g.head.cat===c))).join('')}${sec('기타',gs.filter(g=>!g.etc&&!g.free&&!PX_CATS.includes(g.head.cat)))}${sec('무상 제공 (대회 상품 · 이벤트)',gs.filter(g=>!g.etc&&g.free))}${sec('기타 매출 품목',gs.filter(g=>g.etc))}</tbody></table>
    ${gs.length?'':`<div class="empty">${q?'찾는 상품이 없습니다':'해당하는 상품이 없습니다'}</div>`}</div></section>`;
   const g=u.sel?all.find(x=>x.k===u.sel):null;
-  const right=u.table?`<section class="pane fill detail"><div class="phead"><h3>가격표</h3><span class="meta">칸을 눌러 고치고 Enter · 다음 결제부터 적용</span></div><div class="pbody pad">${pxTable()}</div></section>`
-    :`<section class="pane fill detail">${g?pxDetail(g):`<div class="empty">왼쪽에서 상품을 고르세요.${nz?`<br><br><span class="px-red">가격을 넣지 않은 상품이 <b>${nz}개</b> 있어요 · 가격을 넣기 전에는 결제 화면에서 고를 수 없어요</span>`:''}<br><br><button class="btn pri" data-a="px-new">＋ 상품 추가</button></div>`}</section>`;
+  const right=u.table?`<section class="pane fill detail px-dpane"><div class="phead"><h3>가격표</h3><span class="meta">칸을 눌러 고치고 Enter · 다음 결제부터 적용</span></div><div class="pbody pad">${pxTable()}</div></section>`
+    :`<section class="pane fill detail px-dpane">${g?pxDetail(g):`<div class="empty">왼쪽에서 상품을 고르세요.${nz?`<br><br><span class="px-red">가격을 넣지 않은 상품이 <b>${nz}개</b> 있어요 · 가격을 넣기 전에는 결제 화면에서 고를 수 없어요</span>`:''}<br><br><button class="btn pri" data-a="px-new">＋ 상품 추가</button></div>`}</section>`;
   return left+right;}
 function pxPriceRow(p,b){return `<div class="px-br"><span class="px-bn">${brName(b)}</span>${p&&p.free?'<span class="f num px-in px-fz">0원 · 무상</span>':''}${p&&!p.free?(pxCan(b)&&p.active?`<input class="f num px-in ${p.price>0?'':'px-zero'}" data-v="${p.id}" inputmode="numeric" value="${p.price>0?won(p.price):''}" placeholder="가격 입력"><span class="sub">원</span>`:`<b class="${p.active?'':'sub'}">${p.price>0?won(p.price)+'원':'—'}</b>${p.active?'':' <span class="sub">숨김</span>'}`):p?'':'<span class="sub">이 지점엔 없음</span>'}</div>`;}
 function pxDetail(g){const cols=pxCols();const hq=me().role==='hq';const st=pxStats(g);const h=g.head;const can=cols.some(b=>g.ps[b]&&pxCan(b));
