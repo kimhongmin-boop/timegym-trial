@@ -698,7 +698,7 @@ html.gd-pon .main{margin-right:380px}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.108';
+const APP_VERSION = '0.1.109';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -731,7 +731,7 @@ const SLOTS=['오전6시','오전9시','오전10시','오후2시','오후5시','
 const METHODS={card:'카드',cash:'현금',transfer:'계좌이체'};
 const REASONS=['리뷰','신규','추석','체육진흥','소방','경찰','군인','새벽','코치','지인','복귀','빙고','단체','임신','기타'];
 const GROUPS=['일반','소방','경찰','군인'];
-const CLASS_TYPES=['크로스핏','기초반','새벽반','소방경찰반','오픈박스'];
+const CLASS_TYPES=['크로스핏','기초반','새벽반','소방경찰반','오픈박스','Blue','Red','Fat Burning'];
 const ATT={present:['출석','ok'],late:['지각','warn'],absent:['결석','gray'],noshow:['노쇼','bad']};
 const CHANNELS=['전화','카톡','문자','DM','방문','기타'];
 
@@ -741,7 +741,7 @@ function productCatalog(){
     ['크로스핏 1개월','period',1,0,220000,'크로스핏',false],
     ['크로스핏 2개월','period',2,0,400000,'크로스핏',false],
     ['크로스핏 3개월','period',3,0,540000,'크로스핏',false],
-    ['크로스핏 6개월','period',6,0,960000,'크로스핏',false],
+    ['크로스핏 6개월','period',6,0,940000,'크로스핏',false],
     ['크로스핏 1년','period',12,0,1700000,'크로스핏',false],
     ['크로스핏 1개월+기초반','period',1,0,280000,'크로스핏',true],
     ['크로스핏 3개월+기초반','period',3,0,600000,'크로스핏',true],
@@ -990,7 +990,8 @@ function member(id){return S.members.find(m=>m.id===id);}
 function staff(id){return S.staff.find(s=>s.id===id);}
 // 수업 담당 가능 인원: 코치 + '수업 진행'을 켠 지점·본사 관리자
 // 직원 = 관리 역할(본사·지점, 여러 개) + 수업 진행 지점(여러 개) + 소속 지점
-function normalizeStaff(st){st.staff.forEach(s=>{
+function fixPrices(st){if(!st||!st.products||!st.meta||st.meta.px1203)return;st.products.forEach(p=>{if(p.name==='크로스핏 6개월'&&p.price===960000)p.price=940000;});st.meta.px1203=1;}
+function normalizeStaff(st){fixPrices(st);st.staff.forEach(s=>{
   if(!Array.isArray(s.manages)){ // 예전 형식(역할 1개) → 겸직 형식
     s.hq=s.role==='hq';s.manages=s.role==='branch'&&s.branchId?[s.branchId]:[];
     s.teachAt=s.role==='coach'?[s.branchId]:(s.teaches?(s.role==='hq'?BRANCHES.map(b=>b.id):[s.branchId]):[]);
@@ -1077,6 +1078,20 @@ function toolsIns(h,c){const k='<div class="grid2 pad">';const i=h.indexOf(k);re
 /* → A안으로 변경: 재결제 완료 회원은 다음(이어진 마지막) 회원권 끝날 기준 D-day. 만료 판정용 st.left는 그대로 */
 function stLeft(st){if(!st||st.left==null)return st?st.left:null;if(st.label!=='재결제 완료'||!st.next)return st.left;
   const l=S.memberships.filter(x=>x.memberId===st.next.memberId&&!x.voided&&x.kind==='period'&&x.start>st.ms.end);const e=l.reduce((a,x)=>x.end>a?x.end:a,st.next.end);return D.diff(today(),e);}
+
+/* 12/3: 1~4주 기간 — 상품 이름 · 금액은 결제할 때 직접 입력 (상품 목록엔 저장 안 함) */
+function wkOpts(){return `<optgroup label="주 단위 (이름 · 금액 직접 입력)">${[1,2,3,4].map(n=>`<option value="WK${n}">${n}주 · 직접 입력</option>`).join('')}</optgroup>`;}
+function wkBox(px){return `<div class="wkbox" id="${px}-wkbox" style="display:none"><div class="row2"><div class="fld"><label>상품 이름 *</label><input class="f" id="${px}-wkname" placeholder="예: 크로스핏 2주"></div><div class="fld"><label>금액 (정가) *</label><input class="f num" id="${px}-wkprice" inputmode="numeric" placeholder="예: 120,000"></div></div></div>`;}
+function wkSync(px){const sel=document.getElementById(px+'-prod');const box=document.getElementById(px+'-wkbox');if(!sel||!box)return;const m=/^WK(\d)$/.exec(sel.value);box.style.display=m?'':'none';
+  if(m){const nm=document.getElementById(px+'-wkname');if(!nm.value||/^크로스핏 \d주$/.test(nm.value))nm.value='크로스핏 '+m[1]+'주';}}
+function pickProd(px){const sel=document.getElementById(px+'-prod');if(!sel)return null;const m=/^WK(\d)$/.exec(sel.value);if(!m)return product(sel.value);
+  const n=Number(m[1]);const name=(val(px+'-wkname')||'').trim()||('크로스핏 '+n+'주');const price=Number(normPhone(val(px+'-wkprice'))||0);
+  return {id:'WK'+n,custom:true,branchId:sel.dataset.bid||scopeIds()[0],name,kind:'period',weeks:n,months:0,sessions:0,price,cat:'크로스핏',basic:false,active:true};}
+function pEnd(start,p){return p.weeks?D.add(start,p.weeks*7-1):calcEnd(start,p.months);}
+
+/* 12/3: 외자 회원(「이 현」) — 이름 검색은 띄어쓰기 무시 */
+function nmKey(s){return String(s||'').replace(/\s+/g,'').toLowerCase();}
+function nmHit(name,q){const k=nmKey(q);return !!k&&nmKey(name).includes(k);}
 
 /* ===== 화면 상태 (저장 안 함) ===== */
 const ui={tab:'home',memberId:null,dtab:'ms',q:'',tgNear:false,tgHold:false,tgNoContact:false,tgReview:false,scrollMem:{},collapsed:{},
@@ -1337,7 +1352,7 @@ function timelineCards(info,next,ids,t){
 }
 function quickResults(){
   const q=(ui.qq||'').trim();if(!q)return '';const qd=normPhone(q);const ids=scopeIds();const coach=!isAdmin();const pool=coach?coachMembers(me()):S.members.filter(m=>ids.includes(m.branchId));
-  const hit=pool.filter(m=>(m.name.includes(q)||(qd.length>=3&&normPhone(m.phone).endsWith(qd))||(qd.length>=4&&normPhone(m.phone).includes(qd)))).slice(0,5);
+  const hit=pool.filter(m=>(nmHit(m.name,q)||(qd.length>=3&&normPhone(m.phone).endsWith(qd))||(qd.length>=4&&normPhone(m.phone).includes(qd)))).slice(0,5);
   if(!hit.length)return '<div class="sub" style="padding:6px 2px">찾는 회원이 없습니다.</div>';
   return hit.map(m=>{const st=memberState(m);return `<div class="qrow"><div class="who">${ids.length>1?brChip(m.branchId):''}<a class="nm" href="#" data-a="member-go" data-v="${m.id}">${esc(m.name)}</a><span class="sub">${esc(slotLabel(m.slot,m.branchId))} · ${st.left!=null?dday(st.left):esc(st.label)}</span></div><span class="qa">${coach?`<a href="tel:${normPhone(m.phone)}">전화</a><a href="sms:${normPhone(m.phone)}">문자</a><a href="#" data-a="note-add" data-v="${m.id}">메모</a>`:`<a href="#" data-a="pay" data-v="${m.id}">결제</a><a href="#" data-a="q-att" data-v="${m.id}">출석</a><a href="#" data-a="hold-new" data-v="${m.id}">휴회</a><a href="#" data-a="contact-new" data-v="${m.id}">컨택</a>`}</span></div>`;}).join('');
 }
@@ -1396,7 +1411,7 @@ function memberRows(){
   const ids=scopeIds();const q=ui.q.trim().toLowerCase();const qd=normPhone(q);const t=today();
   return S.members.filter(m=>ids.includes(m.branchId)).map(m=>({m,s:memberState(m)})).filter(({m,s})=>{
     if(m.withdrawn&&!q.includes('탈퇴'))return false; /* 12/3 탈퇴 회원은 '탈퇴'로 찾을 때만 */
-    if(q){const hay=(m.name+' '+m.slot+' '+slotLabel(m.slot,m.branchId)+' '+(m.group||'')+' '+(s.ms?s.ms.name:'')+' '+(m.basicCoach||'')+' '+(m.referrer||'')).toLowerCase();if(!(hay.includes(q)||(qd.length>=3&&normPhone(m.phone).includes(qd))))return false;}
+    if(q){const hay=(m.name+' '+m.slot+' '+slotLabel(m.slot,m.branchId)+' '+(m.group||'')+' '+(s.ms?s.ms.name:'')+' '+(m.basicCoach||'')+' '+(m.referrer||'')).toLowerCase();if(!(hay.includes(q)||nmHit(m.name,q)||(qd.length>=3&&normPhone(m.phone).includes(qd))))return false;}
     if(ui.tgNear&&s.k!=='near')return false;
     if(ui.tgHold&&s.k!=='hold')return false;
     if(ui.tgReview&&!(m.review&&m.review.length))return false;
@@ -1777,7 +1792,7 @@ function readMethod(px){
 /* ===== 빠른 회원 등록 (회원 + 첫 결제) ===== */
 function qProds(bid){return S.products.filter(p=>p.branchId===bid&&p.active);}
 function qProdOpts(bid){const ps=qProds(bid);const def=ps.find(p=>p.cat==='크로스핏'&&/3개월/.test(p.name))||ps[0];
-  return ['크로스핏','새벽반','퍼블릭','PT'].map(cat=>{const xs=ps.filter(p=>p.cat===cat);return xs.length?`<optgroup label="${cat}">${xs.map(p=>`<option value="${p.id}" ${def&&p.id===def.id?'selected':''}>${esc(p.name)} · ${won(p.price)}원</option>`).join('')}</optgroup>`:'';}).join('');}
+  return ['크로스핏','새벽반','퍼블릭','PT'].map(cat=>{const xs=ps.filter(p=>p.cat===cat);return xs.length?`<optgroup label="${cat}">${xs.map(p=>`<option value="${p.id}" ${def&&p.id===def.id?'selected':''}>${esc(p.name)} · ${won(p.price)}원</option>`).join('')}</optgroup>`:'';}).join('')+wkOpts();}
 function quickRegDrawer(){
   const ids=scopeIds();const bid=ids[0];
   return {title:'회원 등록',
@@ -1790,7 +1805,7 @@ function quickRegDrawer(){
      <div class="fld"><label>성별</label><span class="seg" id="f-gender">${['남','여'].map((g,i)=>`<button type="button" class="${i===0?'on':''}" data-a="seg-pick" data-v="${g}">${g}</button>`).join('')}</span></div></div>
     <div class="fld" ${ids.length===1?'style="display:none"':''}><label>소속 지점 *</label><select class="f" id="f-branch">${ids.map(b=>`<option value="${b}" ${b===bid?'selected':''}>${brName(b)}</option>`).join('')}</select></div>
     <div class="qsec">첫 결제 <span class="sub">[등록만]을 누르면 저장하지 않습니다</span></div>
-    <div class="fld"><label>상품 *</label><select class="f" id="q-prod">${qProdOpts(bid)}</select></div>
+    <div class="fld"><label>상품 *</label><select class="f" id="q-prod">${qProdOpts(bid)}</select></div>${wkBox('q')}
     <div class="row2"><div class="fld"><label>시작일 *</label><input class="f" type="date" id="q-start" value="${today()}"></div>
      <div class="fld"><label>실결제액 * <span class="sub" id="q-list"></span></label><input class="f num" id="q-paid" inputmode="numeric"><div class="err" id="e-qpaid"></div></div></div>
     <div class="fld"><label>할인 사유 <span class="sub" id="q-rhint"></span></label><select class="f" id="q-reason"><option value="">없음</option>${REASONS.map(r=>`<option>${r}</option>`).join('')}</select><div class="err" id="e-qreason"></div></div>
@@ -1808,10 +1823,10 @@ function quickRegDrawer(){
    after:()=>{dupCheck(null);qCalc(true);}};
 }
 function qCalc(reset){
-  const sel=document.getElementById('q-prod');if(!sel)return;const p=product(sel.value);const paidEl=document.getElementById('q-paid');
+  const sel=document.getElementById('q-prod');if(!sel)return;sel.dataset.bid=val('f-branch')||sel.dataset.bid||'';wkSync('q');const p=pickProd('q');const paidEl=document.getElementById('q-paid');
   if(!p){document.getElementById('q-sum').innerHTML='<span class="sub">이 지점에 등록된 상품이 없습니다</span>';return;}
-  if(reset||paidEl.dataset.pid!==p.id){paidEl.value=won(p.price);paidEl.dataset.pid=p.id;}
-  const paid=Number(normPhone(paidEl.value)||0);const disc=p.price-paid;const start=val('q-start')||today();const end=p.kind==='period'?calcEnd(start,p.months):null;
+  if(reset||paidEl.dataset.pid!==p.id||(p.custom&&paidEl.dataset.lp!==String(p.price))){paidEl.value=p.price?won(p.price):'';paidEl.dataset.pid=p.id;paidEl.dataset.lp=String(p.price);}
+  const paid=Number(normPhone(paidEl.value)||0);const disc=p.price-paid;const start=val('q-start')||today();const end=p.kind==='period'?pEnd(start,p):null;
   document.getElementById('q-list').textContent='· 정가 '+won(p.price);
   const rh=document.getElementById('q-rhint');rh.textContent=disc>0?'· 정가와 달라 필수':'';rh.style.color=disc>0?'var(--red)':'';
   let mt='';if(splitOn('q')){mt=[...document.querySelectorAll('#q-splits .sprow')].map(r=>METHODS[r.querySelector('.sp-m').value]+' '+won(Number(normPhone(r.querySelector('.sp-a').value)||0))).join(' + ');}else{const m=document.querySelector('#q-method .on');mt=m?METHODS[m.dataset.v]:'';}
@@ -1819,7 +1834,7 @@ function qCalc(reset){
   const go=document.getElementById('q-go');if(go)go.textContent='등록 + '+won(paid)+'원 결제';
 }
 function qCheckPay(){
-  const p=product(val('q-prod'));if(!p){toast('결제할 상품이 없습니다','bad');return null;}
+  const p=pickProd('q');if(!p){toast('결제할 상품이 없습니다','bad');return null;}if(p.custom&&!(p.price>0)){toast('주 단위 상품의 금액을 입력해 주세요','bad');return null;}
   const paid=Number(normPhone(val('q-paid'))||0);let ok=true;
   setErr('e-qpaid',paid>p.price?'정가보다 클 수 없습니다.':paid<=0?'금액을 입력해 주세요. 결제 없이 등록하려면 [등록만]을 누르세요.':'');if(paid>p.price||paid<=0)ok=false;
   const disc=p.price-paid;const reason=val('q-reason');setErr('e-qreason',disc>0&&!reason?'금액이 정가와 다르면 할인 사유를 골라 주세요.':'');if(disc>0&&!reason)ok=false;
@@ -1830,8 +1845,8 @@ function qCheckPay(){
 }
 function issueMembership(m,o){
   const {p,disc,reason,start,method}=o;
-  const ms={id:uid('MS'),memberId:m.id,branchId:m.branchId,productId:p.id,name:p.name,kind:p.kind,start,end:calcEnd(start,p.months),sessions:p.sessions,used:0,voided:false};
-  const py={id:uid('PY'),branchId:m.branchId,memberId:m.id,type:'membership',productId:p.id,item:p.name,list:p.price,discount:disc,paid:p.price-disc,method,reason:reason||null,date:o.date||today(),status:'ok',membershipId:ms.id,by:me().name};if(o.splits)py.splits=o.splits;
+  const ms={id:uid('MS'),memberId:m.id,branchId:m.branchId,productId:p.custom?null:p.id,name:p.name,kind:p.kind,start,end:pEnd(start,p),sessions:p.sessions,used:0,voided:false};if(p.weeks)ms.weeks=p.weeks;
+  const py={id:uid('PY'),branchId:m.branchId,memberId:m.id,type:'membership',productId:p.custom?null:p.id,item:p.name,list:p.price,discount:disc,paid:p.price-disc,method,reason:reason||null,date:o.date||today(),status:'ok',membershipId:ms.id,by:me().name};if(o.splits)py.splits=o.splits;
   ms.paymentId=py.id;S.memberships.push(ms);S.payments.push(py);if(!m.firstJoin)m.firstJoin=start;return {ms,py};
 }
 
@@ -2020,7 +2035,7 @@ function pickerSearch(input){
   if(!q){list.style.display='none';return;}
   const qd=normPhone(q);
   // 수업 명단(예약 · 다른 시간)에서는 다른 지점 회원도 찾음: 이름 전체 또는 연락처 8자리 이상 (12/2 방문 수업)
-  const vis=(key==='bk'||key==='extra')&&p.branchId;const hit=m=>m.name.includes(q)||(qd.length>=3&&normPhone(m.phone).includes(qd));const hitX=m=>m.name===q||(qd.length>=8&&normPhone(m.phone).includes(qd));
+  const vis=(key==='bk'||key==='extra')&&p.branchId;const hit=m=>nmHit(m.name,q)||(qd.length>=3&&normPhone(m.phone).includes(qd));const hitX=m=>m.name===q||nmKey(m.name)===nmKey(q)||(qd.length>=8&&normPhone(m.phone).includes(qd));
   const res=S.members.filter(m=>(p.branchId?m.branchId===p.branchId:inScope(m.branchId))&&hit(m)).concat(vis?S.members.filter(m=>m.branchId!==p.branchId&&hitX(m)):[]).slice(0,12);
   list.innerHTML=res.length?res.map(m=>{const s=memberState(m);return `<div data-a="pick" data-k="${key}" data-v="${m.id}" style="padding:8px;cursor:pointer;border-bottom:1px solid var(--line2)"><b>${esc(m.name)}</b> <span class="sub">${esc(m.phone)} · ${brName(m.branchId)} · ${esc(slotLabel(m.slot,m.branchId))}</span> ${badge(s.label,s.cls)}</div>`;}).join(''):'<div class="sub" style="padding:8px">일치하는 회원이 없습니다.</div>';
   list.style.display='block';
@@ -2101,7 +2116,7 @@ const DRAWERS={
     const defP=last?prods.find(p=>p.id===last.productId)||prods[2]:prods[2];
     return {title:m&&last?'재결제':'결제 등록',
     body:`<div class="fld" style="position:relative"><label>회원 *</label>${pickerHTML('pay',null,'회원 이름 또는 연락처 검색',m?.id)}<div class="err" id="e-member"></div></div>
-     <div class="fld"><label>상품 * <span class="sub">${brName(bid)} 상품</span></label><select class="f" id="f-prod">${['크로스핏','새벽반','퍼블릭','PT'].map(cat=>`<optgroup label="${cat}">${prods.filter(p=>p.cat===cat).map(p=>`<option value="${p.id}" ${defP&&p.id===defP.id?'selected':''}>${esc(p.name)} · ${won(p.price)}원</option>`).join('')}</optgroup>`).join('')}</select></div>
+     <div class="fld"><label>상품 * <span class="sub">${brName(bid)} 상품</span></label><select class="f" id="f-prod" data-bid="${bid}">${['크로스핏','새벽반','퍼블릭','PT'].map(cat=>`<optgroup label="${cat}">${prods.filter(p=>p.cat===cat).map(p=>`<option value="${p.id}" ${defP&&p.id===defP.id?'selected':''}>${esc(p.name)} · ${won(p.price)}원</option>`).join('')}</optgroup>`).join('')}${wkOpts()}</select></div>${wkBox('f')}
      <div class="row2"><div class="fld"><label>시작일 *</label><input class="f" type="date" id="f-start"><div class="hint" id="h-start"></div></div><div class="fld"><label>종료일 (자동)</label><input class="f" id="f-end" disabled><div class="hint" id="h-end"></div></div></div>
      <div class="row3"><div class="fld"><label>정가</label><input class="f num" id="f-list" disabled></div><div class="fld"><label>할인</label><input class="f num" id="f-disc" inputmode="numeric" value="0"></div><div class="fld"><label>실결제액</label><input class="f num" id="f-paid" disabled style="font-weight:700"></div></div>
      <div class="fld"><label>할인 사유</label><select class="f" id="f-reason"><option value="">없음</option>${REASONS.map(r=>`<option>${r}</option>`).join('')}</select><div class="err" id="e-reason"></div></div>
@@ -2156,14 +2171,14 @@ function dupCheck(selfId){
   box.innerHTML=d.length?`<div class="warnbox">같은 연락처의 회원이 있습니다: ${d.map(m=>`<b>${esc(m.name)}</b> (${brName(m.branchId)} · ${esc(slotLabel(m.slot,m.branchId))})`).join(', ')}. 같은 사람이면 기존 회원에서 결제하세요.</div>`:'';
 }
 function payPrefill(first){
-  const mid=ui.pickers.pay&&ui.pickers.pay.value;const pid=val('f-prod');const p=product(pid);if(!p)return;
+  const mid=ui.pickers.pay&&ui.pickers.pay.value;wkSync('f');const p=pickProd('f');if(!p)return;
   if(first||payPrefill.lastMember!==mid){
     payPrefill.lastMember=mid;
     if(mid){const m=member(mid);if(m.branchId!==p.branchId){refreshPayProducts(m.branchId);return;}const sg=suggestStart(mid);document.getElementById('f-start').value=p.kind==='period'?sg.date:today();document.getElementById('h-start').textContent=p.kind==='period'?'자동 제안: '+sg.note:'횟수권은 오늘 시작';}
     else{document.getElementById('f-start').value=today();document.getElementById('h-start').textContent='';}
   }
   const start=val('f-start');
-  const end=start?calcEnd(start,p.months):'';
+  const end=start?pEnd(start,p):'';
   document.getElementById('f-end').value=end;
   document.getElementById('h-end').textContent=p.kind==='count'?p.sessions+'회 · 유효기간 '+p.months+'개월':(start?D.diff(start,end)+1+'일':'');
   document.getElementById('f-list').value=won(p.price);
@@ -2204,15 +2219,15 @@ function saveMember(id,next){
 }
 function savePayment(){
   const mid=ui.pickers.pay.value;if(!mid){setErr('e-member','회원을 선택해 주세요.');return;}
-  const m=member(mid);const p=product(val('f-prod'));const start=val('f-start');
+  const m=member(mid);const p=pickProd('f');const start=val('f-start');if(p&&p.custom&&!(p.price>0)){toast('주 단위 상품의 금액을 입력해 주세요','bad');return;}
   if(p.branchId!==m.branchId){setErr('e-member','소속 지점 상품만 결제할 수 있습니다.');return;}
   if(!start){toast('시작일을 입력해 주세요','bad');return;}
   const disc=Number(normPhone(val('f-disc'))||0);if(disc>p.price){toast('할인이 정가보다 클 수 없습니다','bad');return;}
   const reason=val('f-reason');if(disc&&!reason){setErr('e-reason','할인이 있으면 사유를 골라 주세요.');return;}
   const pm=readMethod('f');if(pm.err)return;const method=pm.method;
   const hadBefore=!!lastPeriodMembership(mid);const sg=suggestStart(mid);
-  const ms={id:uid('MS'),memberId:mid,branchId:m.branchId,productId:p.id,name:p.name,kind:p.kind,start,end:calcEnd(start,p.months),sessions:p.sessions,used:0,voided:false};
-  const py={id:uid('PY'),branchId:m.branchId,memberId:mid,type:'membership',productId:p.id,item:p.name,list:p.price,discount:disc,paid:p.price-disc,method,reason:reason||null,date:val('f-date')||today(),status:'ok',membershipId:ms.id,by:me().name};if(pm.splits)py.splits=pm.splits;
+  const ms={id:uid('MS'),memberId:mid,branchId:m.branchId,productId:p.custom?null:p.id,name:p.name,kind:p.kind,start,end:pEnd(start,p),sessions:p.sessions,used:0,voided:false};if(p.weeks)ms.weeks=p.weeks;
+  const py={id:uid('PY'),branchId:m.branchId,memberId:mid,type:'membership',productId:p.custom?null:p.id,item:p.name,list:p.price,discount:disc,paid:p.price-disc,method,reason:reason||null,date:val('f-date')||today(),status:'ok',membershipId:ms.id,by:me().name};if(pm.splits)py.splits=pm.splits;
   ms.paymentId=py.id;S.memberships.push(ms);S.payments.push(py);if(!m.firstJoin)m.firstJoin=start;
   commit(hadBefore?'재결제':'결제',`${m.name} · ${p.name} · ${won(py.paid)}원 · ${methodLabel(py)}`);
   mark('1b');mark('12a');if(hadBefore&&p.kind==='period'&&start===sg.date)mark('1c');
@@ -2570,7 +2585,7 @@ document.addEventListener('click',e=>{
       if(k==='extra'){box.querySelector('input').value='';const c=S.classes.find(x=>x.id===ui.cls.sel.id);const mv=document.getElementById('extra-move')?.classList.contains('on');const sl=slotOfClass(c);
         const before=S.bookings.length;markRegular(c.id,ui.cls.sel.date,v,'present',mv&&sl?'regular':'extra');
         if(mv&&sl&&S.bookings.length>before){applySlot(m,sl);render();toast(m.name+' 출석 · 주 이용 시간을 '+sl+'(으)로 이동했습니다');}}
-      if(k==='pay'){setErr('e-member','');const p=product(val('f-prod'));if(p&&p.branchId!==m.branchId)refreshPayProducts(m.branchId);else payPrefill();}
+      if(k==='pay'){setErr('e-member','');const p=pickProd('f');if(p&&p.branchId!==m.branchId)refreshPayProducts(m.branchId);else payPrefill();}
       if(k==='hold'){setErr('e-member','');holdCalc();}
       break;}
     case 'chip':el.parentElement.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===el));break;
@@ -2631,10 +2646,11 @@ document.addEventListener('input',e=>{
   if(t.id==='ssearch'){ui.sales.q=t.value;clearTimeout(t._t);t._t=setTimeout(()=>{render();const s=document.getElementById('ssearch');s.focus();s.setSelectionRange(s.value.length,s.value.length);},250);}
   if(t.dataset.pick){ui.pickers[t.dataset.pick].value=null;pickerSearch(t);}
   if(t.id==='f-phone')dupCheck(drawerState&&drawerState.arg.id);
-  if(t.id==='f-disc'||t.id==='f-start')payPrefill();
+  if(t.id==='f-disc'||t.id==='f-start'||t.id==='f-wkprice'||t.id==='f-wkname')payPrefill();
   if(t.id==='f-qty')etcCalc();
   if(t.classList&&t.classList.contains('sp-a')){const px=t.closest('.paymeth').dataset.px;splitCalc(px);}
   if(t.id==='q-paid'||t.id==='q-start'){qCalc();if(splitOn('q'))splitCalc('q');}
+  if(t.id==='q-wkprice'||t.id==='q-wkname')qCalc();
 });
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#q-method'))setTimeout(()=>qCalc(),0);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.querySelector('#modal [data-lock]'))return;if(document.getElementById('modal').innerHTML)closeModal();else if(drawerState)closeDrawer();}});
@@ -5581,7 +5597,7 @@ function amCountText(c){return [c.push?`<span style="color:var(--ok)">푸시 ${c
 
 /* 앱 운영 › 6 · 회원에게 알림 */
 function apMsgCard(){if(!am.loaded)setTimeout(amLoad,0);const pool=amPool();const sel=am.sel.map(member).filter(Boolean);
-  const q=am.q.trim();const hits=q?pool.filter(m=>!am.sel.includes(m.id)&&(m.name.includes(q)||(m.nick||'').includes(q)||String(m.phone||'').replace(/\D/g,'').endsWith(q.replace(/\D/g,'')||'#'))).slice(0,8):[];
+  const q=am.q.trim();const hits=q?pool.filter(m=>!am.sel.includes(m.id)&&(nmHit(m.name,q)||(m.nick||'').includes(q)||String(m.phone||'').replace(/\D/g,'').endsWith(q.replace(/\D/g,'')||'#'))).slice(0,8):[];
   const c=amCount(am.sel);const first=sel[0];const tpls=amTpls();
   const list=amIsCoach()?am.list.filter(x=>x.by===me().name):am.list;
   setTimeout(()=>amReach(am.sel.slice()),0);
@@ -6122,14 +6138,14 @@ function moClsDetail(c,d){const r=moRoster(c,d);const co=S.staff.find(s=>s.id===
    ${!can&&d>today()?'<div class="mo-sub2" style="padding:0 4px">수업일에 출석을 처리할 수 있습니다.</div>':''}
   </main>`;}
 function moWalkRes(c){const q=(ui.mo.wq||'').trim();if(!q||(/^\d+$/.test(q)&&q.length<4))return '';const inR=new Set(moRoster(c,today()).map(r=>r.m.id));const qd=normPhone(q);
-  const l=S.members.filter(m=>(m.branchId===c.branchId||m.name===q||(qd.length>=8&&normPhone(m.phone).includes(qd)))&&!inR.has(m.id)&&(m.name.includes(q)||(qd.length>=4&&normPhone(m.phone).endsWith(qd)))).slice(0,6);
+  const l=S.members.filter(m=>(m.branchId===c.branchId||nmKey(m.name)===nmKey(q)||(qd.length>=8&&normPhone(m.phone).includes(qd)))&&!inR.has(m.id)&&(nmHit(m.name,q)||(qd.length>=4&&normPhone(m.phone).endsWith(qd)))).slice(0,6);
   return l.length?l.map(m=>`<div class="mo-row"><div class="mo-grow">${esc(m.name)} <span class="mo-sub2">${esc(slotLabel(m.slot,m.branchId))}${m.branchId!==c.branchId?' · '+esc(brName(m.branchId)):''}</span></div><button class="mo-btn pri" data-a="mo-walk-add" data-c="${c.id}" data-m="${m.id}">출석</button></div>`).join(''):'<div class="mo-sub2" style="padding:6px 0">찾는 회원이 없습니다.</div>';}
 // 12/3: 만료 임박 — 지점 순서가 아니라 남은 날짜가 짧은 순 (전 지점 섞어서)
 function moNear(){return S.members.filter(m=>inScope(m.branchId)&&!m.test).map(m=>({m,s:memberState(m)})).filter(x=>x.s.k==='near').sort((a,b)=>(a.s.left??99)-(b.s.left??99)||a.m.name.localeCompare(b.m.name,'ko')).map(x=>x.m);}
 function moMem(){if(ui.mo.mem){const m=member(ui.mo.mem);if(m)return moMemDetail(m);}
   if(ui.mo.churn&&typeof chBody==='function')return `${moHead('이탈 위험 회원',true)}<main class="mo-main">${chBody()}</main>`;
   const q=(ui.mo.q||'').trim();const qd=normPhone(q);
-  const l=q?S.members.filter(m=>inScope(m.branchId)&&(m.name.includes(q)||(qd.length>=3&&normPhone(m.phone).includes(qd)))).slice(0,30):[];
+  const l=q?S.members.filter(m=>inScope(m.branchId)&&(nmHit(m.name,q)||(qd.length>=3&&normPhone(m.phone).includes(qd)))).slice(0,30):[];
   const near=!q?moNear():[];
   return `${moHead('회원')}<main class="mo-main"><input class="mo-in" id="mo-q" type="search" placeholder="이름 · 연락처 뒤 4자리" value="${esc(q)}" autocomplete="off">
    ${!q&&typeof chCard==='function'?chCard():''}<section class="mo-card" style="padding:4px 12px" id="mo-qres">${moMemList(q?l:near,q?'찾는 회원이 없습니다.':'')}</section>${!q&&near.length?'':''}</main>`;}
@@ -6178,7 +6194,7 @@ function moRender(){const root=document.getElementById('root');const v=ui.mo.tab
 {const _r=_render;_render=function(){document.documentElement.classList.toggle('mo-on',moIs());if(moIs())return moRender();return _r.apply(this,arguments);};}
 setInterval(()=>{const el=document.getElementById('mo-left');if(el&&isLive())el.textContent=lkLeftText().replace('자동 잠금 ','');},1000);
 document.addEventListener('input',e=>{const id=e.target.id;
-  if(id==='mo-q'){ui.mo.q=e.target.value;const r=document.getElementById('mo-qres');if(r){const q=ui.mo.q.trim(),qd=normPhone(q);r.innerHTML=moMemList(q?S.members.filter(m=>inScope(m.branchId)&&(m.name.includes(q)||(qd.length>=3&&normPhone(m.phone).includes(qd)))).slice(0,30):moNear(),q?'찾는 회원이 없습니다.':'');}}
+  if(id==='mo-q'){ui.mo.q=e.target.value;const r=document.getElementById('mo-qres');if(r){const q=ui.mo.q.trim(),qd=normPhone(q);r.innerHTML=moMemList(q?S.members.filter(m=>inScope(m.branchId)&&(nmHit(m.name,q)||(qd.length>=3&&normPhone(m.phone).includes(qd)))).slice(0,30):moNear(),q?'찾는 회원이 없습니다.':'');}}
   if(id==='mo-walk'){ui.mo.wq=e.target.value;const c=S.classes.find(x=>x.id===ui.mo.cls);const r=document.getElementById('mo-walk-res');if(c&&r)r.innerHTML=moWalkRes(c);}},true);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||!moIs())return;const a=el.dataset.a;if(!a.startsWith('mo-'))return;e.preventDefault();e.stopPropagation();const v=el.dataset.v;
   if(a==='mo-tab'){ui.mo.tab=v;ui.mo.cls=null;ui.mo.mem=null;window.scrollTo(0,0);render();}
