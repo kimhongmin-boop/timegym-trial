@@ -713,7 +713,12 @@ html.gd-pon .main{margin-right:380px}
 
 /* 12/3 할인 사유 */
 .rs-row{display:flex;gap:6px}.rs-row select{flex:0 0 150px}.rs-row .rs-etc{flex:1;min-width:0}
-.rs-quick{font-size:12px;color:var(--tx2);margin-top:4px}
+.rs-quick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;margin-top:6px}
+.rs-etc.rs-off{background:#f1f2f4;color:var(--tx3);border-color:#e3e6ea;cursor:pointer}
+.rs-chip{display:inline-flex;align-items:center;border:1px solid #c9d7ee;background:#f2f6fc;border-radius:14px;padding:2px 4px 2px 10px}
+.rs-chip a{color:#1d4f9c;text-decoration:none}.rs-chip.rs-rec{border-style:dashed;border-color:#d5d9df;background:#fff}.rs-chip.rs-rec a{color:var(--tx2)}
+.rs-x{border:0;background:transparent;color:var(--tx3);cursor:pointer;font-size:13px;padding:0 6px;line-height:1.4}.rs-x:hover{color:var(--red)}
+.rs-add{border:1px dashed #b8002e;background:#fff;color:#b8002e;border-radius:14px;padding:2px 10px;font:inherit;font-size:12.5px;cursor:pointer}
 /* 12/3 수업 종류별 WOD */
 .wct-row{display:flex;gap:8px;padding:10px 16px 8px;flex-wrap:wrap;border-bottom:1px solid var(--line2)}
 .wct{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:130px;max-width:240px;border:1.5px solid var(--line2);background:#fff;border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer;text-align:left}
@@ -727,7 +732,7 @@ html.gd-pon .main{margin-right:380px}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.112';
+const APP_VERSION = '0.1.113';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -762,9 +767,18 @@ const METHODS={card:'카드',cash:'현금',transfer:'계좌이체'};
 const REASONS=['소방·경찰·군인','신규'];
 const GRP_SVC='소방·경찰·군인';
 function reasonField(px,errId){return `<div class="fld"><label>할인 사유 <span class="sub" id="${px}-rhint"></span></label><div class="rs-row"><select class="f" id="${px}-reason"><option value="">없음</option>${REASONS.map(r=>`<option>${r}</option>`).join('')}<option value="__etc">직접 입력</option></select>
-  <input class="f rs-etc" id="${px}-reason-t" placeholder="예: 리뷰 이벤트 · 지인 소개" maxlength="40" style="display:none"></div><div class="rs-quick" id="${px}-rq" style="display:none">${rsRecent().map(t=>`<a href="#" data-a="rs-pick" data-px="${px}" data-v="${esc(t)}">${esc(t)}</a>`).join(' · ')}</div><div class="err" id="${errId}"></div></div>`;}
+  <input class="f rs-etc rs-off" id="${px}-reason-t" placeholder="예: 리뷰 이벤트 · 지인 소개" maxlength="40" readonly title="누르면 직접 입력으로 바뀝니다"></div><div class="rs-quick" id="${px}-rq">${rsQuickHTML(px)}</div><div class="err" id="${errId}"></div></div>`;}
+/* 12/3: 자주 쓰는 사유 — 고정(S.settings.reasonFav · 장부로 전 기기 공유) + 최근 쓴 사유(흐리게 · ＋로 고정) */
+function rsFav(){return ((S.settings||{}).reasonFav||[]).slice();}
+function rsCan(){const u=me();return u.role==='hq'||u.role==='branch';}
+function rsQuickHTML(px){const fav=rsFav();const rec=rsRecent().filter(t=>!fav.includes(t)).slice(0,5);const can=rsCan();
+  return `${fav.map(t=>`<span class="rs-chip"><a href="#" data-a="rs-pick" data-px="${px}" data-v="${esc(t)}">${esc(t)}</a>${can?`<button type="button" class="rs-x" data-a="rs-unfav" data-px="${px}" data-v="${esc(t)}" aria-label="${esc(t)} 고정 빼기">×</button>`:''}</span>`).join('')}${rec.map(t=>`<span class="rs-chip rs-rec"><a href="#" data-a="rs-pick" data-px="${px}" data-v="${esc(t)}">${esc(t)}</a>${can?`<button type="button" class="rs-x" data-a="rs-fav" data-px="${px}" data-v="${esc(t)}" aria-label="${esc(t)} 자주 쓰는 사유로 고정" title="자주 쓰는 사유로 고정">＋</button>`:''}</span>`).join('')}${can?`<button type="button" class="rs-add" data-a="rs-add" data-px="${px}">＋ 추가</button>`:''}`;}
 function rsVal(px){const s=document.getElementById(px+'-reason');if(!s)return '';if(s.value==='__etc')return (val(px+'-reason-t')||'').trim();return s.value;}
-function rsSync(px){const s=document.getElementById(px+'-reason');if(!s)return;const on=s.value==='__etc';const t=document.getElementById(px+'-reason-t'),q=document.getElementById(px+'-rq');if(t){t.style.display=on?'':'none';if(on&&!t.value)t.focus();}if(q)q.style.display=on&&q.textContent.trim()?'':'none';}
+function rsSync(px,focus){const s=document.getElementById(px+'-reason');if(!s)return;const on=s.value==='__etc';const t=document.getElementById(px+'-reason-t');if(!t)return;
+  t.readOnly=!on;t.classList.toggle('rs-off',!on);if(on&&focus!==false&&!t.value)t.focus();}
+function rsEtc(px,text){const s=document.getElementById(px+'-reason');const t=document.getElementById(px+'-reason-t');if(!s||!t)return;s.value='__etc';rsSync(px,false);if(text!=null)t.value=text;t.focus();if(px==='q'&&typeof qCalc==='function')qCalc();}
+function rsQuickRefresh(){['q','f'].forEach(px=>{const q=document.getElementById(px+'-rq');if(q)q.innerHTML=rsQuickHTML(px);});}
+function rsSetFav(l,msg){S.settings.reasonFav=l;commit('설정 변경','자주 쓰는 할인 사유: '+(l.join(', ')||'없음'));rsQuickRefresh();if(msg)toast(msg,'ok');}
 function rsRecent(){const c={};(S.payments||[]).slice(-400).forEach(p=>{const r=(p.reason||'').trim();if(r&&!REASONS.includes(r)&&!['소방','경찰','군인'].includes(r))c[r]=(c[r]||0)+1;});return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]);}
 const GROUPS=['일반','소방·경찰·군인'];
 const grpOf=g=>['소방','경찰','군인'].includes(g)?GRP_SVC:(g||'일반');
@@ -1130,7 +1144,14 @@ function nmHit(name,q){const k=nmKey(q);return !!k&&nmKey(name).includes(k);}
 
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='f-reason')rsSync('f');});
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='q-reason-t'&&typeof qCalc==='function')qCalc();});
-document.addEventListener('click',e=>{const el=e.target.closest('[data-a=rs-pick]');if(!el)return;e.preventDefault();const t=document.getElementById(el.dataset.px+'-reason-t');if(t){t.value=el.dataset.v;if(el.dataset.px==='q'&&typeof qCalc==='function')qCalc();}});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a^=rs-]');if(!el)return;const a=el.dataset.a,px=el.dataset.px,v=el.dataset.v;if(!px)return;e.preventDefault();e.stopPropagation();
+  if(a==='rs-pick')rsEtc(px,v);
+  else if(a==='rs-fav'){if(!rsCan())return;const l=rsFav();if(!l.includes(v))l.push(v);rsSetFav(l,'「'+v+'」을(를) 자주 쓰는 사유로 고정했습니다');}
+  else if(a==='rs-unfav'){if(!rsCan())return;rsSetFav(rsFav().filter(x=>x!==v),'「'+v+'」을(를) 고정에서 뺐습니다');}
+  else if(a==='rs-add'){if(!rsCan())return;const t=document.getElementById(px+'-reason-t');const cur=(t&&!t.readOnly&&t.value.trim())||'';modal({title:'자주 쓰는 할인 사유 추가',body:`<div class="fld"><label>사유</label><input class="f" id="m-in" maxlength="40" placeholder="예: 리뷰 이벤트" value="${esc(cur)}"></div><div class="sub">결제 화면 할인 사유 아래에 고정돼요 · 모든 PC · 휴대폰에서 같이 보여요</div>`,ok:'추가',collect:()=>(document.getElementById('m-in')||{}).value||'',
+      onOk:x=>{const w=String(x).trim().slice(0,40);if(!w)return;if(REASONS.includes(w)){toast('「'+w+'」은(는) 이미 선택지에 있어요','bad');return;}const l=rsFav();if(l.includes(w)){toast('이미 고정된 사유예요','bad');return;}l.push(w);rsSetFav(l,'「'+w+'」을(를) 자주 쓰는 사유에 추가했습니다');}});}},true);
+document.addEventListener('mousedown',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('rs-etc')&&t.readOnly){const px=t.id.split('-')[0];rsEtc(px,null);}});
+document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('rs-etc')&&t.readOnly){const px=t.id.split('-')[0];rsEtc(px,null);}});
 
 /* 12/3: 회원 목록 「만료 제외」 — PC마다 기억 · 이름으로 검색할 때는 만료 회원도 보임 */
 function memNoExp(on){if(on!==undefined){try{localStorage.setItem('tg.mem.noexp',on?'1':'0');}catch(_){}memNoExp.v=on;return on;}if(memNoExp.v===undefined){try{memNoExp.v=localStorage.getItem('tg.mem.noexp')==='1';}catch(_){memNoExp.v=false;}}return memNoExp.v;}
