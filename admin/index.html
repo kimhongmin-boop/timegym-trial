@@ -783,7 +783,7 @@ html.gd-pon .main{margin-right:380px}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.122';
+const APP_VERSION = '0.1.123';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -2544,8 +2544,10 @@ function saveClass(id,force){
   const toMin=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5));
   const dows=id?[S.classes.find(x=>x.id===id).dow]:[...document.querySelectorAll('#f-dw .on')].map(x=>Number(x.dataset.v));
   // 겹침: 요일 · 시각뿐 아니라 운영 기간(from~to)도 겹칠 때만 (예: 범물 12월 17시 '미정' ↔ 1월부터 김예나 17시는 안 겹침)
-  const cur=id?S.classes.find(x=>x.id===id):null;const nf=cur&&cur.from&&cur.from>today()?cur.from:today(),nt=cur?cur.to||null:null;
-  const clash=S.classes.filter(c=>c.id!==id&&!c.deleted&&(!c.to||c.to>=nf)&&(!nt||!c.from||c.from<=nt)&&c.coachId===coachId&&dows.includes(c.dow)&&toMin(c.time)<toMin(time)+dur&&toMin(time)<toMin(c.time)+c.dur);
+  const cur=id?S.classes.find(x=>x.id===id):null;const nf=cur&&cur.from&&cur.from>today()?cur.from:(id?today():(val('f-from')||today())),nt=cur?cur.to||null:(val('f-to')||null);
+  /* 12/4: 지운 수업(종료일 있음)과 같은 지점 · 요일 · 시각이면 '교체' — 겹침 · 중복으로 보지 않고, 저장할 때 옛 수업을 새 수업 시작 전날로 끝냄 */
+  const bidN=id?cur.branchId:val('f-cb');const repl=c=>!id&&!c.deleted&&!c.event&&c.to&&c.branchId===bidN&&c.time===time&&dows.includes(c.dow);
+  const clash=S.classes.filter(c=>!repl(c)&&c.id!==id&&!c.deleted&&(!c.to||c.to>=nf)&&(!nt||!c.from||c.from<=nt)&&c.coachId===coachId&&dows.includes(c.dow)&&toMin(c.time)<toMin(time)+dur&&toMin(time)<toMin(c.time)+c.dur);
   if(clash.length&&!force){mark('10b');modal({title:'수업 시간 겹침',body:`${esc(staff(coachId).name)} 님은 같은 시간에 이미 수업이 있습니다.<br>${clash.map(c=>'· '+brName(c.branchId)+' '+'일월화수목금토'[c.dow]+' '+c.time+' '+esc(clsTitle(c))+(c.from&&c.from>today()?' ('+D.md(c.from)+'부터)':'')+(c.to?' (~'+D.md(c.to)+')':'')).join('<br>')}<br>지점 사이 이동 시간도 확인해 주세요.`,ok:'그래도 저장',onOk:()=>saveClass(id,true)});return;}
   if(id){const c=S.classes.find(x=>x.id===id);Object.assign(c,{type:val('f-ct'),name:val('f-cn').trim()||'크로스핏',coachId,time,capacity:cap,dur,from:val('f-from')||c.from,to:val('f-to')||null});
     // 정원이 늘면 대기자 승격
@@ -2555,7 +2557,8 @@ function saveClass(id,force){
   if(!days.length){setErr('e-dw','반복 요일을 하나 이상 고르세요.');return;}
   const bid=val('f-cb');
   {const cz=days.filter(d=>closedDows(bid).includes(d));if(cz.length){setErr('e-dw',cz.map(d=>'일월화수목금토'[d]).join(', ')+'요일은 정기 휴무예요 · 특별한 날은 [★ 이벤트 등록]을 쓰거나 [운영 달력]에서 휴무를 꺼 주세요.');return;}}
-  const dupe=days.filter(d=>S.classes.some(c=>!c.deleted&&c.branchId===bid&&c.dow===d&&c.time===time&&c.coachId===coachId));
+  const dupe=days.filter(d=>S.classes.some(c=>!repl(c)&&!c.deleted&&c.branchId===bid&&c.dow===d&&c.time===time&&c.coachId===coachId&&(!c.to||c.to>=nf)));
+  const nfrom=val('f-from')||today();S.classes.filter(c=>repl(c)&&c.to>=nfrom).forEach(c=>{if(!c.from||c.from<nfrom)c.to=D.add(nfrom,-1);else c.deleted=true;});
   if(dupe.length){setErr('e-cls','같은 코치·시각의 수업이 이미 있습니다: '+dupe.map(d=>'일월화수목금토'[d]).join(', '));return;}
   days.forEach(d=>{const nc={id:uid('CL'),branchId:bid,dow:d,time,dur,type:val('f-ct'),name:val('f-cn').trim()||'크로스핏',coachId,capacity:cap,from:val('f-from')||today(),to:val('f-to')||null};S.classes.push(nc);
     /* 12/3 지운 수업의 앞으로 예약 → 같은 요일 · 시각 새 수업으로 */S.bookings.filter(b=>b.date>=nc.from&&(!nc.to||b.date<=nc.to)&&D.dow(b.date)===d&&(b.status==='booked'||b.status==='waiting')).forEach(b=>{const oc=S.classes.find(x=>x.id===b.classId);if(oc&&oc!==nc&&!oc.event&&oc.branchId===bid&&oc.time===time&&(oc.deleted||(oc.to&&oc.to<b.date)))b.classId=nc.id;});});
