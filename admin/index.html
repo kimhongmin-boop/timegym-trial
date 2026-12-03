@@ -6495,15 +6495,17 @@ const CH_DAYS=14;
 function chLastAtt(m){let l=null;S.bookings.forEach(b=>{if(b.memberId===m.id&&(b.att==='present'||b.att==='late')&&b.date<=today()&&(!l||b.date>l))l=b.date;});return l;}
 function chOnHold(m){const t=today();return S.holds.some(h=>h.memberId===m.id&&h.status==='approved'&&h.start<=t&&h.end>=t);}
 function chStart(m){const ms=S.memberships.filter(x=>x.memberId===m.id&&!x.voided).map(x=>x.start).filter(Boolean).sort();return ms[0]||m.joinedAt||m.createdAt||null;}
-function chList(){const t=today();const out=[];
+/* 출석을 이 툴에 기록하기 시작한 날 (그 전은 출석 기록이 없어 '미출석'으로 보면 안 됨) */
+function chSince(){let f=null;S.bookings.forEach(b=>{if((b.att==='present'||b.att==='late')&&(!f||b.date<f))f=b.date;});return f;}
+function chList(){const t=today();const out=[];const since=chSince();if(!since||D.diff(since,t)<CH_DAYS)return out;
   S.members.filter(m=>inScope(m.branchId)).forEach(m=>{const st=memberState(m);if(!['active','near'].includes(st.k)||chOnHold(m))return;
-    const la=chLastAtt(m);const from=la||chStart(m);if(!from)return;const days=D.diff(from,t);if(days<CH_DAYS)return;
+    const la=chLastAtt(m);const st0=chStart(m);const from=la||(st0&&st0>since?st0:since);if(!from)return;const days=D.diff(from,t);if(days<CH_DAYS)return;
     const cs=S.contacts.filter(c=>c.memberId===m.id).sort((a,b)=>a.date<b.date?1:-1);const lc=cs[0];
     const snooze=lc&&lc.result==='1주 뒤 다시'&&D.diff(lc.date,t)<7;const recent=lc&&D.diff(lc.date,t)<7;
     out.push({m,la,days,lc,snooze,recent,st});});
   return out.sort((a,b)=>(a.recent-b.recent)||b.days-a.days);}
 function chMsg(m){return `${m.name} 회원님, TIME GYM ${brName(m.branchId)}입니다. 요즘 운동 못 오셔서 연락드렸어요. 컨디션은 괜찮으세요? 편한 시간 알려주시면 수업 예약 도와드릴게요 :)`;}
-function chCard(){if(moCoach&&moCoach())return '';const l=chList();const n=l.filter(x=>!x.recent).length;if(!l.length)return '';
+function chCard(){if(moCoach&&moCoach())return '';const since=chSince();if(isAdmin()&&(!since||D.diff(since,today())<CH_DAYS))return `<section class="mo-card"><div class="mo-sub2" style="line-height:1.6"><b>이탈 위험 회원</b> · 출석 기록이 ${CH_DAYS}일 이상 쌓이면 보여 드려요${since?' ('+D.md(D.add(since,CH_DAYS))+'부터)':''}</div></section>`;const l=chList();const n=l.filter(x=>!x.recent).length;if(!l.length)return '';
   return `<button class="mo-card mo-row ch-card" data-a="ch-open" style="border:1px solid #f0c9c9"><div class="mo-grow"><b style="color:var(--red)">이탈 위험 회원 ${n}명</b><div class="mo-sub2">회원권이 남았는데 ${CH_DAYS}일 넘게 출석이 없어요${l.length-n?` · 최근 연락 ${l.length-n}명`:''}</div></div><span class="mo-chev">›</span></button>`;}
 function chBody(){const l=chList();const t=today();
   const row=x=>{const m=x.m;const ph=normPhone(m.phone||'');return `<div class="mo-row" style="display:block;${x.recent?'opacity:.7':''}"><div style="display:flex;gap:8px;align-items:center"><div class="mo-grow"><a href="#" data-a="mo-mem" data-v="${m.id}"><b>${esc(m.name)}</b></a> <span class="mo-tag ${x.days>=21?'bad':'cm-ambt'}">${x.days}일 미출석</span>${scopeIds().length>1?` <span class="b b-${m.branchId}">${esc(brName(m.branchId).replace('점',''))}</span>`:''}
