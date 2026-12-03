@@ -570,7 +570,7 @@ html.mo-on .webver{margin-top:env(safe-area-inset-top)}
 .sh-ic.g{background:#2D613A;color:#fff}.sh-ic.w{background:#fff;color:#2D613A;border:1px solid var(--line)}
 
 /* 12/3 모바일 지점 고르기 */
-.mo-brbar{position:sticky;top:calc(44px + env(safe-area-inset-top));z-index:4;display:flex;gap:6px;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+.mo-brbar{position:sticky;top:var(--mobar-h,calc(44px + env(safe-area-inset-top)));z-index:4;display:flex;gap:6px;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
 .mo-brc{flex:0 0 auto;padding:6px 14px;border-radius:16px;border:1px solid var(--line);background:#fff;color:var(--tx2);font:inherit;font-size:13px;cursor:pointer}
 .mo-brc.on{background:var(--bar);border-color:var(--bar);color:#fff;font-weight:600}
 .mo-brc.b-JG.on{background:#1d4f9c;border-color:#1d4f9c;color:#fff}.mo-brc.b-BM.on{background:#0b6672;border-color:#0b6672;color:#fff}.mo-brc.b-CG.on{background:#5a3fb0;border-color:#5a3fb0;color:#fff}
@@ -836,13 +836,14 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.75}
 .t td.num,.t td.nowrap,.t td .b,.t td .bchip,.t td .dot,.t td .btn{white-space:nowrap}
 .pbody{overflow-x:auto}
 .t td .bar{width:min(96px,100%);min-width:40px}
+html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.136';
+const APP_VERSION = '0.1.137';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -6593,6 +6594,10 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
   if(a==='mo-inst')moInstallGuide();
   else if(a==='mo-inst-go'&&moInstallEv){moInstallEv.prompt();try{await moInstallEv.userChoice;}catch(_){}moInstallEv=null;render();}
   else if(a==='mo-inst-off'){try{localStorage.setItem('tg.mo.inst.off','1');}catch(_){}render();toast('더보기 › 홈 화면에 추가 방법에서 다시 볼 수 있습니다');}},true);
+
+/* 12/4 지점 칩 줄(전체 · 장기 …)이 스크롤할 때 머리글 밑으로 반쯤 들어가 흔들리던 문제 — 실제 머리글 높이에 맞춰 붙임 */
+(function(){const fit=()=>{const h=document.querySelector('.mo-bar');if(h)document.documentElement.style.setProperty('--mobar-h',h.offsetHeight+'px');};
+  const _r=render;render=function(){const x=_r.apply(this,arguments);fit();return x;};addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));setTimeout(fit,300);})();
 
 /* ===== 12/3 직원 앱 초대 =====
    본사가 직원 화면에서 [앱 초대] → 초대 코드(XXXX-XXXX-XXXX) + 임시 PIN
