@@ -574,7 +574,7 @@ html.mo-on .webver{margin-top:env(safe-area-inset-top)}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.82';
+const APP_VERSION = '0.1.83';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -5973,7 +5973,7 @@ function moMemDetail(m){const s=memberState(m);const t=today();const coach=moCoa
   return `${moHead(m.name,true)}<main class="mo-main"><section class="mo-card"><div class="mo-row" style="border:0;padding:0"><div class="mo-grow"><b style="font-size:18px">${esc(m.name)}</b>${appIcon(m,true)}</div><span class="mo-tag ${s.cls==='bad'?'bad':''}">${esc(s.label)}</span></div>
    <div class="mo-sub2">${esc(brName(m.branchId))} · 주 이용 ${esc(slotLabel(m.slot,m.branchId))} · ${esc(phone)}</div>
    ${ms?`<div class="mo-ms"><span>${esc(ms.name)}${ms.kind==='count'?` · ${ms.used||0}/${ms.sessions}회`:''}</span><b>${D.md(ms.end)} 종료 · ${dday(D.diff(t,ms.end))}</b></div>`:'<div class="mo-ms"><span>회원권 없음</span></div>'}
-   <div class="mo-grid">${coach?'':`<a class="mo-btn" href="tel:${normPhone(m.phone)}">${MO_SVG.tel} 전화</a><button class="mo-btn" data-a="contact-new" data-v="${m.id}">컨택 기록</button><button class="mo-btn" data-a="hold-new" data-v="${m.id}">휴회 접수</button><button class="mo-btn" data-a="sy-invite" data-v="${m.id}">${typeof appInfo==='function'&&appInfo(m.id)?'앱 다시 초대':'앱 초대 보내기'}</button>`}<button class="mo-btn" data-a="mo-rec" data-v="${m.id}">${ui.mo.recAll?'최근 출석 접기':'최근 출석 더 보기'}</button></div></section>
+   <div class="mo-grid">${coach?`<button class="mo-btn" data-a="sy-invite" data-v="${m.id}">${typeof appInfo==='function'&&appInfo(m.id)?'앱 다시 초대':'앱 초대 보내기'}</button>`:''}${coach?'':`<a class="mo-btn" href="tel:${normPhone(m.phone)}">${MO_SVG.tel} 전화</a><button class="mo-btn" data-a="contact-new" data-v="${m.id}">컨택 기록</button><button class="mo-btn" data-a="hold-new" data-v="${m.id}">휴회 접수</button><button class="mo-btn" data-a="sy-invite" data-v="${m.id}">${typeof appInfo==='function'&&appInfo(m.id)?'앱 다시 초대':'앱 초대 보내기'}</button>`}<button class="mo-btn" data-a="mo-rec" data-v="${m.id}">${ui.mo.recAll?'최근 출석 접기':'최근 출석 더 보기'}</button></div></section>
    <section class="mo-card"><h3>최근 출석</h3>${rec.length?rec.map(b=>{const c=S.classes.find(x=>x.id===b.classId);return `<div class="mo-row"><span class="mo-grow">${D.md(b.date)} (${MO_DOW[D.dow(b.date)]}) ${c?esc(c.time+' '+c.type):''}</span><span class="mo-tag">${ATT[b.att][0]}</span></div>`;}).join(''):'<div class="mo-sub2">출석 기록이 없습니다.</div>'}</section>
    ${coach?'':'<div class="mo-sub2" style="padding:0 4px">결제 · 회원권 기간 수정 · 엑셀은 PC 화면에서 할 수 있습니다.</div>'}</main>`;}
 function moMore(){const u=me();
@@ -6056,6 +6056,11 @@ function stOff(){if(stOff.done)return;stOff.done=true;
   document.getElementById('root').innerHTML='<div class="websetup"><div class="wsbox"><h2>앱 연결이 끊겼습니다</h2><div class="sub" style="line-height:1.8">본사 관리자가 이 기기의 연결을 끊었습니다. 이 기기에 있던 회원 정보는 지웠습니다.<br>다시 쓰려면 본사 관리자에게 새 <b>초대 코드</b>를 받으세요.</div><button class="btn pri" onclick="location.reload()">처음 화면으로</button></div></div>';}
 
 /* --- 본사: 초대 만들기 --- */
+const stMsg={};
+function stMsgRender(withPin){const box=document.getElementById('st-msgbox');if(!box)return;const msg=stMsg.mk(withPin);
+  box.innerHTML=`<textarea class="f" id="st-msg" rows="7" readonly style="margin-top:6px;font-size:12px">${esc(msg)}</textarea>${typeof shButtons==='function'?shButtons(msg,{phone:stMsg.phone,title:'TIME 스튜디오 초대'}):''}`;
+  const n=document.getElementById('st-pin-note');if(n)n.innerHTML=withPin?'처음 초대라면 함께 보내도 됩니다. 임시 PIN은 24시간 · 첫 로그인 때 바로 바뀝니다. 이 창을 닫으면 다시 볼 수 없습니다.':'임시 PIN은 <b>직접 말로</b> 알려 주세요. 이 창을 닫으면 다시 볼 수 없습니다.';}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='st-pin')stMsgRender(e.target.checked);},true);
 const stf={list:null,at:0,busy:false};
 async function stLoad(force){if(!syOn()||me().role!=='hq'||stf.busy)return;if(!force&&Date.now()-stf.at<30000)return;stf.busy=true;
   try{stf.list=await syRpc('a_staff_list',{});}catch(_){}stf.busy=false;stf.at=Date.now();if(ui.tab==='staff')render();}
@@ -6075,11 +6080,15 @@ async function stInvite(id){const s=staff(id);if(!s)return;if(!stCan()){toast('�
       let p;do{p=String(Math.floor(Math.random()*10000)).padStart(4,'0');}while(lkEasy(p));
       s.pinSalt=Math.random().toString(36).slice(2,10);s.pinHash=await lkHash(s,p);s.pinTemp=true;s.pinTempAt=lkNow();s.pinFails=0;s.pinLockUntil=null;
       commit('앱 초대',s.name+' · '+r.expires+'까지');stLoad(true);
-      const url=location.href.split('#')[0].replace(/index\.html$/,'');const msg=`[TIME 스튜디오 초대]\n${s.name} 님\n1. 휴대폰에서 열기: ${WEB?url:'https://kimhongmin-boop.github.io/timegym-trial/admin/'}\n2. 초대 코드: ${code}\n3. 홈 화면에 추가 → 아이콘으로 열기\n4. 임시 PIN은 직접 받은 번호로 입력 → 내 PIN 정하기\n(초대 코드는 ${r.expires}까지 한 번만)`;
-      setTimeout(()=>modal({title:'초대 코드 · '+s.name,body:`<div class="sub">초대 코드 (${esc(r.expires)}까지 · 한 번만)</div><div class="st-code">${code}</div>
+      const url=WEB?location.href.split('#')[0].replace(/index\.html$/,''):APP_URL.studio;
+      // 12/3: 처음 초대는 임시 PIN도 문구에 함께 (기본) · 빼고 따로 알려 줄 수도 있음
+      const mk=withPin=>`[TIME 스튜디오 초대]\n${s.name} 님\n1. 휴대폰에서 열기: ${url}\n2. 초대 코드: ${code}\n3. ${withPin?`임시 PIN: ${p} (24시간 · 처음 들어가면 내 PIN으로 바꿔요)`:'임시 PIN은 따로 받은 번호로 입력 → 내 PIN 정하기'}\n4. 홈 화면에 추가 → 아이콘으로 열기\n(초대 코드는 ${r.expires}까지 한 번만)`;
+      stMsg.code=code;stMsg.mk=mk;stMsg.phone=s.phone;
+      setTimeout(()=>{modal({title:'초대 코드 · '+s.name,body:`<div class="sub">초대 코드 (${esc(r.expires)}까지 · 한 번만)</div><div class="st-code">${code}</div>
         <div class="sub" style="margin-top:6px">임시 PIN (24시간)</div><div class="st-code" style="letter-spacing:.3em">${p}</div>
-        <div class="sub" style="line-height:1.7;margin-top:8px">· <b>초대 코드는 문자로</b>, <b>임시 PIN은 직접 말로</b> 알려 주세요 (둘을 같은 곳에 보내지 않기)<br>· 이 창을 닫으면 다시 볼 수 없습니다. 잃어버리면 [다시 초대]</div>
-        <textarea class="f" id="st-msg" rows="6" readonly style="margin-top:8px;font-size:12px">${esc(msg)}</textarea>${typeof shButtons==='function'?shButtons(msg,{phone:s.phone,title:'TIME 스튜디오 초대'}):''}`,ok:''}),60);
+        <label class="sub" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="st-pin" checked> 임시 PIN도 문구에 함께 보내기</label>
+        <div class="sub" id="st-pin-note" style="line-height:1.6"></div>
+        <div id="st-msgbox"></div>`,ok:''});stMsgRender(true);},60);
       render();}
     catch(e){toast('초대를 만들지 못했습니다: '+e.message,'bad');}}});}
 function stRevoke(id){const s=staff(id);if(!s)return;
@@ -6109,7 +6118,7 @@ function shLinkMsg(kind){return kind==='member'?`[TIME GYM 회원 앱]\n수업 �
   :`[TIME 스튜디오 · 직원용]\n열기: ${APP_URL.studio}\n처음에는 본사에서 받은 초대 코드를 넣어 주세요.`;}
 // ① 회원 초대 (기존 syInvite 대신)
 syInvite=async function(mid){if(!syOn()){toast('서버 연동이 켜져 있어야 합니다 (도구 → 서버 연동)','bad');return;}
-  if(!isAdmin()){toast('회원 초대는 본사 · 지점 관리자만 할 수 있습니다','bad');return;}
+  // 12/3: 코치도 회원 초대 보내기 가능
   const m=member(mid);try{await syPush(true);const r=await syRpc('a_invite_ext',{p_ext:mid});const msg=shMemberMsg(m,r.code);const on=typeof appInfo==='function'&&appInfo(m.id);
     modal({title:'회원 앱 초대 · '+m.name,body:`${on?'<div class="sub" style="color:var(--warn);margin-bottom:6px">이미 앱을 쓰는 회원입니다. 새 휴대폰 등으로 다시 연결할 때만 보내세요.</div>':''}<div class="sub">초대 코드 (7일 안에 1회 · 다시 만들면 이전 코드는 못 씀)</div><div class="st-code" style="color:#2D613A">${r.code}</div>
       <textarea class="f" rows="6" readonly style="font-size:12px;margin-top:6px">${esc(msg)}</textarea>${shButtons(msg,{phone:m.phone,title:'TIME GYM 회원 앱'})}`,ok:''});
