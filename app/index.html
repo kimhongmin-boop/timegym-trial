@@ -250,7 +250,7 @@ html[data-skin=studio] .me-prof{display:none}
 .s-pill{font-size:11px;font-weight:700;border-radius:8px;padding:1px 8px;text-transform:uppercase;letter-spacing:.4px}
 .s-wt{font-size:22px;font-weight:900;letter-spacing:-.3px}
 .btn.s-dark{border-color:#1f2722;color:#1f2722}
-.s-wband .fl{display:flex;gap:6px;flex-wrap:wrap}.s-wband .fl button{border:1px solid #3d4a42;background:transparent;color:#c9d1cc;border-radius:14px;padding:5px 12px;font:inherit;font-size:12px;min-height:0}
+.s-wband{margin-top:0;border-radius:0 0 16px 16px}.s-wband .fl{display:flex;gap:6px;flex-wrap:wrap;margin:0!important}.s-wband .fl .sub{color:#9aa79f}.s-wband .fl+.fl{margin-top:2px!important}.s-wband .fl button{border:1px solid #3d4a42;background:transparent;color:#c9d1cc;border-radius:14px;padding:5px 12px;font:inherit;font-size:12px;min-height:0}
 .s-wband .fl button.on{background:var(--c);border-color:var(--c);color:#fff;font-weight:700}.s-wband h1{font-size:24px}
 html[data-skin=studio] .rk.me .n{color:#b8002e}html[data-skin=studio] .toast{background:#1f2722;color:#fff}
 .toast{position:fixed!important;left:50%!important;top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;max-width:min(88vw,400px);width:max-content;padding:9px 16px!important;border-radius:12px!important;font-size:14px!important;line-height:1.4;text-align:center;z-index:80;pointer-events:none}
@@ -269,7 +269,7 @@ html[data-fs="1"] #app{zoom:1.1}html[data-fs="2"] #app{zoom:1.22}
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.5';const PROD='1'==='1';
+const VER='link-3.6';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -545,6 +545,7 @@ function vBook(){const xb=curBr();const days=[...new Set(CLS().map(c=>c.d))];con
  <div class="tline">${PROD?'':'연동 테스트 · '}5초마다 데스크와 맞춰요 · ${VER}</div>`;}
 
 /* ---- WOD 기록 해석 (관리자 툴과 같은 규칙) ---- */
+const wTitle=(P,ct)=>{const t=String((P&&P.title)||'').trim();if(t&&t!==WK[P.kind])return t;ct=ct||(P&&(P.ct||ctOfP(P.p)))||'';return ct?ct+' WOD':'오늘의 WOD';};
 const WK={fortime:'For Time',amrap:'AMRAP',emom:'EMOM',weight:'중량',reps:'총 횟수',other:'기타',none:'기록 안 함'};
 const LB=0.45359237;
 const fmtSec=x=>{x=Math.max(0,Math.round(x));return pad2(Math.floor(x/60))+':'+pad2(x%60);};
@@ -581,7 +582,7 @@ function recRaw(w){const g=id=>{const e=document.getElementById(id);return e?Str
  if(w.kind==='emom'||w.kind==='reps')return g('r-v');return g('r-txt');}
 function scaleHTML(w,rx){const s=w.scale||[];if(!s.length)return '';const k=rx?'rx':'sc';
  return `<div class="lbl" style="margin-top:4px">스케일 가이드</div><table class="scale"><thead><tr><th></th><th class="${k==='rx'?'on':''}">Rx</th><th class="${k==='sc'?'on':''}">Scaled</th><th>입문</th></tr></thead><tbody>${s.map(x=>`<tr><td>${esc(x.m)}</td><td>${esc(x.rx)}</td><td>${esc(x.sc)}</td><td>${esc(x.beg)}</td></tr>`).join('')}</tbody></table>`;}
-function wodCard(w,label){return `<section class="card wod"><div class="row"><span class="lbl">${label}</span><span class="sp"></span><span class="chip gray">${WK[w.kind]||'WOD'}</span></div><h2 style="font-size:20px">${esc(w.title)}</h2>${w.descr?`<pre>${esc(w.descr)}</pre>`:''}${w.cap?`<div class="sub">타임캡 ${w.cap}분</div>`:''}${scaleHTML(w,true)}</section>`;}
+function wodCard(w,label){return `<section class="card wod"><div class="row"><span class="lbl">${label}</span><span class="sp"></span><span class="chip gray">${WK[w.kind]||'WOD'}</span></div><h2 style="font-size:20px">${esc(wTitle(w))}</h2>${w.descr?`<pre>${esc(w.descr)}</pre>`:''}${w.cap?`<div class="sub">타임캡 ${w.cap}분</div>`:''}${scaleHTML(w,true)}</section>`;}
 
 /* ---- 홈 ---- */
 function nextClass(){return allMine().filter(c=>!c.started&&!c.off&&c.my&&c.my.st==='bk').sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t))[0];}
@@ -671,7 +672,10 @@ const WCT_PRE={BL:'Blue',RD:'Red',FB:'Fat Burning'};
 const ctOfP=p=>{p=String(p||'');const i=p.lastIndexOf('-');if(i<1)return '';const k=p.slice(0,i);return WCT_PRE[k]||k;};
 const pLab=p=>{p=String(p||'');const i=p.lastIndexOf('-');return i<1?p:p.slice(i+1);};
 /* 수업 종류 색 (관리자 앱 기본값과 같게 · 그 밖의 종류는 회색 띠) */
-const CT_COL={Blue:'#4f8fe8',Red:'#e0574a','Fat Burning':'#e0a030',Hyrox:'#9b7be0','이벤트':'#e0a100'};const CT_COL_L={Blue:'#1d4f9c',Red:'#c0392b','Fat Burning':'#b26a00',Hyrox:'#6b3fb0','이벤트':'#b07c00'};const isEvN=n=>String(n||'').startsWith('이벤트 · ');const ctCol=n=>(document.documentElement.dataset.theme==='light'?CT_COL_L:CT_COL)[n]||'';
+const CT_COL={Blue:'#4f8fe8',Red:'#e0574a','Fat Burning':'#e0a030',Hyrox:'#9b7be0','이벤트':'#e0a100'};const CT_COL_L={Blue:'#1d4f9c',Red:'#c0392b','Fat Burning':'#b26a00',Hyrox:'#6b3fb0','이벤트':'#b07c00'};const isEvN=n=>String(n||'').startsWith('이벤트 · ');let CT_DYN={};try{CT_DYN=JSON.parse(localStorage.getItem('tg.m.ctc')||'{}')||{};}catch(e){}
+const ctLearn=ps=>{let ch=0;(ps||[]).forEach(x=>{const k=x&&(x.ct||ctOfP(x.p));if(k&&x.cc&&CT_DYN[k]!==x.cc){CT_DYN[k]=x.cc;ch=1;}});if(ch)try{localStorage.setItem('tg.m.ctc',JSON.stringify(CT_DYN));}catch(e){}};
+const ctFromMe=()=>{try{const c=D&&D.me&&D.me.ms&&D.me.ms.ctc;if(c&&typeof c==='object'){let ch=0;Object.keys(c).forEach(k=>{if(CT_DYN[k]!==c[k]){CT_DYN[k]=c[k];ch=1;}});if(ch)localStorage.setItem('tg.m.ctc',JSON.stringify(CT_DYN));}}catch(e){}};
+const ctCol=n=>{if(!n)return '';const k=(document.documentElement.dataset.theme==='light'?CT_COL_L:CT_COL)[n];if(k)return k;if(!CT_DYN[n])ctFromMe();return CT_DYN[n]||'';};
 /* 12/3: 수업 이름 = '종류 · 수업명' (예: Blue · 크로스핏) — 종류는 색 글씨, 수업명은 기본 글씨 */
 const ctOfN=n=>{n=String(n||'');const i=n.indexOf(' · ');return i>0?n.slice(0,i):n;};
 const isSt=()=>document.documentElement.dataset.skin==='studio';
@@ -683,7 +687,7 @@ function myCt(){const t=D.now.slice(0,10);const cs=(D.classes||[]).filter(c=>c.d
 const ctList=all=>{const l=[...new Set(all.map(x=>ctOfP(x.p)))];return l.sort((a,b)=>(a===''?-1:b===''?1:(WCTS.indexOf(a)+99*(WCTS.indexOf(a)<0))-(WCTS.indexOf(b)+99*(WCTS.indexOf(b)<0))));};
 function ctCur(all){const l=ctList(all);if(ui.ct!=null&&l.includes(ui.ct))return ui.ct;const m=RD.d?'':myCt();if(m&&l.includes(m))return m;if(l.includes(''))return '';return l[0]||'';}
 const ctFilter=all=>{if(!all.length)return all;const k=ctCur(all);return all.filter(x=>ctOfP(x.p)===k);};
-const allParts=()=>RD.d&&RD.data?(RD.data.parts||[]):(D.parts||[]);
+const allParts=()=>{const l=RD.d&&RD.data?(RD.data.parts||[]):(D.parts||[]);ctLearn(l);return l;};
 function ctBar(){const all=allParts();const l=ctList(all);if(!l.some(k=>k))return '';const cur=ctCur(all);const mine=RD.d?'':myCt();
  return `<div class="fl" role="group" aria-label="수업 종류">${l.map(k=>`<button class="${k===cur?'on':''}" data-a="wct" data-v="${k}" style="--c:${ctCol(k)||'#b8002e'}">${k?esc(k):'공통'}${k&&k===mine?' · 내 수업':''}</button>`).join('')}</div>`;}
 const curParts=()=>ctFilter(allParts());
@@ -691,9 +695,9 @@ function rdBar(){if(RD.days===null){RD.days=[];rdDays().then(render);return '';}
  return `<div class="fl" role="group" aria-label="기록할 날" style="margin-bottom:-4px"><button class="${RD.d?'':'on'}" data-a="rd" data-v="">오늘</button>${RD.days.map(x=>`<button class="${RD.d===x.d?'on':''}" data-a="rd" data-v="${x.d}">${md(x.d)}${x.done>=x.n?' ✓':x.done?' '+x.done+'/'+x.n:''}</button>`).join('')}<span class="sub" style="align-self:center">지난 7일 기록 남기기</span></div>`;}
 function vWodPast(){const ps=curParts();if(!ps.length)return `${rdBar()}<div class="card"><b>${md(RD.d)}에는 WOD가 없어요</b></div>`;
  const P=curPart();const multi=ps.length>1;const r=P.rec;const locked=r&&r.st==='ok';const rx=r?r.rx!==false:ui.scale==='Rx';
- return `${rdBar()}${isSt()?'<div class="s-band s-wband">':''}${ctBar()}<div><h1>${ko(RD.d)} 기록</h1><div class="sub">지난 WOD · 파트 ${ps.length}개 · 코치가 확인하면 순위 · PR에 반영돼요</div></div>${isSt()?'</div>':''}
+ return `${isSt()?'<div class="s-band s-wband">'+rdBar():rdBar()}${ctBar()}<div><h1>${ko(RD.d)} 기록</h1><div class="sub">지난 WOD · 파트 ${ps.length}개 · 코치가 확인하면 순위 · PR에 반영돼요</div></div>${isSt()?'</div>':''}
  ${multi?`<div class="seg" role="tablist" aria-label="파트">${ps.map(x=>`<button class="${x===P?'on':''}" data-a="part" data-v="${x.p}" role="tab" aria-selected="${x===P}" style="font-size:13px;line-height:1.25">${pLab(x.p)}${x.rec?' ✓':''}<br><span style="font-size:11px;opacity:.8">${esc(String(x.title).slice(0,10))}</span></button>`).join('')}</div>`:''}
- <section class="card wod"><div class="row"><b style="font-size:17px">${pLab(P.p)} · ${esc(P.title)}</b><span class="sp"></span><span class="chip gray">${WK[P.kind]||''}${P.cap?' · 캡 '+P.cap+'분':''}</span></div>${P.descr?`<pre>${esc(P.descr)}</pre>`:''}</section>
+ <section class="card wod"><div class="row"><b style="font-size:17px">${pLab(P.p)} · ${esc(wTitle(P))}</b><span class="sp"></span><span class="chip gray">${WK[P.kind]||''}${P.cap?' · 캡 '+P.cap+'분':''}</span></div>${P.descr?`<pre>${esc(P.descr)}</pre>`:''}</section>
  ${P.kind==='none'?'<div class="card"><div class="sub">이 파트는 기록하지 않아요.</div></div>':`<section class="card"><div class="row"><h2>${multi?pLab(P.p)+' · ':''}내 기록</h2><span class="sp"></span>${r?`<span class="chip ${r.st==='ok'?'':'warn'}">${r.st==='ok'?'코치 확인':'확인 대기'}</span>`:''}</div>
   ${recInput(P,r,locked)}<div class="err" id="res-err" role="alert">${esc(ui.err)}</div>
   <div class="seg" role="group" aria-label="강도"><button class="${rx?'on':''}" data-a="scale" data-v="Rx" ${locked?'disabled':''}>Rx</button><button class="${!rx?'on':''}" data-a="scale" data-v="Scaled" ${locked?'disabled':''}>Scaled</button></div>
@@ -705,10 +709,10 @@ function teamHTML(P,locked){if(!P.team)return '';const sel=ui.team[P.p]||(ui.tea
 function vWod(){if(RD.d&&RD.data)return vWodPast();if(RD.busy)return rdBar()+'<div class="card"><b>불러오는 중…</b></div>';const w=D.wod;const t=D.now.slice(0,10);const nx=D.wod_next?wodCard(D.wod_next,'내일 WOD 미리 보기'):'';
  if(!w||!D.parts.length||!curParts().length)return `${rdBar()}<h1>기록 · 순위</h1><div class="card"><b>오늘은 WOD가 없어요</b><div class="sub">코치가 WOD를 올리면 여기에 보여요.</div></div>${nx}`;
  const P=curPart();const PS=curParts();const multi=PS.length>1;const r=P.rec;const locked=r&&r.st==='ok';const rx=r?r.rx!==false:ui.scale==='Rx';const ct=ctOfP(P.p);
- return `${rdBar()}${isSt()?'<div class="s-band s-wband">':''}${ctBar()}<div><h1>${multi?'오늘 WOD':esc(P.title)}</h1><div class="sub">${ko(t)}${ct?' · '+esc(ct):''}${multi?' · 파트 '+PS.length+'개 · 파트마다 기록':' · '+(WK[P.kind]||'')+(P.cap?' · 타임캡 '+P.cap+'분':'')}</div></div>${isSt()?'</div>':''}
+ return `${isSt()?'<div class="s-band s-wband">'+rdBar():rdBar()}${ctBar()}<div><h1>${multi?'오늘 WOD':esc(wTitle(P))}</h1><div class="sub">${ko(t)}${ct?' · '+esc(ct):''}${multi?' · 파트 '+PS.length+'개 · 파트마다 기록':' · '+(WK[P.kind]||'')+(P.cap?' · 타임캡 '+P.cap+'분':'')}</div></div>${isSt()?'</div>':''}
  ${multi?`<div class="seg" role="tablist" aria-label="파트">${PS.map(x=>`<button class="${x===P?'on':''}" data-a="part" data-v="${x.p}" role="tab" aria-selected="${x===P}" title="${esc(x.title)}" style="font-size:13px;line-height:1.25">${pLab(x.p)}${x.rec?' ✓':''}<br><span style="font-size:11px;opacity:.85">${esc(x.title.length>9?x.title.slice(0,8)+'…':x.title)}</span></button>`).join('')}</div>`:''}
  ${prBanner()}
- <section class="card wod">${multi?`<div class="row"><b style="font-size:17px">${pLab(P.p)} · ${esc(P.title)}</b><span class="sp"></span><span class="chip gray">${WK[P.kind]||''}${P.cap?' · 캡 '+P.cap+'분':''}${P.team?' · '+P.team+'인 팀':''}</span></div>`:''}${P.descr?`<pre>${esc(P.descr)}</pre>`:''}${scaleHTML(P,rx)}</section>
+ <section class="card wod">${multi?`<div class="row"><b style="font-size:17px">${pLab(P.p)} · ${esc(wTitle(P))}</b><span class="sp"></span><span class="chip gray">${WK[P.kind]||''}${P.cap?' · 캡 '+P.cap+'분':''}${P.team?' · '+P.team+'인 팀':''}</span></div>`:''}${P.descr?`<pre>${esc(P.descr)}</pre>`:''}${scaleHTML(P,rx)}</section>
  ${P.kind==='none'?'<div class="card"><div class="sub">이 파트는 기록하지 않아요.</div></div>':`<section class="card"><div class="row"><h2>${multi?pLab(P.p)+' · ':''}내 기록</h2><span class="sp"></span>${r?`<span class="chip ${r.st==='ok'?'':'warn'}">${r.st==='ok'?'코치 확인':'확인 대기'}</span>`:''}</div>
   ${P.rec_no&&!r?'<div class="sub" style="color:var(--bad)">이전 기록이 반려됐어요. 다시 입력해 주세요.</div>':''}
   ${teamHTML(P,locked)}

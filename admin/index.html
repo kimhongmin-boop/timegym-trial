@@ -831,7 +831,7 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.75}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.134';
+const APP_VERSION = '0.1.135';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -3141,7 +3141,7 @@ function homeWodCard(ids){
 
 /* 12/4 홈 「오늘의 WOD」: 수업 종류마다 한 줄 = 종류 · 제목 · 방식(캡) · 1위 + 동작 미리보기 2줄 · 누르면 전체 파트 · 동작 · 순위 펼침 */
 function hwKind(p){const T=WOD_TYPES[p.type]||'';return p.type==='none'?'':(p.cap?(p.type==='fortime'?'For Time · 캡 '+p.cap+'분':T+' '+p.cap+'분'):T)+(p.team?' · '+p.team+'인 팀':'');}
-function hwTitle(p){const t=bdTitle(p.title||'');return !t||t===WOD_TYPES[p.type]?'':t;}
+function hwTitle(p){return bdTitle(wodTitle(p));}
 function hwMoves(p){const d=bdDesc(p.desc);return [d.scheme,...d.moves.map(m=>m.name+(m.load?' '+m.load:''))].filter(Boolean);}
 function homeWodTypes(b,t){const cts=dayCts(b,t);const ks=cts.length?cts:[''];const open=ui.hwOpen||(ui.hwOpen=new Set());
   return `<div class="hw-types">${ks.map(ct=>{const ps=partsOf(b,t,ct,!!cts.length);const w=ps[0];if(!w)return '';const sc=ps.find(p=>p.type!=='none')||w;const top=ranking(sc,{rx:'rx'});const k=b+'|'+ct;const on=open.has(k);const tt=hwTitle(w);const mv=hwMoves(w);
@@ -3284,7 +3284,7 @@ function renderBoard(){
     const top=list.slice(0,3),rest=list.slice(3);const per=5;const pages=Math.max(1,Math.ceil(rest.length/per));const pg=BOARD.page%pages;const restShow=rest.slice(pg*per,pg*per+per);
     const row=(x,big)=>{const {r,rank}=x;return `<div class="bd-row ${big?'big rk'+rank:''} ${BOARD.flash.has(r.id)?'flash':''}"><b class="bd-rk">${rank}</b><span class="bd-nm">${esc(rankName(x))}${isPR(r)?'<span class="bd-pr">PR</span>':''}${vw.all?`<span class="bd-br">${brName(r.branchId).replace('점','')}</span>`:''}</span><b class="bd-res">${esc(r.display)}</b></div>`;};
     const vi=BOARD.view%views.length;const multiP=new Set(views.map(x=>x.w.id)).size>1||parts.filter(x=>x.type!=='none').length>1;const nxt=views.length>1?views[(vi+1)%views.length]:null;
-    const vName=x=>(multiP?partOf(x.w)+' · ':'')+bdTitle(x.w.title);const vBadge=x=>x.all?'전 지점 · '+(x.rx==='rx'?'RX':'SCALED'):(x.rx==='rx'?'RX':'SCALED');
+    const vName=x=>(multiP?partOf(x.w)+' · ':'')+bdTitle(wodTitle(x.w));const vBadge=x=>x.all?'전 지점 · '+(x.rx==='rx'?'RX':'SCALED'):(x.rx==='rx'?'RX':'SCALED');
     right=`<div class="bd-panel"><div class="bd-lh"><span class="bd-label">${timerOn&&tv.phase==='done'&&tv.doneAgo<900?'<b style="color:#7cc98f">DONE · 수고하셨습니다</b> · ':''}LEADERBOARD</span><span style="flex:1"></span>${views.length>1?`<span class="bd-dots">${views.map((x,i)=>`<i class="${i===vi?'on':''}"></i>`).join('')}</span>`:''}</div>
       <div class="bd-vh"><b class="bd-vt">${esc(vName(vw))}</b><span class="bd-vb">${vBadge(vw)}</span></div><div class="bd-prog"><i id="bd-prog" style="width:${bdProgW()}"></i></div>
       ${list.length?top.map(x=>row(x,true)).join('')+(restShow.length?`<div class="bd-rest">${restShow.map(x=>row(x,false)).join('')}</div>`:''):`<div class="bd-empty">첫 기록을 기다리는 중</div>`}
@@ -3294,11 +3294,11 @@ function renderBoard(){
   } else {const cls=S.classes.filter(c=>c.branchId===bid&&classOn(c,t)).sort((a,b)=>a.time<b.time?-1:1);const nx=cls.find(c=>c.time>nowS);
     right=`<div class="bd-panel"><div class="bd-lh"><span class="bd-label">TODAY'S CLASSES</span></div><div class="bd-tt">${cls.map(c=>`<div class="bd-ttr ${c.time<=nowS&&c!==nx?'past':''} ${c===nx?'next':''}"><b class="bd-ttm">${c.time}</b><span class="bd-ttn">${esc(c.type)}</span><span class="bd-ttc"><i style="background:${peekColor(c.coachId)}"></i>${esc(staff(c.coachId)?.name||'')}</span></div>`).join('')||'<div class="bd-empty">오늘 수업이 없습니다</div>'}</div></div>`;}
   let left='';
-  if(w&&parts.length===1){const d=parseDesc(w.desc);const dd=bdDesc(w.desc);left=`<div class="bd-wod ${pst[partOf(w)]?'st1 st-'+pst[partOf(w)]:''}"><div class="bd-tag"><i></i>TODAY'S WOD</div><div class="bd-title">${esc(bdTitle(w.title))}</div>
+  if(w&&parts.length===1){const d=parseDesc(w.desc);const dd=bdDesc(w.desc);left=`<div class="bd-wod ${pst[partOf(w)]?'st1 st-'+pst[partOf(w)]:''}"><div class="bd-tag"><i></i>TODAY'S WOD</div><div class="bd-title">${esc(bdTitle(wodTitle(w)))}</div>
     ${bdChip(w)?`<div class="bd-chips"><span class="bd-chip">${esc(bdChip(w))}</span></div>`:''}
     ${d.scheme?`<div class="bd-scheme">${esc(d.scheme)}</div>`:''}<div class="bd-moves">${dd.moves.map(m=>`<div class="bd-mv"><span>${esc(m.name)}</span><span class="bd-load">${esc(m.load)}</span></div>`).join('')}</div>${dd.notes.length?`<div class="bd-notes">${esc(dd.notes.join(' · '))}</div>`:''}
     ${w.scaled?`<div class="bd-scaled">SCALED · ${esc(w.scaled)}</div>`:''}</div>`;}
-  else if(w){left=`<div class="bd-wod bd-parts"><div class="bd-tag"><i></i>TODAY'S WOD</div>${parts.map(p=>{const d=bdDesc(p.desc);return `<div class="bd-part ${pst[partOf(p)]?'st-'+pst[partOf(p)]:''}"><div class="bd-ph"><b class="bd-pt">${partOf(p)}</b><span class="bd-ptitle">${esc(bdTitle(p.title))}</span>${ptag(p)}${bdChip(p)?`<span class="bd-chip bd-chip1">${esc(bdChip(p))}</span>`:''}</div>
+  else if(w){left=`<div class="bd-wod bd-parts"><div class="bd-tag"><i></i>TODAY'S WOD</div>${parts.map(p=>{const d=bdDesc(p.desc);return `<div class="bd-part ${pst[partOf(p)]?'st-'+pst[partOf(p)]:''}"><div class="bd-ph"><b class="bd-pt">${partOf(p)}</b><span class="bd-ptitle">${esc(bdTitle(wodTitle(p)))}</span>${ptag(p)}${bdChip(p)?`<span class="bd-chip bd-chip1">${esc(bdChip(p))}</span>`:''}</div>
     ${d.scheme?`<div class="bd-pscheme">${esc(d.scheme)}</div>`:''}<div class="bd-pmoves">${d.moves.map(m=>`<div class="bd-mv"><span>${esc(m.name)}</span><span class="bd-load">${esc(m.load)}</span></div>`).join('')}</div>${d.notes.length?`<div class="bd-notes">${esc(d.notes.join(' · '))}</div>`:''}</div>`;}).join('')}</div>`;}
   else left=`<div class="bd-wod bd-nowod"><div class="bd-tag"><i></i>TODAY'S WOD</div><div class="bd-title" style="color:#3a414a">COMING SOON</div><div class="bd-wait">오늘의 WOD가 곧 올라옵니다</div><div class="bd-scaled">${esc(brName(bid))} · ${now.getMonth()+1}월 ${now.getDate()}일</div></div>`;
   document.getElementById('root').innerHTML=`<div class="board" style="--tc:${tcol}"><div class="bd-top"><span class="bd-logo">TIME GYM</span><i class="bd-dot"></i><span class="bd-sub">${esc(brName(bid))}${bct&&ctOf(w)===bct?` · <b style="color:${WCT_COL[bct]==="#1d4f9c"?"#6ea8ff":WCT_COL[bct]==="#c0392b"?"#ff8a7a":"#f2c46d"}">${esc(bct)}</b>`:''}</span><span style="flex:1"></span><span class="bd-sub">${now.getMonth()+1}월 ${now.getDate()}일 ${'일월화수목금토'[now.getDay()]}요일</span><span class="bd-clock" id="bd-clock">${clock}</span></div>
@@ -3365,6 +3365,9 @@ setTimeout(()=>{if(/[?&]board=/.test(location.search)||typeof S==='undefined'||!
 function recGone(list){const ids=(list||[]).filter(r=>r&&r.src==='app'&&r.srvId).map(r=>r.srvId);if(!ids.length)return;
   S.recGone=(S.recGone||[]).concat(ids).slice(-500);save();
   if(typeof syOn==='function'&&syOn())syRpc('a_record_del',{p_ids:ids}).catch(e=>toast('서버 기록 삭제 실패: '+e.message+' · 서버에 v5 SQL을 실행해 주세요','bad'));}
+
+/* 12/4 WOD 제목 규칙 (관리자 · TV · 회원 앱 공통): 제목이 비었거나 방식 이름(For Time 등)과 같으면 「종류 WOD」 (예: Hybrid WOD) · 종류가 없으면 「오늘의 WOD」 */
+function wodTitle(p){if(!p)return '';const t=String(p.title||'').trim();if(t&&t!==WOD_TYPES[p.type])return t;const ct=ctOf(p);return ct?ct+' WOD':'오늘의 WOD';}
 
 /* ===== 파일 공통 ===== */
 function pickFile(accept,cb){const i=document.createElement('input');i.type='file';i.accept=accept;i.onchange=()=>{if(i.files[0])cb(i.files[0]);};i.click();}
@@ -4027,7 +4030,7 @@ function syWodPayload(){const from=D.add(D.realToday(),-1),to=D.add(D.realToday(
   const wods=(S.wods||[]).filter(w=>w.date>=from&&w.date<=to).filter(w=>{const k=w.branchId+'|'+w.date;if(seen.has(k))return false;seen.add(k);return true;})
     .map(w0=>{const ps=dayWods(w0.branchId,w0.date).sort((a,b)=>partKey(a)<partKey(b)?-1:1);const p0=partsOf(w0.branchId,w0.date,'',false);const w=p0.find(x=>x.type!=='none')||p0[0]||ps[0]; // 예전 앱용: 첫 기록 파트 · 12/3: 종류별 WOD는 파트 키 BL-A · RD-A · FB-A
       return {branch:brName(w.branchId),d:w.date,title:w.title||WOD_TYPES[w.type]||'WOD',kind:w.type||'other',descr:p0.map(x=>(p0.length>1?partOf(x)+'. '+x.title+'\n':'')+(x.desc||'')).join('\n\n'),cap:w.cap||null,ext:w.id,scale:sc(w),pre:!!(p0[0]||ps[0]).pre,
-        parts:ps.map(x=>({p:partKey(x),ct:ctOf(x)||undefined,title:x.title||WOD_TYPES[x.type]||'WOD',kind:x.type||'other',descr:x.desc||'',cap:x.cap||null,unit:x.type==='weight'?(x.unit||'kg'):null,team:x.team||0,bench:isBench(x),scale:sc(x),ext:x.id}))};});
+        parts:ps.map(x=>({p:partKey(x),ct:ctOf(x)||undefined,cc:ctOf(x)?ctColor(ctOf(x)):undefined,title:wodTitle(x),kind:x.type||'other',descr:x.desc||'',cap:x.cap||null,unit:x.type==='weight'?(x.unit||'kg'):null,team:x.team||0,bench:isBench(x),scale:sc(x),ext:x.id}))};});
   return {from,to,branches:BRANCHES.map(b=>b.name),wods};}
 const syRecSig=r=>{const w=S.wods.find(w=>w.id===r.wodId);return [r.sort,r.display,r.rx?1:0,r.team||'',w?partKey(w):'A'].join('|');};
 async function syWodPush(){if(!syOn())return;try{await syRpc('a_sync_wods',{p:syWodPayload()});}catch(e){sy.err=e.message;}}
@@ -6095,13 +6098,13 @@ function syHoldsPayload(){const list=[];const t=D.realToday();
     if(h.status==='approved'&&h.end>=D.add(t,-30))list.push({key:h.id,srv:h.srvId||null,ext:m.id,s:h.start,e:h.end,st:'ok'});
     else if(h.srvId&&h.status==='withdrawn'&&h.decidedAt)list.push({key:h.id,srv:h.srvId,ext:m.id,s:h.start,e:h.end,st:'cancel'});});
   return {branches:BRANCHES.map(b=>b.name),list};}
-function syMsPayload(){const t=D.realToday();const list=[];
+function syMsPayload(){const t=D.realToday();const list=[];const ctc={};ctypes().forEach(x=>ctc[x.n]=x.c); /* 12/4 수업 종류 색 → 회원 앱 (Hybrid 등 새 종류도 색 띠) */
   S.members.forEach(m=>{const k=memberState(m).k;if(!['active','near','hold','expired'].includes(k))return;
     const all=S.memberships.filter(x=>x.memberId===m.id&&!x.voided).sort((a,b)=>a.start<b.start?-1:1);
     const cur=currentMembership(S,m.id,t)||all.filter(x=>x.start<=t).pop();if(!cur)return;
     const nx=all.find(x=>x.start>cur.end);const hs=S.holds.filter(h=>h.memberId===m.id&&h.status==='approved'&&h.membershipId===cur.id);
     list.push({ext:m.id,ms:{name:cur.name,s:cur.start,e:cur.end,kind:cur.kind,left:cur.kind==='count'?Math.max(0,(cur.sessions||0)-(cur.used||0)):null,total:cur.kind==='count'?cur.sessions:null,
-      hold:hs.length?{days:hs.reduce((a,h)=>a+h.days,0),n:hs.length}:null,next:nx?{name:nx.name,s:nx.start}:null,since:firstJoinOf(m)||null,renew:renewCnt(m)}});});
+      hold:hs.length?{days:hs.reduce((a,h)=>a+h.days,0),n:hs.length}:null,next:nx?{name:nx.name,s:nx.start}:null,since:firstJoinOf(m)||null,renew:renewCnt(m),ctc}});});
   return {list};}
 const _v59RegPush=syRegPush;syRegPush=async function(){await _v59RegPush();
   try{await syRpc('a_sync_holds',{p:syHoldsPayload()});}catch(e){}
