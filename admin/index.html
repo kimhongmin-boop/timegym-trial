@@ -575,13 +575,19 @@ html.mo-on .webver{margin-top:env(safe-area-inset-top)}
 .mo-brc.on{background:var(--bar);border-color:var(--bar);color:#fff;font-weight:600}
 .mo-brc.b-JG.on{background:#1d4f9c;border-color:#1d4f9c;color:#fff}.mo-brc.b-BM.on{background:#0b6672;border-color:#0b6672;color:#fff}.mo-brc.b-CG.on{background:#5a3fb0;border-color:#5a3fb0;color:#fff}
 .mo-brc:not(.on).b-JG,.mo-brc:not(.on).b-BM,.mo-brc:not(.on).b-CG{background:#fff}
+
+/* 12/3 더보기 — 누른 줄 아래로 펼치기 */
+.mo-accb .mo-chev{display:inline-block;transition:transform .15s}.mo-accb.open .mo-chev{transform:rotate(90deg)}
+.mo-accb.open{border-bottom:0}
+.mo-acc{margin:0 -12px;padding:2px 12px 6px 24px;background:#f7f8fa;border-bottom:1px solid var(--line)}
+.mo-acc .mo-row{background:transparent}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.86';
+const APP_VERSION = '0.1.87';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -5969,14 +5975,16 @@ function moClsDetail(c,d){const r=moRoster(c,d);const co=S.staff.find(s=>s.id===
 function moWalkRes(c){const q=(ui.mo.wq||'').trim();if(!q||(/^\d+$/.test(q)&&q.length<4))return '';const inR=new Set(moRoster(c,today()).map(r=>r.m.id));const qd=normPhone(q);
   const l=S.members.filter(m=>(m.branchId===c.branchId||m.name===q||(qd.length>=8&&normPhone(m.phone).includes(qd)))&&!inR.has(m.id)&&(m.name.includes(q)||(qd.length>=4&&normPhone(m.phone).endsWith(qd)))).slice(0,6);
   return l.length?l.map(m=>`<div class="mo-row"><div class="mo-grow">${esc(m.name)} <span class="mo-sub2">${esc(slotLabel(m.slot,m.branchId))}${m.branchId!==c.branchId?' · '+esc(brName(m.branchId)):''}</span></div><button class="mo-btn pri" data-a="mo-walk-add" data-c="${c.id}" data-m="${m.id}">출석</button></div>`).join(''):'<div class="mo-sub2" style="padding:6px 0">찾는 회원이 없습니다.</div>';}
+// 12/3: 만료 임박 — 지점 순서가 아니라 남은 날짜가 짧은 순 (전 지점 섞어서)
+function moNear(){return S.members.filter(m=>inScope(m.branchId)).map(m=>({m,s:memberState(m)})).filter(x=>x.s.k==='near').sort((a,b)=>(a.s.left??99)-(b.s.left??99)||a.m.name.localeCompare(b.m.name,'ko')).map(x=>x.m);}
 function moMem(){if(ui.mo.mem){const m=member(ui.mo.mem);if(m)return moMemDetail(m);}
   const q=(ui.mo.q||'').trim();const qd=normPhone(q);
   const l=q?S.members.filter(m=>inScope(m.branchId)&&(m.name.includes(q)||(qd.length>=3&&normPhone(m.phone).includes(qd)))).slice(0,30):[];
-  const near=!q?S.members.filter(m=>inScope(m.branchId)&&memberState(m).k==='near').slice(0,8):[];
+  const near=!q?moNear():[];
   return `${moHead('회원')}<main class="mo-main"><input class="mo-in" id="mo-q" type="search" placeholder="이름 · 연락처 뒤 4자리" value="${esc(q)}" autocomplete="off">
    <section class="mo-card" style="padding:4px 12px" id="mo-qres">${moMemList(q?l:near,q?'찾는 회원이 없습니다.':'')}</section>${!q&&near.length?'':''}</main>`;}
 function moMemList(l,empty){if(!l.length)return empty?`<div class="mo-sub2" style="padding:10px 0">${empty}</div>`:'<div class="mo-sub2" style="padding:10px 0">이름이나 연락처로 찾아 주세요.</div>';
-  const t=today();const head=!(ui.mo.q||'').trim()?'<div class="mo-sub2" style="padding:8px 0 2px">만료 임박 회원</div>':'';
+  const t=today();const head=!(ui.mo.q||'').trim()?'<div class="mo-sub2" style="padding:8px 0 2px">만료 임박 회원 '+moNear().length+'명 · 남은 날짜 짧은 순</div>':'';
   return head+l.map(m=>{const s=memberState(m);return `<button class="mo-row" data-a="mo-mem" data-v="${m.id}"><div class="mo-grow"><b>${esc(m.name)}</b>${appIcon(m)} ${scopeIds().length>1?`<span class="b b-${m.branchId}">${esc(brName(m.branchId).replace('점',''))}</span>`:''}<div class="mo-sub2">${esc(slotLabel(m.slot,m.branchId))}</div></div><span class="mo-tag ${s.cls==='bad'?'bad':''}">${esc(s.label)}${s.left!=null&&(s.k==='near'||s.k==='active')?' '+dday(s.left):''}</span></button>`;}).join('');}
 function moMemDetail(m){const s=memberState(m);const t=today();const coach=moCoach();
   const ms=S.memberships.filter(x=>x.memberId===m.id&&!x.voided).sort((a,b)=>a.end<b.end?1:-1)[0];
@@ -5993,15 +6001,15 @@ function moMore(){const u=me();
     ${isLive()?`<button class="mo-row" data-a="lk-lock"><span class="mo-grow">지금 잠그기</span><span class="mo-sub2">휴대폰은 2분 뒤 자동 잠금</span></button>`:''}
     <button class="mo-row" data-a="mo-inst"><span class="mo-grow">홈 화면에 추가 방법</span><span class="mo-sub2">${moStandalone()?'추가됨':'아이콘으로 바로 열기'}</span></button>
     <button class="mo-row" data-a="sh-links"><span class="mo-grow">앱 링크 공유</span><span class="mo-sub2">회원 앱${moCoach()?'':' · TIME 스튜디오'} · QR</span></button>
-    ${u.role==='hq'&&typeof stCan==='function'&&stCan()?`<button class="mo-row" data-a="mo-staff"><span class="mo-grow">직원 앱 초대</span><span class="mo-chev">›</span></button>`:''}
-    <button class="mo-row" data-a="mo-wod"><span class="mo-grow">오늘의 WOD</span><span class="mo-chev">›</span></button>
+    ${u.role==='hq'&&typeof stCan==='function'&&stCan()?`<button class="mo-row mo-accb ${ui.mo.open==='staff'?'open':''}" data-a="mo-acc" data-v="staff" aria-expanded="${ui.mo.open==='staff'}"><span class="mo-grow">직원 앱 초대</span><span class="mo-chev">›</span></button>${ui.mo.open==='staff'?`<div class="mo-acc">${moStaff()}</div>`:''}`:''}
+    <button class="mo-row mo-accb ${ui.mo.open==='wod'?'open':''}" data-a="mo-acc" data-v="wod" aria-expanded="${ui.mo.open==='wod'}"><span class="mo-grow">오늘의 WOD</span><span class="mo-chev">›</span></button>${ui.mo.open==='wod'?`<div class="mo-acc">${moWod()}</div>`:''}
     <button class="mo-row" data-a="mo-pc"><span class="mo-grow">PC 화면으로 보기</span><span class="mo-sub2">결제 · 매출 · 기간 수정 · 엑셀</span></button></section>
-   ${ui.mo.staff?moStaff():''}${ui.mo.wod?moWod():''}</main>`;}
+   </main>`;}
 function moStaff(){setTimeout(()=>stLoad(false),0);const l=S.staff.filter(s=>s.active!==false&&!s.deleted).sort((a,b)=>(b.hq-a.hq)||((b.manages||[]).length-(a.manages||[]).length)||a.name.localeCompare(b.name,'ko'));
-  return `<section class="mo-card"><h3>직원 앱 초대</h3>${l.filter(s=>s.id!==me().id).map(s=>{const ds=stDevs(s.id),iv=stInv(s.id);return `<div class="mo-row"><div class="mo-grow"><b>${esc(s.name)}</b> <span class="mo-tag">${esc(ROLE_NAME[stRole(s)])}</span><div class="mo-sub2">${ds.length?'📱 앱 '+ds.length+'대':iv?'초대 대기 · '+esc(iv.exp)+'까지':'앱 미연결'}</div></div><button class="mo-btn ${ds.length||iv?'':'pri'}" data-a="st-invite" data-v="${s.id}">${ds.length||iv?'다시 초대':'초대'}</button>${ds.length||iv?`<button class="mo-btn" data-a="st-revoke" data-v="${s.id}">끊기</button>`:''}</div>`;}).join('')}</section>`;}
+  return `${l.filter(s=>s.id!==me().id).map(s=>{const ds=stDevs(s.id),iv=stInv(s.id);return `<div class="mo-row"><div class="mo-grow"><b>${esc(s.name)}</b> <span class="mo-tag">${esc(ROLE_NAME[stRole(s)])}</span><div class="mo-sub2">${ds.length?'📱 앱 '+ds.length+'대':iv?'초대 대기 · '+esc(iv.exp)+'까지':'앱 미연결'}</div></div><button class="mo-btn ${ds.length||iv?'':'pri'}" data-a="st-invite" data-v="${s.id}">${ds.length||iv?'다시 초대':'초대'}</button>${ds.length||iv?`<button class="mo-btn" data-a="st-revoke" data-v="${s.id}">끊기</button>`:''}</div>`;}).join('')||'<div class="mo-sub2" style="padding:8px 0">초대할 직원이 없습니다.</div>'}`;}
 function moWod(){const t=today();const ids=scopeIds();
   const blk=ids.map(b=>{const l=partsOf(b,t);if(!l.length)return '';return `<div class="mo-row" style="display:block"><span class="b b-${b}">${esc(brName(b))}</span>${l.map(w=>`<div style="margin-top:6px"><b>${esc(partOf(w))}. ${esc(w.title||'WOD')}</b>${w.type?` <span class="mo-tag">${esc(w.type)}</span>`:''}<div class="mo-sub2" style="white-space:pre-wrap">${esc(w.desc||'')}</div></div>`).join('')}</div>`;}).join('');
-  return `<section class="mo-card"><h3>오늘의 WOD</h3>${blk||'<div class="mo-sub2">오늘 등록된 WOD가 없습니다.</div>'}<div class="mo-sub2" style="margin-top:6px">WOD 입력 · 수정은 PC 화면에서 할 수 있습니다.</div></section>`;}
+  return `${blk||'<div class="mo-sub2" style="padding:8px 0">오늘 등록된 WOD가 없습니다.</div>'}<div class="mo-sub2" style="padding:6px 0 8px">WOD 입력 · 수정은 PC 화면에서 할 수 있습니다.</div>`;}
 function moRender(){const root=document.getElementById('root');const v=ui.mo.tab;
   root.innerHTML=`<div class="mo">${v==='cls'?moCls():v==='mem'?moMem():v==='more'?moMore():moHome()}${moTabs()}</div>`;
   if(drawerState)renderDrawer();}
@@ -6009,7 +6017,7 @@ function moRender(){const root=document.getElementById('root');const v=ui.mo.tab
 {const _r=_render;_render=function(){document.documentElement.classList.toggle('mo-on',moIs());if(moIs())return moRender();return _r.apply(this,arguments);};}
 setInterval(()=>{const el=document.getElementById('mo-left');if(el&&isLive())el.textContent=lkLeftText().replace('자동 잠금 ','');},1000);
 document.addEventListener('input',e=>{const id=e.target.id;
-  if(id==='mo-q'){ui.mo.q=e.target.value;const r=document.getElementById('mo-qres');if(r){const q=ui.mo.q.trim(),qd=normPhone(q);r.innerHTML=moMemList(q?S.members.filter(m=>inScope(m.branchId)&&(m.name.includes(q)||(qd.length>=3&&normPhone(m.phone).includes(qd)))).slice(0,30):S.members.filter(m=>inScope(m.branchId)&&memberState(m).k==='near').slice(0,8),q?'찾는 회원이 없습니다.':'');}}
+  if(id==='mo-q'){ui.mo.q=e.target.value;const r=document.getElementById('mo-qres');if(r){const q=ui.mo.q.trim(),qd=normPhone(q);r.innerHTML=moMemList(q?S.members.filter(m=>inScope(m.branchId)&&(m.name.includes(q)||(qd.length>=3&&normPhone(m.phone).includes(qd)))).slice(0,30):moNear(),q?'찾는 회원이 없습니다.':'');}}
   if(id==='mo-walk'){ui.mo.wq=e.target.value;const c=S.classes.find(x=>x.id===ui.mo.cls);const r=document.getElementById('mo-walk-res');if(c&&r)r.innerHTML=moWalkRes(c);}},true);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||!moIs())return;const a=el.dataset.a;if(!a.startsWith('mo-'))return;e.preventDefault();e.stopPropagation();const v=el.dataset.v;
   if(a==='mo-tab'){ui.mo.tab=v;ui.mo.cls=null;ui.mo.mem=null;window.scrollTo(0,0);render();}
@@ -6022,8 +6030,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
   else if(a==='mo-ok'||a==='mo-no'){const ok=a==='mo-ok';if(el.dataset.k==='hr')hrDecide(v,ok);else if(ok)approveHold(v);else rejectHold(v);}
   else if(a==='mo-apall'){ui.mo.apAll=true;render();}
   else if(a==='mo-rec'){ui.mo.recAll=!ui.mo.recAll;render();}
-  else if(a==='mo-wod'){ui.mo.wod=!ui.mo.wod;render();}
-  else if(a==='mo-staff'){ui.mo.staff=!ui.mo.staff;render();}
+  else if(a==='mo-acc'){ui.mo.open=ui.mo.open===v?null:v;render();} // 12/3: 누른 줄 바로 아래로 펼치기 (한 번에 하나)
+  else if(a==='mo-wod'||a==='mo-staff'){const k=a.slice(3);ui.mo.open=ui.mo.open===k?null:k;render();}
   else if(a==='mo-pc'){try{localStorage.setItem(MO_KEY,'pc');}catch(_){}render();toast('PC 화면으로 바꿨습니다 · 도구 탭 위쪽에서 휴대폰 화면으로 돌아갈 수 있습니다');}
 },true);
 // PC 화면에서 휴대폰 화면으로 돌아가기 (좁은 화면일 때만 띠로 안내)
@@ -6076,7 +6084,7 @@ function stMsgRender(withPin){const box=document.getElementById('st-msgbox');if(
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='st-pin')stMsgRender(e.target.checked);},true);
 const stf={list:null,at:0,busy:false};
 async function stLoad(force){if(!syOn()||me().role!=='hq'||stf.busy)return;if(!force&&Date.now()-stf.at<30000)return;stf.busy=true;
-  try{stf.list=await syRpc('a_staff_list',{});}catch(_){}stf.busy=false;stf.at=Date.now();if(ui.tab==='staff')render();}
+  try{stf.list=await syRpc('a_staff_list',{});}catch(_){}stf.busy=false;stf.at=Date.now();if(ui.tab==='staff'||(typeof moIs==='function'&&moIs()&&ui.mo&&ui.mo.open==='staff'))render();}
 function stCan(){return me().role==='hq'&&syOn()&&typeof lgOn==='function'&&lgOn();}
 function stDevs(id){return ((stf.list&&stf.list.devs)||[]).filter(d=>d.ext===id);}
 function stInv(id){return ((stf.list&&stf.list.invites)||[]).find(d=>d.ext===id);}
