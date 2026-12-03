@@ -741,13 +741,18 @@ html.gd-pon .main{margin-right:380px}
 .cav{width:22px;height:22px;border-radius:50%;color:#fff;font-size:10px;display:inline-flex;align-items:center;justify-content:center;flex:none;letter-spacing:-.5px}
 .sub-b{background:#ece6fb;color:#5a3fb0;font-size:10px;padding:0 5px}
 .ctchips{padding-bottom:4px}.ctchips .seg.sm button{padding:3px 10px;font-size:12px}
+
+/* 12/3 시간표 카드: 종류 / 이름 / 코치 · 정원 — 코치 색 동그라미 없이 */
+.cls .ct{font-size:11.5px;letter-spacing:.4px;text-transform:uppercase}.cls .cnm{font-weight:700;font-size:13px;margin:1px 0}
+.cls.ct-old .ctn{color:var(--tx3);text-transform:none;letter-spacing:0}
+.cls .cnm{color:#1d232a}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.115';
+const APP_VERSION = '0.1.116';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -1066,6 +1071,8 @@ function fixPrices(st){if(!st||!st.products||!st.meta)return;
   if(!st.meta.px1203w){BRANCHES.forEach(b=>[1,2,3,4].forEach(n=>{const nm='크로스핏 '+n+'주';if(!st.products.some(p=>p.branchId===b.id&&p.name===nm))st.products.push({id:'P_'+b.id+'_W'+n,branchId:b.id,name:nm,kind:'period',months:0,weeks:n,sessions:0,price:0,cat:'크로스핏',basic:false,active:true});}));st.meta.px1203w=1;}
   if(!st.meta.grp1203){(st.members||[]).forEach(m=>{if(['소방','경찰','군인'].includes(m.group))m.group=GRP_SVC;});st.meta.grp1203=1;}
   if(!st.settings.classTypes)st.settings.classTypes=CT_DEF.map(x=>Object.assign({},x));
+  /* 12/3: 수업 = 종류(Blue · Red …) + 이름(크로스핏 · 기초반 …) — 예전 수업은 지금 이름을 그대로 이름으로 */
+  (st.classes||[]).forEach(c=>{if(c.name==null)c.name=(st.settings.classTypes.some(x=>x.n===c.type)?'크로스핏':c.type)||'크로스핏';});
   if(!st.etcItems){st.etcItems=[];BRANCHES.forEach(b=>ETC_ITEMS.forEach((x,i)=>st.etcItems.push({id:'E_'+b.id+'_'+i,branchId:b.id,name:x[0],price:x[1],active:true})));}}
 function normalizeStaff(st){fixPrices(st);st.staff.forEach(s=>{
   if(!Array.isArray(s.manages)){ // 예전 형식(역할 1개) → 겸직 형식
@@ -1178,6 +1185,9 @@ document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.classList&&t.cl
 
 /* 12/3: 회원 목록 「만료 제외」 — PC마다 기억 · 이름으로 검색할 때는 만료 회원도 보임 */
 function memNoExp(on){if(on!==undefined){try{localStorage.setItem('tg.mem.noexp',on?'1':'0');}catch(_){}memNoExp.v=on;return on;}if(memNoExp.v===undefined){try{memNoExp.v=localStorage.getItem('tg.mem.noexp')==='1';}catch(_){memNoExp.v=false;}}return memNoExp.v;}
+
+function clsName(c){return c?(c.name||c.type||''):'';}
+function clsTitle(c){return c?(ctNames().includes(c.type)?c.type+' · '+clsName(c):clsName(c)):'';}
 
 /* ===== 화면 상태 (저장 안 함) ===== */
 const ui={tab:'home',memberId:null,dtab:'ms',q:'',tgNear:false,tgHold:false,tgNoContact:false,tgReview:false,scrollMem:{},collapsed:{},
@@ -1429,7 +1439,7 @@ function pageHome(){
 function timelineCards(info,next,ids,t){
   const stOf=x=>x.miss?'miss':x.started&&!x.ended?'live':x.ended?'past':x===next?'next':'';
   const lab={live:'진행 중',miss:'체크 안 함',next:'다음'};
-  if(ids.length<=1)return info.map(x=>{const st=stOf(x);return `<button class="tl ${st}" data-a="open-class" data-v="${x.c.id}" data-d="${t}"><span class="tt"><b>${x.c.time}</b>${lab[st]?'<em>'+lab[st]+'</em>':''}</span><span class="sub">${esc(x.c.type)} · ${esc((S.staff.find(s=>s.id===x.c.coachId)||{}).name||'')}</span><span class="sub">${x.ended||x.started?`출석 ${x.att}`:`예약 ${x.s.booked}`}${x.reg?` · 주 이용 ${x.reg}`:''}</span></button>`;}).join('');
+  if(ids.length<=1)return info.map(x=>{const st=stOf(x);return `<button class="tl ${st}" data-a="open-class" data-v="${x.c.id}" data-d="${t}"><span class="tt"><b>${x.c.time}</b>${lab[st]?'<em>'+lab[st]+'</em>':''}</span><span class="sub">${esc(clsTitle(x.c))} · ${esc((S.staff.find(s=>s.id===x.c.coachId)||{}).name||'')}</span><span class="sub">${x.ended||x.started?`출석 ${x.att}`:`예약 ${x.s.booked}`}${x.reg?` · 주 이용 ${x.reg}`:''}</span></button>`;}).join('');
   const by={};info.forEach(x=>(by[x.c.time]=by[x.c.time]||[]).push(x));
   return Object.keys(by).sort().map(tm=>{const xs=by[tm];const sts=xs.map(stOf);
     const st=sts.includes('miss')?'miss':sts.includes('live')?'live':sts.includes('next')?'next':sts.every(v=>v==='past')?'past':'';
@@ -1446,7 +1456,7 @@ function quickResults(){
 function todo(n,title,sub,btn,go,hot){return `<div class="todo"><span class="n ${hot?'hot':''}">${n}</span><span class="txt"><b>${esc(title)}</b><span class="sub">${esc(sub)}</span></span><button class="btn sm" data-a="go" data-v="${go}">${esc(btn)}</button></div>`;}
 function todayClassesTable(ids){
   const t=today();const list=S.classes.filter(c=>ids.includes(c.branchId)&&classOn(c,t)).sort((a,b)=>a.time<b.time?-1:1);
-  return `<div class="sect" style="padding-left:0">오늘 수업</div>${list.length?`<table class="t"><thead><tr><th>시간</th><th>지점</th><th>수업</th><th>코치</th><th class="num">예약/정원</th><th class="num">대기</th><th>출석</th></tr></thead><tbody>${list.map(c=>{const s=occStats(c,t);return `<tr class="row" data-a="open-class" data-v="${c.id}" data-d="${t}"><td>${c.time}</td><td>${brCell(c.branchId)}</td><td>${esc(c.type)}</td><td>${coachDot(c.coachId)}</td><td class="num">${s.booked}/${c.capacity}</td><td class="num">${s.waiting||''}</td><td>${s.att?dot(s.att+'명 처리','ok'):dot('미처리','gray')}</td></tr>`;}).join('')}</tbody></table>`:'<div class="empty">오늘 수업이 없습니다.</div>'}`;
+  return `<div class="sect" style="padding-left:0">오늘 수업</div>${list.length?`<table class="t"><thead><tr><th>시간</th><th>지점</th><th>수업</th><th>코치</th><th class="num">예약/정원</th><th class="num">대기</th><th>출석</th></tr></thead><tbody>${list.map(c=>{const s=occStats(c,t);return `<tr class="row" data-a="open-class" data-v="${c.id}" data-d="${t}"><td>${c.time}</td><td>${brCell(c.branchId)}</td><td>${esc(clsTitle(c))}</td><td>${coachDot(c.coachId)}</td><td class="num">${s.booked}/${c.capacity}</td><td class="num">${s.waiting||''}</td><td>${s.att?dot(s.att+'명 처리','ok'):dot('미처리','gray')}</td></tr>`;}).join('')}</tbody></table>`:'<div class="empty">오늘 수업이 없습니다.</div>'}`;
 }
 function coachMembers(u){const t=today();const my=S.classes.filter(c=>c.coachId===u.id&&(!c.to||c.to>=t));const slots=new Set(my.map(c=>c.branchId+'|'+slotOfClass(c)).filter(x=>!x.endsWith('|null')));
   const bk=new Set(S.bookings.filter(b=>my.some(c=>c.id===b.classId)&&b.date>=D.add(t,-14)).map(b=>b.memberId));
@@ -1465,13 +1475,13 @@ function pageCoachHome(){
   const recN=wods.filter(([,w])=>w).reduce((a,[,w])=>a+recsOf(w).length,0);
   return `<section class="pane left"><div class="phead"><h3>오늘 할 일</h3><span class="meta">${esc(u.name)} 코치 · ${D.ko(t)}</span></div>
    <div class="pbody home-left">
-    <div class="todo"><span class="n ${miss.length?'hot':''}">${miss.length}</span><span class="txt"><b>출석 체크 안 한 수업</b><span class="sub">${miss.length?miss.map(x=>x.c.time+' '+esc(x.c.type)).join(' · '):'끝난 수업은 모두 체크했습니다'}</span></span>${miss.length?`<button class="btn sm" data-a="open-class" data-v="${miss[0].c.id}" data-d="${t}">체크하기</button>`:''}</div>
+    <div class="todo"><span class="n ${miss.length?'hot':''}">${miss.length}</span><span class="txt"><b>출석 체크 안 한 수업</b><span class="sub">${miss.length?miss.map(x=>x.c.time+' '+esc(clsTitle(x.c))).join(' · '):'끝난 수업은 모두 체크했습니다'}</span></span>${miss.length?`<button class="btn sm" data-a="open-class" data-v="${miss[0].c.id}" data-d="${t}">체크하기</button>`:''}</div>
     ${noWod.length?`<div class="todo"><span class="n hot">${noWod.length}</span><span class="txt"><b>오늘 WOD 미등록</b><span class="sub">${noWod.map(([b])=>brName(b)).join(' · ')}</span></span><button class="btn sm" data-a="w-goto" data-v="${noWod[0][0]}|${t}">WOD 등록</button></div>`:''}
     ${wods.some(([,w])=>w)?'':'<!--'}<div class="todo"><span class="n">${recN}</span><span class="txt"><b>오늘 WOD 기록</b><span class="sub">${wods.some(([,w])=>w)?`출석 ${attN}명 중 ${recN}명 입력`:'오늘 WOD가 아직 없습니다'}</span></span>${wods.find(([,w])=>w)?`<button class="btn sm" data-a="w-goto" data-v="${wods.find(([,w])=>w)[0]}|${t}">기록 입력</button>`:''}</div>${wods.some(([,w])=>w)?'':'-->'}
     <div class="todo"><span class="n ${absent.length?'hot':''}">${tracked?absent.length:'–'}</span><span class="txt"><b>2주 미출석 회원</b><span class="sub">${tracked?(absent.length?absent.slice(0,3).map(m=>esc(m.name)).join(' · ')+(absent.length>3?' 외 '+(absent.length-3)+'명':''):'모두 2주 안에 나왔습니다'):'출석 기록이 2주 쌓이면 보여 줍니다'}</span></span>${absent.length?`<button class="btn sm" data-a="cq-absent">연락하기</button>`:''}</div>
     <div class="quick">
      <div class="qh"><b>빠른 업무</b><span class="sub">내 수업 회원을 찾고 바로 연락</span></div>
-     ${cur?`<button class="btn ${live?'blue':'pri'} qreg" data-a="open-class" data-v="${cur.c.id}" data-d="${t}">${cur.c.time} ${esc(cur.c.type)} 출석 체크${live?' · 진행 중':' · 다음'}</button>`:`<button class="btn qreg" data-a="tab" data-v="myclasses">내 수업 보기</button>`}
+     ${cur?`<button class="btn ${live?'blue':'pri'} qreg" data-a="open-class" data-v="${cur.c.id}" data-d="${t}">${cur.c.time} ${esc(clsTitle(cur.c))} 출석 체크${live?' · 진행 중':' · 다음'}</button>`:`<button class="btn qreg" data-a="tab" data-v="myclasses">내 수업 보기</button>`}
      <input class="f" id="qsearch" placeholder="회원 찾기: 이름 · 연락처 뒤 4자리" value="${esc(ui.qq||'')}" autocomplete="off">
      <div id="qres">${quickResults()}</div>
      <div class="qgrid">
@@ -1574,7 +1584,7 @@ function detailTab(m){
     const list=S.bookings.filter(b=>b.memberId===m.id).sort((a,b)=>(a.date+a.createdAt)<(b.date+b.createdAt)?1:-1);
     const c=k=>list.filter(b=>b.att===k).length;
     return `<div class="kpis" style="margin-bottom:16px"><div class="kpi"><div class="l">출석</div><div class="v">${c('present')}</div></div><div class="kpi"><div class="l">지각</div><div class="v">${c('late')}</div></div><div class="kpi"><div class="l">결석 · 노쇼</div><div class="v">${c('absent')} · ${c('noshow')}</div></div><div class="kpi"><div class="l">예정 예약</div><div class="v">${list.filter(b=>b.date>=t&&b.status==='booked'&&!b.att).length}</div></div></div>`+
-    (list.length?`<table class="t"><thead><tr><th>날짜</th><th>시간</th><th>수업</th><th>코치</th><th>예약 상태</th><th>출석</th><th>처리</th></tr></thead><tbody>${list.slice(0,80).map(b=>{const c=S.classes.find(x=>x.id===b.classId);return `<tr class="${b.status.includes('cancel')?'void':''}"><td>${D.ko(b.date)}</td><td>${c?c.time:''}</td><td>${c?esc(c.type):''}</td><td>${c?esc(staff(c.coachId).name):''}</td><td>${bkBadge(b)}</td><td>${b.att?dot(ATT[b.att][0],ATT[b.att][1]):''}</td><td class="sub">${b.attBy?esc(staff(b.attBy)?.name||'')+(b.attAt?' · '+b.attAt.slice(5,16).replace('T',' '):''):esc(b.cancelReason||'')}</td></tr>`;}).join('')}</tbody></table>`:'<div class="empty">예약·출석 기록이 없습니다.</div>');
+    (list.length?`<table class="t"><thead><tr><th>날짜</th><th>시간</th><th>수업</th><th>코치</th><th>예약 상태</th><th>출석</th><th>처리</th></tr></thead><tbody>${list.slice(0,80).map(b=>{const c=S.classes.find(x=>x.id===b.classId);return `<tr class="${b.status.includes('cancel')?'void':''}"><td>${D.ko(b.date)}</td><td>${c?c.time:''}</td><td>${c?esc(clsTitle(c)):''}</td><td>${c?esc(staff(c.coachId).name):''}</td><td>${bkBadge(b)}</td><td>${b.att?dot(ATT[b.att][0],ATT[b.att][1]):''}</td><td class="sub">${b.attBy?esc(staff(b.attBy)?.name||'')+(b.attAt?' · '+b.attAt.slice(5,16).replace('T',' '):''):esc(b.cancelReason||'')}</td></tr>`;}).join('')}</tbody></table>`:'<div class="empty">예약·출석 기록이 없습니다.</div>');
   }
   if(ui.dtab==='wod')return memberWodHTML(m);
   if(ui.dtab==='ct'){
@@ -1668,7 +1678,7 @@ function pageClasses(){
    ${!coach?ctChipsHTML(bid,days):''}
    ${!coach?`<div class="cchips">${coaches.map(c=>{const n=S.classes.filter(x=>x.coachId===c.id&&!x.deleted&&days.some(d=>classOn(x,d))).length;return `<button class="cchip ${ui.cls.coach===c.id?'on':''} ${ui.cls.coach&&ui.cls.coach!==c.id?'dim':''}" data-a="cchip" data-v="${c.id}" style="--cc:${coachColor(c.id)}"><i></i>${esc(c.name)}${c.home&&c.home!==bid?' <span class="sub">'+brName(c.home).replace('점','')+' 지원</span>':''} <span class="muted">${n}</span></button>`;}).join('')}<span class="sub">${ui.cls.coach?'다시 누르면 전체 보기':'칩을 누르면 그 코치만 보기'}</span></div>`:''}
    <div class="pbody"><div class="week"><div class="h"></div>${days.map(d=>`<div class="h ${d===t?'today':''}">${'일월화수목금토'[D.dow(d)]} ${D.md(d)}</div>`).join('')}
-   ${times.length?times.map(tm=>`<div class="tm">${tm}</div>`+days.map(d=>{const here=cls.filter(c=>c.time===tm&&classOn(c,d)&&(!coach||clsCoach(c,d)===me().id));const blank=!here.length&&!coach&&isAdmin()&&d>=t;return `<div class="c ${d===t?'today':''} ${blank?'blank':''}" ${blank?`data-a="cell-new" data-d="${d}" data-t="${tm}" title="${D.md(d)} ${tm} 수업 등록"`:''}>${here.map(c=>{const s=occStats(c,d);const si=seatInfo(c,d,regN[slotOfClass(c)]||0);const full=si.total>=c.capacity;return `<div class="cls ${sel&&sel.id===c.id&&sel.date===d?'sel':''} ${ctNames().includes(c.type)?'':'ct-old'}" style="--cc:${cby==='coach'?coachColor(clsCoach(c,d)):ctColor(c.type)};--tc:${ctColor(c.type)}" data-a="open-class" data-v="${c.id}" data-d="${d}"><div class="ct"><span class="ctn">${esc(c.type)}</span>${full?' '+badge('마감','red'):''}${clsCoach(c,d)!==c.coachId?' <span class="b sub-b">대타</span>':''}<span class="sp"></span>${coachAv(clsCoach(c,d))}</div><div class="cm">${coach&&me().teachAt.length>1?'<b>'+brName(c.branchId).replace('점','')+'</b> · ':''}${esc((staff(clsCoach(c,d))||{}).name||'')}${clsCoach(c,d)!==c.coachId?' (← '+esc((staff(c.coachId)||{}).name||'')+')':''}${(staff(c.coachId)||{}).home&&staff(c.coachId).home!==c.branchId?' (지원)':''}${s.att?' · <b style="color:var(--ok)">출석 '+s.att+'</b>':''}</div><div class="cm">${slotOfClass(c)?'주 이용 '+si.reg+' + 예약 '+si.bk+' = ':'예약 '}<b>${si.total}/${c.capacity}</b>${s.waiting?' · 대기 '+s.waiting:''}</div></div>`;}).join('')}${blank?'<span class="addc">+ 수업 등록</span>':''}</div>`;}).join('')).join(''):`<div style="grid-column:1/-1" class="empty">등록된 수업이 없습니다.</div>`}
+   ${times.length?times.map(tm=>`<div class="tm">${tm}</div>`+days.map(d=>{const here=cls.filter(c=>c.time===tm&&classOn(c,d)&&(!coach||clsCoach(c,d)===me().id));const blank=!here.length&&!coach&&isAdmin()&&d>=t;return `<div class="c ${d===t?'today':''} ${blank?'blank':''}" ${blank?`data-a="cell-new" data-d="${d}" data-t="${tm}" title="${D.md(d)} ${tm} 수업 등록"`:''}>${here.map(c=>{const s=occStats(c,d);const si=seatInfo(c,d,regN[slotOfClass(c)]||0);const full=si.total>=c.capacity;return `<div class="cls ${sel&&sel.id===c.id&&sel.date===d?'sel':''} ${ctNames().includes(c.type)?'':'ct-old'}" style="--cc:${cby==='coach'?coachColor(clsCoach(c,d)):ctColor(c.type)};--tc:${ctColor(c.type)}" data-a="open-class" data-v="${c.id}" data-d="${d}"><div class="ct"><span class="ctn">${ctNames().includes(c.type)?esc(c.type):'종류 미지정'}</span><span class="sp"></span>${full?badge('마감','red'):''}${clsCoach(c,d)!==c.coachId?' <span class="b sub-b">대타</span>':''}</div><div class="cnm">${coach&&me().teachAt.length>1?brName(c.branchId).replace('점','')+' · ':''}${esc(clsName(c))}</div><div class="cm">${esc((staff(clsCoach(c,d))||{}).name||'')}${clsCoach(c,d)!==c.coachId?' (← '+esc((staff(c.coachId)||{}).name||'')+')':''}${(staff(c.coachId)||{}).home&&staff(c.coachId).home!==c.branchId?' (지원)':''} · <b>${si.total}/${c.capacity}</b>${s.att?' · <b style="color:var(--ok)">출석 '+s.att+'</b>':''}${s.waiting?' · 대기 '+s.waiting:''}</div></div>`;}).join('')}${blank?'<span class="addc">+ 수업 등록</span>':''}</div>`;}).join('')).join(''):`<div style="grid-column:1/-1" class="empty">등록된 수업이 없습니다.</div>`}
    </div></div></section>
    <section class="pane detail" style="width:400px;flex:none">${sel?rosterHTML():'<div class="empty">시간표에서 수업을 선택하면 예약 명단과 출석을 볼 수 있습니다.</div>'}</section>`;
 }
@@ -1718,7 +1728,7 @@ function rosterHTML(){
   }
   return `<div class="dhead" style="display:block"><button class="btn sm mobile-back" data-a="class-close" style="margin-bottom:8px">‹ 시간표</button>
    <div style="display:flex;align-items:center;gap:8px"><span class="nm">${D.ko(date)} ${c.time}</span><span style="flex:1"></span>${!coach?`<button class="btn sm" data-a="class-edit" data-v="${c.id}">수업 수정</button>`:''}</div>
-   <div class="sub" style="margin-top:4px">${brName(c.branchId)} · ${esc(c.type)} · ${coachDot(clsCoach(c,date))} 코치${c.subs&&c.subs[date]?` <span class="b b-amb">대타 · 원래 ${esc((staff(c.coachId)||{}).name||'')}</span>`:''} · ${c.dur}분</div>
+   <div class="sub" style="margin-top:4px">${brName(c.branchId)} · ${esc(clsTitle(c))} · ${coachDot(clsCoach(c,date))} 코치${c.subs&&c.subs[date]?` <span class="b b-amb">대타 · 원래 ${esc((staff(c.coachId)||{}).name||'')}</span>`:''} · ${c.dur}분</div>
    ${typeof sbClsBox==='function'?`<div style="margin-top:8px">${sbClsBox(c,date)}</div>`:''}
    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${badge('출석 '+attN,'ok')}${(si=>badge('참여 '+si.total+'/'+c.capacity,si.total>=c.capacity?'red':'blue')+(slot?badge('주 이용 '+si.reg,''):'')+badge('예약 '+si.bk,''))(seatInfo(c,date,regs.filter(r=>r.ok).length))}${waiting.length?badge('대기 '+waiting.length,'warn'):''}${started?badge('시작됨',''):''}</div>
    <div class="sub" style="margin-top:8px">예약 취소는 수업 시작 전까지 ${demoTag()} · 대기자 자동 확정 ${demoTag()}</div></div>
@@ -1818,14 +1828,19 @@ function coachAv(id){const s=staff(id);if(!s)return '';const n=(s.name||'').trim
 function ctChipsHTML(bid,days){const all=S.classes.filter(c=>!c.deleted&&c.branchId===bid&&days.some(d=>classOn(c,d)));const cnt=n=>all.filter(c=>c.type===n).length;const old=all.filter(c=>!ctNames().includes(c.type)).length;const f=ui.cls.ctype;const cby=clsColorBy();
   return `<div class="cchips ctchips"><span class="sub" style="font-weight:600">수업 종류</span>${ctypes().map(x=>`<button class="cchip ct ${f===x.n?'on':''} ${f&&f!==x.n?'dim':''}" data-a="ctchip" data-v="${esc(x.n)}" style="--cc:${x.c}"><i></i>${esc(x.n)} <span class="muted">${cnt(x.n)}</span></button>`).join('')}${old?`<button class="cchip ${f==='__old'?'on':''}" data-a="ctchip" data-v="__old" style="--cc:#9aa0a6" title="예전 이름(크로스핏 · 새벽반 등) — 수업을 눌러 종류를 바꿔 주세요"><i></i>종류 미지정 <span class="muted">${old}</span></button>`:''}${me().role==='hq'?'<button class="btn sm ghost" data-a="ct-manage">종류 관리</button>':''}
    <span class="sp" style="flex:1"></span><span class="sub">색 기준</span><span class="seg sm"><button class="${cby==='type'?'on':''}" data-a="cls-cby" data-v="type">수업 종류</button><button class="${cby==='coach'?'on':''}" data-a="cls-cby" data-v="coach">코치</button></span></div>`;}
+const CT_PAL=['#2a9d8f','#e76f51','#264653','#8ab17d','#d4a017','#7b2cbf','#0077b6','#d62828'];
+function ctNewRow(){const n=document.querySelectorAll?document.querySelectorAll('#ctm-l .ctm-r[data-i=new]').length:0;const c=CT_PAL[(ctypes().length+n)%CT_PAL.length];
+  return `<div class="ctm-r" data-i="new" style="display:flex;gap:8px;align-items:center"><input type="color" class="ctm-c" value="${c}" style="width:40px;height:34px;border:0;background:none;padding:0"><input class="f ctm-n" placeholder="＋ 새 종류 이름 (예: Gymnastics)" maxlength="20" style="flex:1;margin:0"><span class="sub" style="width:60px"></span></div>`;}
 function ctManage(){if(me().role!=='hq')return;const l=ctypes();const used=n=>S.classes.filter(c=>!c.deleted&&c.type===n).length;
   modal({title:'수업 종류 관리',body:`<div class="sub" style="margin-bottom:10px">시간표 색 · WOD(종류별) · 회원 앱에 쓰여요. 전 지점 공통이에요.</div><div id="ctm-l" style="display:flex;flex-direction:column;gap:8px">${l.map((x,i)=>`<div class="ctm-r" data-i="${i}" style="display:flex;gap:8px;align-items:center"><input type="color" class="ctm-c" value="${x.c}" style="width:40px;height:34px;border:0;background:none;padding:0"><input class="f ctm-n" value="${esc(x.n)}" maxlength="20" style="flex:1;margin:0" ${used(x.n)?'readonly title="수업에 쓰는 중이라 이름은 그대로 (색만 바꿀 수 있어요)"':''}><span class="sub" style="width:60px;text-align:right">수업 ${used(x.n)}개</span></div>`).join('')}
-   <div class="ctm-r" data-i="new" style="display:flex;gap:8px;align-items:center"><input type="color" class="ctm-c" value="#2a9d8f" style="width:40px;height:34px;border:0;background:none;padding:0"><input class="f ctm-n" placeholder="＋ 새 종류 이름 (예: Gymnastics)" maxlength="20" style="flex:1;margin:0"><span class="sub" style="width:60px"></span></div></div>
-   <div class="sub" style="margin-top:10px">지우려면 이름 칸을 비우세요 (수업에 쓰지 않는 종류만)</div>`,ok:'저장',
+   ${ctNewRow()}</div>
+   <button type="button" class="btn sm" data-a="ctm-more" style="margin-top:8px">＋ 종류 하나 더</button>
+   <div class="sub" style="margin-top:10px">새 종류는 이름을 적고 색을 고르세요 · 여러 개 한 번에 추가할 수 있어요 · 지우려면 이름 칸을 비우세요 (수업에 쓰지 않는 종류만)</div>`,ok:'저장',
    collect:()=>[...document.querySelectorAll('#ctm-l .ctm-r')].map(r=>({i:r.dataset.i,n:r.querySelector('.ctm-n').value.trim(),c:r.querySelector('.ctm-c').value})),
    onOk:rows=>{const out=[];const seen=new Set();for(const r of rows){if(!r.n){if(r.i!=='new'&&used(l[+r.i].n)){toast('수업에 쓰는 종류는 지울 수 없어요: '+l[+r.i].n,'bad');return;}continue;}if(seen.has(r.n)){toast('같은 이름이 두 번 있어요: '+r.n,'bad');return;}seen.add(r.n);out.push({n:r.n,c:r.c});}
      if(!out.length){toast('종류가 하나는 있어야 해요','bad');return;}S.settings.classTypes=out;commit('설정 변경','수업 종류: '+out.map(x=>x.n).join(' · '));render();toast('수업 종류를 저장했습니다','ok');}});}
-document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(!['ctchip','cls-cby','ct-manage'].includes(a))return;e.preventDefault();e.stopPropagation();
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(!['ctchip','cls-cby','ct-manage','ctm-more'].includes(a))return;e.preventDefault();e.stopPropagation();
+  if(a==='ctm-more'){const l=document.getElementById('ctm-l');if(l){l.insertAdjacentHTML('beforeend',ctNewRow());const ns=l.querySelectorAll('.ctm-r[data-i=new] .ctm-n');ns[ns.length-1].focus();}return;}
   if(a==='ctchip'){ui.cls.ctype=ui.cls.ctype===el.dataset.v?null:el.dataset.v;render();}else if(a==='cls-cby'){clsColorBy(el.dataset.v);render();}else ctManage();},true);
 
 /* ===== 도구 ===== */
@@ -2263,7 +2278,8 @@ const DRAWERS={
   cls:(a)=>{const c=a.id?S.classes.find(x=>x.id===a.id):null;const bid=c?c.branchId:classBranch();
     const coaches=instructors(bid,c&&c.coachId);
     return {title:c?'수업 수정':'수업 등록 (주간 반복)',body:`<div class="row2"><div class="fld"><label>지점</label><select class="f" id="f-cb" ${c?'disabled':''} data-c="cls-branch-form">${scopeIds().map(b=>`<option value="${b}" ${b===bid?'selected':''}>${brName(b)}</option>`).join('')}</select></div>
-     <div class="fld"><label>수업 종류</label><select class="f" id="f-ct">${CLASS_TYPES.map(t=>`<option ${c&&c.type===t?'selected':''}>${t}</option>`).join('')}${c&&c.type&&!ctNames().includes(c.type)?`<option selected value="${esc(c.type)}">${esc(c.type)} (예전 이름 · 종류로 바꿔 주세요)</option>`:''}</select></div></div>
+     <div class="fld"><label>수업 종류 *</label><select class="f" id="f-ct">${CLASS_TYPES.map(t=>`<option ${c&&c.type===t?'selected':''}>${t}</option>`).join('')}${c&&c.type&&!ctNames().includes(c.type)?`<option selected value="${esc(clsTitle(c))}">${esc(clsTitle(c))} (종류 미지정 · 골라 주세요)</option>`:''}</select></div></div>
+     <div class="fld"><label>수업명 <span class="sub">시간표에 종류 아래 검은 글씨로 보여요 · 예: 크로스핏 · 기초반 · 새벽반</span></label><input class="f" id="f-cn" list="f-cn-l" maxlength="20" value="${esc(c?clsName(c):'크로스핏')}"><datalist id="f-cn-l">${[...new Set(['크로스핏','기초반','새벽반','오픈박스',...S.classes.filter(x=>!x.deleted).map(clsName)])].filter(Boolean).map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
      <div class="fld"><label>담당 * <span class="sub">코치 · 수업 진행 관리자</span></label><select class="f" id="f-cc">${coaches.map(s=>`<option value="${s.id}" ${c&&c.coachId===s.id?'selected':''}>${esc(s.name)}${s.home&&s.home!==bid?' ('+brName(s.home).replace('점','')+' 지원)':s.role!=='coach'?' ('+ROLE_NAME[s.role]+')':''}</option>`).join('')}</select></div>
      <div class="row3"><div class="fld"><label>시작 시각 *</label><input class="f" type="time" id="f-tm" value="${c?c.time:(a.pre&&a.pre.time)||'19:00'}" step="600"></div><div class="fld"><label>진행(분)</label><input class="f" type="number" id="f-du" value="${c?c.dur:60}" min="30" step="10"></div><div class="fld"><label>정원 *</label><input class="f" type="number" id="f-cap" value="${c?c.capacity:capDefault(bid)}" min="1" max="200"></div></div>
      ${c?`<div class="fld"><label>요일</label><div class="hint">${'일월화수목금토'[c.dow]}요일 · 다른 요일은 수업을 새로 등록하세요</div></div>`:`<div class="fld"><label>반복 요일 *</label><div class="chips" id="f-dw">${[1,2,3,4,5,6,0].map(d=>`<span class="chip ${a.pre?(d===a.pre.dow?'on':''):(d>=1&&d<=5?'on':'')}" data-a="chip-multi" data-v="${d}">${'일월화수목금토'[d]}</span>`).join('')}</div><div class="err" id="e-dw"></div></div>`}
@@ -2440,7 +2456,7 @@ function promote(classId,date,silent){
 function cancelBooking(id){
   const b=S.bookings.find(x=>x.id===id);const c=S.classes.find(x=>x.id===b.classId);const m=member(b.memberId);
   if(nowStamp()>=classStartStamp(c,b.date)){toast('수업 시작 후에는 취소할 수 없습니다','bad');return;}
-  modal({title:b.status==='waiting'?'대기 취소':'예약 취소',body:`<b>${esc(m.name)}</b> · ${D.ko(b.date)} ${c.time} ${esc(c.type)}${b.status==='booked'&&occStats(c,b.date).waiting?'<br>대기 1번 회원이 자동으로 확정됩니다.':''}`,ok:'취소하기',danger:true,onOk:()=>{
+  modal({title:b.status==='waiting'?'대기 취소':'예약 취소',body:`<b>${esc(m.name)}</b> · ${D.ko(b.date)} ${c.time} ${esc(clsTitle(c))}${b.status==='booked'&&occStats(c,b.date).waiting?'<br>대기 1번 회원이 자동으로 확정됩니다.':''}`,ok:'취소하기',danger:true,onOk:()=>{
     const was=b.status;b.status='cancelled';b.cancelReason='회원 요청 취소';b.cancelledAt=nowStamp();
     commit('예약 취소',`${m.name} · ${D.md(b.date)} ${c.time}`);
     let p=null;if(was==='booked'){p=promote(c.id,b.date);}
@@ -2474,8 +2490,8 @@ function saveClass(id,force){
   // 겹침: 요일 · 시각뿐 아니라 운영 기간(from~to)도 겹칠 때만 (예: 범물 12월 17시 '미정' ↔ 1월부터 김예나 17시는 안 겹침)
   const cur=id?S.classes.find(x=>x.id===id):null;const nf=cur&&cur.from&&cur.from>today()?cur.from:today(),nt=cur?cur.to||null:null;
   const clash=S.classes.filter(c=>c.id!==id&&!c.deleted&&(!c.to||c.to>=nf)&&(!nt||!c.from||c.from<=nt)&&c.coachId===coachId&&dows.includes(c.dow)&&toMin(c.time)<toMin(time)+dur&&toMin(time)<toMin(c.time)+c.dur);
-  if(clash.length&&!force){mark('10b');modal({title:'수업 시간 겹침',body:`${esc(staff(coachId).name)} 님은 같은 시간에 이미 수업이 있습니다.<br>${clash.map(c=>'· '+brName(c.branchId)+' '+'일월화수목금토'[c.dow]+' '+c.time+' '+esc(c.type)+(c.from&&c.from>today()?' ('+D.md(c.from)+'부터)':'')+(c.to?' (~'+D.md(c.to)+')':'')).join('<br>')}<br>지점 사이 이동 시간도 확인해 주세요.`,ok:'그래도 저장',onOk:()=>saveClass(id,true)});return;}
-  if(id){const c=S.classes.find(x=>x.id===id);Object.assign(c,{type:val('f-ct'),coachId,time,capacity:cap,dur,from:val('f-from')||c.from,to:val('f-to')||null});
+  if(clash.length&&!force){mark('10b');modal({title:'수업 시간 겹침',body:`${esc(staff(coachId).name)} 님은 같은 시간에 이미 수업이 있습니다.<br>${clash.map(c=>'· '+brName(c.branchId)+' '+'일월화수목금토'[c.dow]+' '+c.time+' '+esc(clsTitle(c))+(c.from&&c.from>today()?' ('+D.md(c.from)+'부터)':'')+(c.to?' (~'+D.md(c.to)+')':'')).join('<br>')}<br>지점 사이 이동 시간도 확인해 주세요.`,ok:'그래도 저장',onOk:()=>saveClass(id,true)});return;}
+  if(id){const c=S.classes.find(x=>x.id===id);Object.assign(c,{type:val('f-ct'),name:val('f-cn').trim()||'크로스핏',coachId,time,capacity:cap,dur,from:val('f-from')||c.from,to:val('f-to')||null});
     // 정원이 늘면 대기자 승격
     const t=today();S.bookings.filter(b=>b.classId===id&&b.date>=t&&b.status==='waiting').map(b=>b.date).filter((d,i,a)=>a.indexOf(d)===i).forEach(d=>{while(promote(id,d,true));});
     commit('수업 수정',`${brName(c.branchId)} ${'일월화수목금토'[c.dow]} ${time} ${c.type}`);closeDrawer();render();toast('수업을 수정했습니다');return;}
@@ -2484,10 +2500,10 @@ function saveClass(id,force){
   const bid=val('f-cb');
   const dupe=days.filter(d=>S.classes.some(c=>!c.deleted&&c.branchId===bid&&c.dow===d&&c.time===time&&c.coachId===coachId));
   if(dupe.length){setErr('e-cls','같은 코치·시각의 수업이 이미 있습니다: '+dupe.map(d=>'일월화수목금토'[d]).join(', '));return;}
-  days.forEach(d=>S.classes.push({id:uid('CL'),branchId:bid,dow:d,time,dur,type:val('f-ct'),coachId,capacity:cap,from:val('f-from')||today(),to:val('f-to')||null}));
+  days.forEach(d=>S.classes.push({id:uid('CL'),branchId:bid,dow:d,time,dur,type:val('f-ct'),name:val('f-cn').trim()||'크로스핏',coachId,capacity:cap,from:val('f-from')||today(),to:val('f-to')||null}));
   ui.cls.branch=bid;commit('수업 등록',`${brName(bid)} ${days.map(d=>'일월화수목금토'[d]).join('')} ${time} ${val('f-ct')} · ${staff(coachId).name}`);closeDrawer();render();toast(`주간 반복 수업 ${days.length}개를 등록했습니다`);
 }
-function endClass(id){const c=S.classes.find(x=>x.id===id);modal({title:'수업 종료',body:`${brName(c.branchId)} ${'일월화수목금토'[c.dow]} ${c.time} ${esc(c.type)} 수업을 오늘 이후로 운영하지 않습니다. 지난 기록은 남습니다.`,ok:'수업 종료',danger:true,onOk:()=>{c.to=D.add(today(),-1);commit('수업 종료',c.time+' '+c.type);closeDrawer();ui.cls.sel=null;render();toast('수업을 종료했습니다');}});}
+function endClass(id){const c=S.classes.find(x=>x.id===id);modal({title:'수업 종료',body:`${brName(c.branchId)} ${'일월화수목금토'[c.dow]} ${c.time} ${esc(clsTitle(c))} 수업을 오늘 이후로 운영하지 않습니다. 지난 기록은 남습니다.`,ok:'수업 종료',danger:true,onOk:()=>{c.to=D.add(today(),-1);commit('수업 종료',c.time+' '+c.type);closeDrawer();ui.cls.sel=null;render();toast('수업을 종료했습니다');}});}
 function canEditContact(c){return c&&(me().role!=='coach'||c.by===me().name);}
 function updContact(id){const c=S.contacts.find(x=>x.id===id);if(!canEditContact(c))return;const ch=document.querySelector('#f-ch .on'),cr=document.querySelector('#f-cr .on');
   c.date=val('f-cd')||c.date;c.channel=ch?ch.dataset.v:c.channel;c.result=cr?cr.dataset.v:c.result;c.note=val('f-cn');c.editedBy=me().name;c.editedAt=nowStamp();
@@ -3708,11 +3724,11 @@ async function syRpc(fn,args){
 
 /* --- 관리자 툴 → 서버 --- */
 function syEnd(mid){const ms=S.memberships.filter(x=>x.memberId===mid&&!x.voided);return ms.length?ms.map(x=>x.end).sort().pop():null;}
-const syCounts=c=>!/오픈|PT/i.test(c.type||'');
+const syCounts=c=>!/오픈|PT/i.test((c.type||'')+' '+(c.name||''));
 function syPayload(){
   const t=D.realToday();const seen=new Set();let dup=0;
   const slots=[];S.classes.filter(c=>!c.deleted&&(!c.to||c.to>=t)).sort((a,b)=>(a.from||'')<(b.from||'')?-1:1).forEach(c=>{const k=c.branchId+'|'+c.dow+'|'+c.time;if(seen.has(k)){dup++;const x=slots.find(y=>y._k===k);if(x)x.cap+=c.capacity;return;}seen.add(k); // 같은 시간 수업은 정원을 합쳐 한 칸으로
-    slots.push({_k:k,ext:c.id,branch:brName(c.branchId),dow:c.dow,t:c.time,name:c.type,coach:(staff(c.coachId)||{}).name||'',cap:c.capacity,counts:syCounts(c)});});
+    slots.push({_k:k,ext:c.id,branch:brName(c.branchId),dow:c.dow,t:c.time,name:(ctNames().includes(c.type)?c.type+(clsName(c)&&clsName(c)!==c.type?' · '+clsName(c):''):clsName(c)),coach:(staff(c.coachId)||{}).name||'',cap:c.capacity,counts:syCounts(c)});});
   slots.forEach(x=>delete x._k);return {dup,p:{branches:BRANCHES.map(b=>b.name),members:S.members.filter(m=>!m.withdrawn).map(m=>({ext:m.id,name:syName(m),nick:m.nick||'',branch:brName(m.branchId),ms_end:syEnd(m.id)})),slots,day_limit:S.settings.appDayLimit??1}};}
 async function syPush(silent){
   if(!syOn())return;const {dup,p}=syPayload();
@@ -6039,7 +6055,7 @@ function bkBar(){if(!ui.bulk.on)return '';const vis=bkVisible();const times=[...
    ${dows.map(d=>`<button class="btn sm" data-a="bk-dow" data-v="${d}">${DOWK[d]}</button>`).join('')}
    <button class="btn sm" data-a="bk-all">이 지점 전체</button><button class="btn sm" data-a="bk-none">선택 해제</button></div>
    ${n?`<div class="bkpanel"><b>${n}개 수업 선택됨</b><span class="sub">${esc(bkSummary())}</span><span class="sp"></span><button class="btn pri" data-a="bk-edit">선택한 수업 바꾸기</button></div>`:''}`;}
-function bkSummary(){const g={};bkCls().forEach(c=>{const k=c.time+' '+c.type;(g[k]=g[k]||[]).push(c.dow);});
+function bkSummary(){const g={};bkCls().forEach(c=>{const k=c.time+' '+clsTitle(c);(g[k]=g[k]||[]).push(c.dow);});
   return Object.entries(g).map(([k,ds])=>k+' '+ds.sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d=>DOWK[d]).join('')).join(' · ');}
 const _bkPageClasses=pageClasses;pageClasses=function(){let h=_bkPageClasses();if(me().role==='coach'||!isAdmin())return h;
   h=h.replace('<button class="btn pri" data-a="class-new">수업 등록</button>',`<button class="btn ${ui.bulk.on?'blue':''}" data-a="bk-on">${ui.bulk.on?'여러 개 고르기 끄기':'여러 개 고르기'}</button><button class="btn pri" data-a="class-new">수업 등록</button>`);
@@ -6060,12 +6076,13 @@ function bkEdit(){const cs=bkCls();if(!cs.length)return;const bid=cs[0].branchId
   modal({title:`수업 ${cs.length}개 한 번에 바꾸기`,body:`<div class="sub" style="margin-bottom:8px">${esc(bkSummary())}</div>
    <div class="row2"><div class="fld"><label>정원 <span class="sub">지금 ${caps.join(' · ')}명</span></label><input class="f" type="number" id="bk-cap" min="1" max="200" placeholder="그대로 두기"></div>
    <div class="fld"><label>코치</label><select class="f" id="bk-coach"><option value="">그대로 두기</option>${ins.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div></div>
-   <div class="row2"><div class="fld"><label>수업 이름</label><select class="f" id="bk-type"><option value="">그대로 두기</option>${CLASS_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></div>
+   <div class="row2"><div class="fld"><label>수업 종류</label><select class="f" id="bk-type"><option value="">그대로 두기</option>${CLASS_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></div>
+   <div class="fld"><label>수업명</label><input class="f" id="bk-name" list="bk-name-l" maxlength="20" placeholder="그대로 두기 (예: 크로스핏 · 기초반)"><datalist id="bk-name-l">${[...new Set(['크로스핏','기초반','새벽반','오픈박스',...S.classes.filter(x=>!x.deleted).map(clsName)])].filter(Boolean).map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div></div><div class="row2">
    <div class="fld"><label>적용 시작일</label><input class="f" type="date" id="bk-from" value="${today()}" min="${today()}"></div></div>
    <div id="bk-prev" class="sub" style="margin-top:6px"></div><div class="err" id="bk-err" style="color:var(--bad);font-size:12px"></div>`,
-   ok:'적용',collect:()=>{const cap=val('bk-cap')?Math.round(Number(val('bk-cap'))):null,coach=val('bk-coach')||null,type=val('bk-type')||null,from=val('bk-from')||today();const er=document.getElementById('bk-err');
-     if(!cap&&!coach&&!type){er.textContent='바꿀 항목을 하나 이상 고르세요.';return null;}if(cap!==null&&(cap<1||cap>200)){er.textContent='정원은 1~200명입니다.';return null;}if(from<today()){er.textContent='적용 시작일은 오늘 이후로 정해 주세요.';return null;}
-     return {cap,coach,type,from};},
+   ok:'적용',collect:()=>{const cap=val('bk-cap')?Math.round(Number(val('bk-cap'))):null,coach=val('bk-coach')||null,type=val('bk-type')||null,name=(val('bk-name')||'').trim()||null,from=val('bk-from')||today();const er=document.getElementById('bk-err');
+     if(!cap&&!coach&&!type&&!name){er.textContent='바꿀 항목을 하나 이상 고르세요.';return null;}if(cap!==null&&(cap<1||cap>200)){er.textContent='정원은 1~200명입니다.';return null;}if(from<today()){er.textContent='적용 시작일은 오늘 이후로 정해 주세요.';return null;}
+     return {cap,coach,type,name,from};},
    onOk:d=>bkConfirm(cs,d)});
   setTimeout(()=>{const upd=()=>{const el=document.getElementById('bk-prev');if(!el)return;const cap=Number(val('bk-cap'))||null;const o=cap?bkOver(cs,cap,val('bk-from')||today()):[];
     el.innerHTML=(cap?`정원 ${caps.join('·')} → <b>${cap}</b>명 · ${cs.length}개`:'')+(o.length?`<div style="color:var(--bad);margin-top:4px">줄이면 이미 예약이 정원보다 많은 날 ${o.length}개: ${o.slice(0,5).map(x=>D.md(x.d)+' '+x.t+' '+x.n+'명').join(', ')}${o.length>5?' 외':''} · 넘친 예약은 취소하지 않고 그대로 둡니다</div>`:'');};
@@ -6073,12 +6090,12 @@ function bkEdit(){const cs=bkCls();if(!cs.length)return;const bid=cs[0].branchId
 function bkOver(cs,cap,from){const out=[];cs.forEach(c=>{for(let i=0;i<42;i++){const d=D.add(from,i);if(!classOn(c,d))continue;const n=occBookings(c.id,d).filter(b=>b.status==='booked'&&!isWalk(b)).length;if(n>cap)out.push({d,t:c.time,n});}});return out.sort((a,b)=>a.d<b.d?-1:1);}
 function bkConfirm(cs,d){const t=today();let split=0;const touched=[];
   const clash=d.coach?cs.filter(c=>S.classes.some(x=>x!==c&&!cs.includes(x)&&!x.deleted&&x.coachId===d.coach&&x.dow===c.dow&&x.time===c.time&&(!x.to||x.to>=d.from))):[];
-  const go=()=>{cs.forEach(c=>{const ch={};if(d.cap)ch.capacity=d.cap;if(d.coach)ch.coachId=d.coach;if(d.type)ch.type=d.type;
+  const go=()=>{cs.forEach(c=>{const ch={};if(d.cap)ch.capacity=d.cap;if(d.coach)ch.coachId=d.coach;if(d.type)ch.type=d.type;if(d.name)ch.name=d.name;
       if(d.from<=t||!c.from||c.from>=d.from){Object.assign(c,ch);touched.push(c);}
       else{const n=Object.assign({},c,ch,{id:uid('CL'),from:d.from});c.to=D.add(d.from,-1);S.classes.push(n);touched.push(n);split++;
         S.bookings.forEach(b=>{if(b.classId===c.id&&b.date>=d.from)b.classId=n.id;});}});
     if(d.cap)touched.forEach(c=>S.bookings.filter(b=>b.classId===c.id&&b.date>=t&&b.status==='waiting').map(b=>b.date).filter((x,i,a)=>a.indexOf(x)===i).forEach(x=>{while(promote(c.id,x,true));}));
-    const what=[d.cap?'정원 '+d.cap+'명':'',d.coach?'코치 '+staff(d.coach).name:'',d.type?'수업 이름 '+d.type:''].filter(Boolean).join(' · ');
+    const what=[d.cap?'정원 '+d.cap+'명':'',d.coach?'코치 '+staff(d.coach).name:'',d.type?'수업 종류 '+d.type:'',d.name?'수업명 '+d.name:''].filter(Boolean).join(' · ');
     commit('수업 일괄 변경',`${brName(cs[0].branchId)} ${cs.length}개 · ${what}${d.from>t?' · '+D.md(d.from)+'부터':''}`);
     ui.bulk.ids=[];render();toast(`수업 ${cs.length}개를 바꿨습니다${split?' · '+D.md(d.from)+'부터 적용':''}`,'ok');};
   if(clash.length){modal({title:'코치 수업 시간 겹침',body:`${esc(staff(d.coach).name)} 코치는 같은 요일 · 시간에 이미 다른 수업이 있습니다: ${clash.map(c=>DOWK[c.dow]+' '+c.time).join(', ')}<br>그래도 바꿀까요?`,ok:'그래도 적용',onOk:go});return;}
@@ -6263,7 +6280,7 @@ function moHome(){const t=today();const ap=moApprovals();if(typeof hrLoad==='fun
 function moEnd(c){const [h,m]=c.time.split(':').map(Number);const e=h*60+m+(c.dur||60);return String(Math.floor(e/60)).padStart(2,'0')+':'+String(e%60).padStart(2,'0');}
 function moClsRow(c,d){const si=seatInfo(c,d,regularsOf(c));const co=S.staff.find(s=>s.id===clsCoach(c,d));const multi=scopeIds().length>1;
   const now=nowStamp();const live=classStartStamp(c,d)<=now&&now<d+'T'+moEnd(c);const done=now>=d+'T'+moEnd(c);
-  return `<button class="mo-row mo-cls ${live?'live':''} ${done?'done':''}" data-a="mo-cls" data-v="${c.id}"><b class="mo-time">${c.time}</b><div class="mo-grow">${esc(c.type)} ${multi?`<span class="b b-${c.branchId}">${esc(brName(c.branchId).replace('점',''))}</span>`:''}<div class="mo-sub2">${co?esc(co.name)+' 코치 · ':''}${si.total}/${c.capacity}명 · 출석 ${moAttN(c,d)}${live?' · <b style="color:var(--red)">진행 중</b>':''}</div></div><span class="mo-chev">›</span></button>`;}
+  return `<button class="mo-row mo-cls ${live?'live':''} ${done?'done':''}" data-a="mo-cls" data-v="${c.id}"><b class="mo-time">${c.time}</b><div class="mo-grow">${esc(clsTitle(c))} ${multi?`<span class="b b-${c.branchId}">${esc(brName(c.branchId).replace('점',''))}</span>`:''}<div class="mo-sub2">${co?esc(co.name)+' 코치 · ':''}${si.total}/${c.capacity}명 · 출석 ${moAttN(c,d)}${live?' · <b style="color:var(--red)">진행 중</b>':''}</div></div><span class="mo-chev">›</span></button>`;}
 function moCls(){const t=today();if(ui.mo.cls){const c=S.classes.find(x=>x.id===ui.mo.cls);if(c)return moClsDetail(c,t);}
   const l=moClassesToday();
   return `${moHead(moCoach()?'내 수업':'오늘 수업')}<main class="mo-main"><div class="mo-sub2" style="padding:0 4px">${D.md(t)} (${MO_DOW[D.dow(t)]}) · ${l.length}개 수업</div>
@@ -6834,7 +6851,7 @@ function sbCands(c,d,all){const u=me();return S.staff.filter(s=>s.active!==false
 function sbMgrs(c){const m=S.staff.filter(s=>s.active!==false&&!s.deleted&&stRole(s)==='branch'&&(s.manages||[]).includes(c.branchId));return m.length?m:S.staff.filter(s=>s.active!==false&&s.hq);}
 function sbReqOpen(cid,d){const c=S.classes.find(x=>x.id===cid);if(!c)return;const W=['개인 사정','병원','교육','기타'];
   const draw=()=>{const all=!!sbReqOpen.all;const l=sbCands(c,d,all);
-    modal({title:'대타 요청',body:`<div><b>${D.md(d)} (${sbDw(d)}) ${esc(c.time)} ${esc(c.type)}</b> <span class="sub">· ${esc(brName(c.branchId))} · 예약 ${seatInfo(c,d,regularsOf(c)).total}명</span></div>
+    modal({title:'대타 요청',body:`<div><b>${D.md(d)} (${sbDw(d)}) ${esc(c.time)} ${esc(clsTitle(c))}</b> <span class="sub">· ${esc(brName(c.branchId))} · 예약 ${seatInfo(c,d,regularsOf(c)).total}명</span></div>
       <div class="sub" style="margin-top:10px">이유</div><div class="cm-bar" id="sb-w">${W.map((w,i)=>`<button class="cm-chip ${(sbReqOpen.why||W[0])===w?'on':''}" data-a="sb-why" data-v="${w}">${w}</button>`).join('')}</div>
       <div class="sub" style="margin-top:8px">누구에게?</div><div class="cm-bar">${[[0,brName(c.branchId)+' 코치'],[1,'다른 지점 코치도']].map(([k,t])=>`<button class="cm-chip ${all==!!k?'on':''}" data-a="sb-all" data-v="${k}">${t}</button>`).join('')}</div>
       <div class="sub" style="margin-top:6px">${l.length?`<b>${l.length}명</b>에게 보냅니다 · ${esc(l.map(s=>s.name).join(', '))} (그 시간 수업 있는 코치 제외)`:'<span style="color:var(--red)">보낼 수 있는 코치가 없습니다</span>'}</div>
