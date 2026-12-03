@@ -561,13 +561,15 @@ html.mo-on .lock .lk-foot{padding-bottom:calc(12px + env(safe-area-inset-bottom)
 html.mo-on .drawer{padding-bottom:env(safe-area-inset-bottom)}
 html.mo-on .websetup{padding-top:env(safe-area-inset-top)}
 html.mo-on .webver{margin-top:env(safe-area-inset-top)}
+
+.st-code{font-size:28px;font-weight:800;letter-spacing:.12em;text-align:center;margin:4px 0;font-variant-numeric:tabular-nums;user-select:all}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.80';
+const APP_VERSION = '0.1.81';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -1480,8 +1482,8 @@ function pageStaff(){
   const weekCls=(s,b)=>S.classes.filter(c=>c.coachId===s.id&&!c.deleted&&(!b||c.branchId===b)&&days.some(d=>classOn(c,d))).length;
   const row=(s,b)=>{const n=weekCls(s);const sup=S.classes.filter(c=>c.coachId===s.id&&!c.deleted&&s.home&&c.branchId!==s.home&&days.some(d=>classOn(c,d))).length;
     const ls=lkState(s);const pinB=s.active===false?'':' '+badge(LK_LABEL[ls.k][0].startsWith('PIN')?LK_LABEL[ls.k][0]:'PIN '+LK_LABEL[ls.k][0],LK_LABEL[ls.k][1]);
-    return `<tr class="${s.active===false?'void':''}"><td>${teaches(s)?coachDot(s.id):esc(s.name)}${pinB}${b&&s.home&&s.home!==b&&!s.manages.includes(b)?' '+badge(brName(s.home).replace('점','')+' 소속','warn'):''}</td><td>${roleBadges(s).map(x=>badge(x,x.startsWith('수업')?'blue':(x.endsWith(' 관리')&&x!=='본사 관리')?'amb':'')).join(' ')}</td><td class="hide-m">${esc(s.phone||'')}</td><td class="num">${teaches(s)?n+'개'+(sup?` <span class="sub">(지원 ${sup})</span>`:''):''}</td><td>${s.active===false?badge('퇴사',''):badge('재직','ok')}${s.id===u.id?' '+badge('나','blue'):''}</td>
-    <td class="num nowrap">${s.active!==false&&ls.k==='locked'&&lkCanManage(s)?`<button class="btn sm" data-a="lk-unlock" data-v="${s.id}">잠김 풀기</button> `:''}${s.active!==false&&me().role==='hq'?`<button class="btn sm ${ls.k==='nopin'?'blue':''}" data-a="lk-issue" data-v="${s.id}">임시 PIN</button> `:''}${canEditStaff(s)?`<button class="btn sm" data-a="staff-edit" data-v="${s.id}">수정</button>${s.id!==u.id?(s.active===false?` <button class="btn sm ghost" data-a="staff-on" data-v="${s.id}">복직</button>${me().role==='hq'?` <button class="btn sm ghost" data-a="staff-del" data-v="${s.id}" style="color:var(--red)">삭제</button>`:''}`:` <button class="btn sm" data-a="staff-off" data-v="${s.id}">퇴사 처리</button>`):''}`:''}</td></tr>`;};
+    return `<tr class="${s.active===false?'void':''}"><td>${teaches(s)?coachDot(s.id):esc(s.name)}${pinB}${b&&s.home&&s.home!==b&&!s.manages.includes(b)?' '+badge(brName(s.home).replace('점','')+' 소속','warn'):''}${typeof stCell==='function'?stCell(s):''}</td><td>${roleBadges(s).map(x=>badge(x,x.startsWith('수업')?'blue':(x.endsWith(' 관리')&&x!=='본사 관리')?'amb':'')).join(' ')}</td><td class="hide-m">${esc(s.phone||'')}</td><td class="num">${teaches(s)?n+'개'+(sup?` <span class="sub">(지원 ${sup})</span>`:''):''}</td><td>${s.active===false?badge('퇴사',''):badge('재직','ok')}${s.id===u.id?' '+badge('나','blue'):''}</td>
+    <td class="num nowrap">${typeof stBtns==='function'?stBtns(s):''}${s.active!==false&&ls.k==='locked'&&lkCanManage(s)?`<button class="btn sm" data-a="lk-unlock" data-v="${s.id}">잠김 풀기</button> `:''}${s.active!==false&&me().role==='hq'?`<button class="btn sm ${ls.k==='nopin'?'blue':''}" data-a="lk-issue" data-v="${s.id}">임시 PIN</button> `:''}${canEditStaff(s)?`<button class="btn sm" data-a="staff-edit" data-v="${s.id}">수정</button>${s.id!==u.id?(s.active===false?` <button class="btn sm ghost" data-a="staff-on" data-v="${s.id}">복직</button>${me().role==='hq'?` <button class="btn sm ghost" data-a="staff-del" data-v="${s.id}" style="color:var(--red)">삭제</button>`:''}`:` <button class="btn sm" data-a="staff-off" data-v="${s.id}">퇴사 처리</button>`):''}`:''}</td></tr>`;};
   const head='<colgroup><col style="width:20%"><col style="width:34%"><col class="hide-m" style="width:14%"><col style="width:10%"><col style="width:10%"><col style="width:12%"></colgroup><thead><tr><th>이름</th><th>역할 · 수업 지점</th><th class="hide-m">연락처</th><th class="num">이번 주 수업</th><th>상태</th><th></th></tr></thead>';
   const order=(x,y)=>(x.active===false)-(y.active===false)||(y.hq-x.hq)||(y.manages.length-x.manages.length)||x.name.localeCompare(y.name,'ko');
   const hqList=S.staff.filter(s=>s.hq&&!s.deleted).sort(order);
@@ -3385,6 +3387,7 @@ async function syAuth(body,grant){
   SYS={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,email:(j.user&&j.user.email)||body.email||(SYS&&SYS.email),url:sv.url};sySave();}
 async function syRpc(fn,args){
   if(!SYS)throw new Error('로그인이 필요합니다');
+  if(SYS.staff)return syRpcStaff(fn,args); // 12/3: 초대받은 직원 기기는 토큰으로 s_rpc
   if(SYS.exp-Date.now()<60000){try{await syAuth({refresh_token:SYS.rt},'refresh_token');}catch(e){SYS=null;sySave();throw new Error('서버 로그인이 만료됐습니다. 도구 → 서버 연동에서 다시 로그인해 주세요.');}}
   if(!syReady())throw new Error(syServerErr());const sv=syServer();let r;try{r=await fetch(sv.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:sv.key,Authorization:'Bearer '+SYS.at,'Content-Type':'application/json'},body:JSON.stringify(args||{})});}
   catch(e){throw new Error('서버에 연결할 수 없습니다. 인터넷 연결을 확인해 주세요.');}
@@ -4975,10 +4978,12 @@ setInterval(()=>{if(!lgOn())return;lg.n=(lg.n||0)+1;if(lg.n%15===0)lg.checkLocal
 
 /* --- 서버 로그인 유지 (장부를 쓰는 PC만): 툴을 열면 자동으로 다시 로그인 --- */
 function lgKeepName(){return 'tg.sync.keep|'+syServer().url;}
-const _lgAuth=syAuth;syAuth=async function(body,grant){await _lgAuth(body,grant);try{if(S.meta.ledger&&S.meta.ledger.on&&SYS)localStorage.setItem(lgKeepName(),JSON.stringify({rt:SYS.rt,email:SYS.email}));}catch(_){}};
+const _lgAuth=syAuth;syAuth=async function(body,grant){await _lgAuth(body,grant);try{if(S.meta.ledger&&S.meta.ledger.on&&SYS&&!SYS.staff)localStorage.setItem(lgKeepName(),JSON.stringify({rt:SYS.rt,email:SYS.email}));}catch(_){}};
 async function lgBoot(){if(SY_BOARD)return;const c=S.meta&&S.meta.ledger;if(!c||!c.on||!syReady())return;
   if(!SYS||SYS.url!==syServer().url){let k=null;try{k=JSON.parse(localStorage.getItem(lgKeepName())||'null');}catch(_){}
-    if(!k||!k.rt){lg.err='서버 로그인이 필요합니다 (도구 → 서버 연동)';lgBadgeUpd();return;}
+    if(k&&k.staff){SYS={staff:k.staff,email:k.email,exp:9e15,url:syServer().url};sySave();} // 12/3 초대받은 직원 기기
+    else if(!k||!k.rt){lg.err='서버 로그인이 필요합니다 (도구 → 서버 연동)';lgBadgeUpd();return;}
+    else 
     try{SYS={rt:k.rt,email:k.email,exp:0,url:syServer().url};await syAuth({refresh_token:k.rt},'refresh_token');}catch(e){SYS=null;sySave();lg.err='서버 로그인이 만료됐습니다. 도구 → 서버 연동에서 다시 로그인해 주세요.';lgBadgeUpd();return;}}
   await lgSync('force');if(syCfg().on&&typeof syPull==='function'){syPull(false);}}
 
@@ -6018,6 +6023,63 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
   else if(a==='mo-inst-go'&&moInstallEv){moInstallEv.prompt();try{await moInstallEv.userChoice;}catch(_){}moInstallEv=null;render();}
   else if(a==='mo-inst-off'){try{localStorage.setItem('tg.mo.inst.off','1');}catch(_){}render();toast('더보기 › 홈 화면에 추가 방법에서 다시 볼 수 있습니다');}},true);
 
+/* ===== 12/3 직원 앱 초대 =====
+   본사가 직원 화면에서 [앱 초대] → 초대 코드(XXXX-XXXX-XXXX) + 임시 PIN
+   · 장부 열쇠는 이 PC에서 초대 코드로 잠가(PBKDF2 → AES-GCM) 서버에 올림 · 서버에는 코드의 해시만 감
+   · 직원은 휴대폰에서 초대 코드만 넣으면 서버 연결 + 장부까지 한 번에 · 이후 PIN으로만 열기
+   · [앱 끊기] → 그 직원 기기 서버 접속 즉시 차단, 다음에 열면 기기 안 장부 사본도 지움 */
+const ST_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function stCodeNew(){const r=crypto.getRandomValues(new Uint8Array(12));let s='';r.forEach(x=>s+=ST_ABC[x%ST_ABC.length]);return s.slice(0,4)+'-'+s.slice(4,8)+'-'+s.slice(8,12);}
+function stCodeNorm(c){const s=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/O/g,'0').replace(/I/g,'1');return s.length===12?s.slice(0,4)+'-'+s.slice(4,8)+'-'+s.slice(8,12):null;}
+async function stHash(code){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tg-staff-inv|'+code));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+function stRole(s){return s.hq?'hq':s.manages&&s.manages.length?'branch':'coach';}
+async function syRpcStaff(fn,args){if(!syReady())throw new Error(syServerErr());const sv=syServer();let r;
+  try{r=await fetch(sv.url+'/rest/v1/rpc/s_rpc',{method:'POST',headers:{apikey:sv.key,Authorization:'Bearer '+sv.key,'Content-Type':'application/json'},body:JSON.stringify({p_token:SYS.staff,p_fn:fn,p_args:args||{}})});}
+  catch(e){throw new Error('서버에 연결할 수 없습니다. 인터넷 연결을 확인해 주세요.');}
+  const j=await r.json().catch(()=>null);
+  if(!r.ok){const m=(j&&j.message)||('HTTP '+r.status);if(m==='E_STAFF_OFF'){stOff();throw new Error('이 기기의 앱 연결이 끊겼습니다');}throw new Error(m==='E_ADMIN'?'권한이 없습니다':m);}
+  return j;}
+// 앱 끊김: 이 기기 장부 사본 · 열쇠 · 연결 지움
+function stOff(){if(stOff.done)return;stOff.done=true;
+  try{const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith(STORE_KEY)||k.startsWith('tg.ledger.key|')||k.startsWith('tg.sync.keep|')||k.startsWith('tg.lk')))keys.push(k);}keys.forEach(k=>localStorage.removeItem(k));sessionStorage.clear();}catch(_){}
+  SYS=null;memoryMode=true;try{lockClose();}catch(_){}
+  document.getElementById('root').innerHTML='<div class="websetup"><div class="wsbox"><h2>앱 연결이 끊겼습니다</h2><div class="sub" style="line-height:1.8">본사 관리자가 이 기기의 연결을 끊었습니다. 이 기기에 있던 회원 정보는 지웠습니다.<br>다시 쓰려면 본사 관리자에게 새 <b>초대 코드</b>를 받으세요.</div><button class="btn pri" onclick="location.reload()">처음 화면으로</button></div></div>';}
+
+/* --- 본사: 초대 만들기 --- */
+const stf={list:null,at:0,busy:false};
+async function stLoad(force){if(!syOn()||me().role!=='hq'||stf.busy)return;if(!force&&Date.now()-stf.at<30000)return;stf.busy=true;
+  try{stf.list=await syRpc('a_staff_list',{});}catch(_){}stf.busy=false;stf.at=Date.now();if(ui.tab==='staff')render();}
+function stCan(){return me().role==='hq'&&syOn()&&typeof lgOn==='function'&&lgOn();}
+function stDevs(id){return ((stf.list&&stf.list.devs)||[]).filter(d=>d.ext===id);}
+function stInv(id){return ((stf.list&&stf.list.invites)||[]).find(d=>d.ext===id);}
+function stCell(s){if(!stCan()||s.active===false)return '';const ds=stDevs(s.id),iv=stInv(s.id);
+  return `<div class="sub" style="margin-top:2px">${ds.length?`📱 앱 ${ds.length}대 · 마지막 ${esc(ds.map(d=>d.seen||d.at).sort().pop()||'')}`:iv?`초대 대기 · ${esc(iv.exp)}까지`:'앱 미연결'}</div>`;}
+function stBtns(s){if(!stCan()||s.active===false)return '';const ds=stDevs(s.id),iv=stInv(s.id);
+  return `<button class="btn sm ${ds.length||iv?'':'blue'}" data-a="st-invite" data-v="${s.id}">${ds.length||iv?'다시 초대':'앱 초대'}</button> ${ds.length||iv?`<button class="btn sm ghost" data-a="st-revoke" data-v="${s.id}">앱 끊기</button> `:''}`;}
+async function stInvite(id){const s=staff(id);if(!s)return;if(!stCan()){toast('본사 관리자 · 서버 연동 · 장부 연결이 켜져 있어야 합니다','bad');return;}
+  modal({title:'앱 초대 · '+s.name,body:`<b>${esc(s.name)}</b> (${esc(ROLE_NAME[stRole(s)])}) 님에게 <b>TIME 스튜디오</b> 초대 코드와 임시 PIN을 만듭니다.<div class="sub" style="margin-top:8px;line-height:1.7">· 초대 코드는 <b>72시간 안에 한 번</b>만 쓸 수 있습니다<br>· 직원은 장부 비밀번호 · 서버 계정 없이 초대 코드 + PIN만으로 씁니다<br>· 이전에 보낸 초대 코드는 더 이상 쓸 수 없게 됩니다${s.pinHash&&!s.pinTemp?'<br>· 지금 쓰는 PIN도 새 임시 PIN으로 바뀝니다':''}</div>`,ok:'만들기',onOk:async()=>{
+    try{const key=await lgKeyLoad();if(!key)throw new Error('이 PC에 장부 열쇠가 없습니다. 도구 › 장부에서 다시 연결해 주세요.');
+      const code=stCodeNew();const salt=lgB64(crypto.getRandomValues(new Uint8Array(16)));const wk=await lgDerive(code,salt);
+      const raw=new Uint8Array(await crypto.subtle.exportKey('raw',key));const wrap=await lgEnc(wk,raw);
+      const r=await syRpc('a_staff_invite',{p_ext:s.id,p_name:s.name,p_role:stRole(s),p_hash:await stHash(code),p_wrap:wrap,p_salt:salt});
+      let p;do{p=String(Math.floor(Math.random()*10000)).padStart(4,'0');}while(lkEasy(p));
+      s.pinSalt=Math.random().toString(36).slice(2,10);s.pinHash=await lkHash(s,p);s.pinTemp=true;s.pinTempAt=lkNow();s.pinFails=0;s.pinLockUntil=null;
+      commit('앱 초대',s.name+' · '+r.expires+'까지');stLoad(true);
+      const url=location.href.split('#')[0].replace(/index\.html$/,'');const msg=`[TIME 스튜디오 초대]\n${s.name} 님\n1. 휴대폰에서 열기: ${WEB?url:'https://kimhongmin-boop.github.io/timegym-trial/admin/'}\n2. 초대 코드: ${code}\n3. 홈 화면에 추가 → 아이콘으로 열기\n4. 임시 PIN은 직접 받은 번호로 입력 → 내 PIN 정하기\n(초대 코드는 ${r.expires}까지 한 번만)`;
+      setTimeout(()=>modal({title:'초대 코드 · '+s.name,body:`<div class="sub">초대 코드 (${esc(r.expires)}까지 · 한 번만)</div><div class="st-code">${code}</div>
+        <div class="sub" style="margin-top:6px">임시 PIN (24시간)</div><div class="st-code" style="letter-spacing:.3em">${p}</div>
+        <div class="sub" style="line-height:1.7;margin-top:8px">· <b>초대 코드는 문자로</b>, <b>임시 PIN은 직접 말로</b> 알려 주세요 (둘을 같은 곳에 보내지 않기)<br>· 이 창을 닫으면 다시 볼 수 없습니다. 잃어버리면 [다시 초대]</div>
+        <textarea class="f" id="st-msg" rows="6" readonly style="margin-top:8px;font-size:12px">${esc(msg)}</textarea>`,ok:'문구 복사',onOk:()=>{try{navigator.clipboard.writeText(msg);toast('초대 문구를 복사했습니다 (PIN은 빠져 있음)','ok');}catch(_){const t=document.getElementById('st-msg');if(t){t.select();document.execCommand('copy');}}}}),60);
+      render();}
+    catch(e){toast('초대를 만들지 못했습니다: '+e.message,'bad');}}});}
+function stRevoke(id){const s=staff(id);if(!s)return;
+  modal({title:'앱 끊기 · '+s.name,body:`<b>${esc(s.name)}</b> 님의 휴대폰 · PC 앱 연결을 모두 끊습니다.<div class="sub" style="margin-top:8px;line-height:1.7">· 서버 접속이 바로 막히고, 그 기기에서 다음에 열면 기기 안의 장부 사본을 지웁니다<br>· 대기 중인 초대 코드도 취소됩니다<br>· 퇴사라면 이어서 [퇴사 처리]도 해 주세요</div>`,ok:'앱 끊기',danger:true,onOk:async()=>{
+    try{const r=await syRpc('a_staff_revoke',{p_ext:s.id});commit('앱 끊기',s.name+' · 기기 '+r.n+'대');stLoad(true);toast(s.name+' 앱 연결을 끊었습니다 · 기기 '+r.n+'대','ok');}catch(e){toast('끊지 못했습니다: '+e.message,'bad');}}});}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(a!=='st-invite'&&a!=='st-revoke')return;e.preventDefault();e.stopPropagation();
+  if(a==='st-invite')stInvite(el.dataset.v);else stRevoke(el.dataset.v);},true);
+// 퇴사 처리하면 앱도 함께 끊을지 물음
+{const _ps=typeof pageStaff==='function'?pageStaff:null;if(_ps)pageStaff=function(){setTimeout(()=>stLoad(false),0);return _ps.apply(this,arguments);};}
+
 /* ===== 관리자툴 웹 앱 (PWA) · 12/2 =====
    GitHub Pages /admin/ 에 실데이터 없이 올림. 데이터는 로그인 뒤 서버 암호화 장부에서 받음.
    · 처음 여는 PC: 데스크 계정 로그인 → 장부 비밀번호 → 장부 받기 → 직원 PIN 잠금 화면
@@ -6025,24 +6087,33 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
    · [이 PC 데이터 지우기]: 이 PC에 남은 장부 사본 · 열쇠 · 로그인 정보를 지움 (서버 장부는 그대로) */
 const WEB=!!window.__TG_WEB__;
 const WEB_SRV={url:'https://vhdevyprwnsekkpmmvoq.supabase.co',key:'sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK'};
-const web={step:'login',err:'',busy:false,newVer:null};
+const web={step:'code',err:'',busy:false,newVer:null};
 function webFresh(){try{return !localStorage.getItem(STORE_KEY);}catch(_){return true;}}
 function webNeedsSetup(){return WEB&&(!S.meta||!S.meta.webReady);}
 
 /* --- 처음 설정 화면 --- */
 function webSetupHTML(){const s=web.step;
+  if(s==='code')return `<div class="websetup"><div class="wsbox">${tgEmb(28)}<h2>TIME 스튜디오 시작하기</h2>
+   <div class="wssteps"><span class="on">1 초대 코드</span><span>2 내 PIN</span></div>
+   <div class="sub" style="line-height:1.7">본사 관리자에게 받은 <b>초대 코드 12자리</b>를 넣으세요. 서버 연결과 회원 장부가 한 번에 준비됩니다.</div>
+   <input class="f" id="ws-code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" style="font-size:20px;letter-spacing:.1em;text-align:center;text-transform:uppercase">
+   <button class="btn pri" data-a="ws-code" ${web.busy?'disabled':''}>${web.busy?'연결 중… (몇 초)':'시작하기'}</button>
+   <div class="err" id="ws-err">${esc(web.err)}</div>
+   <button class="btn ghost" data-a="ws-mail" style="margin-top:6px">본사 관리자 · 데스크 계정으로 로그인</button>
+   <div class="sub" style="margin-top:10px;font-size:12px">v${APP_VERSION} · 초대 코드는 72시간 안에 한 번만 쓸 수 있습니다</div></div></div>`;
   return `<div class="websetup"><div class="wsbox">${tgEmb(28)}<h2>TIME GYM 관리자 · 이 PC 연결</h2>
    <div class="wssteps"><span class="${s==='login'?'on':'done'}">1 데스크 계정 로그인</span><span class="${s==='ledger'?'on':''}">2 장부 비밀번호</span><span>3 직원 PIN</span></div>
    ${s==='login'?`<div class="sub" style="line-height:1.7">본사 관리자에게 받은 <b>데스크 계정</b>으로 로그인하세요. 회원 정보는 서버에 암호화된 장부로만 있고, 로그인과 장부 비밀번호가 있어야 이 PC에서 볼 수 있습니다.</div>
      <input class="f" id="ws-em" type="email" placeholder="데스크 계정 이메일" autocomplete="username"><input class="f" id="ws-pw" type="password" placeholder="비밀번호" autocomplete="current-password">
-     <button class="btn pri" data-a="ws-login" ${web.busy?'disabled':''}>${web.busy?'확인 중…':'로그인'}</button>`
+     <button class="btn pri" data-a="ws-login" ${web.busy?'disabled':''}>${web.busy?'확인 중…':'로그인'}</button>
+     <button class="btn ghost" data-a="ws-tocode">초대 코드로 시작 (직원)</button>`
    :`<div class="sub" style="line-height:1.7">본사 관리자가 정한 <b>장부 비밀번호</b>를 넣으세요. 장부를 받아 이 PC에 펼칩니다.</div>
      <input class="f" id="ws-lp" type="password" placeholder="장부 비밀번호" autocomplete="off">
      <button class="btn pri" data-a="ws-join" ${web.busy?'disabled':''}>${web.busy?'장부 받는 중… (몇 초)':'장부 받기'}</button>
      <button class="btn" data-a="ws-back">다른 계정으로 로그인</button>`}
    <div class="err" id="ws-err">${esc(web.err)}</div>
    <div class="sub" style="margin-top:10px;font-size:12px">v${APP_VERSION} · 이 PC를 더 쓰지 않을 때는 도구 › [이 PC 데이터 지우기]</div></div></div>`;}
-function webRenderSetup(){document.getElementById('root').innerHTML=webSetupHTML();const f=document.getElementById(web.step==='login'?'ws-em':'ws-lp');if(f)f.focus();}
+function webRenderSetup(){document.getElementById('root').innerHTML=webSetupHTML();const f=document.getElementById(web.step==='code'?'ws-code':web.step==='login'?'ws-em':'ws-lp');if(f)f.focus();}
 async function webLogin(){const em=(document.getElementById('ws-em')||{}).value||'',pw=(document.getElementById('ws-pw')||{}).value||'';
   if(!em.trim()||!pw){web.err='이메일과 비밀번호를 입력해 주세요';return webRenderSetup();}
   web.busy=true;web.err='';webRenderSetup();
@@ -6056,23 +6127,41 @@ async function webJoin(){const pw=(document.getElementById('ws-lp')||{}).value||
   web.busy=true;web.err='';webRenderSetup();
   try{const cfg=await syRpc('a_ledger_cfg',{});const key=await lgDerive(pw,cfg.salt);
     try{if(new TextDecoder().decode(await lgDec(key,cfg.chk))!==LG_CHK)throw 0;}catch(_){throw new Error('장부 비밀번호가 맞지 않습니다');}
+    await webOpenLedger(key);}
+  catch(e){web.busy=false;web.err=e.message;webRenderSetup();}}
+async function webOpenLedger(key,keep){
     const g=await syRpc('a_ledger_get',{});if(!g.ver)throw new Error('서버 장부가 비어 있습니다. 본사 관리자에게 [장부 만들기]를 다시 부탁해 주세요.');
     const R=await lgUnpack(await lgDec(key,g.blob));
     const sy=JSON.parse(JSON.stringify(syCfg()));
     S=Object.assign({},R,{demo:S.demo,timers:S.timers||{}});S.meta=Object.assign({},R.meta||{},{sync:Object.assign(sy,{on:true,since:null}),ledger:{on:true,ver:g.ver},webReady:new Date().toISOString(),mode:'live'});
     memoryMode=false;normalizeStaff(S);await lgKeySave(key);lgBaseSet(lgIndex(R));lg.lastBy=g.by||'';
-    try{localStorage.setItem(lgKeepName(),JSON.stringify({rt:SYS.rt,email:SYS.email}));}catch(_){}
-    save(true);commit('이 PC 연결 (웹)','서버 장부 판 '+g.ver+' 받음');
+    try{localStorage.setItem(lgKeepName(),JSON.stringify(keep||{rt:SYS.rt,email:SYS.email}));}catch(_){}
+    save(true);commit(keep?'앱 초대로 연결':'이 PC 연결 (웹)',(keep?keep.email+' · ':'')+'서버 장부 판 '+g.ver+' 받음');
     web.busy=false;location.reload();}
-  catch(e){web.busy=false;web.err=e.message;webRenderSetup();}}
+// 12/3 초대 코드로 시작 (직원): 코드 해시로 서버 연결 → 코드로 장부 열쇠 풀기 → 장부 받기
+async function webCode(){const code=stCodeNorm((document.getElementById('ws-code')||{}).value);if(!code){web.err='초대 코드 12자리를 확인해 주세요';return webRenderSetup();}
+  web.busy=true;web.err='';webRenderSetup();
+  try{const sv={url:WEB_SRV.url,key:WEB_SRV.key};let r;
+    try{r=await fetch(sv.url+'/rest/v1/rpc/m_staff_join',{method:'POST',headers:{apikey:sv.key,Authorization:'Bearer '+sv.key,'Content-Type':'application/json'},body:JSON.stringify({p_hash:await stHash(code),p_ua:navigator.userAgent.slice(0,120)})});}
+    catch(_){throw new Error('서버에 연결할 수 없습니다. 인터넷 연결을 확인해 주세요.');}
+    const j=await r.json().catch(()=>null);
+    if(!r.ok){const m=(j&&j.message)||'';throw new Error(m==='E_CODE'?'초대 코드가 맞지 않거나 이미 썼거나 기간(72시간)이 지났습니다. 본사 관리자에게 새 코드를 받으세요.':m==='E_LIMIT'?'잠시 뒤 다시 시도해 주세요 (틀린 시도가 많음)':'연결하지 못했습니다: '+m);}
+    let key;try{const wk=await lgDerive(code,j.salt);const raw=await lgDec(wk,j.wrap);key=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},true,['encrypt','decrypt']);}catch(_){throw new Error('장부 열쇠를 풀지 못했습니다. 본사 관리자에게 [다시 초대]를 부탁해 주세요.');}
+    const c=syCfg();c.url=WEB_SRV.url;c.key=WEB_SRV.key;c.email=j.name;
+    SYS={staff:j.token,email:j.name,exp:9e15,url:WEB_SRV.url};sySave();
+    const cfg=await syRpc('a_ledger_cfg',{});if(!cfg)throw new Error('서버에 장부가 없습니다. 본사 관리자에게 문의해 주세요.');
+    try{if(new TextDecoder().decode(await lgDec(key,cfg.chk))!==LG_CHK)throw 0;}catch(_){throw new Error('장부 열쇠가 맞지 않습니다 (장부 비밀번호가 바뀌었을 수 있음). [다시 초대]를 부탁해 주세요.');}
+    try{localStorage.setItem('tg.lk.last',j.ext);}catch(_){}
+    await webOpenLedger(key,{staff:j.token,email:j.name});}
+  catch(e){web.busy=false;web.err=e.message;SYS=null;try{sySave();}catch(_){}webRenderSetup();}}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(!a.startsWith('ws-'))return;e.preventDefault();e.stopImmediatePropagation();
-  if(a==='ws-login')webLogin();else if(a==='ws-join')webJoin();else if(a==='ws-back'){SYS=null;try{sySave();}catch(_){}web.step='login';web.err='';webRenderSetup();}},true);
-document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!document.querySelector('.websetup'))return;e.preventDefault();if(web.step==='login')webLogin();else webJoin();},true);
+  if(a==='ws-login')webLogin();else if(a==='ws-join')webJoin();else if(a==='ws-code')webCode();else if(a==='ws-mail'){web.step='login';web.err='';webRenderSetup();}else if(a==='ws-tocode'){web.step='code';web.err='';webRenderSetup();}else if(a==='ws-back'){SYS=null;try{sySave();}catch(_){}web.step='login';web.err='';webRenderSetup();}},true);
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!document.querySelector('.websetup'))return;e.preventDefault();if(web.step==='code')webCode();else if(web.step==='login')webLogin();else webJoin();},true);
 
 /* --- 부팅: 처음 여는 PC면 연결 화면만 --- */
 if(WEB){const _webBoot=boot;boot=function(){const fresh=webFresh();load();
   if(new URLSearchParams(location.search).get('board')){_webBoot();return;}
-  if(fresh||webNeedsSetup()){try{localStorage.removeItem(STORE_KEY);}catch(_){}web.setup=true;memoryMode=true;web.step=SYS&&SYS.url===WEB_SRV.url?'ledger':'login';webRenderSetup();return;}
+  if(fresh||webNeedsSetup()){try{localStorage.removeItem(STORE_KEY);}catch(_){}web.setup=true;memoryMode=true;web.step=SYS&&SYS.url===WEB_SRV.url&&!SYS.staff?'ledger':'code';webRenderSetup();return;}
   _webBoot();};
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 
