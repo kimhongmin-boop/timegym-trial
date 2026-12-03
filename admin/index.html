@@ -634,13 +634,16 @@ html.mo-on .webver{margin-top:env(safe-area-inset-top)}
 .cm-sub{background:#ece6fb;color:#5a3fb0}.sb-card{border:1px solid #cfc3f3}
 .ch-card{text-align:left;width:100%}
 .b-amb{background:#fbefd9;color:#7a4b06}
+
+/* 12/3 앱 버전 표시 */
+.lk-ver{margin-left:auto;font-size:12px;opacity:.55;font-variant-numeric:tabular-nums}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.100';
+const APP_VERSION = '0.1.101';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -3339,7 +3342,7 @@ function lkRender(){if(typeof moIs==='function')document.documentElement.classLi
     <div class="lk-err" role="alert">${rl?'복구 코드를 여러 번 틀려 15분 동안 쓸 수 없습니다.':esc(lk.err)}</div>
     <div style="display:flex;gap:8px"><button class="btn" data-lk="back" style="flex:1">돌아가기</button><button class="btn pri" data-lk="rec-go" style="flex:1" ${rl||!S.meta.rec?'disabled':''}>확인</button></div>`;}
   el.classList.toggle('has-sel',!!s&&!lk.self);
-  el.innerHTML=`<div class="lk-top">${tgEmb(20)}<b>TIME GYM Studio</b><span class="sub">${lk.self?'':'잠겨 있습니다'}</span></div>
+  el.innerHTML=`<div class="lk-top">${tgEmb(20)}<b>TIME GYM Studio</b><span class="sub">${lk.self?'':'잠겨 있습니다'}</span><span class="lk-ver">v${esc(APP_VERSION)}</span></div>
    <div class="lk-body">${lk.self?'':`<section class="lk-left"><div class="lk-t">잠겨 있습니다</div><div class="lk-d">본인 이름을 누르고 PIN 4자리를 입력하세요. 로그인한 직원의 권한대로 화면이 열립니다.</div>
      ${lkGroups().map(([t,xs])=>`<div class="lk-g">${t}</div><div class="lk-grid">${xs.map(x=>{const k=lkState(x).k;return `<button class="lk-who ${lk.sel===x.id?'on':''} ${k==='locked'?'off':''}" data-lk="pick" data-v="${x.id}"><span class="dotc" style="background:${coachColor(x.id)}"></span><span><b>${esc(x.name)}</b><span class="sub">${ROLE_NAME[x.hq?'hq':x.manages.length?'branch':'coach']}${k==='temp'?' · 첫 로그인':k==='locked'?' · 잠김':k==='nopin'||k==='expired'?' · PIN 없음':''}</span></span></button>`;}).join('')}</div>`).join('')}</section>`}
      <section class="lk-right">${right}</section></div>
@@ -6086,7 +6089,8 @@ function moMore(){const u=me();if(ui.mo.sbHist&&typeof sbHistory==='function')re
     <button class="mo-row" data-a="sh-links"><span class="mo-grow">앱 링크 공유</span><span class="mo-sub2">회원 앱${moCoach()?'':' · TIME 스튜디오'} · QR</span></button>
     ${typeof stCan==='function'&&stCan()?`<button class="mo-row mo-accb ${ui.mo.open==='staff'?'open':''}" data-a="mo-acc" data-v="staff" aria-expanded="${ui.mo.open==='staff'}"><span class="mo-grow">직원 앱 초대</span><span class="mo-chev">›</span></button>${ui.mo.open==='staff'?`<div class="mo-acc">${moStaff()}</div>`:''}`:''}
     <button class="mo-row mo-accb ${ui.mo.open==='wod'?'open':''}" data-a="mo-acc" data-v="wod" aria-expanded="${ui.mo.open==='wod'}"><span class="mo-grow">오늘의 WOD</span><span class="mo-chev">›</span></button>${ui.mo.open==='wod'?`<div class="mo-acc">${moWod()}</div>`:''}
-    <button class="mo-row" data-a="mo-pc"><span class="mo-grow">PC 화면으로 보기</span><span class="mo-sub2">결제 · 매출 · 기간 수정 · 엑셀</span></button></section>
+    <button class="mo-row" data-a="mo-pc"><span class="mo-grow">PC 화면으로 보기</span><span class="mo-sub2">결제 · 매출 · 기간 수정 · 엑셀</span></button>
+    <button class="mo-row mo-ver" data-a="mo-ver"><span class="mo-grow">앱 버전</span><span class="mo-sub2">v${esc(APP_VERSION)}${window.__TG_WEB__?(typeof web!=='undefined'&&web.newVer?` · <b style="color:var(--red)">새 버전 v${esc(web.newVer)} 있음 · 업데이트</b>`:' · 최신 버전'):''}</span></button></section>
    </main>`;}
 // 12/3: 직원 앱 초대 — 위 지점 칩으로 거르고, 지점 · 직급 함께 표시
 function stBrs(s){if(s.hq)return [];if((s.manages||[]).length)return s.manages;return [...new Set([s.home,s.branchId,...(s.teachAt||[])].filter(Boolean))];}
@@ -6113,6 +6117,9 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
   if(a==='mo-tab'){ui.mo.tab=v;ui.mo.cls=null;ui.mo.mem=null;window.scrollTo(0,0);render();}
   else if(a==='mo-back'){if(ui.mo.churn&&!ui.mo.mem){ui.mo.churn=false;render();return;}if(ui.mo.sbHist){ui.mo.sbHist=false;render();return;}if(ui.mo.mem&&ui.mo.from==='cls'){ui.mo.mem=null;ui.mo.tab='cls';ui.mo.from=null;}else if(ui.mo.mem)ui.mo.mem=null;else ui.mo.cls=null;ui.mo.recAll=false;render();}
   else if(a==='mo-br'){const u=me();if(u.role==='hq')S.demo.branch=v;else{S.demo.mb=v;if(v!=='ALL')S.demo.branch=v;}if(v!=='ALL')ui.cls.branch=v;ui.mo.cls=null;save();render();}
+  else if(a==='mo-ver'){if(!window.__TG_WEB__){toast('PC 파일은 새 파일을 받아 바꾸면 업데이트됩니다');return;}
+    if(typeof web!=='undefined'&&web.newVer){const b=document.querySelector('#webver [data-a="wv-go"]');if(b)b.click();else{webVerBanner();const c=document.querySelector('#webver [data-a="wv-go"]');if(c)c.click();}return;}
+    toast('새 버전을 확인하는 중…');webVerCheck().then(()=>{render();toast(web.newVer?'새 버전 v'+web.newVer+'이 있습니다':'최신 버전입니다 (v'+APP_VERSION+')',web.newVer?'':'ok');});}
   else if(a==='mo-cls'){ui.mo.tab='cls';ui.mo.cls=v;ui.mo.wq='';window.scrollTo(0,0);render();}
   else if(a==='mo-mem'){ui.mo.from=ui.mo.tab==='cls'&&ui.mo.cls?'cls':null;ui.mo.tab='mem';ui.mo.mem=v;window.scrollTo(0,0);render();}
   else if(a==='mo-att'){markRegular(el.dataset.c,today(),el.dataset.m,el.dataset.k);}
