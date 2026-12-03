@@ -261,6 +261,10 @@ html[data-fs="1"] #app{zoom:1.1}html[data-fs="2"] #app{zoom:1.22}html[data-fs="1
 .since{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 2px;padding:10px 12px;border-radius:10px;background:var(--bg2,rgba(127,127,127,.08));font-size:14px}.since b{color:var(--brand2)}
 .days button{position:relative}.evstar{position:absolute;top:-5px;right:-3px;background:#e0a100;color:#fff;border-radius:8px;font-size:9px;font-style:normal;padding:0 4px;line-height:15px}
 .cls.ev{border:2px solid #e0a100!important;background:rgba(224,161,0,.07)}.evlab{display:inline-block;background:#e0a100;color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;margin-right:4px}
+/* 12/4 iOS 26: 문서 전체가 스크롤되면 상단(상태바 · 머리글)에 시스템 흐림 효과가 덮임 → 앱 안쪽(#app)만 스크롤 (관리자 앱과 같은 방식) */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+#app{height:100dvh;min-height:0!important;overflow-y:auto;overflow-x:clip;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+html[data-fs="1"] #app{height:calc(100dvh / 1.1)}html[data-fs="2"] #app{height:calc(100dvh / 1.22)}
 </style>
 </head>
 <body>
@@ -270,7 +274,7 @@ html[data-fs="1"] #app{zoom:1.1}html[data-fs="2"] #app{zoom:1.22}html[data-fs="1
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.7';const PROD='1'==='1';
+const VER='link-3.8';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -978,7 +982,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
  const dv=()=>{const [d,t]=v.split('|');const o={p_d:d,p_t:t};if(curBr())o.p_branch=curBr();return o;};
  const dv0c=()=>{const [d,t]=v.split('|');return {p_d:d,p_t:t};};
  switch(a){
-  case 'tab':if(ui.tab!==v){try{history.pushState(null,'','#'+v);}catch(_){}}ui.tab=v;ui.err='';render();scrollTo(0,0);break;
+  case 'tab':if(ui.tab!==v){try{history.pushState(null,'','#'+v);}catch(_){}}ui.tab=v;ui.err='';render();appTop();break;
   case 'day':ui.showPast=false;ui.day=v;render();break;
   case 'rg-auto':{if(RG.on!==false){const n=RG.mine-RG.cut;ui.cf={h:'자동 예약 끄기',b:n?`앞으로 잡혀 있는 주 이용 자동 예약 <b>${n}건</b>이 <b>취소</b>돼요.`:'앞으로는 주 이용 시간에 자리를 미리 잡지 않아요.',n:(n?'취소된 자리는 대기 중인 회원에게 넘어가요. ':'')+(RG.cut?`수업 ${cutL()} 전이 지난 ${RG.cut}건은 그대로 남아요. `:'')+'다시 켜면 빈자리가 있는 날부터 다시 자동 예약돼요.',ok:'rg-off-ok',v:'',l:n?'끄고 '+n+'건 취소':'끄기'};ui.sheet='cf';render();}
     else{await rgSet(true,RG.dows,'자동 예약을 켰어요 · 빈자리가 있는 날부터 잡아 드려요');}break;}
@@ -1047,8 +1051,8 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
   case 'rkf':{const [k,x]=v.split('|');ui[k]=x;if(k==='rk'){try{localStorage.setItem('tg.m.rk',x);}catch(_){}}render();break;}
   case 'wct':{keepDraft();ui.ct=v;ui.part=null;ui.draft={};ui.err='';render();break;}
   case 'scale':{keepDraft();ui.scale=v;const P=curPart();if(P&&P.rec&&P.rec.st!=='ok')P.rec.rx=v==='Rx';render();break;}
-  case 'rt':ui.rt=v;ui.err='';render();scrollTo(0,0);break;
-  case 'pr':ui.tab='record';ui.rt='pr';render();scrollTo(0,0);break;
+  case 'rt':ui.rt=v;ui.err='';render();appTop();break;
+  case 'pr':ui.tab='record';ui.rt='pr';render();appTop();break;
   case 'bv':ui.bv=v;render();break;
   case 'show-past':ui.showPast=true;render();break;
   case 'wkcell':{const [d,t]=v.split('|');ui.day=d;ui.bv='list';ui.focus=v;render();break;}
@@ -1082,10 +1086,10 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
   case 'pr-hide':ui.cf={h:'보관함에서 지우기',b:`<b>${esc(v)}</b>을(를) PR 보관함에서 지울까요?`,n:'보관함에서만 빠지고, WOD 기록 · 지점 순위 · 코치가 확인한 기록은 그대로예요. 아래 \'숨긴 종목\'에서 다시 보이게 할 수 있어요.'+(mpFix(v)?' 직접 고친 값도 함께 지워요.':''),ok:'pr-hide-ok',v,l:'지우기'};ui.sheet='cf';render();break;
   case 'pr-hide-ok':try{MP.hidden=await rpc('m_pr_hide',{p_token:L.token,p_title:v,p_hide:true});const fx=mpFix(v);if(fx)MP.items=await rpc('m_mypr_del',{p_token:L.token,p_id:fx.id});ui.sheet=null;ui.cf=null;render();toast('보관함에서 지웠어요');}catch(e){toast(errText(e));}break;
   case 'pr-unhide':try{MP.hidden=await rpc('m_pr_hide',{p_token:L.token,p_title:v,p_hide:false});render();toast('다시 보이게 했어요');}catch(e){toast(errText(e));}break;
-  case 'mr-open':{const [d,p]=v.split('|');ui.rt='wod';ui.part=p||null;if(d===D.now.slice(0,10)){RD.d=null;RD.data=null;render();}else{await rdLoad(d);ui.part=p||null;render();}scrollTo(0,0);break;}
+  case 'mr-open':{const [d,p]=v.split('|');ui.rt='wod';ui.part=p||null;if(d===D.now.slice(0,10)){RD.d=null;RD.data=null;render();}else{await rdLoad(d);ui.part=p||null;render();}appTop();break;}
   case 'rd':{keepDraft();ui.draft={};ui.part=null;ui.err='';if(!v){RD.d=null;RD.data=null;render();}else await rdLoad(v);break;}
   case 'go-ms':ui.tab='me';try{history.pushState(null,'','#me');}catch(_){}render();setTimeout(()=>{const e=document.getElementById('ms');if(e)e.scrollIntoView({block:'start'});},30);break;
-  case 'go-hist':ui.tab='record';ui.rt='hist';try{history.pushState(null,'','#record');}catch(_){}render();scrollTo(0,0);break;
+  case 'go-hist':ui.tab='record';ui.rt='hist';try{history.pushState(null,'','#record');}catch(_){}render();appTop();break;
   case 'mp-new':ui.mp={kind:'weight'};ui.mpU=null;ui.err='';ui.sheet='mp';render();break;
   case 'mp-edit':{const p=MP.items.find(x=>String(x.id)===v);if(!p)break;ui.mp=Object.assign({},p);ui.mpU=null;ui.err='';ui.sheet='mp';render();break;}
   case 'mp-kind':{const n=document.getElementById('mp-n');ui.mp=Object.assign(ui.mp||{},{kind:v,raw:'',name:n?n.value:''});render();break;}
@@ -1141,6 +1145,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 new MutationObserver(()=>document.querySelectorAll('input[type=date]').forEach(e=>{if(!e.max)e.max='2099-12-31';if(!e.min)e.min='1900-01-01';})).observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener('click',e=>{const t=e.target;if(t&&t.type==='date'&&!t.disabled&&typeof t.showPicker==='function'){try{t.showPicker();}catch(_){}}},true);
 document.addEventListener('keydown',e=>{const t=e.target;if(!t||t.type!=='date'||e.ctrlKey||e.metaKey)return;if(/^[0-9]$/.test(e.key)||e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();try{t.showPicker&&t.showPicker();}catch(_){}}},true);
+function appTop(){const a=document.getElementById('app');if(a)a.scrollTop=0;try{window.scrollTo(0,0);}catch(_){}}
 window.TGL={get D(){return D},sinceT:(a,b)=>sinceT(a,b),get L(){return L},refresh,PU,rg:()=>rgLoad(),bg:()=>bgLoad(),set tour(v){ui.forceTour=!!v;render();},set recAny(v){ui.recAny=!!v;render();}};  // recAny: 시험용 (서버가 같은 규칙을 다시 검사)
 render();if(L.token&&L.in)refresh(true);
 }
