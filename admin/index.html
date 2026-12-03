@@ -660,7 +660,7 @@ html.mo-on .webver{margin-top:env(safe-area-inset-top)}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.106';
+const APP_VERSION = '0.1.107';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -936,9 +936,9 @@ function memberState(m){
     return {k:'expired',label:'만료',cls:'gray',ms:last};
   }
   const left=D.diff(d,cur.end);
-  const renewed=S.memberships.some(x=>x.memberId===m.id&&!x.voided&&x.kind==='period'&&x.start>cur.end);
+  const nx=S.memberships.filter(x=>x.memberId===m.id&&!x.voided&&x.kind==='period'&&x.start>cur.end).sort((a,b)=>a.start<b.start?-1:1)[0]||null;const renewed=!!nx;
   if(left<=S.settings.expiryNear&&!renewed) return {k:'near',label:'만료 임박',cls:'bad',ms:cur,left};
-  return {k:'active',label:renewed&&left<=S.settings.expiryFar?'재결제 완료':'이용 중',cls:'ok',ms:cur,left,renewed};
+  return {k:'active',label:renewed&&left<=S.settings.expiryFar?'재결제 완료':'이용 중',cls:'ok',ms:cur,left,renewed,next:nx};
 }
 function suggestStart(memberId){
   const last=lastPeriodMembership(memberId);const t=today();
@@ -1035,6 +1035,10 @@ const tgEmb=(h=20)=>`<svg class="tg-emb" viewBox="0 0 256 128" width="${h*2}" he
 
 /* 12/3: 도구 화면 카드는 기존 2열 그리드 안에 (화면 밖 세로 기둥 방지) */
 function toolsIns(h,c){const k='<div class="grid2 pad">';const i=h.indexOf(k);return i<0?h+c:h.slice(0,i+k.length)+c+h.slice(i+k.length);}
+
+/* → A안으로 변경: 재결제 완료 회원은 다음(이어진 마지막) 회원권 끝날 기준 D-day. 만료 판정용 st.left는 그대로 */
+function stLeft(st){if(!st||st.left==null)return st?st.left:null;if(st.label!=='재결제 완료'||!st.next)return st.left;
+  const l=S.memberships.filter(x=>x.memberId===st.next.memberId&&!x.voided&&x.kind==='period'&&x.start>st.ms.end);const e=l.reduce((a,x)=>x.end>a?x.end:a,st.next.end);return D.diff(today(),e);}
 
 /* ===== 화면 상태 (저장 안 함) ===== */
 const ui={tab:'home',memberId:null,dtab:'ms',q:'',tgNear:false,tgHold:false,tgNoContact:false,tgReview:false,scrollMem:{},collapsed:{},
@@ -1372,7 +1376,7 @@ function memberListHTML(){
   const by={};rows.forEach(r=>(by[r.m.slot]=by[r.m.slot]||[]).push(r));
   const ord={near:0,hold:1,active:2,future:3,expired:4};
   const filtered=!!(ui.q.trim()||ui.tgNear||ui.tgHold||ui.tgNoContact||ui.tgReview||ui.tgNoApp);
-  const row=({m,s:st})=>`<tr class="row ${ui.memberId===m.id?'sel':''}" data-a="member" data-v="${m.id}"><td class="ind"><div class="who">${multi?brChip(m.branchId):''}<span class="nm">${esc(m.name)}</span>${m.test?TEST_TAG:''}${appIcon(m)}${m.group!=='일반'?badge(m.group):''}${m.review&&m.review.length?badge('확인','red'):''}</div></td><td>${dot(st.label,st.cls==='bad'?'bad':st.cls==='warn'?'warn':st.cls==='blue'?'blue':st.cls==='gray'?'gray':'ok')}</td><td class="num">${st.left!=null?dday(st.left):'—'}</td></tr>`;
+  const row=({m,s:st})=>`<tr class="row ${ui.memberId===m.id?'sel':''}" data-a="member" data-v="${m.id}"><td class="ind"><div class="who">${multi?brChip(m.branchId):''}<span class="nm">${esc(m.name)}</span>${m.test?TEST_TAG:''}${appIcon(m)}${m.group!=='일반'?badge(m.group):''}${m.review&&m.review.length?badge('확인','red'):''}</div></td><td>${dot(st.label,st.cls==='bad'?'bad':st.cls==='warn'?'warn':st.cls==='blue'?'blue':st.cls==='gray'?'gray':'ok')}</td><td class="num">${st.left!=null?dday(stLeft(st)):'—'}</td></tr>`;
   const body=SLOT_SECTIONS.map(([key,title,slots])=>{
     const ss=slots.filter(s=>by[s]);if(!ss.length)return '';
     const n=ss.reduce((a,s)=>a+by[s].length,0);const secCol=!filtered&&ui.collapsed['sec:'+key];
@@ -6093,7 +6097,7 @@ function moMem(){if(ui.mo.mem){const m=member(ui.mo.mem);if(m)return moMemDetail
    ${!q&&typeof chCard==='function'?chCard():''}<section class="mo-card" style="padding:4px 12px" id="mo-qres">${moMemList(q?l:near,q?'찾는 회원이 없습니다.':'')}</section>${!q&&near.length?'':''}</main>`;}
 function moMemList(l,empty){if(!l.length)return empty?`<div class="mo-sub2" style="padding:10px 0">${empty}</div>`:'<div class="mo-sub2" style="padding:10px 0">이름이나 연락처로 찾아 주세요.</div>';
   const t=today();const head=!(ui.mo.q||'').trim()?'<div class="mo-sub2" style="padding:8px 0 2px">만료 임박 회원 '+moNear().length+'명 · 남은 날짜 짧은 순</div>':'';
-  return head+l.map(m=>{const s=memberState(m);return `<button class="mo-row" data-a="mo-mem" data-v="${m.id}"><div class="mo-grow"><b>${esc(m.name)}</b>${m.test?TEST_TAG:''}${appIcon(m)} ${scopeIds().length>1?`<span class="b b-${m.branchId}">${esc(brName(m.branchId).replace('점',''))}</span>`:''}<div class="mo-sub2">${esc(slotLabel(m.slot,m.branchId))}</div></div><span class="mo-tag ${s.cls==='bad'?'bad':''}">${esc(s.label)}${s.left!=null&&(s.k==='near'||s.k==='active')?' '+dday(s.left):''}</span></button>`;}).join('');}
+  return head+l.map(m=>{const s=memberState(m);return `<button class="mo-row" data-a="mo-mem" data-v="${m.id}"><div class="mo-grow"><b>${esc(m.name)}</b>${m.test?TEST_TAG:''}${appIcon(m)} ${scopeIds().length>1?`<span class="b b-${m.branchId}">${esc(brName(m.branchId).replace('점',''))}</span>`:''}<div class="mo-sub2">${esc(slotLabel(m.slot,m.branchId))}</div></div><span class="mo-tag ${s.cls==='bad'?'bad':''}">${esc(s.label)}${s.left!=null&&(s.k==='near'||s.k==='active')?' '+dday(stLeft(s)):''}</span></button>`;}).join('');}
 function moMemDetail(m){const s=memberState(m);const t=today();const coach=moCoach();
   const ms=S.memberships.filter(x=>x.memberId===m.id&&!x.voided).sort((a,b)=>a.end<b.end?1:-1)[0];
   const rec=S.bookings.filter(b=>b.memberId===m.id&&(b.att==='present'||b.att==='late')&&b.date<=t).sort((a,b)=>a.date<b.date?1:-1).slice(0,ui.mo.recAll?20:5);
@@ -6591,7 +6595,7 @@ function chCard(){if(moCoach&&moCoach())return '';const since=chSince();if(isAdm
   return `<button class="mo-card mo-row ch-card" data-a="ch-open" style="border:1px solid #f0c9c9"><div class="mo-grow"><b style="color:var(--red)">이탈 위험 회원 ${n}명</b><div class="mo-sub2">회원권이 남았는데 ${CH_DAYS}일 넘게 출석이 없어요${l.length-n?` · 최근 연락 ${l.length-n}명`:''}</div></div><span class="mo-chev">›</span></button>`;}
 function chBody(){const l=chList();const t=today();
   const row=x=>{const m=x.m;const ph=normPhone(m.phone||'');return `<div class="mo-row" style="display:block;${x.recent?'opacity:.7':''}"><div style="display:flex;gap:8px;align-items:center"><div class="mo-grow"><a href="#" data-a="mo-mem" data-v="${m.id}"><b>${esc(m.name)}</b></a> <span class="mo-tag ${x.days>=21?'bad':'cm-ambt'}">${x.days}일 미출석</span>${scopeIds().length>1?` <span class="b b-${m.branchId}">${esc(brName(m.branchId).replace('점',''))}</span>`:''}
-    <div class="mo-sub2">${x.la?'마지막 '+D.md(x.la):'출석 기록 없음'} · ${esc(x.st.label)}${x.st.left!=null?' '+dday(x.st.left):''}${m.slot?' · 주 이용 '+esc(slotLabel(m.slot,m.branchId)):''}</div>
+    <div class="mo-sub2">${x.la?'마지막 '+D.md(x.la):'출석 기록 없음'} · ${esc(x.st.label)}${x.st.left!=null?' '+dday(stLeft(x.st)):''}${m.slot?' · 주 이용 '+esc(slotLabel(m.slot,m.branchId)):''}</div>
     ${x.lc?`<div class="mo-sub2" style="color:${x.recent?'var(--green)':'var(--tx3)'}">${D.md(x.lc.date)} ${esc(x.lc.by||'')} ${esc(x.lc.channel||'')} · ${esc(x.lc.result||'')}${x.lc.note?' · "'+esc(x.lc.note.slice(0,30))+'"':''}</div>`:''}</div></div>
     <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">${ph.length>=10?`<a class="mo-btn" href="${esc(shSms(m.phone,chMsg(m)))}" data-a2="ch-sms" data-v="${m.id}">문자 보내기</a>`:''}<button class="mo-btn" data-a="ch-rec" data-v="${m.id}">연락함 기록</button><button class="mo-btn" data-a="ch-snooze" data-v="${m.id}">1주 뒤 다시</button></div></div>`;};
   const a=l.filter(x=>!x.recent),b=l.filter(x=>x.recent);
