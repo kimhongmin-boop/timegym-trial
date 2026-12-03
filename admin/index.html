@@ -603,7 +603,7 @@ html.mo-on .webver{margin-top:env(safe-area-inset-top)}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.95';
+const APP_VERSION = '0.1.96';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -6155,7 +6155,7 @@ async function stInvite(id){const s=staff(id);if(!s)return;if(s.id===me().id){to
       commit('앱 초대',s.name+' · '+r.expires+'까지'+(r.dropped?' · 기존 기기 '+r.dropped+'대 끊음':''));stf.at=0;stLoad(true);
       const url=WEB?location.href.split('#')[0].replace(/index\.html$/,''):APP_URL.studio;
       // 12/3: 처음 초대는 임시 PIN도 문구에 함께 (기본) · 빼고 따로 알려 줄 수도 있음
-      const mk=withPin=>`[TIME 스튜디오 초대]\n${s.name} 님\n1. 휴대폰에서 열기: ${url}\n2. 초대 코드: ${code}\n3. ${withPin?`임시 PIN: ${p} (24시간 · 처음 들어가면 내 PIN으로 바꿔요)`:'임시 PIN은 따로 받은 번호로 입력 → 내 PIN 정하기'}\n4. 홈 화면에 추가 → 아이콘으로 열기\n(초대 코드는 ${r.expires}까지 한 번만)`;
+      const mk=withPin=>`[TIME 스튜디오 초대]\n${s.name} 님\n1. 휴대폰에서 열기: ${url}\n2. 홈 화면에 추가 (아이폰: Safari 공유 ⬆︎ → 홈 화면에 추가)\n3. 홈 화면의 TIME 스튜디오 아이콘으로 열고\n   초대 코드: ${code}\n   ${withPin?`임시 PIN: ${p} (24시간 · 처음 들어가면 내 PIN으로 바꿔요)`:'임시 PIN은 따로 받은 번호로 입력 → 내 PIN 정하기'}\n※ 꼭 아이콘에서 넣어 주세요. 브라우저에서 넣으면 연결이 두 개가 됩니다\n(초대 코드는 ${r.expires}까지 한 번만)`;
       stMsg.code=code;stMsg.mk=mk;stMsg.phone=s.phone;
       setTimeout(()=>{modal({title:'초대 코드 · '+s.name,body:`<div class="sub">초대 코드 (${esc(r.expires)}까지 · 한 번만)</div><div class="st-code">${code}</div>
         <div class="sub" style="margin-top:6px">임시 PIN (24시간)</div><div class="st-code" style="letter-spacing:.3em">${p}</div>
@@ -6415,7 +6415,19 @@ function webFresh(){try{return !localStorage.getItem(STORE_KEY);}catch(_){return
 function webNeedsSetup(){return WEB&&(!S.meta||!S.meta.webReady);}
 
 /* --- 처음 설정 화면 --- */
+function webIOSBrowser(){return typeof shIOS==='function'&&shIOS()&&!(typeof moStandalone==='function'&&moStandalone());}
+function webIOSGuideHTML(){const safari=/Safari/.test(navigator.userAgent)&&!/CriOS|FxiOS|EdgiOS|NAVER|KAKAOTALK|Instagram|FBAN/.test(navigator.userAgent);
+  return `<div class="websetup ws-ios"><div class="wsbox">${tgEmb(28)}<h2>먼저 홈 화면에 추가해 주세요</h2>
+   <div class="sub" style="line-height:1.7">아이폰은 <b>홈 화면 아이콘</b>으로 열어야 초대 코드를 넣을 수 있어요. 브라우저에서 넣으면 연결이 두 개로 나뉘고 알림도 받을 수 없습니다.</div>
+   <ol class="mo-steps" style="text-align:left;margin:12px 0">${safari?'':'<li>오른쪽 아래 <b>⋯ 또는 공유</b>에서 <b>Safari로 열기</b></li>'}
+    <li>아래쪽 <b>공유 버튼</b>(네모에 위 화살표 ⬆︎)</li><li>목록을 올려 <b>홈 화면에 추가</b> → 이름 <b>TIME 스튜디오</b> → <b>추가</b></li>
+    <li>홈 화면의 <b>TIME 스튜디오 아이콘</b>을 눌러 열고, 받은 <b>초대 코드 · 임시 PIN</b>을 넣기</li></ol>
+   <div class="sub" style="font-size:12px;line-height:1.6;background:var(--gray-bg);border-radius:8px;padding:8px 10px">이미 홈 화면 아이콘으로 쓰고 있다면, 이 창은 닫고 <b>아이콘으로</b> 열어 주세요.</div>
+   <button class="btn ghost" data-a="ws-mail" style="margin-top:10px">본사 관리자 · 데스크 계정으로 로그인</button>
+   <div class="sub" style="margin-top:10px;font-size:12px">v${APP_VERSION}</div></div></div>`;}
 function webSetupHTML(){const s=web.step;
+  /* 12/3: 아이폰은 Safari와 홈 화면 아이콘이 저장 공간을 따로 써서, 브라우저에서 코드를 넣으면 연결이 2개가 됨 → 홈 화면 아이콘에서만 코드 입력 */
+  if(s==='code'&&webIOSBrowser())return webIOSGuideHTML();
   if(s==='code')return `<div class="websetup"><div class="wsbox">${tgEmb(28)}<h2>TIME 스튜디오 시작하기</h2>
    <div class="wssteps"><span class="on">1 초대 코드</span><span>2 내 PIN</span></div>
    <div class="sub" style="line-height:1.7">본사 관리자에게 받은 <b>초대 코드 12자리</b>를 넣으세요. 서버 연결과 회원 장부가 한 번에 준비됩니다.</div>
@@ -6462,7 +6474,7 @@ async function webOpenLedger(key,keep){
     save(true);commit(keep?'앱 초대로 연결':'이 PC 연결 (웹)',(keep?keep.email+' · ':'')+'서버 장부 판 '+g.ver+' 받음');
     web.busy=false;location.reload();}
 // 12/3 초대 코드로 시작 (직원): 코드 해시로 서버 연결 → 코드로 장부 열쇠 풀기 → 장부 받기
-async function webCode(){const code=stCodeNorm((document.getElementById('ws-code')||{}).value);if(!code){web.err='초대 코드 12자리를 확인해 주세요';return webRenderSetup();}
+async function webCode(){if(webIOSBrowser()){webRenderSetup();return;}const code=stCodeNorm((document.getElementById('ws-code')||{}).value);if(!code){web.err='초대 코드 12자리를 확인해 주세요';return webRenderSetup();}
   web.busy=true;web.err='';webRenderSetup();
   try{const sv={url:WEB_SRV.url,key:WEB_SRV.key};let r;
     try{r=await fetch(sv.url+'/rest/v1/rpc/m_staff_join',{method:'POST',headers:{apikey:sv.key,Authorization:'Bearer '+sv.key,'Content-Type':'application/json'},body:JSON.stringify({p_hash:await stHash(code),p_ua:navigator.userAgent.slice(0,120)})});}
