@@ -587,7 +587,7 @@ html.mo-on .webver{margin-top:env(safe-area-inset-top)}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.91';
+const APP_VERSION = '0.1.92';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -6012,7 +6012,7 @@ function moStaff(){setTimeout(()=>stLoad(false),0);const sc=scopeIds(),all=sc.le
   const l=S.staff.filter(s=>s.active!==false&&!s.deleted&&stCanFor(s)).filter(s=>{const bs=stBrs(s);return bs.length?bs.some(b=>sc.includes(b)):all;})
     .sort((a,b)=>rk[stRole(a)]-rk[stRole(b)]||Math.min(...stBrs(a).map(bo),9)-Math.min(...stBrs(b).map(bo),9)||a.name.localeCompare(b.name,'ko'));
   const tag=s=>{const r=stRole(s);const bs=stBrs(s);return (r==='hq'?'<span class="mo-tag">본사</span>':bs.map(b=>`<span class="b b-${b}">${esc(brName(b).replace('점',''))}</span>`).join(' '))+` <span class="mo-tag">${esc(ROLE_NAME[r])}</span>`;};
-  return `<div class="mo-sub2" style="padding:8px 0 2px">${esc(all?'전 지점':sc.map(brName).join(' · '))} · ${l.length}명</div>`+(l.map(s=>{const ds=stDevs(s.id),iv=stInv(s.id);return `<div class="mo-row"><div class="mo-grow"><b>${esc(s.name)}</b> ${tag(s)}<div class="mo-sub2">${ds.length?'📱 앱 '+ds.length+'대':iv?'초대 대기 · '+esc(iv.exp)+'까지':'앱 미연결'}${normPhone(s.phone||'').length<10?' · <span style="color:var(--red)">전화번호 없음</span>':''}</div></div><button class="mo-btn ${ds.length||iv?'':'pri'}" data-a="st-invite" data-v="${s.id}">${ds.length||iv?'다시 초대':'초대'}</button>${ds.length||iv?`<button class="mo-btn" data-a="st-revoke" data-v="${s.id}">끊기</button>`:''}</div>`;}).join('')||'<div class="mo-sub2" style="padding:8px 0">초대할 직원이 없습니다.</div>');}
+  return `<div class="mo-sub2" style="padding:8px 0 2px">${esc(all?'전 지점':sc.map(brName).join(' · '))} · ${l.length}명</div>`+(l.map(s=>{const ds=stDevs(s.id),iv=stInv(s.id);return `<div class="mo-row"><div class="mo-grow"><b>${esc(s.name)}</b> ${tag(s)}<div class="mo-sub2">${ds.length?`<a href="#" data-a="st-devs" data-v="${s.id}">📱 앱 ${ds.length}대 · ${esc([...new Set(ds.map(d=>stUa(d.ua).split(' · ')[0]))].join(' · '))}</a>`:iv?'초대 대기 · '+esc(iv.exp)+'까지':'앱 미연결'}${normPhone(s.phone||'').length<10?' · <span style="color:var(--red)">전화번호 없음</span>':''}</div></div><button class="mo-btn ${ds.length||iv?'':'pri'}" data-a="st-invite" data-v="${s.id}">${ds.length||iv?'다시 초대':'초대'}</button>${ds.length||iv?`<button class="mo-btn" data-a="st-revoke" data-v="${s.id}">끊기</button>`:''}</div>`;}).join('')||'<div class="mo-sub2" style="padding:8px 0">초대할 직원이 없습니다.</div>');}
 function moWod(){const t=today();const ids=scopeIds();
   const blk=ids.map(b=>{const l=partsOf(b,t);if(!l.length)return '';return `<div class="mo-row" style="display:block"><span class="b b-${b}">${esc(brName(b))}</span>${l.map(w=>`<div style="margin-top:6px"><b>${esc(partOf(w))}. ${esc(w.title||'WOD')}</b>${w.type?` <span class="mo-tag">${esc(w.type)}</span>`:''}<div class="mo-sub2" style="white-space:pre-wrap">${esc(w.desc||'')}</div></div>`).join('')}</div>`;}).join('');
   return `${blk||'<div class="mo-sub2" style="padding:8px 0">오늘 등록된 WOD가 없습니다.</div>'}<div class="mo-sub2" style="padding:6px 0 8px">WOD 입력 · 수정은 PC 화면에서 할 수 있습니다.</div>`;}
@@ -6112,19 +6112,24 @@ function stCanFor(s){const u=me();if(!s||s.id===u.id||s.active===false||s.delete
   return u.role==='branch'&&stRole(s)==='coach'&&[s.home,s.branchId,...(s.teachAt||[])].some(b=>b&&u.manages.includes(b));}
 function stDevs(id){return ((stf.list&&stf.list.devs)||[]).filter(d=>d.ext===id);}
 function stInv(id){return ((stf.list&&stf.list.invites)||[]).find(d=>d.ext===id);}
+/* 12/3 v5-21: 기기 종류 · 기기별 끊기 */
+function stUa(ua){ua=ua||'';const os=/iPhone/.test(ua)?'아이폰':/iPad/.test(ua)?'아이패드':/Android/.test(ua)?'안드로이드':/Windows/.test(ua)?'윈도우 PC':/Macintosh/.test(ua)?'맥':'기기';
+  const br=/SamsungBrowser/.test(ua)?'삼성 인터넷':/CriOS|Chrome\//.test(ua)?'크롬':/FxiOS|Firefox/.test(ua)?'파이어폭스':/Edg/.test(ua)?'엣지':/Safari/.test(ua)?'사파리':(/iPhone|iPad/.test(ua)?'홈 화면 앱':'');return os+(br?' · '+br:'');}
+function stDevsOpen(id){const s=staff(id);if(!s)return;const ds=stDevs(id);const can=stCanFor(s);
+  modal({title:'연결된 기기 · '+s.name,body:ds.length?`<div class="sub" style="margin-bottom:6px">같은 휴대폰으로 다시 연결하면 예전 연결은 자동으로 정리됩니다. 안 쓰는 기기만 골라 끊을 수 있습니다.</div>${ds.map(d=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)"><div style="flex:1"><b>${esc(stUa(d.ua))}</b><div class="sub">연결 ${esc(d.at||'')} · 마지막 사용 ${esc(d.seen||'아직 없음')}</div></div>${can?`<button class="btn sm ghost" data-a="st-devx" data-v="${s.id}" data-k="${d.id}">이 기기 끊기</button>`:''}</div>`).join('')}`:'연결된 기기가 없습니다.',ok:''});}
 function stCell(s){if(!stCan()||s.active===false||(me().role!=='hq'&&!stCanFor(s)))return '';const ds=stDevs(s.id),iv=stInv(s.id);
-  return `<div class="sub" style="margin-top:2px">${ds.length?`📱 앱 ${ds.length}대 · 마지막 ${esc(ds.map(d=>d.seen||d.at).sort().pop()||'')}`:iv?`초대 대기 · ${esc(iv.exp)}까지`:'앱 미연결'}</div>`;}
+  return `<div class="sub" style="margin-top:2px">${ds.length?`<a href="#" data-a="st-devs" data-v="${s.id}">📱 앱 ${ds.length}대</a> · 마지막 ${esc(ds.map(d=>d.seen||d.at).sort().pop()||'')}`:iv?`초대 대기 · ${esc(iv.exp)}까지`:'앱 미연결'}</div>`;}
 function stBtns(s){if(!stCan()||!stCanFor(s))return ''; /* 12/3: 자기 자신은 초대 안 됨 */const ds=stDevs(s.id),iv=stInv(s.id);
   return `<button class="btn sm ${ds.length||iv?'':'blue'}" data-a="st-invite" data-v="${s.id}">${ds.length||iv?'다시 초대':'앱 초대'}</button> ${ds.length||iv?`<button class="btn sm ghost" data-a="st-revoke" data-v="${s.id}">앱 끊기</button> `:''}`;}
 async function stInvite(id){const s=staff(id);if(!s)return;if(s.id===me().id){toast('자기 자신에게는 초대를 보낼 수 없습니다. 다른 본사 관리자에게 부탁하거나 데스크 계정으로 연결하세요','bad');return;}if(!stCan()){toast('본사 · 지점 관리자, 서버 연동 · 장부 연결이 켜져 있어야 합니다','bad');return;}if(stPlace(s)){toast('담당 미정은 실제 직원이 아니라 초대할 수 없습니다. 담당 코치를 정한 뒤 그 코치에게 보내 주세요','bad');return;}if(!stCanFor(s)){toast('지점 관리자는 맡은 지점의 코치에게만 초대를 보낼 수 있습니다','bad');return;}
-  modal({title:'앱 초대 · '+s.name,body:`<b>${esc(s.name)}</b> (${esc(ROLE_NAME[stRole(s)])}) 님에게 <b>TIME 스튜디오</b> 초대 코드와 임시 PIN을 만듭니다.<div class="sub" style="margin-top:8px;line-height:1.7">· 초대 코드는 <b>72시간 안에 한 번</b>만 쓸 수 있습니다<br>· 직원은 장부 비밀번호 · 서버 계정 없이 초대 코드 + PIN만으로 씁니다${normPhone(s.phone||'').length<10?'<br>· <b style="color:var(--red)">전화번호가 없어 [문자로] 버튼이 없습니다.</b> [공유] · [복사]로 보낼 때 <b>받는 사람을 꼭 확인</b>하세요':''}<br>· 이전에 보낸 초대 코드는 더 이상 쓸 수 없게 됩니다${s.pinHash&&!s.pinTemp?'<br>· 지금 쓰는 PIN도 새 임시 PIN으로 바뀝니다':''}</div>`,ok:'만들기',onOk:async()=>{
+  modal({title:'앱 초대 · '+s.name,body:`<b>${esc(s.name)}</b> (${esc(ROLE_NAME[stRole(s)])}) 님에게 <b>TIME 스튜디오</b> 초대 코드와 임시 PIN을 만듭니다.<div class="sub" style="margin-top:8px;line-height:1.7">· 초대 코드는 <b>72시간 안에 한 번</b>만 쓸 수 있습니다<br>· 직원은 장부 비밀번호 · 서버 계정 없이 초대 코드 + PIN만으로 씁니다${normPhone(s.phone||'').length<10?'<br>· <b style="color:var(--red)">전화번호가 없어 [문자로] 버튼이 없습니다.</b> [공유] · [복사]로 보낼 때 <b>받는 사람을 꼭 확인</b>하세요':''}<br>· 이전에 보낸 초대 코드는 더 이상 쓸 수 없게 됩니다${s.pinHash&&!s.pinTemp?'<br>· 지금 쓰는 PIN도 새 임시 PIN으로 바뀝니다':''}<br>· 같은 휴대폰으로 다시 연결하면 예전 연결은 자동으로 정리됩니다</div>${stDevs(s.id).length?`<label class="sub" style="display:flex;gap:6px;align-items:flex-start;margin-top:10px;line-height:1.5"><input type="checkbox" id="st-drop"> <span>지금 연결된 기기 <b>${stDevs(s.id).length}대</b>도 끊기 (휴대폰을 바꿨거나 잃어버렸을 때)<br>${stDevs(s.id).map(d=>esc(stUa(d.ua))).join(' · ')}</span></label>`:''}`,ok:'만들기',onOk:async()=>{const drop=!!(document.getElementById('st-drop')||{}).checked;
     try{const key=await lgKeyLoad();if(!key)throw new Error('이 PC에 장부 열쇠가 없습니다. 도구 › 장부에서 다시 연결해 주세요.');
       const code=stCodeNew();const salt=lgB64(crypto.getRandomValues(new Uint8Array(16)));const wk=await lgDerive(code,salt);
       const raw=new Uint8Array(await crypto.subtle.exportKey('raw',key));const wrap=await lgEnc(wk,raw);
-      const r=await syRpc('a_staff_invite',{p_ext:s.id,p_name:s.name,p_role:stRole(s),p_hash:await stHash(code),p_wrap:wrap,p_salt:salt});
+      const r=await syRpc('a_staff_invite',{p_ext:s.id,p_name:s.name,p_role:stRole(s),p_hash:await stHash(code),p_wrap:wrap,p_salt:salt,...(drop?{p_drop:true}:{})});
       let p;do{p=String(Math.floor(Math.random()*10000)).padStart(4,'0');}while(lkEasy(p));
       s.pinSalt=Math.random().toString(36).slice(2,10);s.pinHash=await lkHash(s,p);s.pinTemp=true;s.pinTempAt=lkNow();s.pinFails=0;s.pinLockUntil=null;
-      commit('앱 초대',s.name+' · '+r.expires+'까지');stLoad(true);
+      commit('앱 초대',s.name+' · '+r.expires+'까지'+(r.dropped?' · 기존 기기 '+r.dropped+'대 끊음':''));stf.at=0;stLoad(true);
       const url=WEB?location.href.split('#')[0].replace(/index\.html$/,''):APP_URL.studio;
       // 12/3: 처음 초대는 임시 PIN도 문구에 함께 (기본) · 빼고 따로 알려 줄 수도 있음
       const mk=withPin=>`[TIME 스튜디오 초대]\n${s.name} 님\n1. 휴대폰에서 열기: ${url}\n2. 초대 코드: ${code}\n3. ${withPin?`임시 PIN: ${p} (24시간 · 처음 들어가면 내 PIN으로 바꿔요)`:'임시 PIN은 따로 받은 번호로 입력 → 내 PIN 정하기'}\n4. 홈 화면에 추가 → 아이콘으로 열기\n(초대 코드는 ${r.expires}까지 한 번만)`;
@@ -6139,7 +6144,10 @@ async function stInvite(id){const s=staff(id);if(!s)return;if(s.id===me().id){to
 function stRevoke(id){const s=staff(id);if(!s)return;if(!stCanFor(s)){toast('지점 관리자는 맡은 지점의 코치만 앱을 끊을 수 있습니다','bad');return;}
   modal({title:'앱 끊기 · '+s.name,body:`<b>${esc(s.name)}</b> 님의 휴대폰 · PC 앱 연결을 모두 끊습니다.<div class="sub" style="margin-top:8px;line-height:1.7">· 서버 접속이 바로 막히고, 그 기기에서 다음에 열면 기기 안의 장부 사본을 지웁니다<br>· 대기 중인 초대 코드도 취소됩니다<br>· 퇴사라면 이어서 [퇴사 처리]도 해 주세요</div>`,ok:'앱 끊기',danger:true,onOk:async()=>{
     try{const r=await syRpc('a_staff_revoke',{p_ext:s.id});commit('앱 끊기',s.name+' · 기기 '+r.n+'대');stLoad(true);toast(s.name+' 앱 연결을 끊었습니다 · 기기 '+r.n+'대','ok');}catch(e){toast('끊지 못했습니다: '+e.message,'bad');}}});}
-document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(a!=='st-invite'&&a!=='st-revoke')return;e.preventDefault();e.stopPropagation();
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(a==='st-devs'){e.preventDefault();e.stopPropagation();stDevsOpen(el.dataset.v);return;}
+  if(a==='st-devx'){e.preventDefault();e.stopPropagation();const s=staff(el.dataset.v);if(!s||!stCanFor(s))return;el.disabled=true;
+    syRpc('a_staff_revoke',{p_ext:s.id,p_id:+el.dataset.k}).then(()=>{commit('앱 끊기 (기기 1대)',s.name);toast(s.name+' 기기 1대 연결을 끊었습니다','ok');stf.at=0;return stLoad(true);}).then(()=>{closeModal();render();}).catch(err=>{el.disabled=false;toast('끊지 못했습니다: '+err.message,'bad');});return;}
+  if(a!=='st-invite'&&a!=='st-revoke')return;e.preventDefault();e.stopPropagation();
   if(a==='st-invite')stInvite(el.dataset.v);else stRevoke(el.dataset.v);},true);
 // 퇴사 처리하면 앱도 함께 끊을지 물음
 {const _ps=typeof pageStaff==='function'?pageStaff:null;if(_ps)pageStaff=function(){setTimeout(()=>stLoad(false),0);return _ps.apply(this,arguments);};}
