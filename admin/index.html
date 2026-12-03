@@ -726,13 +726,21 @@ html.gd-pon .main{margin-right:380px}
 .wct.none{border-style:dashed}.wct.none span{color:var(--red)}
 .wct.on{background:var(--c);border-color:var(--c)}.wct.on b,.wct.on span{color:#fff}
 .wct-l{font-weight:700;font-size:11.5px}
+/* 12/3 TV 보드 버튼 */
+.tvcard{margin:12px 12px 8px;background:#1f2722;color:#fff;border-radius:12px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.tvcard b{font-size:15px}.tvcard span{font-size:12px;color:#c9d1cc;line-height:1.5}.tvcard small{font-size:11.5px;color:#a8b0b8}
+.tvcard .tvbtn{width:100%;justify-content:center;background:#b8002e;color:#fff;border:0;padding:11px;font-weight:700;font-size:14px}.tvcard .tvbtn:hover{background:#9a0026}
+.tvtm{margin:0 12px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line2);border-radius:10px;padding:10px 12px}
+.tvtm b{font-size:13px}.tvtm .sub{font-size:11.5px}.tvtm .tg{flex:none}
+.tvtop{align-self:center;display:inline-flex;align-items:center;gap:8px;border:0;background:#1f2722;color:#fff;border-radius:22px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 0 0 4px rgba(184,0,46,.22);white-space:nowrap}
+.tvtop:hover{background:#2c3730}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.113';
+const APP_VERSION = '0.1.114';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -2817,7 +2825,8 @@ function pageWod(){
   const w=wodOf(bid,ui.wod.date);const edit=canEditWod(bid);
   const left=`<section class="pane left master" style="width:280px"><div class="phead"><h3>WOD</h3>${ids.length>1?`<select class="f" style="width:100px" data-c="wodbranch">${ids.map(b=>`<option value="${b}" ${b===bid?'selected':''}>${brName(b)}</option>`).join('')}</select>`:`<span class="meta">${brName(bid)}</span>`}<span class="sp"></span><button class="icon" data-a="w-week" data-v="-7">‹</button><button class="icon" data-a="w-week" data-v="7">›</button></div>
    <div class="pbody">${days.map(d=>{const x=wodOf(bid,d);const n=x?recsOf(x).length:0;return `<div class="wday ${d===ui.wod.date?'on':''} ${d===today()?'today':''}" data-a="w-day" data-v="${d}"><span class="wd">${'일월화수목금토'[D.dow(d)]} ${D.md(d)}</span><span class="wt">${dayCts(bid,d).length?dayCts(bid,d).map(k=>`<span class="wct-l" style="color:${WCT_COL[k]}">${k?esc(k.replace('Fat Burning','Fat')):'공통'}</span> ${partsOf(bid,d,k,true).map(p=>esc(p.title||WOD_TYPES[p.type])).join(' · ')}`).join('<br>'):`<span style="color:var(--red)">미등록${edit?' +':''}</span>`}</span><span class="sub">${x?(n?n+'명':'')+(x.group?' · 전 지점':''):''}</span></div>`;}).join('')}
-   <div class="pad"><button class="btn" style="width:100%" data-a="w-board" data-v="${bid}">회원용 화면 열기</button><div class="hint" style="margin-top:6px">새 창을 두 번째 모니터로 옮겨 전체 화면으로 쓰세요</div>${timerCanSet(bid)?`<div style="margin-top:10px;display:flex;align-items:center;gap:8px"><span class="tg ${timerEnabled(bid)?'on':''}" data-a="tm-onoff" data-v="${bid}"><i></i>타이머 사용</span><span class="sub">${brName(bid)} · 켜면 [타이머] 탭 · TV 큰 타이머</span></div>`:''}</div></div></section>`;
+   <div class="tvcard"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ff8a7a" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg><b>${esc(brName(bid))} TV 보드</b><span>WOD · 순위 · 출석 QR을<br>체육관 TV에 띄워요</span><button class="btn tvbtn" data-a="w-board" data-v="${bid}">TV 보드 열기</button><small>새 창 → TV로 옮기고 F11</small></div>
+   ${timerCanSet(bid)?`<div class="tvtm"><div><b>TV 타이머</b><div class="sub">켜면 [타이머] 탭 · TV 큰 타이머</div></div><span class="tg ${timerEnabled(bid)?'on':''}" data-a="tm-onoff" data-v="${bid}" title="${brName(bid)} 타이머 켜기 · 끄기"><i></i></span></div>`:''}</div></section>`;
   const tabs=[['wod','WOD'],['rank','순위'],['recs','기록 전체']].concat(timerEnabled(bid)?[['timer','타이머']]:[]);if(ui.wod.tab==='timer'&&!timerEnabled(bid))ui.wod.tab='wod';
   let body='';
   if(ui.wod.tab==='wod') body=wodForm(bid,ui.wod.date,w,edit);
@@ -2827,7 +2836,7 @@ function pageWod(){
     body=!pw?`<div class="empty">이 날은 기록하는 파트가 없습니다.</div>`:seg+(ui.wod.tab==='rank'?rankHTML(pw):recsHTML(pw,edit));}
   else body=timerCtlHTML(bid,w);
   if(ui.wod.tab==='timer'&&!w) body=timerCtlHTML(bid,null);
-  const ctRow=`<div class="wct-row">${[...WCTS,''].map(k=>{const ps=partsOf(bid,ui.wod.date,k,true);const on=ui.wod.ct===k;if(k===''&&!ps.length&&!on)return '';return `<button class="wct ${on?'on':''} ${ps.length?'':'none'}" data-a="w-ct" data-v="${k}" style="--c:${WCT_COL[k]}"><b>${k?esc(k):'공통'}</b><span>${ps.length?esc(ps.map(p=>p.title||WOD_TYPES[p.type]).join(' · ')):(edit?'WOD 없음 · ＋ 등록':'WOD 없음')}</span></button>`;}).join('')}</div>`;
+  const ctRow=`<div class="wct-row">${[...WCTS,''].map(k=>{const ps=partsOf(bid,ui.wod.date,k,true);const on=ui.wod.ct===k;if(k===''&&!ps.length&&!on)return '';return `<button class="wct ${on?'on':''} ${ps.length?'':'none'}" data-a="w-ct" data-v="${k}" style="--c:${WCT_COL[k]}"><b>${k?esc(k):'공통'}</b><span>${ps.length?esc(ps.map(p=>p.title||WOD_TYPES[p.type]).join(' · ')):(edit?'WOD 없음 · ＋ 등록':'WOD 없음')}</span></button>`;}).join('')}<span style="flex:1"></span><button class="tvtop" data-a="w-board" data-v="${bid}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff8a7a" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>TV 보드 열기</button></div>`;
   return left+`<section class="pane fill detail">${ctRow}<div class="dtabs">${tabs.map(t=>`<button class="dtab ${ui.wod.tab===t[0]?'on':''}" data-a="w-tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>
    <div class="dhead"><button class="btn sm mobile-back" data-a="w-close">‹ 목록</button><span class="nm">${D.ko(ui.wod.date)} · ${brName(bid)}</span>${ids.length>1?`<span class="seg sm" role="group" aria-label="지점" style="margin-left:6px">${ids.map(b=>`<button class="${b===bid?'on':''}" data-a="w-br" data-v="${b}">${brName(b).replace('점','')}</button>`).join('')}</span>`:''}${w?(partsOf(bid,ui.wod.date).length>1?badge('파트 '+partsOf(bid,ui.wod.date).length,'blue'):badge(WOD_TYPES[w.type],'blue'))+(w.group?' '+badge('전 지점 공통',''):''):''}</div>
    <div class="pbody pad" data-sk="wod">${ids.length>1&&scopeIds().length>1&&me().role!=='coach'?`<div class="sub" style="margin-bottom:8px">WOD · 기록은 지점마다 따로 있어요. 위 지점 버튼으로 바꿔 보세요. (순위 탭에서 \'전 지점\' 순위를 볼 수 있어요)</div>`:''}${body}</div></section>`;
@@ -2864,7 +2873,7 @@ function rankHTML(w){
    ${grp?'':'<div class="sub" style="margin:-4px 0 10px">이 WOD는 이 지점에만 등록돼 있어 전 지점 순위가 없어요 · 다른 지점에 같은 WOD를 복사하면 전 지점 순위가 생겨요</div>'}
    ${list.length?`<table class="t fixed"><colgroup><col style="width:10%"><col style="width:36%"><col class="hide-m" style="width:16%"><col style="width:22%"><col style="width:16%"></colgroup><thead><tr><th>순위</th><th>이름 (순위 표시)</th><th class="hide-m">수업·지점</th><th class="num">기록</th><th></th></tr></thead><tbody>${list.map(x=>{const {r,rank}=x;const m=member(r.memberId);const c=S.classes.find(y=>y.id===r.classId);
      return `<tr><td><b class="rk rk${rank}">${rank??'-'}</b></td><td><div class="who"><b class="nm">${esc(x.names||pubName(m))}</b>${all?brChip(r.branchId):''}<span class="sub">${x.names?x.r._team.map(id=>esc((member(id)||{}).name||'')).join(' · '):m?esc(m.name):''}</span></div></td><td class="hide-m sub">${c?c.time:''}${all?' · '+brName(r.branchId).replace('점',''):''}</td><td class="num"><b>${esc(r.display)}</b> ${r.rx?'':badge('Sc','')}</td><td>${isPR(r)?badge('PR','ok'):''}</td></tr>`;}).join('')}</tbody></table>`:'<div class="empty">아직 기록이 없습니다. 수업 명단의 [기록] 탭에서 입력하세요.</div>'}
-   <div class="sub" style="margin-top:12px">회원용 화면에는 별명(없으면 '김○○')만 나오고, 실명은 이 관리 화면에만 보입니다.</div>`;
+   <div class="sub" style="margin-top:12px">TV 보드 · 회원 앱에는 별명(없으면 '김○○')만 나오고, 실명은 이 관리 화면에만 보입니다.</div>`;
 }
 function recsHTML(w,edit){
   const list=recsOf(w).sort((a,b)=>a.at<b.at?1:-1);
@@ -2932,7 +2941,7 @@ function memberWodBrief(m){ensureWod();const r=S.records.filter(x=>x.memberId===
 function homeWodCard(ids){
   ensureWod();const t=today();const list=ids.map(b=>[b,scoredParts(b,t)[0]||wodOf(b,t)]);
   return `<div class="sect" style="padding-left:0;display:flex;align-items:center">오늘의 WOD<span style="flex:1"></span><button class="btn sm" data-a="tab" data-v="wod">WOD 관리</button></div>
-  <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">${list.map(([b,w])=>`<div class="card" style="margin:0"><div style="display:flex;align-items:center;gap:8px"><b>${brCell(b)}</b>${w?badge(WOD_TYPES[w.type],'blue'):''}<span style="flex:1"></span>${w?`<a href="#" data-a="w-goto" data-v="${b}|${t}">열기</a>`:''}</div>
+  <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">${list.map(([b,w])=>`<div class="card" style="margin:0"><div style="display:flex;align-items:center;gap:8px"><b>${brCell(b)}</b>${w?badge(WOD_TYPES[w.type],'blue'):''}<span style="flex:1"></span>${w?`<a href="#" data-a="w-goto" data-v="${b}|${t}">열기</a>`:''}<a href="#" data-a="w-board" data-v="${b}" title="${esc(brName(b))} TV 보드 열기">TV 보드</a></div>
    ${w?`<div style="font-size:16px;font-weight:700;margin:4px 0">${esc(w.title)}${partsOf(b,t).length>1?` <span class="sub">+ 파트 ${partsOf(b,t).length-1}</span>`:''}</div>${ranking(w,{rx:'rx'}).slice(0,5).map(x=>`<div style="display:flex;gap:8px"><b class="rk rk${x.rank}" style="width:16px">${x.rank??'-'}</b><span style="flex:1">${esc(rankName(x))}</span><b>${esc(x.r.display)}</b></div>`).join('')||'<div class="sub">아직 기록 없음</div>'}`:`<div class="sub" style="margin:4px 0 8px">오늘 WOD가 아직 없습니다</div>${canEditWod(b)?`<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm pri" data-a="w-goto" data-v="${b}|${t}">WOD 등록</button>${list.some(([x,ww])=>x!==b&&ww)||BRANCHES.some(x=>x.id!==b&&wodOf(x.id,t))?`<button class="btn sm" data-a="w-pull" data-v="${b}">다른 지점 것 가져오기</button>`:''}</div>`:''}`}</div>`).join('')}</div>`;
 }
 
@@ -3009,7 +3018,7 @@ document.addEventListener('keydown',e=>{
 function openBoard(bid){mark('9a');
   const url=location.href.split('#')[0].split('?')[0]+'?board='+bid;
   const wnd=window.open(url,'tg_board_'+bid,'width=1280,height=720');
-  if(!wnd)toast('팝업이 막혔습니다. 브라우저 주소창의 팝업 허용을 눌러 주세요','bad');else toast(brName(bid)+' 회원용 화면을 열었습니다. 두 번째 모니터로 옮기세요');
+  if(!wnd)toast('팝업이 막혔습니다. 브라우저 주소창의 팝업 허용을 눌러 주세요','bad');else toast(brName(bid)+' TV 보드를 열었습니다. 두 번째 모니터로 옮기세요');
 }
 const BOARD={bid:null,view:0,seen:new Set(),flash:new Set(),page:0,t0:Date.now(),rot0:Date.now()};
 const BD_ROT=15000; // 순위 화면 넘김 간격
@@ -3096,7 +3105,7 @@ function renderBoard(){
 function peekColor(id){const s=staff(id);if(!s)return '#6b737c';if(s.color)return s.color; // 회원용 화면은 저장하지 않고 색만 계산
   const used=new Set(S.staff.filter(x=>x!==s&&x.active!==false&&teaches(x)&&x.color).map(x=>x.color));return COACH_COLORS.find(c=>!used.has(c))||'#6b737c';}
 function bootBoard(bid){
-  BOARD.bid=bid;document.title='TIME GYM '+brName(bid)+' · 회원용 화면';document.body.classList.add('board-body');
+  BOARD.bid=bid;document.title='TIME GYM '+brName(bid)+' · TV 보드';document.body.classList.add('board-body');
   ensureWod();(S.records||[]).forEach(r=>BOARD.seen.add(r.id));renderBoard();
   window.addEventListener('storage',e=>{if(e.key!==STORE_KEY||!e.newValue)return;try{S=JSON.parse(e.newValue);normalizeStaff(S);ensureWod();}catch(_){return;}
     S.records.forEach(r=>{if(!BOARD.seen.has(r.id)){BOARD.seen.add(r.id);BOARD.flash.add(r.id);setTimeout(()=>{BOARD.flash.delete(r.id);},6000);}});renderBoard();});
@@ -5398,8 +5407,8 @@ async function apQrKeys(force){if(!syOn())return;const now=Date.now();for(const 
 setTimeout(()=>apQrKeys(false),3000);setInterval(()=>apQrKeys(false),60000);
 const _apOpenBoard=openBoard;openBoard=function(bid){_apOpenBoard(bid);apQrKeys(true);};
 function apQrCard(){const ids=scopeIds();if(!ids.includes(ap.qb))ap.qb=ids[0];const ready=!!(qrKeyGet(ap.qb)||{}).secret;
-  return `<div class="card" style="background:#1b2420;color:#eef3ef;border-color:#1b2420"><b>4 · QR 출석 (회원용 화면)</b><div class="sub" style="margin:4px 0 8px;color:#a3b3a8;line-height:1.7">두 번째 모니터의 <b style="color:#fff">회원용 화면</b>에 자동으로 나옵니다. 수업 5분 전부터 시작까지는 <b style="color:#fff">크게</b>, 수업이 시작되면 시작 15분 뒤까지 <b style="color:#fff">구석에 작게</b> 보이고, 그 뒤에는 사라집니다. 코드는 30초마다 바뀝니다. 출석하면 회원용 화면에 별명이 바로 뜹니다.</div>
-   <div class="row2"><select class="f" id="ap-qb" data-c="ap-qb" style="color:#1b2420;background:#fff">${apOpt(ids.map(b=>[b,brName(b)]),ap.qb)}</select><button class="btn pri" data-a="w-board" data-v="${ap.qb}">회원용 화면 열기</button></div>
+  return `<div class="card" style="background:#1b2420;color:#eef3ef;border-color:#1b2420"><b>4 · QR 출석 (TV 보드)</b><div class="sub" style="margin:4px 0 8px;color:#a3b3a8;line-height:1.7">두 번째 모니터의 <b style="color:#fff">TV 보드</b>에 자동으로 나옵니다. 수업 5분 전부터 시작까지는 <b style="color:#fff">크게</b>, 수업이 시작되면 시작 15분 뒤까지 <b style="color:#fff">구석에 작게</b> 보이고, 그 뒤에는 사라집니다. 코드는 30초마다 바뀝니다. 출석하면 TV 보드에 별명이 바로 뜹니다.</div>
+   <div class="row2"><select class="f" id="ap-qb" data-c="ap-qb" style="color:#1b2420;background:#fff">${apOpt(ids.map(b=>[b,brName(b)]),ap.qb)}</select><button class="btn pri" data-a="w-board" data-v="${ap.qb}">TV 보드 열기</button></div>
    <div class="sub" style="margin-top:8px;color:${ready?'#7cc98f':'#f2c46d'}">${ready?'QR 준비됨 (이 PC)':'QR 준비 중… (서버 연동 후 몇 초)'}</div>
    <div class="fld" style="margin-top:8px"><label style="color:#a3b3a8">회원 앱 주소 (QR에 들어감)</label><input class="f" id="ap-url" style="color:#1b2420;background:${me().role==='hq'?'#fff':'#dfe5e1'}" value="${esc(AP_APP_URL())}" ${me().role==='hq'?'':'disabled'} data-c="ap-url"></div>
    <div class="sub" style="color:#a3b3a8;line-height:1.7">안드로이드: 앱 안 [QR 출석]에서 바로 찍기 · 아이폰: QR 아래 <b style="color:#fff">숫자 6자리</b>를 앱에 입력<br>예비 (회원용 화면을 못 쓸 때): <a href="#" data-a="ap-qr-open" style="color:#7cc98f">이 모니터에 크게 띄우기</a>${isLive()?' · 띄우는 동안 툴은 잠깁니다':''}</div></div>`;}
@@ -5584,8 +5593,8 @@ function timerCtlHTML(bid,w){const date=ui.wod.date;const t=timerOf(bid);const r
     <div style="height:8px;background:#26302a;border-radius:4px;overflow:hidden"><div id="tm-bar" style="width:${run&&v.ratio!=null?Math.round(v.ratio*100):0}%;height:100%;background:${col}"></div></div>
     ${can?`<div style="display:flex;gap:8px;flex-wrap:wrap">${!run?`<button class="btn pri" data-a="tm-start" data-v="${bid}" style="min-width:120px">시작 (Space)</button>`:v.phase==='done'?`<button class="btn pri" data-a="tm-start" data-v="${bid}">다시 시작</button>`:t.state==='run'?`<button class="btn pri" data-a="tm-pause" data-v="${bid}" style="min-width:120px">일시정지 (Space)</button>`:`<button class="btn pri" data-a="tm-resume" data-v="${bid}" style="min-width:120px">계속 (Space)</button>`}
      ${run?`<button class="btn" data-a="tm-prev" data-v="${bid}">◀ 이전 구간</button><button class="btn" data-a="tm-next" data-v="${bid}">다음 구간 ▶</button><button class="btn" data-a="tm-add" data-v="${bid}">+1분</button><span style="flex:1"></span><button class="btn" data-a="tm-restart" data-v="${bid}">처음부터</button><button class="btn danger" data-a="tm-stop" data-v="${bid}">끝내기</button>`:''}
-     <span style="flex:1"></span><button class="btn" data-a="w-board" data-v="${bid}">회원용 화면 열기</button></div>`:''}
-    <div class="sub" style="color:#a3b3a8">소리: <span class="seg">${[['board','회원용 화면(TV)'],['desk','이 PC'],['off','끔']].map(([k,l])=>`<button class="${tmSoundWhere()===k?'on':''}" data-a="tm-snd" data-v="${k}">${l}</button>`).join('')}</span> · 시작 3·2·1 · 운동/휴식 바뀔 때 · 10초 전 · 끝 · 단축키 Space 시작/정지 · ← → 구간 이동</div></div>
+     <span style="flex:1"></span><button class="btn" data-a="w-board" data-v="${bid}">TV 보드 열기</button></div>`:''}
+    <div class="sub" style="color:#a3b3a8">소리: <span class="seg">${[['board','TV 보드'],['desk','이 PC'],['off','끔']].map(([k,l])=>`<button class="${tmSoundWhere()===k?'on':''}" data-a="tm-snd" data-v="${k}">${l}</button>`).join('')}</span> · 시작 3·2·1 · 운동/휴식 바뀔 때 · 10초 전 · 끝 · 단축키 Space 시작/정지 · ← → 구간 이동</div></div>
    <div class="card" style="margin:0;padding:0"><div style="display:flex;align-items:center;padding:10px 14px"><b>구간</b><span class="sub" style="margin-left:8px">${run?'진행 중에는 고칠 수 없습니다':'고치면 이 날 이 지점 순서로 저장됩니다'}</span><span style="flex:1"></span>${!run&&can?'<button class="btn sm" data-a="tm-addseg">+ 구간 추가</button>':''}</div>
     <table class="t"><tbody>${plan.map((g,i)=>tmEditRow(g,i,run||!can)).join('')}</tbody></table></div>
    ${w?'':`<div class="sub">${D.ko(date)} WOD가 없어 기본 순서(준비 + 스톱워치)입니다.</div>`}</div>`;}
@@ -5600,8 +5609,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
     case 'tm-start':case 'tm-restart':tmStart(v,date);commit('타이머 시작',brName(v)+' '+date);break;
     case 'tm-pause':tmPause(v);break;case 'tm-resume':tmResume(v);break;
     case 'tm-prev':tmJump(v,-1);break;case 'tm-next':tmJump(v,1);break;case 'tm-add':tmAdd(v,60);break;
-    case 'tm-stop':modal({title:'타이머 끝내기',body:'타이머를 멈추고 회원용 화면을 WOD · 순위로 돌립니다.',ok:'끝내기',danger:true,onOk:()=>{tmStop(v);render();}});return;
-    case 'tm-snd':S.settings.timerSound=v;commit('설정 변경','타이머 소리: '+({board:'회원용 화면',desk:'이 PC',off:'끔'})[v]);if(v==='desk')tmAudio();break;
+    case 'tm-stop':modal({title:'타이머 끝내기',body:'타이머를 멈추고 TV 보드를 WOD · 순위로 돌립니다.',ok:'끝내기',danger:true,onOk:()=>{tmStop(v);render();}});return;
+    case 'tm-snd':S.settings.timerSound=v;commit('설정 변경','타이머 소리: '+({board:'TV 보드',desk:'이 PC',off:'끔'})[v]);if(v==='desk')tmAudio();break;
     case 'tm-auto':delete S.timerPlans[tmPlanKey(bid,date)];save(true);break;
     case 'tm-addseg':{const p=plan();p.push({k:'rest',dur:120,label:'휴식'});tmSavePlan(bid,date,p);break;}
     case 'tm-del':{const p=plan();p.splice(+v,1);tmSavePlan(bid,date,p.length?p:[{k:'stop'}]);break;}
