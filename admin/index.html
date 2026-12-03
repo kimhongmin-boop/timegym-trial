@@ -776,13 +776,14 @@ html.gd-pon .main{margin-right:380px}
 .bd-off .bd-title{text-transform:none}.bd-offnx{margin-top:5vh;font-size:calc(1.6vw*var(--k,1));color:#9aa3ad}
 .bd-ev{border:2px solid #e0a100;border-radius:1vw;padding:2vh 1.6vw;margin-top:1.6vh}.bd-evt{background:#e0a100;color:#0b0d10;font-weight:800;font-size:1vw;border-radius:.4vw;padding:.3vh .7vw}
 .bd-evn{font-size:2.3vw;font-weight:800;margin-top:1.4vh}.bd-evd{font-size:1.6vw;color:#c4c9cf;margin-top:.8vh}.bd-evs{font-size:1.2vw;color:#9aa3ad;margin-top:1vh}
+.rm-o{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line,#dde0e5);border-radius:8px;cursor:pointer;line-height:1.5}.rm-o:has(input:checked){border:2px solid #1f2722;background:#f6f7f8}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.120';
+const APP_VERSION = '0.1.121';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -2336,7 +2337,7 @@ const DRAWERS={
      ${c?`<div class="fld"><label>요일</label><div class="hint">${'일월화수목금토'[c.dow]}요일 · 다른 요일은 수업을 새로 등록하세요</div></div>`:`<div class="fld"><label>반복 요일 *</label><div class="chips" id="f-dw">${[1,2,3,4,5,6,0].map(d=>`<span class="chip ${a.pre?(d===a.pre.dow?'on':''):(d>=1&&d<=5?'on':'')}" data-a="chip-multi" data-v="${d}">${'일월화수목금토'[d]}</span>`).join('')}</div><div class="err" id="e-dw"></div></div>`}
      <div class="row2"><div class="fld"><label>적용 시작</label><input class="f" type="date" id="f-from" value="${c?(c.from||today()):today()}"></div><div class="fld"><label>적용 종료 (선택)</label><input class="f" type="date" id="f-to" value="${c?.to||''}"></div></div>
      <div class="err" id="e-cls"></div>`,
-    foot:c?`<button class="btn danger" data-a="class-del" data-v="${c.id}" style="margin-right:auto">수업 종료</button><button class="btn" data-a="drawer-x">취소</button><button class="btn pri" data-a="class-save" data-v="${c.id}">저장</button>`:'<button class="btn" data-a="drawer-x">취소</button><button class="btn pri" data-a="class-save">등록</button>'};}
+    foot:c?`<button class="btn danger" data-a="class-del" data-v="${c.id}" style="margin-right:auto">삭제</button><button class="btn" data-a="drawer-x">취소</button><button class="btn pri" data-a="class-save" data-v="${c.id}">저장</button>`:'<button class="btn" data-a="drawer-x">취소</button><button class="btn pri" data-a="class-save">등록</button>'};}
 };
 function dupCheck(selfId){
   const p=normPhone(val('f-phone'));const box=document.getElementById('dup');if(!box)return;
@@ -2738,7 +2739,7 @@ document.addEventListener('click',e=>{
     case 'cell-new':{const d=el.dataset.d;drawer('cls',{pre:{time:el.dataset.t,dow:new Date(d+'T00:00:00').getDay()}});break;}
     case 'class-edit':drawer('cls',{id:v});break;
     case 'class-save':saveClass(v);break;
-    case 'class-del':endClass(v);break;
+    case 'class-del':{const c=S.classes.find(x=>x.id===v);if(c)bkEnd([c],brName(c.branchId)+' '+'일월화수목금토'[c.dow]+' '+c.time+' '+clsTitle(c));break;}
     case 'class-close':ui.cls.sel=null;render();break;
     case 'open-class':{const c=S.classes.find(x=>x.id===v);if(isAdmin()){ui.tab='classes';ui.cls.branch=c.branchId;}else ui.tab='myclasses';ui.cls.week=D.weekStart(el.dataset.d);ui.cls.sel={id:v,date:el.dataset.d};ui.cls.rtab=null;forgetScroll('roster');render();break;}
     case 'week':ui.cls.week=v==='0'?D.weekStart(today()):D.add(ui.cls.week,Number(v));render();break;
@@ -6296,14 +6297,20 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
    오늘까지 운영 → 내일부터 시간표에서 빠짐 (아직 시작 안 한 수업은 삭제) · 지난 예약 · 출석 · 기록은 남음
    앞으로 잡힌 예약은 그대로 두고, 같은 요일 · 시각에 새 수업을 등록하면 새 수업으로 이어짐 (saveClass) */
 function bkEnd(list,label){const t=today();list=list.filter(Boolean);if(!list.length){toast('지울 수업이 없습니다','bad');return;}
-  const ids=new Set(list.map(c=>c.id));const fut=S.bookings.filter(b=>ids.has(b.classId)&&b.date>t&&(b.status==='booked'||b.status==='waiting')).length;const bid=list[0].branchId;
+  const ids=new Set(list.map(c=>c.id));const fut=S.bookings.filter(b=>ids.has(b.classId)&&b.date>t&&(b.status==='booked'||b.status==='waiting')).length;const past=S.bookings.filter(b=>ids.has(b.classId)&&b.date<=t).length;const bid=list[0].branchId;
   modal({title:label+' 지우기',body:`<b>${list.length}개 수업</b>을 지웁니다. <span class="sub">(${esc(brName(bid))})</span>
-   <div class="sub" style="margin-top:8px;line-height:1.7">· 오늘(${D.md(t)})까지 운영하고 <b>내일부터 시간표 · 회원 앱에서 빠져요</b><br>· 지난 예약 · 출석 · WOD 기록은 그대로 남아요<br>· 회원의 주 이용 시간은 그대로예요 · 같은 시각에 새 수업을 등록하면 다시 이어져요${fut?`<br>· 앞으로 잡힌 예약 <b>${fut}건</b>은 같은 요일 · 시각에 새 수업을 등록하면 그 수업으로 옮겨져요`:''}</div>
-   <div class="warnbox" style="margin-top:10px">새 시간표를 등록하기 전까지 회원 앱 예약 화면이 비어 보여요. 가능하면 바로 새로 등록해 주세요.</div>`,
+   <div class="rmode" style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+    <label class="rm-o"><input type="radio" name="rmode" value="end" checked> <span><b>오늘까지만 운영</b> <span class="sub">(지난 기록 남김 · 추천)</span><br><span class="sub">내일부터 시간표 · 회원 앱에서 빠져요 · 지난 시간표 · 예약 · 출석은 그대로</span></span></label>
+    <label class="rm-o"><input type="radio" name="rmode" value="purge"> <span><b style="color:var(--red)">완전 삭제</b> <span class="sub">(처음부터 다시 등록할 때)</span><br><span class="sub">지난 주 시간표에서도 사라지고, 이 수업의 예약 · 출석 기록 <b>${past+fut}건</b>도 함께 지워져요 · WOD 기록은 남아요</span></span></label></div>
+   <div class="sub" style="margin-top:8px;line-height:1.7">· 회원의 주 이용 시간은 그대로예요 · 같은 시각에 새 수업을 등록하면 다시 이어져요${fut?`<br>· [오늘까지만 운영]이면 앞으로 잡힌 예약 <b>${fut}건</b>은 같은 요일 · 시각 새 수업으로 옮겨져요`:''}</div>
+   <div class="warnbox" style="margin-top:10px">새 시간표를 등록하기 전까지 회원 앱 예약 화면이 비어 보여요 · 지우기 전에 [도구] › 전체 백업을 권해요</div>`,
    input:{label:'확인을 위해 「지우기」라고 적어 주세요',required:true,ph:'지우기'},ok:list.length+'개 지우기',danger:true,
-   onOk:v=>{if(v.trim()!=='지우기'){toast('「지우기」라고 적어야 지워져요','bad');return;}
-     list.forEach(c=>{if(c.from&&c.from>t)c.deleted=true;else c.to=t;});ui.bulk.ids=[];ui.bulk.on=false;ui.cls.sel=null;
-     commit('시간표 지우기',`${brName(bid)} ${list.length}개 · ${label}`);render();toast(`${list.length}개 수업을 지웠습니다 · 내일부터 빠져요 · 새 시간표를 등록해 주세요`,'ok');}});}
+   collect:()=>{const i=document.getElementById('m-in');const v=i?i.value.trim():'';if(!v){document.getElementById('m-err').textContent='「지우기」라고 적어 주세요.';return null;}return {v,mode:(document.querySelector('input[name=rmode]:checked')||{}).value||'end'};},
+   onOk:o=>{if(o.v!=='지우기'){toast('「지우기」라고 적어야 지워져요','bad');return;}
+     if(o.mode==='purge'){const nb=S.bookings.length;S.bookings=S.bookings.filter(b=>!ids.has(b.classId));S.classes=S.classes.filter(c=>!ids.has(c.id));
+       commit('시간표 완전 삭제',`${brName(bid)} ${list.length}개 · 예약 · 출석 ${nb-S.bookings.length}건 · ${label}`);}
+     else{list.forEach(c=>{if(c.from&&c.from>t)c.deleted=true;else c.to=t;});commit('시간표 지우기',`${brName(bid)} ${list.length}개 · ${label}`);}
+     ui.bulk.ids=[];ui.bulk.on=false;ui.cls.sel=null;closeDrawer();render();toast(o.mode==='purge'?`${list.length}개 수업을 완전히 지웠습니다 · 새 시간표를 등록해 주세요`:`${list.length}개 수업을 지웠습니다 · 내일부터 빠져요`,'ok');}});}
 
 /* ===== 12/3 휴대폰 화면 (관리자 웹앱 A안) =====
    · 폭 760px 이하(또는 [휴대폰 화면] 선택)면 휴대폰 전용 화면: 홈 · 수업 · 회원 · 더보기
