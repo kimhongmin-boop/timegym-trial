@@ -831,7 +831,7 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.75}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.131';
+const APP_VERSION = '0.1.132';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -1856,7 +1856,8 @@ function rosterHTML(){
    <div style="display:flex;align-items:center;gap:8px"><span class="nm">${D.ko(date)} ${c.time}</span><span style="flex:1"></span>${!coach?`<button class="btn sm" data-a="class-edit" data-v="${c.id}">수업 수정</button>`:''}</div>
    <div class="sub" style="margin-top:4px">${brName(c.branchId)} · ${esc(clsTitle(c))} · ${coachDot(clsCoach(c,date))} 코치${c.subs&&c.subs[date]?` <span class="b b-amb">대타 · 원래 ${esc((staff(c.coachId)||{}).name||'')}</span>`:''} · ${c.dur}분</div>
    ${typeof sbClsBox==='function'?`<div style="margin-top:8px">${sbClsBox(c,date)}</div>`:''}
-   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${badge('출석 '+attN,'ok')}${(si=>badge('참여 '+si.total+'/'+c.capacity,si.total>=c.capacity?'red':'blue')+(slot?badge('주 이용 '+si.reg,''):'')+badge('예약 '+si.bk,''))(seatInfo(c,date,regs.filter(r=>r.ok).length))}${waiting.length?badge('대기 '+waiting.length,'warn'):''}${started?badge('시작됨',''):''}</div>
+   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${badge('출석 '+attN,'ok')}${(()=>{/* 12/4: 위 숫자 = 아래 탭 숫자 (주 이용 · 예약) · 참여 = 둘을 합친 사람 수 (겹치는 사람은 한 번) */const ro=regs.filter(r=>r.ok);const noBk=ro.filter(r=>!r.e&&!bs.some(b=>b.memberId===r.m.id&&b.status!=='booked'));const tot=booked.length+noBk.length;
+     return badge('참여 '+tot+'/'+c.capacity,tot>=c.capacity?'red':'blue')+(slot?badge('주 이용 '+ro.length,''):'')+badge('예약 '+booked.length,'')+(slot&&syOn()&&date>=today()&&noBk.length&&!started?`<span class="b warn" title="주 이용 회원 중 서버 자동 예약이 아직 없는 사람 · 상단 [앱 동기화]를 누르면 채워져요 (시간표를 바꾼 날 등)">자동 예약 전 ${noBk.length}</span>`:'');})()}${waiting.length?badge('대기 '+waiting.length,'warn'):''}${started?badge('시작됨',''):''}</div>
    <div class="sub" style="margin-top:8px">예약 취소는 수업 시작 전까지 ${demoTag()} · 대기자 자동 확정 ${demoTag()}</div></div>
   <div class="dtabs" style="background:#fff">${slot?`<button class="dtab ${tab==='reg'?'on':''}" data-a="rtab" data-v="reg">주 이용 회원 ${regs.filter(r=>r.ok).length}</button>`:''}<button class="dtab ${tab==='bk'?'on':''}" data-a="rtab" data-v="bk">예약 ${booked.length}${waiting.length?' · 대기 '+waiting.length:''}</button><button class="dtab ${tab==='extra'?'on':''}" data-a="rtab" data-v="extra">다른 시간 +</button>${date<=today()?`<button class="dtab ${tab==='rec'?'on':''}" data-a="rtab" data-v="rec">기록${(()=>{ensureWod();const w=wodOf(c.branchId,date);const n=w?S.records.filter(r=>r.wodId===w.id&&r.classId===c.id).length:0;return n?' '+n:'';})()}</button>`:''}</div>
   <div class="pbody" data-sk="roster">${body}</div>`;
