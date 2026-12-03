@@ -603,7 +603,7 @@ html.mo-on .webver{margin-top:env(safe-area-inset-top)}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.94';
+const APP_VERSION = '0.1.95';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -6018,6 +6018,7 @@ function moMore(){const u=me();
   return `${moHead('더보기')}<main class="mo-main"><section class="mo-card"><div class="mo-row" style="border:0"><div class="mo-grow"><b>${esc(u.name)}</b><div class="mo-sub2">${esc(ROLE_NAME[u.role])} · ${esc(scopeLabel())} · v${APP_VERSION}</div></div></div>
     ${isLive()?`<button class="mo-row" data-a="lk-lock"><span class="mo-grow">지금 잠그기</span><span class="mo-sub2">휴대폰은 2분 뒤 자동 잠금</span></button>`:''}
     <button class="mo-row" data-a="mo-inst"><span class="mo-grow">홈 화면에 추가 방법</span><span class="mo-sub2">${moStandalone()?'추가됨':'아이콘으로 바로 열기'}</span></button>
+    ${typeof cmpRow==='function'?cmpRow():''}
     <button class="mo-row" data-a="sh-links"><span class="mo-grow">앱 링크 공유</span><span class="mo-sub2">회원 앱${moCoach()?'':' · TIME 스튜디오'} · QR</span></button>
     ${typeof stCan==='function'&&stCan()?`<button class="mo-row mo-accb ${ui.mo.open==='staff'?'open':''}" data-a="mo-acc" data-v="staff" aria-expanded="${ui.mo.open==='staff'}"><span class="mo-grow">직원 앱 초대</span><span class="mo-chev">›</span></button>${ui.mo.open==='staff'?`<div class="mo-acc">${moStaff()}</div>`:''}`:''}
     <button class="mo-row mo-accb ${ui.mo.open==='wod'?'open':''}" data-a="mo-acc" data-v="wod" aria-expanded="${ui.mo.open==='wod'}"><span class="mo-grow">오늘의 WOD</span><span class="mo-chev">›</span></button>${ui.mo.open==='wod'?`<div class="mo-acc">${moWod()}</div>`:''}
@@ -6096,7 +6097,7 @@ async function syRpcStaff(fn,args){if(!syReady())throw new Error(syServerErr());
   if(!r.ok){const m=(j&&j.message)||('HTTP '+r.status);if(m==='E_STAFF_OFF'){stOff();throw new Error('이 기기의 앱 연결이 끊겼습니다');}throw new Error(m==='E_ADMIN'?'권한이 없습니다':m);}
   return j;}
 // 앱 끊김: 이 기기 장부 사본 · 열쇠 · 연결 지움
-function stOff(){if(stOff.done)return;stOff.done=true;
+function stOff(){if(stOff.done)return;stOff.done=true;try{navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r&&r.pushManager&&r.pushManager.getSubscription()).then(sb=>sb&&sb.unsubscribe()).catch(()=>{});}catch(_){}
   try{const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith(STORE_KEY)||k.startsWith('tg.ledger.key|')||k.startsWith('tg.sync.keep|')||k.startsWith('tg.lk')))keys.push(k);}keys.forEach(k=>localStorage.removeItem(k));sessionStorage.clear();}catch(_){}
   SYS=null;memoryMode=true;try{lockClose();}catch(_){}
   /* 12/3: 메모리의 회원 정보도 비우고, 이후 어떤 화면 갱신(render)이 와도 끊김 화면만 */
@@ -6238,7 +6239,7 @@ function cmList(){const c=ui.cm;const inN=cmCount();
     let st='';if(out){const t=m.to||[];if(m.kind==='notice')st=`읽음 ${t.filter(x=>x.read).length}/${t.length}`;else if(m.kind==='todo')st=`완료 ${t.filter(x=>x.done).length}/${t.length}`;else st=CM_ST[m.st]+(m.reply?' · 답변 있음':'');}
     else st=m.kind==='notice'?(m.read?'읽음':'<b class="cm-red">안 읽음</b>'):m.kind==='todo'?(m.done?'완료':m.ack?'<b class="cm-amb">확인함</b>':'<b class="cm-red">확인 전</b>'):(m.st==='new'?'<b class="cm-red">답변 기다림</b>':CM_ST[m.st]);
     return `<button class="mo-row cm-row ${nw?'new':''}" data-a="cm-open" data-v="${m.id}"><div class="mo-grow">${cmTag(m.kind)}<b>${esc(m.title)}</b><div class="mo-sub2">${who} · ${esc(m.at)}${m.kind==='todo'&&m.due?' · '+cmDue(m):''} · ${st}</div></div><span class="mo-chev">›</span></button>`;};
-  return `<div class="cm-bar">${cmChip('cm-box','in',c.box==='in','받은 것'+(inN?' '+inN:''))}${cmChip('cm-box','out',c.box==='out','보낸 것')}<span class="sp"></span><button class="mo-btn pri" data-a="cm-write">＋ 새로 쓰기</button></div>
+  return `${typeof cmpCard==='function'?cmpCard():''}<div class="cm-bar">${cmChip('cm-box','in',c.box==='in','받은 것'+(inN?' '+inN:''))}${cmChip('cm-box','out',c.box==='out','보낸 것')}<span class="sp"></span><button class="mo-btn pri" data-a="cm-write">＋ 새로 쓰기</button></div>
    <div class="cm-bar">${[['all','전체'],['notice','공지'],['todo','할 일'],['idea','건의']].map(([k,t])=>cmChip('cm-kind',k,c.kind===k,t)).join('')}</div>
    ${cm.err?`<div class="mo-sub2" style="color:var(--red)">불러오지 못했습니다: ${esc(cm.err)}</div>`:''}
    <section class="mo-card" style="padding:4px 12px">${l.length?l.map(row).join(''):`<div class="mo-sub2" style="padding:12px 0">${cm.d?(c.box==='in'?'받은 소식이 없습니다.':'보낸 것이 없습니다.'):'불러오는 중…'}</div>`}</section>`;}
@@ -6316,6 +6317,56 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
     case 'cm-del':modal({title:'지울까요?',body:'받은 사람 화면에서도 사라집니다. 되돌릴 수 없습니다.',ok:'지우기',danger:true,onOk:async()=>{
         try{await syRpc('a_msg_del',{p_me:u.id,p_id:+v});c.open=null;toast('지웠습니다','ok');await cmLoad(true);render();}catch(err){toast('지우지 못했습니다: '+err.message,'bad');}}});break;
   }},true);
+
+/* ===== 12/3 직원 휴대폰 알림 (서버 v5-23) =====
+   · 웹 앱(휴대폰 · PC 브라우저)에서만 · 아이폰은 홈 화면에 추가한 아이콘으로 열어야 켤 수 있음
+   · 켜면 이 기기 구독을 서버에 저장 → 새 공지 · 할 일 · 건의, 건의 답변이 오면 알림 */
+const cmp={sub:null,checked:false,busy:false};
+function cmpAvail(){return !!window.__TG_WEB__&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
+function cmpIOSNeedHome(){return typeof shIOS==='function'&&shIOS()&&!(typeof moStandalone==='function'&&moStandalone());}
+function cmpOn(){return !!cmp.sub&&typeof Notification!=='undefined'&&Notification.permission==='granted';}
+async function cmpCheck(){if(cmp.checked||!cmpAvail())return;cmp.checked=true;try{const r=await navigator.serviceWorker.getRegistration();cmp.sub=r&&r.pushManager?await r.pushManager.getSubscription():null;}catch(_){}render();}
+function cmpB64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');s+='==='.slice((s.length+3)%4);const b=atob(s);return Uint8Array.from(b,c=>c.charCodeAt(0));}
+function cmpState(){if(!cmpAvail())return cmpIOSNeedHome()?['home','홈 화면 아이콘으로 열면 켤 수 있어요']:['no','이 브라우저는 알림을 지원하지 않아요'];
+  if(cmpIOSNeedHome())return ['home','홈 화면 아이콘으로 열면 켤 수 있어요'];
+  if(Notification.permission==='denied')return ['denied','알림이 막혀 있어요 · 휴대폰 설정에서 허용해 주세요'];
+  return cmpOn()?['on','켜짐']:['off','꺼짐'];}
+async function cmpEnable(){if(cmp.busy)return;cmp.busy=true;
+  try{if(!cmpAvail()||cmpIOSNeedHome())throw new Error(cmpState()[1]);
+    const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error('알림을 허용해야 받을 수 있어요');
+    const info=await syRpc('a_push_staff_info',{p_me:me().id});if(!info||!info.ready||!info.public)throw new Error('알림 서버가 아직 준비되지 않았습니다 (본사 · 앱 운영에서 알림 설정 필요)');
+    let reg=await navigator.serviceWorker.getRegistration();if(!reg)reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+    let sb=await reg.pushManager.getSubscription();const want=cmpB64(info.public);
+    if(sb&&sb.options&&sb.options.applicationServerKey){const cur=new Uint8Array(sb.options.applicationServerKey);if(cur.length!==want.length||cur.some((x,i)=>x!==want[i])){await sb.unsubscribe();sb=null;}}
+    if(!sb)sb=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:want});
+    const j=sb.toJSON();await syRpc('a_push_staff_sub',{p_me:me().id,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
+    cmp.sub=sb;toast('휴대폰 알림을 켰습니다','ok');}
+  catch(e){toast('알림을 켜지 못했습니다: '+e.message,'bad');}
+  finally{cmp.busy=false;render();}}
+async function cmpDisable(){try{const r=await navigator.serviceWorker.getRegistration();const sb=r&&await r.pushManager.getSubscription();
+    if(sb){try{await syRpc('a_push_staff_unsub',{p_me:me().id,p_endpoint:sb.endpoint});}catch(_){}await sb.unsubscribe();}cmp.sub=null;toast('휴대폰 알림을 껐습니다','ok');}
+  catch(e){toast('끄지 못했습니다: '+e.message,'bad');}render();}
+async function cmpTest(){try{const r=await syRpc('a_push_staff_test',{p_me:me().id});toast(r.n?'시험 알림을 보냈습니다 · 몇 초 안에 와요':'이 기기 알림이 서버에 없습니다. 끄고 다시 켜 주세요',r.n?'ok':'bad');}catch(e){toast('보내지 못했습니다: '+e.message,'bad');}}
+/* 소통 화면 맨 위: 알림 켜기 안내 */
+function cmpCard(){if(!window.__TG_WEB__)return '';setTimeout(cmpCheck,0);const [k,t]=cmpState();if(k==='on'||k==='no')return '';try{if(localStorage.getItem('tg.cmp.off'))return '';}catch(_){}
+  return `<section class="mo-card cm-push"><div style="display:flex;gap:10px;align-items:center"><div class="mo-grow"><b>휴대폰 알림 켜기</b><div class="mo-sub2">새 공지 · 할 일 · 건의 답변이 오면 알려 드려요${k!=='off'?' · '+esc(t):''}</div></div>${k==='off'?`<button class="mo-btn pri" data-a="cmp-on">켜기</button>`:''}<button class="mo-btn" data-a="cmp-hide" aria-label="닫기">✕</button></div></section>`;}
+/* 더보기 줄 */
+function cmpRow(){if(!window.__TG_WEB__)return '';setTimeout(cmpCheck,0);const [k,t]=cmpState();
+  return `<button class="mo-row" data-a="${k==='on'?'cmp-menu':k==='off'?'cmp-on':'cmp-why'}"><span class="mo-grow">휴대폰 알림</span><span class="mo-sub2" style="${k==='on'?'color:var(--green)':''}">${esc(t)}</span></button>`;}
+/* 앱 아이콘 숫자 (지원하는 휴대폰만) */
+function cmpBadge(){try{const n=cmCount();if(navigator.setAppBadge){n?navigator.setAppBadge(n):navigator.clearAppBadge();}}catch(_){}}
+{const _cl=cmLoad;cmLoad=async function(f){await _cl(f);cmpBadge();};}
+/* 알림을 눌러 열면 소통 화면으로 */
+function cmpOpenMsg(){if(moIs())ui.mo.tab='msg';else ui.tab='comms';ui.cm.open=null;ui.cm.write=false;cm.at=0;render();}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.tg==='open-msg')cmpOpenMsg();});
+if(location.hash==='#msg'){setTimeout(()=>{try{cmpOpenMsg();history.replaceState(null,'',location.pathname+location.search);}catch(_){}},300);}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(!a.startsWith('cmp-'))return;e.preventDefault();e.stopPropagation();
+  if(a==='cmp-on')cmpEnable();
+  else if(a==='cmp-hide'){try{localStorage.setItem('tg.cmp.off','1');}catch(_){}render();}
+  else if(a==='cmp-why')toast(cmpState()[1],'bad');
+  else if(a==='cmp-menu')modal({title:'휴대폰 알림',body:`이 기기에서 새 공지 · 할 일 · 건의 답변 알림을 받고 있습니다.<div style="display:flex;gap:8px;margin-top:12px"><button class="btn" data-a="cmp-test">시험 알림 보내기</button><button class="btn ghost" data-a="cmp-off" style="color:var(--red)">알림 끄기</button></div>`,ok:''});
+  else if(a==='cmp-test')cmpTest();
+  else if(a==='cmp-off'){closeModal();cmpDisable();}},true);
 
 /* ===== 12/3 앱 링크 공유 · 회원 초대 코드 보내기 =====
    ① 회원 [앱 초대 보내기]: 초대 코드(7일 · 1회)를 만들고 주소와 함께 문자 · 공유 · 복사 (휴대폰 · PC)
