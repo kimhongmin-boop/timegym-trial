@@ -831,7 +831,7 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.75}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.133';
+const APP_VERSION = '0.1.134';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -1835,7 +1835,7 @@ function rosterHTML(){
   if(tab==='reg'){
     const absentees=regs.filter(r=>r.ok&&!(r.e&&r.e.att));
     body=!slot?'<div class="empty">이 수업은 주 이용 시간대가 없습니다. 예약 탭을 사용하세요.</div>':
-    `<div style="display:flex;align-items:center;gap:8px;padding:8px 16px"><span class="sub" style="flex:1">주 이용 시간 <b>${esc(slot)}</b> 회원 · 온 회원만 출석을 누르세요${canAtt?'':' (수업일에 출석 처리 가능)'}</span>${absentees.length?`<button class="btn sm" data-a="group-sms" data-v="${absentees.map(r=>r.m.id).join(',')}">${date<=today()?'미출석자':'주 이용 회원'} 문자 ${absentees.length}</button>`:''}</div>
+    `<div style="display:flex;align-items:center;gap:8px;padding:8px 16px"><span class="sub" style="flex:1">주 이용 시간 <b>${esc(slotLabel(slot,c.branchId))}</b> 회원 · 온 회원만 출석을 누르세요${canAtt?'':' (수업일에 출석 처리 가능)'}</span>${absentees.length?`<button class="btn sm" data-a="group-sms" data-v="${absentees.map(r=>r.m.id).join(',')}">${date<=today()?'미출석자':'주 이용 회원'} 문자 ${absentees.length}</button>`:''}</div>
     <table class="t"><tbody>${regs.filter(r=>r.ok||r.st.k==='hold').map(({m,st,ok,e})=>`<tr class="${ok?'':'void'}"><td>${nameCell(m,regPrefBadge(m)+(st.k==='near'?badge('만료 임박 '+dday(st.left),'bad'):st.k==='hold'?badge('휴회','warn'):!ok?badge(st.k==='expired'?'만료':'이용 불가',''):'')+(ok&&absent2w(m)?' '+badge('2주 미출석','warn'):''))}<div class="sub">${ok?'최근 2주 '+recent(m.id)+'회':''}${e&&!isWalk(e)?' · 예약자':''}</div></td><td class="num nowrap">${tel(m)} ${ok?attSeg(m.id,e,['present','late']):''} ${moveBtn(m.id)}</td></tr>`).join('')||'<tr><td class="muted">이 시간대 회원이 없습니다.</td></tr>'}</tbody></table>
     ${(n=>n?`<div class="sub" style="padding:8px 16px">만료·이용 불가 ${n}명은 숨겼습니다. 재결제는 <a href="#" data-a="tab" data-v="expiry">만료 관리</a>에서 할 수 있습니다.</div>`:'')(regs.filter(r=>!r.ok&&r.st.k!=='hold').length)}
     ${extras.length?`<div class="sect">다른 시간에서 온 회원 (${extras.length})</div><table class="t"><tbody>${extras.map(b=>{const m=member(b.memberId);return `<tr><td>${nameCell(m,badge(slotLabel(m.slot,m.branchId),''))}</td><td class="num nowrap">${attSeg(m.id,b,['present','late'])} ${moveBtn(m.id)}</td></tr>`;}).join('')}</tbody></table>`:''}`;
@@ -1858,8 +1858,8 @@ function rosterHTML(){
    <div style="display:flex;align-items:center;gap:8px"><span class="nm">${D.ko(date)} ${c.time}</span><span style="flex:1"></span>${!coach?`<button class="btn sm" data-a="class-edit" data-v="${c.id}">수업 수정</button>`:''}</div>
    <div class="sub" style="margin-top:4px">${brName(c.branchId)} · ${esc(clsTitle(c))} · ${coachDot(clsCoach(c,date))} 코치${c.subs&&c.subs[date]?` <span class="b b-amb">대타 · 원래 ${esc((staff(c.coachId)||{}).name||'')}</span>`:''} · ${c.dur}분</div>
    ${typeof sbClsBox==='function'?`<div style="margin-top:8px">${sbClsBox(c,date)}</div>`:''}
-   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${badge('출석 '+attN,'ok')}${(()=>{/* 12/4: 위 숫자 = 아래 탭 숫자 (주 이용 · 예약) · 참여 = 둘을 합친 사람 수 (겹치는 사람은 한 번) */const ro=regs.filter(r=>r.ok);const noBk=ro.filter(r=>!r.e&&!bs.some(b=>b.memberId===r.m.id&&b.status!=='booked'));const tot=booked.length+noBk.length;
-     return badge('참여 '+tot+'/'+c.capacity,tot>=c.capacity?'red':'blue')+(slot?badge('주 이용 '+ro.length,''):'')+badge('예약 '+booked.length,'')+(slot&&syOn()&&date>=today()&&noBk.length&&!started?`<span class="b warn" title="주 이용 회원 중 서버 자동 예약이 아직 없는 사람 · 상단 [앱 동기화]를 누르면 채워져요 (시간표를 바꾼 날 등)">자동 예약 전 ${noBk.length}</span>`:'');})()}${waiting.length?badge('대기 '+waiting.length,'warn'):''}${started?badge('시작됨',''):''}</div>
+   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${badge('출석 '+attN,'ok')}${(()=>{/* 12/4: 위 숫자 = 아래 탭 숫자 (주 이용 · 예약) · 참여 = 둘을 합친 사람 수 (겹치는 사람은 한 번) */const ro=regs.filter(r=>r.ok);const noBk=ro.filter(r=>!r.e&&!bs.some(b=>b.memberId===r.m.id&&b.status!=='booked'&&/회원 앱/.test(b.cancelReason||'')));const tot=booked.length+noBk.length;
+     return badge('참여 '+tot+'/'+c.capacity,tot>=c.capacity?'red':'blue')+(slot?badge('주 이용 '+ro.length,''):'')+badge('예약 '+booked.length,'')+(slot&&syOn()&&date>=today()&&noBk.length&&!started?`<button class="btn sm" style="border-color:#e0a100;color:#8a6100;background:#fff8e1" data-a="rg-fill" data-v="${c.id}|${date}" title="주 이용 회원 중 이 수업 예약이 없는 사람 · 눌러서 지금 자리를 잡아요 (옛 시간 예약은 취소)">자동 예약 전 ${noBk.length} · 지금 자리 잡기</button>`:'');})()}${waiting.length?badge('대기 '+waiting.length,'warn'):''}${started?badge('시작됨',''):''}</div>
    <div class="sub" style="margin-top:8px">예약 취소는 수업 시작 전까지 ${demoTag()} · 대기자 자동 확정 ${demoTag()}</div></div>
   <div class="dtabs" style="background:#fff">${slot?`<button class="dtab ${tab==='reg'?'on':''}" data-a="rtab" data-v="reg">주 이용 회원 ${regs.filter(r=>r.ok).length}</button>`:''}<button class="dtab ${tab==='bk'?'on':''}" data-a="rtab" data-v="bk">예약 ${booked.length}${waiting.length?' · 대기 '+waiting.length:''}</button><button class="dtab ${tab==='extra'?'on':''}" data-a="rtab" data-v="extra">다른 시간 +</button>${date<=today()?`<button class="dtab ${tab==='rec'?'on':''}" data-a="rtab" data-v="rec">기록${(()=>{ensureWod();const w=wodOf(c.branchId,date);const n=w?S.records.filter(r=>r.wodId===w.id&&r.classId===c.id).length:0;return n?' '+n:'';})()}</button>`:''}</div>
   <div class="pbody" data-sk="roster">${body}</div>`;
@@ -7689,6 +7689,22 @@ function dovFix(){const o=dayOver(scopeIds());if(!o.length){toast('한도를 넘
    ok:'정리하기',collect:()=>o.map((x,i)=>(document.querySelector(`input[name=dov${i}]:checked`)||{}).value),
    onOk:keep=>{let n=0;o.forEach((x,i)=>x.l.forEach(b=>{if(b.id!==keep[i]){b.status='cancelled';b.cancelReason='하루 예약 한도 정리';b.cancelledAt=nowStamp();n++;}}));commit('예약 정리',`하루 한도 초과 ${o.length}명 · 취소 ${n}건`);if(typeof syFlushSoon==='function')syFlushSoon();render();toast(`${o.length}명 · ${n}건을 취소했습니다 · 회원 앱에도 반영돼요`,'ok');}});}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a="dov-fix"]');if(!el)return;e.preventDefault();e.stopPropagation();dovFix();},true);
+
+/* 12/4 주 이용 자리 지금 잡기 — 시간표를 바꾼 날: 옛 시각(오늘로 끝나는 수업) 예약 · 한도 정리로 취소된 자리 때문에 서버 자동 예약이 안 채워질 때
+   회원 앱에서 직접 취소한 회원은 건드리지 않음 · 옛 수업의 살아 있는 예약은 취소 · 이 수업에 예약을 만들어 서버로 보냄 */
+function rgFill(cid,date){const c=S.classes.find(x=>x.id===cid);if(!c)return;const slot=slotOfClass(c);const bs=occBookings(c.id,date);
+  const okOn=m=>(currentMembership(S,m.id,date)||S.memberships.some(x=>x.memberId===m.id&&!x.voided&&x.kind==='count'&&x.start<=date&&x.end>=date&&x.used<x.sessions))&&!approvedHoldOn(S,m.id,date);
+  const list=S.members.filter(m=>m.branchId===c.branchId&&m.slot===slot&&okOn(m)&&m.regAuto!==false&&!bs.some(b=>b.memberId===m.id&&b.status==='booked')&&!bs.some(b=>b.memberId===m.id&&b.status!=='booked'&&/회원 앱/.test(b.cancelReason||'')));
+  if(!list.length){toast('자리를 잡을 주 이용 회원이 없습니다');return;}
+  const taken=bs.filter(b=>b.status==='booked'&&!isWalk(b)).length;const room=Math.max(0,c.capacity-taken);
+  const old=m=>S.bookings.filter(b=>b.memberId===m.id&&b.date===date&&(b.status==='booked'||b.status==='waiting')&&b.classId!==c.id&&(()=>{const oc=S.classes.find(x=>x.id===b.classId);return oc&&!oc.event&&(oc.deleted||(oc.to&&oc.to<=date&&oc.time!==c.time));})());
+  const nOld=list.reduce((a,m)=>a+old(m).length,0);
+  modal({title:'주 이용 자리 지금 잡기',body:`<b>${D.md(date)} ${c.time} ${esc(clsTitle(c))}</b> · 주 이용 회원 <b>${list.length}명</b>${room<list.length?` <span class="sub">(남은 자리 ${room} · 먼저 정한 회원부터)</span>`:''}
+   <div class="sub" style="margin-top:8px;line-height:1.7">${list.slice(0,room).map(m=>esc(m.name)).join(' · ')}${nOld?`<br>· 옛 시간표 수업에 남은 예약 <b>${nOld}건</b>은 취소돼요`:''}<br>· 회원 앱에서 직접 취소한 회원은 빼요 · 서버 · 회원 앱에 바로 반영</div>`,ok:'자리 잡기',
+   onOk:()=>{let n=0;list.slice(0,room).forEach(m=>{old(m).forEach(b=>{b.status='cancelled';b.cancelReason='시간표 변경 · 새 수업으로 이동';b.cancelledAt=nowStamp();});
+     const ex=bs.find(b=>b.memberId===m.id&&b.status!=='booked');if(ex){ex.status='booked';ex.cancelReason=null;ex.att=null;ex.source=ex.source||'regular';}else S.bookings.push({id:uid('BK'),classId:c.id,date,memberId:m.id,status:'booked',source:'regular',createdAt:nowStamp(),att:null,attBy:null});n++;});
+     commit('주 이용 자리 잡기',`${brName(c.branchId)} ${D.md(date)} ${c.time} · ${n}명`);if(typeof syFlushSoon==='function')syFlushSoon();render();toast(`${n}명 자리를 잡았습니다 · 회원 앱에도 반영돼요`,'ok');}});}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a="rg-fill"]');if(!el)return;e.preventDefault();e.stopPropagation();const [cid,d]=el.dataset.v.split('|');rgFill(cid,d);},true);
 
 boot();
 </script></body></html>
