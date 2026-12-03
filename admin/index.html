@@ -763,13 +763,16 @@ html.gd-pon .main{margin-right:380px}
 .hw-t:hover{background:#eef1f5}
 .hw-ct{display:inline-block;min-width:74px;text-align:center;font-size:11px;font-weight:700;color:#fff;background:var(--c);border-radius:4px;padding:2px 6px}
 .hw-tt{font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.hw-top{font-size:12px;white-space:nowrap}
+
+.fj-line{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:10px 14px;margin-bottom:10px;background:#f3f5f7;border-radius:8px;font-size:13px;color:var(--tx2)}
+.fj-line b{color:var(--tx,#1d232a)}.fj-line a{margin-left:auto}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.117';
+const APP_VERSION = '0.1.118';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -1207,6 +1210,12 @@ function memNoExp(on){if(on!==undefined){try{localStorage.setItem('tg.mem.noexp'
 function clsName(c){return c?(c.name||c.type||''):'';}
 function clsTitle(c){return c?(ctNames().includes(c.type)?c.type+' · '+clsName(c):clsName(c)):'';}
 
+/* 12/3 최초 등록일 · 함께한 기간 · 재등록 횟수 */
+function firstJoinOf(m){if(!m)return '';if(m.firstJoin)return m.firstJoin;const l=S.memberships.filter(x=>x.memberId===m.id&&!x.voided).map(x=>x.start).sort();return l[0]||'';}
+function sinceTxt(d,t){if(!d)return '';t=t||today();if(d>t)return '';const a=d.split('-').map(Number),b=t.split('-').map(Number);let mo=(b[0]-a[0])*12+(b[1]-a[1])-(b[2]<a[2]?1:0);if(mo<1)return (D.diff(d,t)+1)+'일';const y=Math.floor(mo/12);mo%=12;return (y?y+'년'+(mo?' ':''):'')+(mo?mo+'개월':'');}
+function renewCnt(m){return Math.max(0,S.payments.filter(p=>p.memberId===m.id&&p.type==='membership'&&p.status==='ok').length-1);}
+function memOld(v){try{if(v!==undefined)localStorage.setItem('tg.mem.old',v?'1':'0');return localStorage.getItem('tg.mem.old')==='1';}catch(e){return false;}}
+
 /* ===== 화면 상태 (저장 안 함) ===== */
 const ui={tab:'home',memberId:null,dtab:'ms',q:'',tgNear:false,tgHold:false,tgNoContact:false,tgReview:false,scrollMem:{},collapsed:{},
   sales:{range:'month',from:null,to:null,view:'day',q:''},
@@ -1542,6 +1551,8 @@ function grpLabel(s,list){const by={};list.forEach(({m})=>{const c=slotClass(s,m
 function memberListHTML(){
   const rows=memberRows();const multi=scopeIds().length>1;
   if(!rows.length) return '<div class="empty">조건에 맞는 회원이 없습니다.</div>';
+  if(memOld()){const fl=rows.map(r=>Object.assign(r,{fj:firstJoinOf(r.m)})).sort((a,b)=>((a.fj||'9999')<(b.fj||'9999')?-1:(a.fj||'9999')>(b.fj||'9999')?1:a.m.name.localeCompare(b.m.name,'ko')));
+    return `<table class="t mtable"><colgroup><col><col style="width:84px"><col style="width:60px"></colgroup><thead><tr><th>회원 · 최초 등록</th><th>상태</th><th class="num">D-day</th></tr></thead><tbody>${fl.map(({m,s:st,fj})=>`<tr class="row ${ui.memberId===m.id?'sel':''}" data-a="member" data-v="${m.id}"><td class="ind"><div class="who">${multi?brChip(m.branchId):''}<span class="nm">${esc(m.name)}</span>${m.test?TEST_TAG:''}</div><div class="sub">${fj?D.ko(fj)+(sinceTxt(fj)?' · '+sinceTxt(fj):''):'최초 등록일 없음'}</div></td><td>${dot(st.label,st.cls==='bad'?'bad':st.cls==='warn'?'warn':st.cls==='blue'?'blue':st.cls==='gray'?'gray':'ok')}</td><td class="num">${st.left!=null?dday(stLeft(st)):'—'}</td></tr>`).join('')}</tbody></table>`;}
   const by={};rows.forEach(r=>(by[r.m.slot]=by[r.m.slot]||[]).push(r));
   const ord={near:0,hold:1,active:2,future:3,expired:4};
   const filtered=!!(ui.q.trim()||ui.tgNear||ui.tgHold||ui.tgNoContact||ui.tgReview||ui.tgNoApp);
@@ -1563,7 +1574,7 @@ function pageMembers(){
   const m=ui.memberId?member(ui.memberId):null;
   return `<section class="pane left master"><div class="phead"><h3>회원</h3><span class="sp"></span><span class="meta" id="mcount">${shown} / ${total}</span>${appOn()?`<span class="meta" title="회원 앱을 연결한 회원 수 (이용 중 · 만료 임박 회원 기준)">· 앱 ${appYesCount()} / ${appBase().length}</span>`:''}<button class="icon" title="회원 등록" data-a="member-new">＋</button><button class="icon" title="새로 고침" data-a="refresh">⟳</button></div>
    <input class="f search" id="msearch" placeholder="검색: 이름 · 연락처 · 상품 · 수업 · 코치" value="${esc(ui.q)}" style="width:calc(100% - 32px)">
-   <div class="toggles"><span class="tg ${memNoExp()?'on':''}" data-a="tg-noexp" title="만료된 회원은 목록에서 빼기 (이 PC에 기억)"><i></i>만료 제외</span><span class="tg ${ui.tgNear?'on':''}" data-a="tg" data-v="tgNear"><i></i>만료 임박</span><span class="tg ${ui.tgHold?'on':''}" data-a="tg" data-v="tgHold"><i></i>휴회</span><span class="tg ${ui.tgNoContact?'on':''}" data-a="tg" data-v="tgNoContact"><i></i>미컨택</span>${appOn()?`<span class="tg ${ui.tgNoApp?'on':''}" data-a="tg" data-v="tgNoApp" title="앱을 아직 연결하지 않은 회원 (초대 코드 줄 대상)"><i></i>앱 미연결 <b>${appNoCount()}</b></span>`:''}${S.members.some(m=>inScope(m.branchId)&&m.review&&m.review.length)?`<span class="tg ${ui.tgReview?'on':''}" data-a="tg" data-v="tgReview"><i></i>확인 필요 <b style="color:var(--red)">${S.members.filter(m=>inScope(m.branchId)&&m.review&&m.review.length).length}</b></span>`:''}</div>
+   <div class="toggles"><span class="tg ${memOld()?'on':''}" data-a="tg-old" title="최초 등록일이 오래된 회원부터 (이 PC에 기억)"><i></i>오래된 회원순</span><span class="tg ${memNoExp()?'on':''}" data-a="tg-noexp" title="만료된 회원은 목록에서 빼기 (이 PC에 기억)"><i></i>만료 제외</span><span class="tg ${ui.tgNear?'on':''}" data-a="tg" data-v="tgNear"><i></i>만료 임박</span><span class="tg ${ui.tgHold?'on':''}" data-a="tg" data-v="tgHold"><i></i>휴회</span><span class="tg ${ui.tgNoContact?'on':''}" data-a="tg" data-v="tgNoContact"><i></i>미컨택</span>${appOn()?`<span class="tg ${ui.tgNoApp?'on':''}" data-a="tg" data-v="tgNoApp" title="앱을 아직 연결하지 않은 회원 (초대 코드 줄 대상)"><i></i>앱 미연결 <b>${appNoCount()}</b></span>`:''}${S.members.some(m=>inScope(m.branchId)&&m.review&&m.review.length)?`<span class="tg ${ui.tgReview?'on':''}" data-a="tg" data-v="tgReview"><i></i>확인 필요 <b style="color:var(--red)">${S.members.filter(m=>inScope(m.branchId)&&m.review&&m.review.length).length}</b></span>`:''}</div>
    <div id="mbar">${mlistBar()}</div><div class="pbody" id="mlist">${memberListHTML()}</div></section>
    <section class="pane fill detail">${m?memberDetail(m):'<div class="empty">왼쪽 목록에서 회원을 선택하세요.<br><br><button class="btn pri" data-a="member-new">회원 등록</button></div>'}</section>`;
 }
@@ -1587,7 +1598,8 @@ function detailTab(m){
   if(ui.dtab==='ms'){
     const list=S.memberships.filter(x=>x.memberId===m.id).sort((a,b)=>a.start<b.start?1:-1);
     if(!list.length) return '<div class="empty">회원권이 없습니다. 결제를 등록하면 회원권이 발급됩니다.</div>';
-    return `<table class="t"><thead><tr><th>상품</th><th>시작</th><th>종료</th><th>남은 기간</th><th>상태</th><th>비고</th></tr></thead><tbody>${list.map(x=>{const s=msStatus(x,t);const ext=S.holds.filter(h=>h.membershipId===x.id&&h.status==='approved').reduce((a,h)=>a+h.days,0);
+    const fj=firstJoinOf(m);const rc=renewCnt(m);
+    return `${fj?`<div class="fj-line"><span>최초 등록 <b>${D.ko(fj)}</b></span>${sinceTxt(fj,t)?`<span>함께한 지 <b>${sinceTxt(fj,t)}</b></span>`:''}<span>재등록 <b>${rc}회</b></span><a href="#" class="sub" data-a="member-edit" data-v="${m.id}" title="회원 정보 수정에서 최초 등록일을 고칠 수 있어요">고치기</a></div>`:''}<table class="t"><thead><tr><th>상품</th><th>시작</th><th>종료</th><th>남은 기간</th><th>상태</th><th>비고</th></tr></thead><tbody>${list.map(x=>{const s=msStatus(x,t);const ext=S.holds.filter(h=>h.membershipId===x.id&&h.status==='approved').reduce((a,h)=>a+h.days,0);
       return `<tr class="${x.voided?'void':''}"><td>${esc(x.name)}${x.kind==='count'?' '+badge('횟수형','blue'):''}</td><td>${x.start}</td><td>${x.end}</td><td>${s[0]==='이용 중'||s[0]==='휴회'?progress(x,t)+' '+dday(D.diff(t,x.end)):x.kind==='count'?x.used+'/'+x.sessions+'회':''}</td><td>${badge(s[0],s[1])}</td><td class="sub">${ext?'휴회 연장 +'+ext+'일':''}${x.voided?'결제 취소로 무효':''}${x.edits&&x.edits.length?`<span title="${esc(x.edits.map(k=>k.at.replace('T',' ')+' '+k.by+' · '+k.before+' → '+k.after+' ('+k.why+')').join('\n'))}"> 수정됨 ${x.edits.length}</span>`:''}${!x.voided&&edCanEdit()?` <button class="btn sm ghost" data-a="ms-edit" data-v="${x.id}">${x.kind==='count'?'횟수 · 기간 수정':'기간 수정'}</button>`:''}</td></tr>`;}).join('')}</tbody></table>`;
   }
   if(ui.dtab==='pay'){
@@ -1609,7 +1621,7 @@ function detailTab(m){
     const list=S.contacts.filter(c=>c.memberId===m.id).sort((a,b)=>a.date<b.date?1:-1);
     return `<div style="margin-bottom:8px"><button class="btn sm" data-a="contact-new" data-v="${m.id}">＋ 컨택 기록</button></div>`+(list.length?`<table class="t"><thead><tr><th>날짜</th><th>방법</th><th>결과</th><th>메모</th><th>기록</th><th></th></tr></thead><tbody>${list.map(c=>`<tr><td>${c.date}</td><td>${esc(c.channel)}</td><td>${esc(c.result)}</td><td>${esc(c.note)}</td><td class="sub">${esc(c.by==='seed'?'—':c.by)}${c.editedBy?' <span class="sub">(수정 '+esc(c.editedBy)+')</span>':''}</td><td class="num nowrap">${canEditContact(c)?`<button class="btn sm" data-a="contact-edit" data-v="${c.id}">수정</button> <button class="btn sm ghost" data-a="contact-del" data-v="${c.id}" style="color:var(--red)">삭제</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">컨택 기록이 없습니다.</div>');
   }
-  return `<dl class="dl"><dt>이름</dt><dd>${esc(m.name)}</dd><dt>별명 (순위 표시)</dt><dd>${esc(m.nick)||'<span class="muted">없음 · '+esc(pubName(m))+'로 표시</span>'}</dd><dt>성별 · 생년월일</dt><dd>${m.gender} · ${m.birth} (만 ${age(m.birth)}세)</dd><dt>연락처</dt><dd>${esc(m.phone)}</dd><dt>소속 지점</dt><dd>${brName(m.branchId)}</dd><dt>주 이용 시간</dt><dd>${esc(slotLabel(m.slot,m.branchId))} <a href="#" data-a="slot-move" data-v="${m.id}">변경</a>${regPrefHTML(m)}${(m.slotHistory||[]).length?`<div class="sub">${m.slotHistory.slice(-5).reverse().map(h=>D.md(h.date)+' '+esc(slotLabel(h.from))+' → '+esc(slotLabel(h.to))+' ('+esc(h.by)+')').join('<br>')}</div>`:''}</dd><dt>회원 구분</dt><dd>${esc(m.group)}</dd><dt>최초 등록</dt><dd>${m.firstJoin||'—'}</dd><dt>기초반 담당 코치</dt><dd>${esc(m.basicCoach)||'—'}</dd><dt>소개자</dt><dd>${esc(m.referrer)||'—'}</dd><dt>메모</dt><dd style="white-space:pre-wrap">${esc(m.memo)||'—'}</dd><dt>운동 메모</dt><dd>${(m.notes||[]).length?m.notes.slice().reverse().map(n=>`<div>${esc(n.text)} <span class="sub">${D.md(n.date)} · ${esc(n.by)}</span></div>`).join(''):'—'} <a href="#" data-a="note-add" data-v="${m.id}">추가</a></dd></dl><div style="margin-top:16px"><button class="btn" data-a="member-edit" data-v="${m.id}">정보 수정</button></div>`;
+  return `<dl class="dl"><dt>이름</dt><dd>${esc(m.name)}</dd><dt>별명 (순위 표시)</dt><dd>${esc(m.nick)||'<span class="muted">없음 · '+esc(pubName(m))+'로 표시</span>'}</dd><dt>성별 · 생년월일</dt><dd>${m.gender} · ${m.birth} (만 ${age(m.birth)}세)</dd><dt>연락처</dt><dd>${esc(m.phone)}</dd><dt>소속 지점</dt><dd>${brName(m.branchId)}</dd><dt>주 이용 시간</dt><dd>${esc(slotLabel(m.slot,m.branchId))} <a href="#" data-a="slot-move" data-v="${m.id}">변경</a>${regPrefHTML(m)}${(m.slotHistory||[]).length?`<div class="sub">${m.slotHistory.slice(-5).reverse().map(h=>D.md(h.date)+' '+esc(slotLabel(h.from))+' → '+esc(slotLabel(h.to))+' ('+esc(h.by)+')').join('<br>')}</div>`:''}</dd><dt>회원 구분</dt><dd>${esc(m.group)}</dd><dt>최초 등록</dt><dd>${firstJoinOf(m)?firstJoinOf(m)+(sinceTxt(firstJoinOf(m))?' <span class="sub">· '+sinceTxt(firstJoinOf(m))+'</span>':''):'—'}</dd><dt>기초반 담당 코치</dt><dd>${esc(m.basicCoach)||'—'}</dd><dt>소개자</dt><dd>${esc(m.referrer)||'—'}</dd><dt>메모</dt><dd style="white-space:pre-wrap">${esc(m.memo)||'—'}</dd><dt>운동 메모</dt><dd>${(m.notes||[]).length?m.notes.slice().reverse().map(n=>`<div>${esc(n.text)} <span class="sub">${D.md(n.date)} · ${esc(n.by)}</span></div>`).join(''):'—'} <a href="#" data-a="note-add" data-v="${m.id}">추가</a></dd></dl><div style="margin-top:16px"><button class="btn" data-a="member-edit" data-v="${m.id}">정보 수정</button></div>`;
 }
 function bkBadge(b){if(b.source==='auto'&&b.status==='booked'&&!b.promotedAt)return badge('주 이용','ok');if(b.source==='regular')return badge('예약 없이 출석','');if(b.source==='extra')return badge('다른 시간 출석','blue');return b.status==='booked'?(b.promotedAt?badge('승격 확정','blue'):badge('예약','ok')):b.status==='waiting'?badge('대기','warn'):b.status==='auto_cancelled'?badge('자동 취소','bad'):badge('취소','');}
 
@@ -2238,6 +2250,7 @@ const DRAWERS={
      <div class="fld"><label>성별</label><span class="seg" id="f-gender">${['남','여'].map(g=>`<button type="button" class="${(m?.gender||'남')===g?'on':''}" data-a="seg-pick" data-v="${g}">${g}</button>`).join('')}</span></div></div>
      <div class="row2"><div class="fld"><label>연락처 *</label><input class="f" id="f-phone" value="${esc(m?.phone||'')}" placeholder="010-0000-0000" inputmode="tel"><div class="err" id="e-phone"></div><div id="dup"></div></div>
      <div class="fld"><label>생년월일</label><input class="f" type="date" id="f-birth" value="${m?.birth||''}"></div></div>
+     ${m?`<div class="fld"><label>최초 등록일 <span class="sub">이 프로그램 전부터 다닌 회원은 옛 장부 날짜로 고쳐 주세요</span></label><input class="f" type="date" id="f-first" value="${firstJoinOf(m)}" max="${today()}"><div class="hint">${firstJoinOf(m)&&sinceTxt(firstJoinOf(m))?'함께한 지 '+sinceTxt(firstJoinOf(m))+' · ':''}회원권 탭과 회원 앱에 표시돼요</div></div>`:''}
      <div class="row2"><div class="fld"><label>소속 지점</label><select class="f" id="f-branch" ${m||ids.length===1?'disabled':''}>${ids.map(b=>`<option value="${b}" ${b===bid?'selected':''}>${brName(b)}</option>`).join('')}</select><div class="hint">소속 지점만 이용 ${demoTag()}</div></div>
      <div class="fld"><label>주 이용 수업</label><select class="f" id="f-slot">${(m?[...new Set([...slotsFor(m.branchId),m.slot].filter(Boolean))]:SLOTS).map(s=>`<option value="${s}" ${(m?.slot||'7시')===s?'selected':''}>${esc(slotLabel(s,m&&m.branchId))}</option>`).join('')}</select></div></div>
      <div class="row2"><div class="fld"><label>회원 구분</label><select class="f" id="f-group">${GROUPS.map(g=>`<option ${grpOf(m?.group)===g?'selected':''}>${g}</option>`).join('')}</select></div>
@@ -2352,7 +2365,7 @@ function saveMember(id,next){
   const nick=val('f-nick');const br=id?member(id).branchId:document.getElementById('f-branch').value;
   if(nick&&S.members.some(x=>x.id!==id&&x.branchId===br&&(x.nick||'').trim()===nick)){setErr('h-nick','같은 지점에 같은 별명이 있습니다. 다른 별명을 써 주세요.');document.getElementById('h-nick').style.color='var(--bad)';return;}
   const data={nick,name,phone:fmtPhone(phone),gender,birth:val('f-birth'),slot:val('f-slot'),group:val('f-group'),basicCoach:val('f-coach'),referrer:val('f-ref'),memo:val('f-memo')};{const tb=document.getElementById('f-test');if(tb)data.test=tb.checked;}
-  if(id){const mm=member(id);if(mm.slot!==data.slot){applySlot(mm,data.slot);}Object.assign(mm,data);commit('회원 수정',name);closeDrawer();render();toast('회원 정보를 저장했습니다');return;}
+  if(id){const mm=member(id);{const fe=document.getElementById('f-first');if(fe){const v=fe.value;if(v&&v>today()){toast('최초 등록일은 오늘 이후일 수 없습니다','bad');return;}if(v&&v!==firstJoinOf(mm))data.firstJoin=v;}}if(mm.slot!==data.slot){applySlot(mm,data.slot);}Object.assign(mm,data);commit('회원 수정',name);closeDrawer();render();toast('회원 정보를 저장했습니다');return;}
   const m=Object.assign({id:uid('M'),branchId:document.getElementById('f-branch').value,firstJoin:null,createdAt:today()},data);
   S.members.push(m);commit('회원 등록',brName(m.branchId)+' · '+name);mark('1a');
   ui.tab='members';ui.memberId=m.id;ui.dtab='ms';ui.q='';
@@ -2669,6 +2682,7 @@ document.addEventListener('click',e=>{
     case 'dtab':ui.dtab=v;if(v==='info'&&(member(ui.memberId)?.slotHistory||[]).length)mark('6d');if(v==='ms'&&S.demo.guide['2b'])mark('2c');if(v==='bk'&&S.demo.guide['4b']&&isAdmin())mark('4c');render();break;
     case 'collapse':ui.collapsed[v]=!ui.collapsed[v];refreshMlist();break;
     case 'mfold':[...SLOTS,...SLOT_SECTIONS.map(x=>'sec:'+x[0])].forEach(k=>ui.collapsed[k]=v==='close');if(v==='close')SLOT_SECTIONS.forEach(x=>ui.collapsed['sec:'+x[0]]=false);refreshMlist();break;
+    case 'tg-old':memOld(!memOld());render();toast(memOld()?'최초 등록일이 오래된 회원부터 보여 줍니다':'시간대별 묶음으로 돌아왔습니다','ok');break;
     case 'tg-noexp':memNoExp(!memNoExp());render();toast(memNoExp()?'만료된 회원을 목록에서 뺐습니다 · 검색하면 만료 회원도 나와요':'만료된 회원도 다시 보입니다');break;
     case 'tg':ui[v]=!ui[v];if(v==='tgReview'&&ui[v])mark('11b');render();break;
     case 'review-done':{mark('11c');const m=member(v);commit('가져오기 확인 완료',m.name+' · '+m.review.join(' · '));m.review=null;render();toast('확인 완료로 표시했습니다');break;}
@@ -5968,7 +5982,7 @@ function syMsPayload(){const t=D.realToday();const list=[];
     const cur=currentMembership(S,m.id,t)||all.filter(x=>x.start<=t).pop();if(!cur)return;
     const nx=all.find(x=>x.start>cur.end);const hs=S.holds.filter(h=>h.memberId===m.id&&h.status==='approved'&&h.membershipId===cur.id);
     list.push({ext:m.id,ms:{name:cur.name,s:cur.start,e:cur.end,kind:cur.kind,left:cur.kind==='count'?Math.max(0,(cur.sessions||0)-(cur.used||0)):null,total:cur.kind==='count'?cur.sessions:null,
-      hold:hs.length?{days:hs.reduce((a,h)=>a+h.days,0),n:hs.length}:null,next:nx?{name:nx.name,s:nx.start}:null}});});
+      hold:hs.length?{days:hs.reduce((a,h)=>a+h.days,0),n:hs.length}:null,next:nx?{name:nx.name,s:nx.start}:null,since:firstJoinOf(m)||null,renew:renewCnt(m)}});});
   return {list};}
 const _v59RegPush=syRegPush;syRegPush=async function(){await _v59RegPush();
   try{await syRpc('a_sync_holds',{p:syHoldsPayload()});}catch(e){}
