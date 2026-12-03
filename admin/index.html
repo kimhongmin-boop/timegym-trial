@@ -782,7 +782,7 @@ html.gd-pon .main{margin-right:380px}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.119';
+const APP_VERSION = '0.1.120';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -2555,7 +2555,8 @@ function saveClass(id,force){
   {const cz=days.filter(d=>closedDows(bid).includes(d));if(cz.length){setErr('e-dw',cz.map(d=>'일월화수목금토'[d]).join(', ')+'요일은 정기 휴무예요 · 특별한 날은 [★ 이벤트 등록]을 쓰거나 [운영 달력]에서 휴무를 꺼 주세요.');return;}}
   const dupe=days.filter(d=>S.classes.some(c=>!c.deleted&&c.branchId===bid&&c.dow===d&&c.time===time&&c.coachId===coachId));
   if(dupe.length){setErr('e-cls','같은 코치·시각의 수업이 이미 있습니다: '+dupe.map(d=>'일월화수목금토'[d]).join(', '));return;}
-  days.forEach(d=>S.classes.push({id:uid('CL'),branchId:bid,dow:d,time,dur,type:val('f-ct'),name:val('f-cn').trim()||'크로스핏',coachId,capacity:cap,from:val('f-from')||today(),to:val('f-to')||null}));
+  days.forEach(d=>{const nc={id:uid('CL'),branchId:bid,dow:d,time,dur,type:val('f-ct'),name:val('f-cn').trim()||'크로스핏',coachId,capacity:cap,from:val('f-from')||today(),to:val('f-to')||null};S.classes.push(nc);
+    /* 12/3 지운 수업의 앞으로 예약 → 같은 요일 · 시각 새 수업으로 */S.bookings.filter(b=>b.date>=nc.from&&(!nc.to||b.date<=nc.to)&&D.dow(b.date)===d&&(b.status==='booked'||b.status==='waiting')).forEach(b=>{const oc=S.classes.find(x=>x.id===b.classId);if(oc&&oc!==nc&&!oc.event&&oc.branchId===bid&&oc.time===time&&(oc.deleted||(oc.to&&oc.to<b.date)))b.classId=nc.id;});});
   ui.cls.branch=bid;commit('수업 등록',`${brName(bid)} ${days.map(d=>'일월화수목금토'[d]).join('')} ${time} ${val('f-ct')} · ${staff(coachId).name}`);closeDrawer();render();toast(`주간 반복 수업 ${days.length}개를 등록했습니다`);
 }
 function endClass(id){const c=S.classes.find(x=>x.id===id);modal({title:'수업 종료',body:`${brName(c.branchId)} ${'일월화수목금토'[c.dow]} ${c.time} ${esc(clsTitle(c))} 수업을 오늘 이후로 운영하지 않습니다. 지난 기록은 남습니다.`,ok:'수업 종료',danger:true,onOk:()=>{c.to=D.add(today(),-1);commit('수업 종료',c.time+' '+c.type);closeDrawer();ui.cls.sel=null;render();toast('수업을 종료했습니다');}});}
@@ -6122,8 +6123,8 @@ function bkBar(){if(!ui.bulk.on)return '';const vis=bkVisible();const times=[...
   return `<div class="bkbar"><b>여러 개 고르기</b><span class="sub">수업 칸을 눌러 고르세요 · 빠른 선택:</span>
    ${times.map(t=>`<button class="btn sm" data-a="bk-time" data-v="${t}">${t} 줄</button>`).join('')}
    ${dows.map(d=>`<button class="btn sm" data-a="bk-dow" data-v="${d}">${DOWK[d]}</button>`).join('')}
-   <button class="btn sm" data-a="bk-all">이 지점 전체</button><button class="btn sm" data-a="bk-none">선택 해제</button></div>
-   ${n?`<div class="bkpanel"><b>${n}개 수업 선택됨</b><span class="sub">${esc(bkSummary())}</span><span class="sp"></span><button class="btn pri" data-a="bk-edit">선택한 수업 바꾸기</button></div>`:''}`;}
+   <button class="btn sm" data-a="bk-all">이 지점 전체</button><button class="btn sm" data-a="bk-none">선택 해제</button><span class="sp" style="flex:1"></span><button class="btn sm ghost" data-a="bk-wipe" style="color:var(--red)">이 지점 시간표 전체 지우기</button></div>
+   ${n?`<div class="bkpanel"><b>${n}개 수업 선택됨</b><span class="sub">${esc(bkSummary())}</span><span class="sp"></span><button class="btn ghost" data-a="bk-end" style="color:var(--red)">선택한 수업 지우기</button><button class="btn pri" data-a="bk-edit">선택한 수업 바꾸기</button></div>`:''}`;}
 function bkSummary(){const g={};bkCls().forEach(c=>{const k=c.time+' '+clsTitle(c);(g[k]=g[k]||[]).push(c.dow);});
   return Object.entries(g).map(([k,ds])=>k+' '+ds.sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d=>DOWK[d]).join('')).join(' · ');}
 const _bkPageClasses=pageClasses;pageClasses=function(){let h=_bkPageClasses();if(me().role==='coach'||!isAdmin())return h;
@@ -6139,6 +6140,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
   if(a==='bk-dow'){bkToggle(vis.filter(c=>c.dow===+v).map(c=>c.id));render();return;}
   if(a==='bk-all'){bkToggle(vis.map(c=>c.id),true);render();return;}
   if(a==='bk-none'){ui.bulk.ids=[];render();return;}
+  if(a==='bk-end'){bkEnd(bkCls(),'선택한 수업');return;}
+  if(a==='bk-wipe'){const bid=classBranch();bkEnd(S.classes.filter(c=>!c.deleted&&!c.event&&c.branchId===bid&&(!c.to||c.to>=today())),brName(bid)+' 시간표 전체');return;}
   if(a==='bk-edit')bkEdit();},true);
 function bkEdit(){const cs=bkCls();if(!cs.length)return;const bid=cs[0].branchId;const caps=[...new Set(cs.map(c=>c.capacity))];
   const ins=instructors(bid);
@@ -6288,6 +6291,19 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   if(a==='ms-edit')return msEditOpen(t.dataset.v);if(a==='pay-edit')return payEditOpen(t.dataset.v);
   const m=member(t.dataset.v);if(!m||!m.review)return;const k=m.review[+t.dataset.k];m.reviewSt=m.reviewSt||{};
   if(a==='rev-ok'){m.reviewSt[k]='ok';commit('가져오기 확인',m.name+' · '+k+' · 이대로 맞음');}else{delete m.reviewSt[k];save();}render();},true);
+
+/* 12/3 수업 여러 개 지우기 · 지점 시간표 전체 지우기
+   오늘까지 운영 → 내일부터 시간표에서 빠짐 (아직 시작 안 한 수업은 삭제) · 지난 예약 · 출석 · 기록은 남음
+   앞으로 잡힌 예약은 그대로 두고, 같은 요일 · 시각에 새 수업을 등록하면 새 수업으로 이어짐 (saveClass) */
+function bkEnd(list,label){const t=today();list=list.filter(Boolean);if(!list.length){toast('지울 수업이 없습니다','bad');return;}
+  const ids=new Set(list.map(c=>c.id));const fut=S.bookings.filter(b=>ids.has(b.classId)&&b.date>t&&(b.status==='booked'||b.status==='waiting')).length;const bid=list[0].branchId;
+  modal({title:label+' 지우기',body:`<b>${list.length}개 수업</b>을 지웁니다. <span class="sub">(${esc(brName(bid))})</span>
+   <div class="sub" style="margin-top:8px;line-height:1.7">· 오늘(${D.md(t)})까지 운영하고 <b>내일부터 시간표 · 회원 앱에서 빠져요</b><br>· 지난 예약 · 출석 · WOD 기록은 그대로 남아요<br>· 회원의 주 이용 시간은 그대로예요 · 같은 시각에 새 수업을 등록하면 다시 이어져요${fut?`<br>· 앞으로 잡힌 예약 <b>${fut}건</b>은 같은 요일 · 시각에 새 수업을 등록하면 그 수업으로 옮겨져요`:''}</div>
+   <div class="warnbox" style="margin-top:10px">새 시간표를 등록하기 전까지 회원 앱 예약 화면이 비어 보여요. 가능하면 바로 새로 등록해 주세요.</div>`,
+   input:{label:'확인을 위해 「지우기」라고 적어 주세요',required:true,ph:'지우기'},ok:list.length+'개 지우기',danger:true,
+   onOk:v=>{if(v.trim()!=='지우기'){toast('「지우기」라고 적어야 지워져요','bad');return;}
+     list.forEach(c=>{if(c.from&&c.from>t)c.deleted=true;else c.to=t;});ui.bulk.ids=[];ui.bulk.on=false;ui.cls.sel=null;
+     commit('시간표 지우기',`${brName(bid)} ${list.length}개 · ${label}`);render();toast(`${list.length}개 수업을 지웠습니다 · 내일부터 빠져요 · 새 시간표를 등록해 주세요`,'ok');}});}
 
 /* ===== 12/3 휴대폰 화면 (관리자 웹앱 A안) =====
    · 폭 760px 이하(또는 [휴대폰 화면] 선택)면 휴대폰 전용 화면: 홈 · 수업 · 회원 · 더보기
