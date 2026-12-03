@@ -654,13 +654,51 @@ html.mo-on .webver{margin-top:env(safe-area-inset-top)}
 .cm-pcr{display:flex;flex-direction:column;gap:10px;padding:16px 20px 24px;max-width:860px}
 .cm-pcr .cm-input{bottom:0}
 .cm-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--tx2);padding:80px 20px}
+
+/* 12/3 PC 가이드 */
+.gd-btn{margin:6px 4px 6px auto;align-self:center;display:inline-flex;align-items:center;gap:6px;background:#b8002e;color:#fff;border:0;border-radius:18px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;flex:none}
+.gd-btn kbd,.gd-pf kbd,.gd-pin kbd{font:inherit;font-size:11px;background:rgba(255,255,255,.22);border-radius:4px;padding:0 5px}
+.gd-btn.on{background:#8a0022}
+#gd-panel{position:fixed;right:0;bottom:0;width:380px;max-width:92vw;background:#fff;border-left:1px solid var(--line);box-shadow:-6px 0 18px rgba(20,30,40,.1);z-index:40;display:flex;flex-direction:column;font-size:14px}
+html.gd-pon .main{margin-right:380px}
+.gd-ph{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line2)}
+.gd-chip{font-size:12px;background:#f1e3e7;color:#8a0022;border-radius:10px;padding:2px 8px}
+.gd-x{border:0;background:transparent;font-size:20px;color:var(--tx2);cursor:pointer;width:40px;height:32px}
+.gd-pq{padding:12px 16px}.gd-pq input{width:100%;box-sizing:border-box;border:1.5px solid #b8002e;border-radius:8px;padding:9px 12px;font:inherit;font-size:13px;outline:0}
+.gd-pb{flex:1;overflow:auto;padding:0 16px 16px;display:flex;flex-direction:column;gap:8px}
+.gd-sec{font-size:12px;color:var(--tx3);font-weight:600}
+.gd-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#fff;border:1px solid var(--line2);border-radius:10px;padding:11px 14px;font:inherit;color:inherit;cursor:pointer}
+.gd-item b{flex:1;font-weight:500}.gd-item .sub{font-size:12px}.gd-chev{color:var(--tx3)}
+.gd-item.on{display:block;border-color:#e3c4cc;background:#fdf6f8;cursor:default}.gd-item.on b{font-weight:700}
+.gd-it{display:flex;align-items:center;gap:8px}.gd-steps{margin:8px 0 10px;padding-left:18px;line-height:1.7;font-size:13px;color:#39414a}
+.gd-item mark,.gd-pr mark{background:#ffe08a;color:inherit}
+.gd-pf{border-top:1px solid var(--line2);padding:10px 16px}.gd-pf kbd{background:var(--gray-bg)}
+#gd-palbg{position:fixed;inset:0;background:rgba(20,28,24,.45);z-index:60;display:flex;justify-content:center;align-items:flex-start;padding:10vh 20px 0}
+.gd-pal{width:100%;max-width:640px;background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;font-size:14px}
+.gd-pin{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line2)}.gd-pin input{border:0;outline:0;flex:1;font:inherit;font-size:18px;min-width:0}.gd-pin kbd{background:var(--gray-bg);color:var(--tx2)}
+.gd-pl{display:flex;flex-direction:column;padding:0 10px 8px;max-height:52vh;overflow:auto}
+.gd-pr{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border:0;border-radius:8px;padding:10px 12px;font:inherit;color:inherit;cursor:pointer}
+.gd-pr.on{background:#fdf6f8}.gd-pr .sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.gd-n{width:30px;height:30px;border-radius:8px;background:#eef0f3;color:var(--tx2);display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none}.gd-pr.on .gd-n{background:#f1e3e7;color:#8a0022}
+.gd-ent{font-size:12px;color:#8a0022;font-weight:700;white-space:nowrap}
+.gd-tag{border:1px solid var(--line2);background:#fff;border-radius:14px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
+.gd-pfoot{display:flex;gap:14px;align-items:center;padding:10px 20px;background:#f7f8fa;border-top:1px solid var(--line2);font-size:12px;color:var(--tx2);flex-wrap:wrap}
+.gd-w{border:0;background:transparent;color:#b8002e;font:inherit;font-size:12px;cursor:pointer;padding:0}
+#gd-ring{position:fixed;z-index:70;pointer-events:none;border-radius:8px;box-shadow:0 0 0 3px #b8002e,0 0 0 9px rgba(184,0,46,.2),0 0 0 9999px rgba(20,28,24,.28);transition:all .15s}
+#gd-tip{position:fixed;z-index:71;width:300px;box-sizing:border-box;background:#1f2722;color:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.28);font-size:14px}
+.gd-tt{display:flex;align-items:center;gap:8px;font-size:12px;color:#c9d1cc}.gd-cnt{background:#b8002e;color:#fff;border-radius:10px;padding:1px 8px;font-weight:700}
+.gd-tx{font-size:15px;font-weight:700;margin:8px 0 4px;line-height:1.5}.gd-miss{font-size:12px;color:#ffc9d4;margin-top:4px}
+.gd-dots{display:flex;gap:4px;margin-top:10px}.gd-dots i{flex:1;height:4px;border-radius:2px;background:#4a554f}.gd-dots i.on{background:#ff8fa8}
+.gd-ta{display:flex;gap:6px;margin-top:12px;align-items:center}
+.gd-tb{background:transparent;color:#c9d1cc;border:1px solid #4a554f;border-radius:6px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer}.gd-tb.pri{background:#fff;color:#1f2722;border:0;font-weight:700}
+.gd-ph .sp,.gd-ta .sp,.gd-pfoot .sp{flex:1}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.107';
+const APP_VERSION = '0.1.108';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -6932,6 +6970,169 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
 /* PC 홈 맨 위 · 도구에 항상 */
 if(WEB){const _ph=pageHome;pageHome=function(){return webPcCard()+_ph.apply(this,arguments);};
   const _pt2=pageTools;pageTools=function(){const h=_pt2.apply(this,arguments);if(webPcIsPhone()||webPcInstalled())return h;return toolsIns(h,`<div class="card"><b>바탕화면에 설치</b><div class="sub" style="margin:8px 0">PC 바탕화면 · 작업 표시줄 아이콘으로 바로 열기 · 새 버전도 자동</div><button class="btn pri" data-a="pc-inst">바탕화면에 설치</button></div>`);};}
+
+/* ===== 12/3 PC 가이드 — A 화면별 도움말 패널 · B 따라 하기 하이라이트 · C 할 일 검색(F1) ===== */
+/* 단계: {t:설명, sel:강조할 요소(없으면 설명만), tab:먼저 열 탭} · 강조된 요소를 누르면 다음 단계로 자동 진행 */
+const GD_ROW='.pane.master tr.row';
+const GD=[
+  {id:'m-new',tab:'members',ro:'hb',ti:'회원 등록',kw:'신규 새 회원 가입 등록 추가',min:1,st:[
+    {sel:'[data-a=member-new]',t:'회원 목록 위 ＋ 를 누르세요 (어디서든 키보드 N 도 돼요)'},
+    {sel:'#drawer',t:'이름 · 연락처 · 주 이용 시간을 입력하세요'},
+    {sel:'#drawer [data-a=member-save]',t:'저장을 누르면 끝 · 이어서 결제를 등록하면 돼요'}]},
+  {id:'m-pay',tab:'members',ro:'hb',ti:'재결제 받기',kw:'재등록 결제 연장 회원권 매출 카드',min:1,st:[
+    {sel:GD_ROW,t:'회원 이름을 누르세요 (위 검색창에 이름을 쳐도 돼요)'},
+    {sel:'.detail [data-a=pay]',t:'재결제 를 누르세요'},
+    {sel:'#drawer',t:'상품 · 금액 · 결제 방법을 확인하고 저장하세요 · 만료 전이면 다음 회원권으로 이어 붙어요'}]},
+  {id:'m-hold',tab:'members',ro:'hb',ti:'휴회 처리',kw:'휴회 정지 일시정지 쉬기 휴가',min:1,st:[
+    {sel:GD_ROW,t:'회원 이름을 누르세요'},
+    {sel:'.detail [data-a=hold-new]',t:'휴회 신청 을 누르세요'},
+    {sel:'#drawer',t:'시작일 · 종료일을 넣고 저장하세요 · 회원권 끝날이 휴회 일수만큼 자동으로 늘어나요'}]},
+  {id:'m-inv',tab:'members',ro:'hb',ti:'회원 앱 초대 보내기',kw:'회원앱 앱 초대 코드 연결 설치',min:1,st:[
+    {sel:GD_ROW,t:'회원 이름을 누르세요'},
+    {sel:'.detail [data-a=sy-invite]',t:'앱 초대 를 누르세요 (서버 연동이 켜져 있어야 보여요)'},
+    {t:'초대 코드를 문자 · 카톡으로 보내면 회원이 앱에서 입력해 연결해요'}]},
+  {id:'m-con',tab:'members',ro:'hb',ti:'컨택 기록 남기기',kw:'연락 전화 상담 컨택 메모',min:1,st:[
+    {sel:GD_ROW,t:'회원 이름을 누르세요'},
+    {sel:'.detail [data-a=contact-new]',t:'컨택 기록 을 누르세요'},
+    {sel:'#drawer',t:'통화 결과를 적고 저장하면 만료 목록에서 「컨택함」으로 보여요'}]},
+  {id:'m-del',tab:'members',ro:'hb',ti:'탈퇴 · 완전 삭제',kw:'탈퇴 삭제 지우기 테스트 회원 정리',min:1,st:[
+    {sel:GD_ROW,t:'회원 이름을 누르세요'},
+    {sel:'.detail .md-zone',t:'맨 아래 「회원 정리」에서 고르세요 · 탈퇴 처리: 기록은 남기고 목록에서 숨김 · 완전 삭제: 테스트 회원처럼 흔적까지 지움'}]},
+  {id:'c-att',tab:'classes',ro:'hb',ti:'출석 체크',kw:'출석 출결 체크 수업 시간표',min:1,st:[
+    {sel:'[data-a=open-class]',t:'시간표에서 수업을 누르세요'},
+    {sel:'[data-a=att]',t:'회원 이름 옆 출석 · 지각을 누르세요 · 바로 저장돼요'}]},
+  {id:'k-att',tab:'myclasses',ro:'c',ti:'내 수업 출석 체크',kw:'출석 출결 체크 수업',min:1,st:[
+    {sel:'[data-a=open-class]',t:'오늘 내 수업을 누르세요'},
+    {sel:'[data-a=att]',t:'회원 이름 옆 출석 · 지각을 누르세요'}]},
+  {id:'sb',tab:'classes',ro:'hb',ti:'대타 요청 · 대타 현황',kw:'대타 대신 수업 코치 못나감 휴가',min:1,st:[
+    {t:'코치가 관리자 휴대폰 앱 › 수업 탭에서 내 수업을 열고 「대타 요청」을 보내요'},
+    {t:'같은 지점 코치에게 알림이 가고, 먼저 수락한 코치로 그날 시간표 · 회원 앱이 바뀌어요 · 요청은 소통 탭 위에 카드로 보여요'}]},
+  {id:'sb2',tab:'myclasses',ro:'c',ti:'대타 요청',kw:'대타 대신 수업 못나감 휴가',min:1,st:[
+    {t:'관리자 휴대폰 앱 › 수업 탭에서 내 수업을 열고 「대타 요청」을 누르세요'},
+    {t:'같은 지점 코치에게 알림이 가고, 먼저 수락한 코치로 그날 시간표가 바뀌어요'}]},
+  {id:'e-con',tab:'expiry',ro:'hb',ti:'만료 임박 회원 연락',kw:'만료 재등록 컨택 연락 문자',min:1,st:[
+    {sel:'[data-a=contact-new]',t:'연락한 회원 줄의 컨택 을 눌러 기록하세요'},
+    {t:'재결제를 받으면 줄이 「재결제 완료」로 바뀌고 아래로 내려가요'}]},
+  {id:'e-ch',tab:'expiry',ro:'hb',ti:'이탈 위험 회원 보기',kw:'이탈 안나옴 결석 장기 미출석',min:1,st:[
+    {sel:'[data-a=ch-open]',t:'이탈 위험 카드를 누르세요 · 최근 출석이 끊긴 회원이 모여 있어요'}]},
+  {id:'h-ok',tab:'holds',ro:'hb',ti:'휴회 신청 승인 · 거절',kw:'휴회 신청 승인 거절 회원앱',min:1,st:[
+    {sel:'[data-a=hold-approve]',t:'회원 앱에서 들어온 신청을 확인하고 승인 을 누르세요 (거절도 옆에 있어요)'}]},
+  {id:'s-inv',tab:'staff',ro:'hb',ti:'직원 앱 초대 · PC 다시 초대',kw:'직원 코치 초대 앱 PC 연결 다시초대 권한',min:1,st:[
+    {sel:'[data-a=st-invite]',t:'직원 줄의 앱 초대 (이미 연결됐으면 다시 초대) 를 누르세요 · 서버 연동이 켜져 있어야 보여요'},
+    {t:'초대 코드 + PIN 이 문자로 가요 · 휴대폰에서 쓰던 사람이 PC에도 쓰려면 「다시 초대」로 코드를 하나 더 받으면 돼요'}]},
+  {id:'s-new',tab:'staff',ro:'h',ti:'직원 추가 · 권한',kw:'직원 코치 추가 권한 지점관리자 승급',min:1,st:[
+    {sel:'[data-a=staff-new]',t:'직원 추가 를 누르고 이름 · 지점 · 역할을 고르세요 · 역할을 바꾸면 권한도 바로 바뀌어요'}]},
+  {id:'k-send',tab:'comms',ro:'hbc',need:()=>typeof cmOn==='function'&&cmOn(),ti:'공지 · 할 일 · 건의 보내기',kw:'공지 알림 할일 건의 메시지 보내기 소통',min:1,st:[
+    {sel:'[data-a=cm-write]',t:'새로 쓰기 를 누르세요'},
+    {t:'종류(공지 · 할 일 · 건의) → 받는 사람 → 제목 · 내용 → 보내기 · 휴대폰으로 알림이 가요'}]},
+  {id:'k-read',tab:'comms',ro:'hb',need:()=>typeof cmOn==='function'&&cmOn(),ti:'읽음 · 완료 확인',kw:'읽음 확인 누가 읽었 완료',min:1,st:[
+    {sel:'[data-a=cm-box][data-v=out]',t:'보낸 것 을 누르세요'},
+    {sel:'.cm-item',t:'보낸 소식을 누르면 사람별 읽음 · 완료가 보여요'}]},
+  {id:'t-bk',tab:'tools',ro:'hb',ti:'백업하기',kw:'백업 저장 내보내기 json 엑셀',min:1,st:[
+    {sel:'[data-a=json-out]',t:'JSON 내보내기 로 전체 백업 파일을 받으세요 · 매주 한 번 권장'}]},
+  {id:'t-pc',tab:'tools',ro:'hbc',need:()=>typeof WEB!=='undefined'&&WEB&&typeof webPcInstalled==='function'&&!webPcInstalled()&&!webPcIsPhone(),ti:'바탕화면에 설치',kw:'바탕화면 바로가기 설치 아이콘 작업표시줄',min:1,st:[
+    {sel:'[data-a=pc-inst]',t:'바탕화면에 설치 를 누르세요 · 다음부터 아이콘으로 바로 열려요'}]},
+  {id:'p-pay',tab:'sales',ro:'hb',ti:'결제 · 기타 매출 등록',kw:'매출 결제 기타 판매 환불',min:1,st:[
+    {sel:'[data-a=pay]',t:'결제 등록 (회원권) 또는 옆의 기타 매출 (음료 · 용품) 을 누르세요'}]},
+];
+const gd={panel:false,open:null,q:'',pal:false,pq:'',pi:0,run:null};
+function gdRole(){const r=(me()||{}).role;return r==='hq'?'h':r==='branch'?'b':'c';}
+function gdTabs(){return isAdmin()?['home','members','sales','classes','wod','expiry','holds','staff','app','comms','tools','policy']:['home','myclasses','comms','wod'];}
+function gdList(){const r=gdRole(),t=gdTabs();return GD.filter(g=>g.ro.includes(r)&&t.includes(g.tab)&&(!g.need||g.need()));}
+const GD_TN={home:'홈',members:'회원',sales:'매출',classes:'수업',wod:'WOD',expiry:'만료',holds:'휴회',staff:'직원',app:'앱 운영',comms:'소통',tools:'도구',policy:'정책 질문',myclasses:'내 수업'};
+function gdFind(q){q=(q||'').replace(/\s+/g,'').toLowerCase();const l=gdList();if(!q)return l.filter(g=>g.tab===ui.tab).concat(l.filter(g=>g.tab!==ui.tab)).slice(0,8);
+  return l.map(g=>{const a=(g.ti+' '+g.kw+' '+(GD_TN[g.tab]||'')).replace(/\s+/g,'').toLowerCase();return {g,s:a.includes(q)?(g.ti.replace(/\s+/g,'').includes(q)?3:2)+(g.tab===ui.tab?1:0):0};}).filter(x=>x.s).sort((a,b)=>b.s-a.s).map(x=>x.g).slice(0,8);}
+function gdHi(s,q){s=esc(s);q=(q||'').trim();if(!q)return s;const i=s.indexOf(esc(q));return i<0?s:s.slice(0,i)+'<mark>'+s.slice(i,i+esc(q).length)+'</mark>'+s.slice(i+esc(q).length);}
+function gdOn(){return !(typeof moIs==='function'&&moIs())&&!(typeof lk!=='undefined'&&lk.on)&&!!document.querySelector('nav.ribbon');}
+
+/* --- A: 도움말 패널 --- */
+function gdPanelHTML(){const l=gd.q?gdFind(gd.q):gdList().filter(g=>g.tab===ui.tab);const oth=gd.q?[]:gdList().filter(g=>g.tab!==ui.tab);
+  const item=g=>{const o=gd.open===g.id;return o?`<div class="gd-item on"><div class="gd-it"><b>${gdHi(g.ti,gd.q)}</b><span class="sub">${GD_TN[g.tab]} · ${g.st.length}단계</span></div>
+    <ol class="gd-steps">${g.st.map(s=>`<li>${esc(s.t)}</li>`).join('')}</ol><div style="display:flex;gap:6px"><button class="btn pri sm" data-a="gd-go" data-v="${g.id}">▶ 화면에서 보여 줘</button><button class="btn sm" data-a="gd-open" data-v="">접기</button></div></div>`
+    :`<button class="gd-item" data-a="gd-open" data-v="${g.id}"><b>${gdHi(g.ti,gd.q)}</b>${gd.q||g.tab!==ui.tab?`<span class="sub">${GD_TN[g.tab]}</span>`:''}<span class="gd-chev">›</span></button>`;};
+  return `<div class="gd-ph"><b>도움말</b><span class="gd-chip">${esc(GD_TN[ui.tab]||'')} 화면</span><span class="sp"></span><button class="gd-x" data-a="gd-close" aria-label="닫기">×</button></div>
+  <div class="gd-pq"><input id="gd-q" type="search" placeholder="무엇을 하시겠어요?  예) 휴회, 재결제" value="${esc(gd.q)}" autocomplete="off"></div>
+  <div class="gd-pb">${gd.q?`<div class="gd-sec">찾은 가이드 ${l.length}</div>`:`<div class="gd-sec">이 화면에서 자주 하는 일</div>`}
+   ${l.length?l.map(item).join(''):`<div class="sub" style="padding:8px 2px">${gd.q?'찾는 가이드가 없어요. 다른 말로 찾아 보세요.':'이 화면에는 아직 가이드가 없어요. 아래 다른 화면 가이드를 보세요.'}</div>`}
+   ${oth.length?`<div class="gd-sec" style="margin-top:12px">다른 화면</div>${oth.map(item).join('')}`:''}</div>
+  <div class="gd-pf"><span class="sub">${esc(ROLE_NAME[me().role]||'')} 권한으로 할 수 있는 일만 보여요 · <kbd>F1</kbd> 빠른 검색</span></div>`;}
+function gdPanel(){let el=document.getElementById('gd-panel');if(!gd.panel||!gdOn()){if(el)el.remove();document.documentElement.classList.remove('gd-pon');return;}
+  if(!el){el=document.createElement('aside');el.id='gd-panel';document.body.appendChild(el);}
+  const rb=document.querySelector('nav.ribbon');el.style.top=(rb?Math.max(0,rb.getBoundingClientRect().bottom):0)+'px';
+  const f=document.activeElement&&document.activeElement.id==='gd-q';const pos=f?document.activeElement.selectionStart:0;
+  el.innerHTML=gdPanelHTML();document.documentElement.classList.add('gd-pon');
+  if(f){const q=document.getElementById('gd-q');q.focus();try{q.setSelectionRange(pos,pos);}catch(_){}}}
+function gdBtn(){const rb=document.querySelector('nav.ribbon');if(!rb||rb.querySelector('.gd-btn')||!gdOn())return;
+  rb.insertAdjacentHTML('beforeend',`<button class="gd-btn ${gd.panel?'on':''}" data-a="gd-toggle" title="도움말 (F1: 빠른 검색)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5"></path><circle cx="12" cy="17.5" r=".6"></circle></svg>도움말<kbd>F1</kbd></button>`);}
+function gdAfter(){try{gdBtn();gdPanel();gdPos();}catch(e){console.warn('guide',e);}}
+{const _gdR=_render;_render=function(){_gdR.apply(this,arguments);gdAfter();};}
+
+/* --- C: 할 일 검색 (F1) --- */
+function gdPalHTML(){const l=gdFind(gd.pq);const tabs=gd.pq?gdTabs().filter(t=>(GD_TN[t]||'').includes(gd.pq.trim())):[];if(gd.pi>=l.length)gd.pi=Math.max(0,l.length-1);
+  return `<div class="gd-pal" role="dialog" aria-label="할 일 검색"><label class="gd-pin"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b8002e" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+   <input id="gd-pq" placeholder="무엇을 하시겠어요?  예) 휴회, 초대, 백업" value="${esc(gd.pq)}" autocomplete="off"><kbd>Esc</kbd></label>
+   <div class="gd-sec" style="padding:10px 20px 4px">${gd.pq?'할 일 가이드':'이 화면 · 자주 쓰는 가이드'}</div>
+   <div class="gd-pl">${l.length?l.map((g,i)=>`<button class="gd-pr ${i===gd.pi?'on':''}" data-a="gd-go" data-v="${g.id}"><span class="gd-n">${i+1}</span><span style="flex:1;min-width:0"><b>${gdHi(g.ti,gd.pq)}</b><span class="sub" style="display:block">${GD_TN[g.tab]} · ${g.st.length}단계 · ${esc(g.st[0].t)}</span></span>${i===gd.pi?'<span class="gd-ent">▶ 보여 줘 ↵</span>':''}</button>`).join(''):'<div class="sub" style="padding:10px 12px">찾는 가이드가 없어요. 다른 말로 찾아 보세요.</div>'}</div>
+   ${tabs.length?`<div class="gd-sec" style="padding:6px 20px 4px">바로 가기</div><div style="display:flex;gap:6px;flex-wrap:wrap;padding:2px 20px 12px">${tabs.map(t=>`<button class="gd-tag" data-a="gd-tab" data-v="${t}">${GD_TN[t]} 탭 열기</button>`).join('')}</div>`:''}
+   <div class="gd-pfoot"><span>↑↓ 고르기</span><span>↵ 따라 하기</span><span class="sp"></span><span>자주 찾는 말: ${['재결제','휴회','초대','백업'].map(w=>`<button class="gd-w" data-a="gd-word" data-v="${w}">${w}</button>`).join(' · ')}</span></div></div>`;}
+function gdPal(on){if(on!==undefined)gd.pal=on;let el=document.getElementById('gd-palbg');
+  if(!gd.pal){if(el)el.remove();return;}
+  if(!el){el=document.createElement('div');el.id='gd-palbg';document.body.appendChild(el);gd.pi=0;}
+  el.innerHTML=gdPalHTML();const q=document.getElementById('gd-pq');q.focus();const n=q.value.length;try{q.setSelectionRange(n,n);}catch(_){}}
+
+/* --- B: 따라 하기 --- */
+function gdGo(id){const g=GD.find(x=>x.id===id);if(!g)return;gdPal(false);gd.run={g,i:0,t0:Date.now()};
+  if(g.tab&&ui.tab!==g.tab){ui.tab=g.tab;render();}gdStep();}
+function gdStop(msg){gd.run=null;['gd-ring','gd-tip'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});if(msg)toast(msg,'ok');}
+function gdEl(s){if(!s||!s.sel)return null;const l=[...document.querySelectorAll(s.sel)].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0;});return l[0]||null;}
+function gdStep(){const r=gd.run;if(!r)return;const s=r.g.st[r.i];r.t0=Date.now();r.el=null;r.miss=false;
+  const tryFind=(n)=>{if(gd.run!==r||r.g.st[r.i]!==s)return;const el=gdEl(s);if(el||!s.sel||n<=0){r.el=el;r.miss=!!s.sel&&!el;if(el)el.scrollIntoView({block:'center',behavior:'smooth'});gdPos();}else setTimeout(()=>tryFind(n-1),150);};
+  tryFind(20);}
+function gdNext(){const r=gd.run;if(!r)return;if(r.i>=r.g.st.length-1){gdStop('「'+r.g.ti+'」 따라 하기를 마쳤어요');return;}r.i++;gdStep();}
+function gdPos(){const r=gd.run;if(!r)return;const s=r.g.st[r.i];
+  if(r.el&&!document.contains(r.el)){const el=gdEl(s);r.el=el;}
+  let ring=document.getElementById('gd-ring'),tip=document.getElementById('gd-tip');
+  if(!ring){ring=document.createElement('div');ring.id='gd-ring';document.body.appendChild(ring);}
+  if(!tip){tip=document.createElement('div');tip.id='gd-tip';document.body.appendChild(tip);}
+  const last=r.i>=r.g.st.length-1;
+  tip.innerHTML=`<div class="gd-tt"><span class="gd-cnt">${r.i+1} / ${r.g.st.length}</span>${esc(r.g.ti)}</div><div class="gd-tx">${esc(s.t)}</div>${r.miss?'<div class="gd-miss">이 화면에서 그 버튼을 찾지 못했어요. 설명을 보고 직접 해 보세요.</div>':''}
+   <div class="gd-dots">${r.g.st.map((_,i)=>`<i class="${i<=r.i?'on':''}"></i>`).join('')}</div>
+   <div class="gd-ta"><button class="gd-tb" data-a="gd-stop">그만 보기</button><span class="sp"></span>${r.i?'<button class="gd-tb" data-a="gd-prev">‹ 이전</button>':''}<button class="gd-tb pri" data-a="gd-next">${last?'끝':'다음 ›'}</button></div>`;
+  const W=innerWidth,H=innerHeight,tw=300;
+  if(r.el){const b=r.el.getBoundingClientRect();const p=6;ring.style.cssText=`display:block;left:${b.left-p}px;top:${b.top-p}px;width:${b.width+p*2}px;height:${b.height+p*2}px`;
+    let x=b.right+14,y=b.top;if(x+tw>W-8){x=b.left-tw-14;}if(x<8){x=Math.min(Math.max(8,b.left),W-tw-8);y=b.bottom+14;}
+    const th=tip.offsetHeight||150;if(y+th>H-8)y=Math.max(8,b.top-th-14);if(y+th>H-8)y=H-th-8;
+    tip.style.left=x+'px';tip.style.top=Math.max(8,y)+'px';}
+  else{ring.style.cssText='display:none';tip.style.left=Math.round((W-tw)/2)+'px';tip.style.top=Math.round(H*0.28)+'px';}}
+setInterval(()=>{if(gd.run)gdPos();},250);
+addEventListener('resize',()=>{if(gd.run)gdPos();if(gd.panel)gdPanel();});
+
+/* --- 클릭 · 키보드 --- */
+document.addEventListener('click',e=>{const r=gd.run;
+  if(r&&r.el&&!e.target.closest('#gd-tip')&&(r.el===e.target||r.el.contains(e.target))){const i=r.i;setTimeout(()=>{if(gd.run===r&&r.i===i)gdNext();},350);}
+  const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,v=el.dataset.v;if(!/^gd-/.test(a))return;e.preventDefault();e.stopPropagation();
+  switch(a){
+    case 'gd-toggle':gd.panel=!gd.panel;if(gd.panel){gd.q='';}render();break;
+    case 'gd-close':gd.panel=false;render();break;
+    case 'gd-open':gd.open=v||null;gdPanel();break;
+    case 'gd-go':gdGo(v);break;
+    case 'gd-next':gdNext();break;
+    case 'gd-prev':if(gd.run&&gd.run.i>0){gd.run.i--;gdStep();}break;
+    case 'gd-stop':gdStop();break;
+    case 'gd-tab':gdPal(false);ui.tab=v;render();break;
+    case 'gd-word':gd.pq=v;gd.pi=0;gdPal();break;}},true);
+document.addEventListener('mousedown',e=>{if(gd.pal&&e.target.id==='gd-palbg')gdPal(false);});
+document.addEventListener('input',e=>{if(e.target.id==='gd-q'){gd.q=e.target.value;gdPanel();}else if(e.target.id==='gd-pq'){gd.pq=e.target.value;gd.pi=0;gdPal();}});
+document.addEventListener('keydown',e=>{
+  if(e.key==='F1'){if(!gdOn())return;e.preventDefault();e.stopPropagation();gd.pq='';gdPal(!gd.pal);return;}
+  if(gd.pal){const l=gdFind(gd.pq);
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();gdPal(false);return;}
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();gd.pi=Math.max(0,Math.min(l.length-1,gd.pi+(e.key==='ArrowDown'?1:-1)));gdPal();return;}
+    if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();if(l[gd.pi])gdGo(l[gd.pi].id);return;}
+    e.stopPropagation();return;}
+  if(e.key==='Escape'&&gd.run){e.preventDefault();e.stopPropagation();gdStop();return;}
+  if(e.key==='?'&&gdOn()){const t=e.target;if(t&&(t.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(t.tagName)))return;if(document.getElementById('modal').innerHTML||drawerState)return;e.preventDefault();gd.panel=!gd.panel;render();}
+},true);
 
 boot();
 </script></body></html>
