@@ -698,13 +698,25 @@ html.gd-pon .main{margin-right:380px}
 .px-in{width:120px;margin:0;text-align:right;height:32px}.px-in.px-zero{border-color:#e7a1b0;background:#fff7f9}
 .px-tg{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--tx2);cursor:pointer}
 .px-log{margin-top:8px}.px-log summary{cursor:pointer}
+
+/* 12/3 상품 탭 */
+.px-dot{width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block;margin-right:6px;flex:none}
+.px-red{color:var(--red)}.px-sum{font-size:12.5px;white-space:nowrap}
+.px-list tr.grp td{background:#fafbfc;padding:8px 16px;font-size:13px}
+.px-det{display:flex;flex-direction:column;gap:10px;max-width:760px}
+.px-kv{display:flex;gap:12px;padding:4px 0}.px-kv span{width:110px;color:var(--tx2)}
+.px-brs{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.px-br{display:flex;align-items:center;gap:10px}.px-bn{width:70px;color:var(--tx2)}.px-br .px-in{width:160px}
+.px-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.px-stats div{background:var(--gray-bg);border-radius:8px;padding:10px}.px-stats span{display:block;font-size:12px;color:var(--tx2)}.px-stats b{font-size:17px}
+.px-lg{padding:4px 0;border-bottom:1px solid var(--line2)}.px-lg:last-child{border-bottom:0}
+.px-t .px-in{width:130px}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.110';
+const APP_VERSION = '0.1.111';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -998,7 +1010,8 @@ function staff(id){return S.staff.find(s=>s.id===id);}
 // 직원 = 관리 역할(본사·지점, 여러 개) + 수업 진행 지점(여러 개) + 소속 지점
 function fixPrices(st){if(!st||!st.products||!st.meta)return;
   if(!st.meta.px1203){st.products.forEach(p=>{if(p.name==='크로스핏 6개월'&&p.price===960000)p.price=940000;});st.meta.px1203=1;}
-  if(!st.meta.px1203w){BRANCHES.forEach(b=>[1,2,3,4].forEach(n=>{const nm='크로스핏 '+n+'주';if(!st.products.some(p=>p.branchId===b.id&&p.name===nm))st.products.push({id:'P_'+b.id+'_W'+n,branchId:b.id,name:nm,kind:'period',months:0,weeks:n,sessions:0,price:0,cat:'크로스핏',basic:false,active:true});}));st.meta.px1203w=1;}}
+  if(!st.meta.px1203w){BRANCHES.forEach(b=>[1,2,3,4].forEach(n=>{const nm='크로스핏 '+n+'주';if(!st.products.some(p=>p.branchId===b.id&&p.name===nm))st.products.push({id:'P_'+b.id+'_W'+n,branchId:b.id,name:nm,kind:'period',months:0,weeks:n,sessions:0,price:0,cat:'크로스핏',basic:false,active:true});}));st.meta.px1203w=1;}
+  if(!st.etcItems){st.etcItems=[];BRANCHES.forEach(b=>ETC_ITEMS.forEach((x,i)=>st.etcItems.push({id:'E_'+b.id+'_'+i,branchId:b.id,name:x[0],price:x[1],active:true})));}}
 function normalizeStaff(st){fixPrices(st);st.staff.forEach(s=>{
   if(!Array.isArray(s.manages)){ // 예전 형식(역할 1개) → 겸직 형식
     s.hq=s.role==='hq';s.manages=s.role==='branch'&&s.branchId?[s.branchId]:[];
@@ -1206,7 +1219,7 @@ function _render(){
   saveScroll();navRecord();
   const root=document.getElementById('root');
   const u=me();
-  const tabs=isAdmin()?[['home','홈'],['members','회원'],['sales','매출'],['classes','수업'],['wod','WOD'],['expiry','만료'],['holds','휴회'],['staff','직원'],['app','앱 운영'],['comms','소통'],['tools','도구'],['policy','정책 질문']]:[['home','오늘 할 일'],['myclasses','내 수업'],['comms','소통'],['wod','WOD']];
+  const tabs=isAdmin()?[['home','홈'],['members','회원'],['sales','매출'],['products','상품'],['classes','수업'],['wod','WOD'],['expiry','만료'],['holds','휴회'],['staff','직원'],['app','앱 운영'],['comms','소통'],['tools','도구'],['policy','정책 질문']]:[['home','오늘 할 일'],['myclasses','내 수업'],['comms','소통'],['wod','WOD']];
   if(!tabs.some(t=>t[0]===ui.tab)) ui.tab='home';
   const pend=S.holds.filter(h=>h.status==='requested'&&inScope(h.branchId)).length;
   const active=S.members.filter(m=>inScope(m.branchId)&&!m.test&&['active','near'].includes(memberState(m).k)).length;
@@ -1259,6 +1272,7 @@ function page(){
     case 'home':return isAdmin()?pageHome():pageCoachHome();
     case 'members':return pageMembers();
     case 'sales':return pageSales();
+    case 'products':return typeof pageProducts==='function'?pageProducts():'';
     case 'classes':case 'myclasses':return pageClasses();
     case 'expiry':return pageExpiry();
     case 'holds':return pageHolds();
@@ -2130,7 +2144,7 @@ const DRAWERS={
   },
   etc:()=>({title:'기타 매출 등록',
     body:`<div class="fld"><label>지점</label><select class="f" id="f-branch">${scopeIds().map(b=>`<option value="${b}">${brName(b)}</option>`).join('')}</select></div>
-     <div class="fld"><label>항목 *</label><select class="f" id="f-item">${ETC_ITEMS.map(i=>`<option value="${i[1]}">${i[0]}</option>`).join('')}<option value="0">직접 입력</option></select></div>
+     <div class="fld"><label>항목 *</label><select class="f" id="f-item">${etcOpts(scopeIds()[0])}</select></div>
      <div class="row2"><div class="fld"><label>수량</label><input class="f" type="number" id="f-qty" value="1" min="1"></div><div class="fld"><label>금액 *</label><input class="f num" id="f-amt" inputmode="numeric"><div class="err" id="e-amt"></div></div></div>
      <div class="fld"><label>결제수단</label><div class="chips" id="f-method">${Object.entries(METHODS).map(([k,v])=>`<span class="chip ${k==='card'?'on':''}" data-a="chip" data-v="${k}">${v}</span>`).join('')}</div></div>
      <div class="fld"><label>결제일</label><input class="f" type="date" id="f-date" value="${today()}"></div>`,
@@ -5061,7 +5075,7 @@ return {make,svg};})();
    PC마다 따로 두는 것: 로그인한 직원(demo) · 타이머 · 서버 연동 상태(meta.sync) */
 const LG_LOCAL_TOP=['demo','timers'];
 const LG_META_LOCAL=['sync','savedAt','ledger','lastBackup'];
-const LG_IDCOLL=['staff','products','members','memberships','payments','holds','classes','bookings','contacts','records','wods','issues'];
+const LG_IDCOLL=['staff','products','etcItems','members','memberships','payments','holds','classes','bookings','contacts','records','wods','issues'];
 const LG_CHK='TIMEGYM-LEDGER-OK';
 const lg={busy:false,dirty:false,t:null,err:'',key:null,lastSync:null,lastBy:'',conf:0,again:false,pollT:null};
 function lgCfg(){S.meta.ledger=S.meta.ledger||{on:false,ver:0};return S.meta.ledger;}
@@ -6988,59 +7002,108 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
 if(WEB){const _ph=pageHome;pageHome=function(){return webPcCard()+_ph.apply(this,arguments);};
   const _pt2=pageTools;pageTools=function(){const h=_pt2.apply(this,arguments);if(webPcIsPhone()||webPcInstalled())return h;return toolsIns(h,`<div class="card"><b>바탕화면에 설치</b><div class="sub" style="margin:8px 0">PC 바탕화면 · 작업 표시줄 아이콘으로 바로 열기 · 새 버전도 자동</div><button class="btn pri" data-a="pc-inst">바탕화면에 설치</button></div>`);};}
 
-/* ===== 12/3 도구 › 상품 · 가격 — 상품 · 가격은 이 화면 한 곳에서만 관리 =====
+/* ===== 12/3 [상품] 탭 — 회원권 상품 · 기타 매출 품목 · 지점별 가격 (상품 · 가격은 이 탭 한 곳에서만 관리) =====
    본사: 전 지점 수정 · 「전 지점 같이 바꾸기」 · 지점 관리자: 맡은 지점 수정 · 바꾼 가격은 다음 결제부터 (지난 결제는 그대로) */
-const px={all:true,hide:false};
+const px={all:true};
+const PX_CATS=['크로스핏','새벽반','퍼블릭','PT'];
+function pxUI(){return ui.px||(ui.px={sel:null,q:'',zero:false,hide:false,table:false});}
 function pxCols(){const u=me();return u.role==='hq'?BRANCHES.map(b=>b.id):(u.manages||[]).slice();}
 function pxCan(bid){const u=me();return u.role==='hq'||(u.role==='branch'&&(u.manages||[]).includes(bid));}
-function pxUnit(p){return p.kind==='count'?p.sessions+'회 · '+p.months+'개월 안':p.weeks?p.weeks+'주':p.months+'개월';}
-function pxRows(){const cols=pxCols();const names=[];const seen=new Set();
-  const order=['크로스핏','새벽반','퍼블릭','PT'];
-  S.products.filter(p=>cols.includes(p.branchId)).forEach(p=>{if(!seen.has(p.name)){seen.add(p.name);names.push(p);}});
-  names.sort((a,b)=>{const ca=order.indexOf(a.cat),cb=order.indexOf(b.cat);if(ca!==cb)return (ca<0?9:ca)-(cb<0?9:cb);const da=a.kind==='count'?1e4+a.sessions:a.weeks?a.weeks*7:a.months*30+(a.basic?1:0);const db=b.kind==='count'?1e4+b.sessions:b.weeks?b.weeks*7:b.months*30+(b.basic?1:0);return da-db;});
-  return names.map(n=>({n,ps:cols.map(b=>S.products.find(p=>p.branchId===b&&p.name===n.name)||null)}));}
-function pxCard(){const cols=pxCols();if(!cols.length)return '';const hq=me().role==='hq';
-  const rows=pxRows().filter(r=>px.hide||r.ps.some(p=>p&&p.active));const nz=rows.filter(r=>r.ps.some(p=>p&&p.active&&!(p.price>0))).length;
-  const log=(S.meta.priceLog||[]).filter(x=>cols.includes(x.b)).slice(-8).reverse();
-  return `<div class="card px-card" style="grid-column:1/-1"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>상품 · 가격</b><span class="sub">가격표는 여기 한 곳에서만 관리합니다 · 바꾼 가격은 다음 결제부터 적용 (지난 결제는 그대로)</span><span class="sp" style="flex:1"></span>
-    ${hq&&cols.length>1?`<label class="px-tg"><input type="checkbox" id="px-all" ${px.all?'checked':''}> 전 지점 같이 바꾸기</label>`:''}
-    <label class="px-tg"><input type="checkbox" id="px-hide" ${px.hide?'checked':''}> 숨긴 상품도 보기</label><button class="btn sm pri" data-a="px-new">＋ 상품 추가</button></div>
-   ${nz?`<div class="warnbox" style="margin-top:8px">가격을 아직 넣지 않은 상품이 <b>${nz}개</b> 있습니다 · 가격을 넣기 전에는 결제 화면에서 고를 수 없어요</div>`:''}
-   <div class="px-wrap"><table class="t px-t"><thead><tr><th>상품</th><th>기간</th>${cols.map(b=>`<th class="num">${brName(b)}</th>`).join('')}<th></th></tr></thead><tbody>
-   ${rows.map(r=>{const on=r.ps.some(p=>p&&p.active);return `<tr class="${on?'':'void'}"><td><b>${esc(r.n.name)}</b>${r.n.basic?' <span class="b">기초반</span>':''}</td><td class="sub nowrap">${pxUnit(r.n)}</td>
-     ${r.ps.map((p,i)=>`<td class="num">${p?(pxCan(cols[i])&&p.active?`<input class="f num px-in ${p.price>0?'':'px-zero'}" data-v="${p.id}" inputmode="numeric" value="${p.price>0?won(p.price):''}" placeholder="가격 입력">`:`<span class="${p.active?'':'sub'}">${p.price>0?won(p.price):'—'}</span>`):'<span class="sub">없음</span>'}</td>`).join('')}
-     <td class="nowrap">${r.ps.some((p,i)=>p&&pxCan(cols[i]))?`<button class="btn sm ghost" data-a="px-act" data-v="${esc(r.n.name)}">${on?'숨기기':'다시 팔기'}</button>`:''}</td></tr>`;}).join('')}
-   </tbody></table></div>
-   ${log.length?`<details class="px-log"><summary class="sub">최근 변경 ${log.length}건</summary>${log.map(x=>`<div class="sub">${esc(x.at)} · ${esc(x.by)} · ${brName(x.b)} · ${esc(x.n)} · ${x.t==='price'?`${x.f>0?won(x.f):'미입력'} → <b>${won(x.to)}원</b>`:esc(x.t)}</div>`).join('')}</details>`:''}
-  </div>`;}
-function pxLog(b,n,t,f,to){(S.meta.priceLog||(S.meta.priceLog=[])).push({at:new Date().toLocaleString('sv-SE').slice(0,16),by:me().name,b,n,t,f,to});if(S.meta.priceLog.length>200)S.meta.priceLog.splice(0,S.meta.priceLog.length-200);}
-function pxSet(id,raw){const p=product(id);if(!p||!pxCan(p.branchId))return;const v=Number(normPhone(raw)||0);if(v===p.price)return;
+function pxGet(id){return S.products.find(p=>p.id===id)||(S.etcItems||[]).find(p=>p.id===id);}
+function pxColl(etc){return etc?(S.etcItems||(S.etcItems=[])):S.products;}
+function pxUnit(p){return p.etc?'기타 품목':p.kind==='count'?p.sessions+'회 · '+p.months+'개월 안':p.weeks?p.weeks+'주':p.months+'개월';}
+function pxDur(a){return a.kind==='count'?1e4+a.sessions:a.weeks?a.weeks*7:a.months*30+(a.basic?1:0);}
+/* 이름 하나 = 지점마다 1개씩 → 묶어서 한 줄 */
+function pxGroups(){const cols=pxCols();const m=new Map();
+  const add=(p,etc)=>{if(!cols.includes(p.branchId))return;const k=(etc?'E:':'P:')+p.name;if(!m.has(k))m.set(k,{k,etc,name:p.name,head:Object.assign({etc},p),ps:{}});m.get(k).ps[p.branchId]=p;};
+  S.products.forEach(p=>add(p,false));(S.etcItems||[]).forEach(p=>add(p,true));
+  const l=[...m.values()];l.forEach(g=>{const ps=cols.map(b=>g.ps[b]).filter(Boolean);g.on=ps.some(p=>p.active);g.zero=ps.some(p=>p.active&&!(p.price>0));});
+  return l.sort((a,b)=>{if(a.etc!==b.etc)return a.etc?1:-1;const ca=PX_CATS.indexOf(a.head.cat),cb=PX_CATS.indexOf(b.head.cat);if(ca!==cb)return (ca<0?9:ca)-(cb<0?9:cb);return pxDur(a.head)-pxDur(b.head);});}
+function pxSum(g){const cols=pxCols();const vs=cols.map(b=>g.ps[b]).filter(p=>p&&p.active);if(!vs.length)return '숨김';
+  const pr=[...new Set(vs.map(p=>p.price))];if(pr.length===1)return pr[0]>0?won(pr[0])+'원':'가격 미입력';
+  return cols.map(b=>g.ps[b]&&g.ps[b].active?brName(b).replace('점','')+' '+(g.ps[b].price>0?(g.ps[b].price/1e4)+'만':'미입력'):'').filter(Boolean).join(' · ');}
+
+/* --- 판매 현황 --- */
+function pxStats(g){const cols=pxCols();const t=today(),ym=D.ym(t);
+  const pays=S.payments.filter(p=>cols.includes(p.branchId)&&p.status==='ok'&&!isTestM(p.memberId)&&(g.etc?p.type==='etc'&&(p.item===g.name||String(p.item).startsWith(g.name+' ×')):p.type==='membership'&&p.item===g.name));
+  const mon=pays.filter(p=>D.ym(p.date)===ym);
+  const using=g.etc?0:new Set(S.memberships.filter(x=>!x.voided&&x.name===g.name&&cols.includes(x.branchId)&&x.start<=t&&x.end>=t&&!isTestM(x.memberId)).map(x=>x.memberId)).size;
+  return {n:mon.length,won:mon.reduce((a,p)=>a+p.paid,0),using,last:pays.reduce((a,p)=>p.date>a?p.date:a,'')};}
+
+/* --- 화면 --- */
+function pageProducts(){const u=pxUI();const cols=pxCols();
+  if(!cols.length)return `<section class="pane fill"><div class="phead"><h3>상품</h3></div><div class="pbody pad"><div class="empty">맡은 지점이 없습니다.</div></div></section>`;
+  const q=(u.q||'').trim();const all=pxGroups();const nz=all.filter(g=>g.on&&g.zero).length;
+  const gs=all.filter(g=>(u.hide||g.on)&&(!u.zero||(g.on&&g.zero))&&(!q||nmHit(g.name,q)));
+  if(u.sel&&!all.some(g=>g.k===u.sel))u.sel=null;
+  const row=g=>`<tr class="row ${u.sel===g.k&&!u.table?'sel':''} ${g.on?'':'void'}" data-a="px-sel" data-v="${esc(g.k)}"><td class="ind"><div class="who">${g.zero&&g.on?'<i class="px-dot" title="가격 미입력"></i>':''}<span class="nm">${esc(g.name)}</span>${g.head.basic?' <span class="b">기초반</span>':''}</div><div class="sub">${pxUnit(g.head)}</div></td><td class="num px-sum ${g.zero&&g.on?'px-red':''}">${esc(pxSum(g))}</td></tr>`;
+  const sec=(t,l)=>l.length?`<tr class="grp"><td colspan="2"><b>${t}</b> <span class="sub">${l.length}</span></td></tr>${l.map(row).join('')}`:'';
+  const left=`<section class="pane left master"><div class="phead"><h3>상품</h3><span class="sp"></span><button class="btn sm ${u.table?'blue':''}" data-a="px-table">${u.table?'상세 보기':'표로 한눈에'}</button><button class="btn sm pri" data-a="px-new">＋ 상품 추가</button></div>
+   <div style="padding:0 16px 8px"><input class="f" id="px-q" type="search" placeholder="상품 이름 검색" value="${esc(u.q||'')}" style="margin:0"></div>
+   <div style="display:flex;gap:14px;padding:0 16px 8px;flex-wrap:wrap"><label class="px-tg"><input type="checkbox" id="px-zero" ${u.zero?'checked':''}> 가격 미입력만${nz?` <b class="px-red">${nz}</b>`:''}</label><label class="px-tg"><input type="checkbox" id="px-hide" ${u.hide?'checked':''}> 숨긴 상품도</label></div>
+   <div class="pbody"><table class="t px-list"><tbody>${PX_CATS.map(c=>sec(c,gs.filter(g=>!g.etc&&g.head.cat===c))).join('')}${sec('기타',gs.filter(g=>!g.etc&&!PX_CATS.includes(g.head.cat)))}${sec('기타 매출 품목',gs.filter(g=>g.etc))}</tbody></table>
+   ${gs.length?'':`<div class="empty">${q?'찾는 상품이 없습니다':'해당하는 상품이 없습니다'}</div>`}</div></section>`;
+  const g=u.sel?all.find(x=>x.k===u.sel):null;
+  const right=u.table?`<section class="pane fill detail"><div class="phead"><h3>가격표</h3><span class="meta">칸을 눌러 고치고 Enter · 다음 결제부터 적용</span></div><div class="pbody pad">${pxTable()}</div></section>`
+    :`<section class="pane fill detail">${g?pxDetail(g):`<div class="empty">왼쪽에서 상품을 고르세요.${nz?`<br><br><span class="px-red">가격을 넣지 않은 상품이 <b>${nz}개</b> 있어요 · 가격을 넣기 전에는 결제 화면에서 고를 수 없어요</span>`:''}<br><br><button class="btn pri" data-a="px-new">＋ 상품 추가</button></div>`}</section>`;
+  return left+right;}
+function pxPriceRow(p,b){return `<div class="px-br"><span class="px-bn">${brName(b)}</span>${p?(pxCan(b)&&p.active?`<input class="f num px-in ${p.price>0?'':'px-zero'}" data-v="${p.id}" inputmode="numeric" value="${p.price>0?won(p.price):''}" placeholder="가격 입력"><span class="sub">원</span>`:`<b class="${p.active?'':'sub'}">${p.price>0?won(p.price)+'원':'—'}</b>${p.active?'':' <span class="sub">숨김</span>'}`):'<span class="sub">이 지점엔 없음</span>'}</div>`;}
+function pxDetail(g){const cols=pxCols();const hq=me().role==='hq';const st=pxStats(g);const h=g.head;const can=cols.some(b=>g.ps[b]&&pxCan(b));
+  const log=(S.meta.priceLog||[]).filter(x=>cols.includes(x.b)&&x.n===g.name&&(!!x.e===!!g.etc)).slice(-10).reverse();
+  return `<div class="phead"><h3>${esc(g.name)}</h3>${g.on?'':'<span class="b">숨김</span>'}<span class="sp"></span>${can?`<button class="btn sm ghost" data-a="px-act" data-v="${esc(g.k)}">${g.on?'판매 중지 (숨기기)':'다시 판매'}</button>`:''}</div>
+   <div class="pbody pad px-det">
+    <div class="card"><div class="px-kv"><span>분류</span><b>${g.etc?'기타 매출 품목':esc(h.cat)}</b></div>${g.etc?'':`<div class="px-kv"><span>${h.kind==='count'?'횟수 · 유효기간':'기간'}</span><b>${pxUnit(h)}${h.basic?' · 기초반 포함':''}</b></div>`}<div class="px-kv"><span>상태</span><b>${g.on?'판매 중':'숨김 (결제 목록에 안 보임)'}</b></div></div>
+    <div class="card"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>지점별 가격</b><span class="sub">바꾼 가격은 다음 결제부터 · 지난 결제는 그대로</span><span class="sp" style="flex:1"></span>${hq&&cols.length>1?`<label class="px-tg"><input type="checkbox" id="px-all" ${px.all?'checked':''}> 전 지점 같이 바꾸기</label>`:''}</div>
+     <div class="px-brs">${cols.map(b=>pxPriceRow(g.ps[b],b)).join('')}</div>
+     ${g.zero&&g.on?'<div class="warnbox" style="margin-top:8px">가격을 넣기 전에는 결제 화면에서 고를 수 없어요</div>':''}</div>
+    <div class="card"><b>판매 현황</b> <span class="sub">${cols.length>1?'맡은 지점 합계':brName(cols[0])}</span>
+     <div class="px-stats"><div><span>이번 달 판매</span><b>${st.n}건</b></div><div><span>이번 달 매출</span><b>${won(st.won)}원</b></div>${g.etc?'':`<div><span>지금 이용 중</span><b>${st.using}명</b></div>`}<div><span>마지막 판매</span><b>${st.last?D.md(st.last):'—'}</b></div></div></div>
+    <div class="card"><b>변경 기록</b>${log.length?log.map(x=>`<div class="sub px-lg">${esc(x.at)} · ${esc(x.by)} · ${brName(x.b)} · ${x.t==='price'?`${x.f>0?won(x.f):'미입력'} → <b>${won(x.to)}원</b>`:esc(x.t)}</div>`).join(''):'<div class="sub" style="margin-top:6px">아직 바꾼 적이 없습니다</div>'}</div>
+   </div>`;}
+function pxTable(){const cols=pxCols();const gs=pxGroups().filter(g=>g.on);
+  return `${me().role==='hq'&&cols.length>1?`<label class="px-tg" style="margin-bottom:8px"><input type="checkbox" id="px-all" ${px.all?'checked':''}> 전 지점 같이 바꾸기</label>`:''}<div class="px-wrap"><table class="t px-t"><thead><tr><th>상품</th><th>기간</th>${cols.map(b=>`<th class="num">${brName(b)}</th>`).join('')}</tr></thead><tbody>
+   ${gs.map(g=>`<tr><td><a href="#" data-a="px-sel" data-v="${esc(g.k)}"><b>${esc(g.name)}</b></a>${g.head.basic?' <span class="b">기초반</span>':''}</td><td class="sub nowrap">${pxUnit(g.head)}</td>${cols.map(b=>{const p=g.ps[b];return `<td class="num">${p?(pxCan(b)&&p.active?`<input class="f num px-in ${p.price>0?'':'px-zero'}" data-v="${p.id}" inputmode="numeric" value="${p.price>0?won(p.price):''}" placeholder="가격 입력">`:`<span>${p.price>0?won(p.price):'—'}</span>`):'<span class="sub">없음</span>'}</td>`;}).join('')}</tr>`).join('')}
+   </tbody></table></div>`;}
+
+/* --- 동작 --- */
+function pxLog(b,n,t,f,to,e){(S.meta.priceLog||(S.meta.priceLog=[])).push({at:new Date().toLocaleString('sv-SE').slice(0,16),by:me().name,b,n,t,f,to,e:e?1:undefined});if(S.meta.priceLog.length>300)S.meta.priceLog.splice(0,S.meta.priceLog.length-300);}
+function pxSet(id,raw){const p=pxGet(id);if(!p||!pxCan(p.branchId))return;const etc=!S.products.includes(p);const v=Number(normPhone(raw)||0);if(v===p.price)return;
   if(v<0||v>20000000){toast('가격을 다시 확인해 주세요','bad');render();return;}
-  const hq=me().role==='hq';const tg=hq&&px.all?S.products.filter(x=>x.name===p.name&&x.active&&pxCan(x.branchId)):[p];
-  tg.forEach(x=>{pxLog(x.branchId,x.name,'price',x.price,v);x.price=v;});
+  const hq=me().role==='hq';const tg=hq&&px.all?pxColl(etc).filter(x=>x.name===p.name&&x.active&&pxCan(x.branchId)):[p];
+  tg.forEach(x=>{pxLog(x.branchId,x.name,'price',x.price,v,etc);x.price=v;});
   commit('가격 변경',`${p.name} → ${won(v)}원${tg.length>1?' (전 지점)':' ('+brName(p.branchId)+')'}`);render();toast(`${p.name} 가격을 ${won(v)}원으로 바꿨습니다${tg.length>1?' · 전 지점':''} · 다음 결제부터 적용`,'ok');}
-function pxAct(name){const cols=pxCols();const ps=S.products.filter(p=>p.name===name&&cols.includes(p.branchId)&&pxCan(p.branchId));if(!ps.length)return;const on=ps.some(p=>p.active);
-  ps.forEach(p=>{p.active=!on;pxLog(p.branchId,p.name,on?'숨김':'다시 팔기');});commit(on?'상품 숨김':'상품 다시 팔기',name);render();toast(on?`${name}: 결제 목록에서 숨겼습니다 · 지난 결제는 그대로`:`${name}: 다시 결제 목록에 보입니다`,'ok');}
-function pxNew(pre){const cols=pxCols().filter(pxCan);
-  modal({title:'상품 추가',body:`<div class="fld"><label>상품 이름 *</label><input class="f" id="pn-name" placeholder="예: 크로스핏 2주 체험"></div>
-   <div class="row2"><div class="fld"><label>분류</label><select class="f" id="pn-cat">${['크로스핏','새벽반','퍼블릭','PT'].map(c=>`<option>${c}</option>`).join('')}</select></div>
-    <div class="fld"><label>종류</label><select class="f" id="pn-kind"><option value="period">기간권</option><option value="count">횟수권</option></select></div></div>
-   <div class="row2"><div class="fld"><label>기간 *</label><div style="display:flex;gap:6px"><input class="f num" id="pn-n" inputmode="numeric" value="1" style="flex:1"><select class="f" id="pn-u" style="width:90px"><option value="w">주</option><option value="m" selected>개월</option></select></div></div>
-    <div class="fld"><label>횟수 <span class="sub">횟수권만</span></label><input class="f num" id="pn-s" inputmode="numeric" placeholder="예: 10"></div></div>
+function pxAct(k){const g=pxGroups().find(x=>x.k===k);if(!g)return;const cols=pxCols();const ps=cols.map(b=>g.ps[b]).filter(p=>p&&pxCan(p.branchId));if(!ps.length)return;const on=g.on;
+  const go=()=>{ps.forEach(p=>{p.active=!on;pxLog(p.branchId,p.name,on?'판매 중지 (숨김)':'다시 판매',null,null,g.etc);});commit(on?'상품 숨김':'상품 다시 판매',g.name);render();toast(on?`${g.name}: 결제 목록에서 숨겼습니다 · 지난 결제는 그대로`:`${g.name}: 다시 결제 목록에 보입니다`,'ok');};
+  if(on)modal({title:'판매 중지',body:`<b>${esc(g.name)}</b>을(를) 결제 목록에서 숨길까요?<div class="sub" style="margin-top:8px">${cols.length>1?ps.map(p=>brName(p.branchId)).join(' · ')+' · ':''}지난 결제와 이용 중인 회원권은 그대로 남습니다. 언제든 다시 판매할 수 있어요.</div>`,ok:'숨기기',onOk:go});else go();}
+function pxNew(pre){const cols=pxCols().filter(pxCan);if(!cols.length){toast('상품을 추가할 권한이 없습니다','bad');return;}
+  modal({title:'상품 추가',body:`<div class="fld"><label>종류</label><select class="f" id="pn-kind"><option value="period">회원권 · 기간권</option><option value="count">회원권 · 횟수권</option><option value="etc">기타 매출 품목 (음료 · 굿즈 · 드롭인)</option></select></div>
+   <div class="fld"><label>상품 이름 *</label><input class="f" id="pn-name" placeholder="예: 크로스핏 2주 체험 · 프로틴 음료"></div>
+   <div class="pn-ms"><div class="row2"><div class="fld"><label>분류</label><select class="f" id="pn-cat">${PX_CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>
+    <div class="fld"><label>기간 *</label><div style="display:flex;gap:6px"><input class="f num" id="pn-n" inputmode="numeric" value="1" style="flex:1"><select class="f" id="pn-u" style="width:90px"><option value="w">주</option><option value="m" selected>개월</option></select></div></div></div>
+    <div class="row2"><div class="fld"><label>횟수 <span class="sub">횟수권만</span></label><input class="f num" id="pn-s" inputmode="numeric" placeholder="예: 10"></div><div class="fld"><label>&nbsp;</label><label class="px-tg" style="height:38px"><input type="checkbox" id="pn-basic"> 기초반 포함</label></div></div></div>
    <div class="row2"><div class="fld"><label>가격 *</label><input class="f num" id="pn-price" inputmode="numeric" placeholder="예: 150,000"></div>
-    <div class="fld"><label>지점</label><select class="f" id="pn-b">${cols.length>1?'<option value="ALL">전 지점</option>':''}${cols.map(b=>`<option value="${b}">${brName(b)}</option>`).join('')}</select></div></div>
-   <label class="px-tg"><input type="checkbox" id="pn-basic"> 기초반 포함</label><div class="err" id="pn-err"></div>`,
+    <div class="fld"><label>지점</label><select class="f" id="pn-b">${cols.length>1?'<option value="ALL">전 지점</option>':''}${cols.map(b=>`<option value="${b}">${brName(b)}</option>`).join('')}</select></div></div>`,
    ok:'추가',collect:()=>({name:val('pn-name').trim(),cat:val('pn-cat'),kind:val('pn-kind'),n:Number(normPhone(val('pn-n'))||0),u:val('pn-u'),s:Number(normPhone(val('pn-s'))||0),price:Number(normPhone(val('pn-price'))||0),b:val('pn-b'),basic:document.getElementById('pn-basic').checked}),
-   onOk:o=>{const bad=!o.name?'상품 이름을 넣어 주세요':!(o.n>0)?'기간을 넣어 주세요':o.kind==='count'&&!(o.s>0)?'횟수를 넣어 주세요':!(o.price>0)?'가격을 넣어 주세요':'';
-     const bs=o.b==='ALL'?cols:[o.b];const dup=!bad&&S.products.some(p=>bs.includes(p.branchId)&&p.name===o.name);if(bad||dup){toast(bad||'같은 이름의 상품이 이미 있습니다','bad');pxNew(o);return;}
-     bs.forEach(b=>{const p={id:uid('P'),branchId:b,name:o.name,kind:o.kind,months:o.u==='m'?o.n:(o.kind==='count'?Math.max(1,Math.ceil(o.n/4)):0),weeks:o.u==='w'&&o.kind==='period'?o.n:0,sessions:o.kind==='count'?o.s:0,price:o.price,cat:o.cat,basic:o.basic,active:true};S.products.push(p);pxLog(b,o.name,'추가 · '+won(o.price)+'원');});
-     commit('상품 추가',o.name);render();toast(`${o.name} 상품을 추가했습니다`,'ok');}});
-  if(pre){const f=(i,v)=>{const e=document.getElementById(i);if(e&&v!=null&&v!=='')e.value=v;};f('pn-name',pre.name);f('pn-cat',pre.cat);f('pn-kind',pre.kind);f('pn-n',pre.n||'');f('pn-u',pre.u);f('pn-s',pre.s||'');f('pn-price',pre.price?won(pre.price):'');f('pn-b',pre.b);document.getElementById('pn-basic').checked=!!pre.basic;}}
-{const _pt=pageTools;pageTools=function(){const h=_pt.apply(this,arguments);if(!isAdmin()||!pxCols().length)return h;return toolsIns(h,pxCard());};}
-document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('px-in'))pxSet(t.dataset.v,t.value);else if(t.id==='px-all'){px.all=t.checked;}else if(t.id==='px-hide'){px.hide=t.checked;render();}});
+   onOk:o=>{const etc=o.kind==='etc';const bad=!o.name?'상품 이름을 넣어 주세요':!etc&&!(o.n>0)?'기간을 넣어 주세요':o.kind==='count'&&!(o.s>0)?'횟수를 넣어 주세요':!(o.price>0)?'가격을 넣어 주세요':'';
+     const bs=o.b==='ALL'?cols:[o.b];const dup=!bad&&pxColl(etc).some(p=>bs.includes(p.branchId)&&p.name===o.name);if(bad||dup){toast(bad||'같은 이름의 상품이 이미 있습니다','bad');pxNew(o);return;}
+     bs.forEach(b=>{const p=etc?{id:uid('E'),branchId:b,name:o.name,price:o.price,active:true}
+       :{id:uid('P'),branchId:b,name:o.name,kind:o.kind,months:o.u==='m'?o.n:(o.kind==='count'?Math.max(1,Math.ceil(o.n/4)):0),weeks:o.u==='w'&&o.kind==='period'?o.n:0,sessions:o.kind==='count'?o.s:0,price:o.price,cat:o.cat,basic:o.basic,active:true};
+       pxColl(etc).push(p);pxLog(b,o.name,'추가 · '+won(o.price)+'원',null,null,etc);});
+     pxUI().sel=(etc?'E:':'P:')+o.name;pxUI().table=false;commit('상품 추가',o.name);render();toast(`${o.name} 상품을 추가했습니다`,'ok');}});
+  const kindSync=()=>{const k=val('pn-kind');const box=document.querySelector('.pn-ms');if(box)box.style.display=k==='etc'?'none':'';};
+  if(pre){const f=(i,v)=>{const e=document.getElementById(i);if(e&&v!=null&&v!=='')e.value=v;};f('pn-kind',pre.kind);f('pn-name',pre.name);f('pn-cat',pre.cat);f('pn-n',pre.n||'');f('pn-u',pre.u);f('pn-s',pre.s||'');f('pn-price',pre.price?won(pre.price):'');f('pn-b',pre.b);document.getElementById('pn-basic').checked=!!pre.basic;}
+  kindSync();const ks=document.getElementById('pn-kind');if(ks)ks.addEventListener('change',kindSync);}
+
+/* --- 기타 매출 등록 화면: 품목은 [상품] 탭에서 (지점별) --- */
+function etcOpts(bid){const l=(S.etcItems||[]).filter(x=>x.branchId===bid&&x.active&&x.price>0);return l.map(i=>`<option value="${i.price}">${esc(i.name)}</option>`).join('')+'<option value="0">직접 입력</option>';}
+
+document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('px-in'))pxSet(t.dataset.v,t.value);else if(t.id==='px-all'){px.all=t.checked;}else if(t.id==='px-hide'){pxUI().hide=t.checked;render();}else if(t.id==='px-zero'){pxUI().zero=t.checked;render();}
+  else if(t.id==='f-branch'&&drawerState&&drawerState.kind==='etc'){const s=document.getElementById('f-item');if(s){s.innerHTML=etcOpts(t.value);etcCalc();}}});
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.classList&&t.classList.contains('px-in')){e.preventDefault();t.blur();}});
-document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('px-in')){const d=normPhone(t.value);t.value=d?won(Number(d)):'';}});
-document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(a!=='px-new'&&a!=='px-act')return;e.preventDefault();e.stopPropagation();if(a==='px-new')pxNew();else pxAct(el.dataset.v);},true);
+document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('px-in')){const d=normPhone(t.value);t.value=d?won(Number(d)):'';}
+  else if(t.id==='px-q'){pxUI().q=t.value;const pos=t.selectionStart;render();const q=document.getElementById('px-q');if(q){q.focus();try{q.setSelectionRange(pos,pos);}catch(_){}}}});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(!/^px-(new|act|sel|table)$/.test(a))return;e.preventDefault();e.stopPropagation();
+  const u=pxUI();if(a==='px-new')pxNew();else if(a==='px-act')pxAct(el.dataset.v);else if(a==='px-sel'){u.sel=el.dataset.v;u.table=false;render();}else if(a==='px-table'){u.table=!u.table;render();}},true);
 
 /* ===== 12/3 PC 가이드 — A 화면별 도움말 패널 · B 따라 하기 하이라이트 · C 할 일 검색(F1) ===== */
 /* 단계: {t:설명, sel:강조할 요소(없으면 설명만), tab:먼저 열 탭} · 강조된 요소를 누르면 다음 단계로 자동 진행 */
@@ -7103,17 +7166,20 @@ const GD=[
     {sel:'[data-a=json-out]',t:'JSON 내보내기 로 전체 백업 파일을 받으세요 · 매주 한 번 권장'}]},
   {id:'t-pc',tab:'tools',ro:'hbc',need:()=>typeof WEB!=='undefined'&&WEB&&typeof webPcInstalled==='function'&&!webPcInstalled()&&!webPcIsPhone(),ti:'바탕화면에 설치',kw:'바탕화면 바로가기 설치 아이콘 작업표시줄',min:1,st:[
     {sel:'[data-a=pc-inst]',t:'바탕화면에 설치 를 누르세요 · 다음부터 아이콘으로 바로 열려요'}]},
-  {id:'t-px',tab:'tools',ro:'hb',ti:'상품 · 가격 바꾸기',kw:'가격 상품 정가 금액 변경 추가 숨기기 주 단위',min:1,st:[
-    {sel:'.px-card',t:'도구 맨 위 「상품 · 가격」 표에서 가격 칸을 눌러 고치고 Enter · 다음 결제부터 적용돼요 (본사는 「전 지점 같이 바꾸기」로 한 번에)'},
-    {sel:'[data-a=px-new]',t:'새 상품은 ＋ 상품 추가 · 안 파는 상품은 줄 끝 숨기기'}]},
+  {id:'t-px',tab:'products',ro:'hb',ti:'가격 바꾸기',kw:'가격 상품 정가 금액 변경 인상 인하',min:1,st:[
+    {sel:'.px-list tr.row',t:'왼쪽 목록에서 상품을 누르세요'},
+    {sel:'.px-brs',t:'지점별 가격 칸을 고치고 Enter · 다음 결제부터 적용돼요 (본사는 「전 지점 같이 바꾸기」로 한 번에)'}]},
+  {id:'t-pxn',tab:'products',ro:'hb',ti:'상품 추가 · 판매 중지',kw:'상품 추가 새상품 주 단위 체험 숨기기 판매중지 음료 굿즈 기타',min:1,st:[
+    {sel:'[data-a=px-new]',t:'＋ 상품 추가 를 누르세요 · 회원권(기간 · 횟수)과 기타 매출 품목(음료 · 굿즈)을 만들 수 있어요'},
+    {t:'안 파는 상품은 상품을 눌러 오른쪽 위 「판매 중지」 · 지난 결제는 그대로 남아요'}]},
   {id:'p-pay',tab:'sales',ro:'hb',ti:'결제 · 기타 매출 등록',kw:'매출 결제 기타 판매 환불',min:1,st:[
     {sel:'[data-a=pay]',t:'결제 등록 (회원권) 또는 옆의 기타 매출 (음료 · 용품) 을 누르세요'}]},
 ];
 const gd={panel:false,open:null,q:'',pal:false,pq:'',pi:0,run:null};
 function gdRole(){const r=(me()||{}).role;return r==='hq'?'h':r==='branch'?'b':'c';}
-function gdTabs(){return isAdmin()?['home','members','sales','classes','wod','expiry','holds','staff','app','comms','tools','policy']:['home','myclasses','comms','wod'];}
+function gdTabs(){return isAdmin()?['home','members','sales','products','classes','wod','expiry','holds','staff','app','comms','tools','policy']:['home','myclasses','comms','wod'];}
 function gdList(){const r=gdRole(),t=gdTabs();return GD.filter(g=>g.ro.includes(r)&&t.includes(g.tab)&&(!g.need||g.need()));}
-const GD_TN={home:'홈',members:'회원',sales:'매출',classes:'수업',wod:'WOD',expiry:'만료',holds:'휴회',staff:'직원',app:'앱 운영',comms:'소통',tools:'도구',policy:'정책 질문',myclasses:'내 수업'};
+const GD_TN={home:'홈',members:'회원',sales:'매출',products:'상품',classes:'수업',wod:'WOD',expiry:'만료',holds:'휴회',staff:'직원',app:'앱 운영',comms:'소통',tools:'도구',policy:'정책 질문',myclasses:'내 수업'};
 function gdFind(q){q=(q||'').replace(/\s+/g,'').toLowerCase();const l=gdList();if(!q)return l.filter(g=>g.tab===ui.tab).concat(l.filter(g=>g.tab!==ui.tab)).slice(0,8);
   return l.map(g=>{const a=(g.ti+' '+g.kw+' '+(GD_TN[g.tab]||'')).replace(/\s+/g,'').toLowerCase();return {g,s:a.includes(q)?(g.ti.replace(/\s+/g,'').includes(q)?3:2)+(g.tab===ui.tab?1:0):0};}).filter(x=>x.s).sort((a,b)=>b.s-a.s).map(x=>x.g).slice(0,8);}
 function gdHi(s,q){s=esc(s);q=(q||'').trim();if(!q)return s;const i=s.indexOf(esc(q));return i<0?s:s.slice(0,i)+'<mark>'+s.slice(i,i+esc(q).length)+'</mark>'+s.slice(i+esc(q).length);}
