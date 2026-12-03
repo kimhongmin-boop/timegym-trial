@@ -831,7 +831,7 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.75}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.132';
+const APP_VERSION = '0.1.133';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -1185,7 +1185,9 @@ function methodLabel(p,withAmt){const ps=payParts(p);if(ps.length===1)return MET
 // bid를 주면 그 지점 실제 수업 시각으로 표시 (예: 장기 오전6시 → 06:40 새벽반)
 // 기준일: 오늘, 단 31일 안에 새 시간표가 시작되면 그 날 (주 이용 시간은 앞으로 쓰는 값이라)
 function slotRefDay(bid){const t=today(),lim=D.add(t,31);let r=t;S.classes.forEach(c=>{if(c.branchId===bid&&!c.deleted&&c.from&&c.from>r&&c.from<=lim)r=c.from;});return r;}
-function slotClass(s,bid){if(!bid||!SLOT_TIME[s])return null;const t=slotRefDay(bid);return S.classes.find(c=>c.branchId===bid&&!c.deleted&&(!c.to||c.to>=t)&&(!c.from||c.from<=t)&&slotOfClass(c)===s)||null;}
+function slotClass(s,bid){if(!bid||!SLOT_TIME[s])return null;const t=slotRefDay(bid);const l=S.classes.filter(c=>c.branchId===bid&&!c.deleted&&!c.event&&(!c.to||c.to>=t)&&(!c.from||c.from<=t)&&slotOfClass(c)===s);if(!l.length)return null;
+  /* 12/4: 오늘로 끝나는 옛 수업(시간표를 다시 짠 날)보다 앞으로 계속 운영하는 수업을 먼저 · 그중 가장 최근에 시작한 수업 */
+  return l.sort((a,b)=>((a.to&&a.to<=t)?1:0)-((b.to&&b.to<=t)?1:0)||String(b.from||'').localeCompare(String(a.from||'')))[0];}
 function slotLabel(s,bid){const c=slotClass(s,bid);if(c)return c.time+(c.type!=='크로스핏'?' '+(c.type==='소방경찰반'?'소방·경찰반':c.type):'');if(s==='소방경찰')return '소방·경찰반 '+SLOT_TIME[s];return SLOT_TIME[s]||s||'미지정';}
 // 지점에서 고를 수 있는 주 이용 시간: 지금 · 앞으로 수업이 있는 시간 + 퍼블릭 · PT · 미지정
 function slotsFor(bid){return SLOTS.filter(s=>!SLOT_TIME[s]||slotClass(s,bid));}
