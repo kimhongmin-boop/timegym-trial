@@ -574,7 +574,7 @@ html.mo-on .webver{margin-top:env(safe-area-inset-top)}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.83';
+const APP_VERSION = '0.1.84';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -5973,7 +5973,7 @@ function moMemDetail(m){const s=memberState(m);const t=today();const coach=moCoa
   return `${moHead(m.name,true)}<main class="mo-main"><section class="mo-card"><div class="mo-row" style="border:0;padding:0"><div class="mo-grow"><b style="font-size:18px">${esc(m.name)}</b>${appIcon(m,true)}</div><span class="mo-tag ${s.cls==='bad'?'bad':''}">${esc(s.label)}</span></div>
    <div class="mo-sub2">${esc(brName(m.branchId))} · 주 이용 ${esc(slotLabel(m.slot,m.branchId))} · ${esc(phone)}</div>
    ${ms?`<div class="mo-ms"><span>${esc(ms.name)}${ms.kind==='count'?` · ${ms.used||0}/${ms.sessions}회`:''}</span><b>${D.md(ms.end)} 종료 · ${dday(D.diff(t,ms.end))}</b></div>`:'<div class="mo-ms"><span>회원권 없음</span></div>'}
-   <div class="mo-grid">${coach?`<button class="mo-btn" data-a="sy-invite" data-v="${m.id}">${typeof appInfo==='function'&&appInfo(m.id)?'앱 다시 초대':'앱 초대 보내기'}</button>`:''}${coach?'':`<a class="mo-btn" href="tel:${normPhone(m.phone)}">${MO_SVG.tel} 전화</a><button class="mo-btn" data-a="contact-new" data-v="${m.id}">컨택 기록</button><button class="mo-btn" data-a="hold-new" data-v="${m.id}">휴회 접수</button><button class="mo-btn" data-a="sy-invite" data-v="${m.id}">${typeof appInfo==='function'&&appInfo(m.id)?'앱 다시 초대':'앱 초대 보내기'}</button>`}<button class="mo-btn" data-a="mo-rec" data-v="${m.id}">${ui.mo.recAll?'최근 출석 접기':'최근 출석 더 보기'}</button></div></section>
+   <div class="mo-grid">${coach?'':`<a class="mo-btn" href="tel:${normPhone(m.phone)}">${MO_SVG.tel} 전화</a><button class="mo-btn" data-a="contact-new" data-v="${m.id}">컨택 기록</button><button class="mo-btn" data-a="hold-new" data-v="${m.id}">휴회 접수</button><button class="mo-btn" data-a="sy-invite" data-v="${m.id}">${typeof appInfo==='function'&&appInfo(m.id)?'앱 다시 초대':'앱 초대 보내기'}</button>`}<button class="mo-btn" data-a="mo-rec" data-v="${m.id}">${ui.mo.recAll?'최근 출석 접기':'최근 출석 더 보기'}</button></div></section>
    <section class="mo-card"><h3>최근 출석</h3>${rec.length?rec.map(b=>{const c=S.classes.find(x=>x.id===b.classId);return `<div class="mo-row"><span class="mo-grow">${D.md(b.date)} (${MO_DOW[D.dow(b.date)]}) ${c?esc(c.time+' '+c.type):''}</span><span class="mo-tag">${ATT[b.att][0]}</span></div>`;}).join(''):'<div class="mo-sub2">출석 기록이 없습니다.</div>'}</section>
    ${coach?'':'<div class="mo-sub2" style="padding:0 4px">결제 · 회원권 기간 수정 · 엑셀은 PC 화면에서 할 수 있습니다.</div>'}</main>`;}
 function moMore(){const u=me();
@@ -5986,7 +5986,7 @@ function moMore(){const u=me();
     <button class="mo-row" data-a="mo-pc"><span class="mo-grow">PC 화면으로 보기</span><span class="mo-sub2">결제 · 매출 · 기간 수정 · 엑셀</span></button></section>
    ${ui.mo.staff?moStaff():''}${ui.mo.wod?moWod():''}</main>`;}
 function moStaff(){setTimeout(()=>stLoad(false),0);const l=S.staff.filter(s=>s.active!==false&&!s.deleted).sort((a,b)=>(b.hq-a.hq)||((b.manages||[]).length-(a.manages||[]).length)||a.name.localeCompare(b.name,'ko'));
-  return `<section class="mo-card"><h3>직원 앱 초대</h3>${l.map(s=>{const ds=stDevs(s.id),iv=stInv(s.id);return `<div class="mo-row"><div class="mo-grow"><b>${esc(s.name)}</b> <span class="mo-tag">${esc(ROLE_NAME[stRole(s)])}</span><div class="mo-sub2">${ds.length?'📱 앱 '+ds.length+'대':iv?'초대 대기 · '+esc(iv.exp)+'까지':'앱 미연결'}</div></div><button class="mo-btn ${ds.length||iv?'':'pri'}" data-a="st-invite" data-v="${s.id}">${ds.length||iv?'다시 초대':'초대'}</button>${ds.length||iv?`<button class="mo-btn" data-a="st-revoke" data-v="${s.id}">끊기</button>`:''}</div>`;}).join('')}</section>`;}
+  return `<section class="mo-card"><h3>직원 앱 초대</h3>${l.filter(s=>s.id!==me().id).map(s=>{const ds=stDevs(s.id),iv=stInv(s.id);return `<div class="mo-row"><div class="mo-grow"><b>${esc(s.name)}</b> <span class="mo-tag">${esc(ROLE_NAME[stRole(s)])}</span><div class="mo-sub2">${ds.length?'📱 앱 '+ds.length+'대':iv?'초대 대기 · '+esc(iv.exp)+'까지':'앱 미연결'}</div></div><button class="mo-btn ${ds.length||iv?'':'pri'}" data-a="st-invite" data-v="${s.id}">${ds.length||iv?'다시 초대':'초대'}</button>${ds.length||iv?`<button class="mo-btn" data-a="st-revoke" data-v="${s.id}">끊기</button>`:''}</div>`;}).join('')}</section>`;}
 function moWod(){const t=today();const ids=scopeIds();
   const blk=ids.map(b=>{const l=partsOf(b,t);if(!l.length)return '';return `<div class="mo-row" style="display:block"><span class="b b-${b}">${esc(brName(b))}</span>${l.map(w=>`<div style="margin-top:6px"><b>${esc(partOf(w))}. ${esc(w.title||'WOD')}</b>${w.type?` <span class="mo-tag">${esc(w.type)}</span>`:''}<div class="mo-sub2" style="white-space:pre-wrap">${esc(w.desc||'')}</div></div>`).join('')}</div>`;}).join('');
   return `<section class="mo-card"><h3>오늘의 WOD</h3>${blk||'<div class="mo-sub2">오늘 등록된 WOD가 없습니다.</div>'}<div class="mo-sub2" style="margin-top:6px">WOD 입력 · 수정은 PC 화면에서 할 수 있습니다.</div></section>`;}
@@ -6069,9 +6069,9 @@ function stDevs(id){return ((stf.list&&stf.list.devs)||[]).filter(d=>d.ext===id)
 function stInv(id){return ((stf.list&&stf.list.invites)||[]).find(d=>d.ext===id);}
 function stCell(s){if(!stCan()||s.active===false)return '';const ds=stDevs(s.id),iv=stInv(s.id);
   return `<div class="sub" style="margin-top:2px">${ds.length?`📱 앱 ${ds.length}대 · 마지막 ${esc(ds.map(d=>d.seen||d.at).sort().pop()||'')}`:iv?`초대 대기 · ${esc(iv.exp)}까지`:'앱 미연결'}</div>`;}
-function stBtns(s){if(!stCan()||s.active===false)return '';const ds=stDevs(s.id),iv=stInv(s.id);
+function stBtns(s){if(!stCan()||s.active===false||s.id===me().id)return ''; // 12/3: 자기 자신은 초대 안 됨const ds=stDevs(s.id),iv=stInv(s.id);
   return `<button class="btn sm ${ds.length||iv?'':'blue'}" data-a="st-invite" data-v="${s.id}">${ds.length||iv?'다시 초대':'앱 초대'}</button> ${ds.length||iv?`<button class="btn sm ghost" data-a="st-revoke" data-v="${s.id}">앱 끊기</button> `:''}`;}
-async function stInvite(id){const s=staff(id);if(!s)return;if(!stCan()){toast('본사 관리자 · 서버 연동 · 장부 연결이 켜져 있어야 합니다','bad');return;}
+async function stInvite(id){const s=staff(id);if(!s)return;if(s.id===me().id){toast('자기 자신에게는 초대를 보낼 수 없습니다. 다른 본사 관리자에게 부탁하거나 데스크 계정으로 연결하세요','bad');return;}if(!stCan()){toast('본사 관리자 · 서버 연동 · 장부 연결이 켜져 있어야 합니다','bad');return;}
   modal({title:'앱 초대 · '+s.name,body:`<b>${esc(s.name)}</b> (${esc(ROLE_NAME[stRole(s)])}) 님에게 <b>TIME 스튜디오</b> 초대 코드와 임시 PIN을 만듭니다.<div class="sub" style="margin-top:8px;line-height:1.7">· 초대 코드는 <b>72시간 안에 한 번</b>만 쓸 수 있습니다<br>· 직원은 장부 비밀번호 · 서버 계정 없이 초대 코드 + PIN만으로 씁니다<br>· 이전에 보낸 초대 코드는 더 이상 쓸 수 없게 됩니다${s.pinHash&&!s.pinTemp?'<br>· 지금 쓰는 PIN도 새 임시 PIN으로 바뀝니다':''}</div>`,ok:'만들기',onOk:async()=>{
     try{const key=await lgKeyLoad();if(!key)throw new Error('이 PC에 장부 열쇠가 없습니다. 도구 › 장부에서 다시 연결해 주세요.');
       const code=stCodeNew();const salt=lgB64(crypto.getRandomValues(new Uint8Array(16)));const wk=await lgDerive(code,salt);
@@ -6118,7 +6118,7 @@ function shLinkMsg(kind){return kind==='member'?`[TIME GYM 회원 앱]\n수업 �
   :`[TIME 스튜디오 · 직원용]\n열기: ${APP_URL.studio}\n처음에는 본사에서 받은 초대 코드를 넣어 주세요.`;}
 // ① 회원 초대 (기존 syInvite 대신)
 syInvite=async function(mid){if(!syOn()){toast('서버 연동이 켜져 있어야 합니다 (도구 → 서버 연동)','bad');return;}
-  // 12/3: 코치도 회원 초대 보내기 가능
+  if(!isAdmin()){toast('회원 초대는 본사 · 지점 관리자만 할 수 있습니다 (코치는 회원 연락처를 쓰지 않음)','bad');return;}
   const m=member(mid);try{await syPush(true);const r=await syRpc('a_invite_ext',{p_ext:mid});const msg=shMemberMsg(m,r.code);const on=typeof appInfo==='function'&&appInfo(m.id);
     modal({title:'회원 앱 초대 · '+m.name,body:`${on?'<div class="sub" style="color:var(--warn);margin-bottom:6px">이미 앱을 쓰는 회원입니다. 새 휴대폰 등으로 다시 연결할 때만 보내세요.</div>':''}<div class="sub">초대 코드 (7일 안에 1회 · 다시 만들면 이전 코드는 못 씀)</div><div class="st-code" style="color:#2D613A">${r.code}</div>
       <textarea class="f" rows="6" readonly style="font-size:12px;margin-top:6px">${esc(msg)}</textarea>${shButtons(msg,{phone:m.phone,title:'TIME GYM 회원 앱'})}`,ok:''});
