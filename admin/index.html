@@ -849,13 +849,17 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 .lgc-hist{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:3px}.modal.wide{max-width:760px;width:94vw}
 .bkc-sum{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
 .bkc-l{max-height:56vh;overflow:auto}
+.webstale{position:fixed;inset:0;z-index:99999;background:rgba(20,22,26,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.webstale-in{background:var(--card,#fff);color:var(--ink,#111);border-radius:16px;max-width:420px;width:100%;padding:22px 20px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.webstale-in h2{margin:4px 0 0;font-size:20px}
+.webstale-help{font-size:12.5px;line-height:1.7;text-align:left;background:var(--bg2,#f3f4f6);border-radius:10px;padding:10px 12px;color:var(--ink2,#444)}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.158';
+const APP_VERSION = '0.1.159';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -4128,7 +4132,7 @@ function syPayload(){
   const slots=[];S.classes.filter(c=>!c.deleted&&act(c)).sort((a,b)=>(a.from||'')<(b.from||'')?-1:1).forEach(c=>{const k=c.branchId+'|'+c.dow+'|'+c.time;if(seen.has(k)){dup++;const x=slots.find(y=>y._k===k);if(x)x.cap+=c.capacity;return;}seen.add(k); // 같은 시간 수업은 정원을 합쳐 한 칸으로
     slots.push({_k:k,ext:c.id,branch:brName(c.branchId),dow:c.dow,t:c.time,name:c.event?'이벤트 · '+(c.name||'이벤트'):(ctNames().includes(c.type)?c.type+(clsName(c)&&clsName(c)!==c.type?' · '+clsName(c):''):clsName(c)),coach:(staff(c.coachId)||{}).name||'',cap:c.capacity,counts:c.event?false:syCounts(c)});});
   slots.forEach(x=>delete x._k);return {dup,p:{branches:BRANCHES.map(b=>b.name),members:S.members.filter(m=>!m.withdrawn).map(m=>({ext:m.id,name:syName(m),nick:m.nick||'',branch:brName(m.branchId),ms_end:syEnd(m.id)})),slots,day_limit:S.settings.appDayLimit??1}};}
-async function syPush(silent){
+async function syPush(silent){if(typeof web!=='undefined'&&web.stale)return;
   if(!syOn())return;
   /* 12/4: 장부를 쓰는 PC는 이번에 장부를 받아 맞춘 뒤에만 시간표를 서버로 보냄 — 예전 데이터를 가진 PC가 지운 수업을 다시 올리던 문제 */
   if(typeof lgCfg==='function'&&lgCfg().on&&(!lg.lastSync||lg.err||lg.busy)){sy.pushWait=true;return;}
@@ -5681,7 +5685,7 @@ function lgApply(sh){const keep={};LG_LOCAL_TOP.forEach(k=>{if(S[k]!==undefined)
 const lgTyping=()=>{const a=document.activeElement;return !!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&a.id!=='lk-rec');};
 
 /* --- 서버와 맞추기 --- */
-async function lgSync(why){
+async function lgSync(why){if(typeof web!=='undefined'&&web.stale)return; /* 12/4 예전 버전 화면은 장부를 건드리지 않음 */
   if(!lgOn()||lg.busy){if(lg.busy)lg.again=true;return;}
   const key=await lgKeyLoad();if(!key){lg.err='이 PC에 장부 비밀번호가 없습니다. 도구 → 지점 PC 장부에서 연결해 주세요.';return;}
   lg.busy=true;lgBadgeUpd();let tries=0;
@@ -7733,15 +7737,32 @@ if(WEB){const _webBoot=boot;boot=function(){const fresh=webFresh();load();
 if(WEB){const _webRender=render;render=function(){if(web.setup){if(!document.querySelector('.websetup'))webRenderSetup();return;}return _webRender.apply(this,arguments);};}
 
 /* --- 새 버전 알림 --- */
-async function webVerCheck(){if(!WEB)return;try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});const j=await r.json();
-  if(j&&j.v&&j.v!==APP_VERSION&&web.newVer!==j.v){web.newVer=j.v;webVerBanner();}}catch(_){}}
+/* 12/4 새 버전이 나오면 예전 화면은 멈춤: 장부·회원 앱 올리기 중지 + 전체 화면 안내 (닫을 수 없음) */
+const verN=v=>String(v||'').split('.').map(x=>parseInt(x,10)||0);
+function verNewer(a,b){const x=verN(a),y=verN(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;}
+async function webVerCheck(){if(!WEB||web.stale)return;try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});const j=await r.json();
+  if(j&&j.v&&verNewer(j.v,APP_VERSION)){web.newVer=j.v;webStale();}}catch(_){}}
+function webIsHomeApp(){try{return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}catch(_){return false;}}
+function webGoNew(){location.replace(location.pathname+'?v='+encodeURIComponent(web.newVer||Date.now())+location.hash);}
+function webStale(){web.stale=true;try{clearTimeout(lg.t);}catch(_){}try{clearTimeout(sy.pushT);}catch(_){}
+  if(typeof SY_BOARD!=='undefined'&&SY_BOARD){setTimeout(webGoNew,1500);return;}
+  if(document.getElementById('webstale'))return;const home=webIsHomeApp();const d=document.createElement('div');d.id='webstale';d.className='webstale';
+  d.innerHTML=`<div class="webstale-in"><div style="font-size:34px">⟳</div><h2>새 버전이 나왔습니다</h2>
+    <div class="sub" style="margin:4px 0 12px">지금 화면 v${esc(APP_VERSION)} → 새 버전 <b>v${esc(web.newVer)}</b></div>
+    <div style="line-height:1.7;text-align:left">장부를 보호하기 위해 <b>이 화면은 더 이상 저장·동기화하지 않습니다.</b> 이 기기에서 아직 올리지 못한 작업은 지워지지 않고, 새 버전으로 열면 이어서 올라갑니다.</div>
+    <button class="btn pri" data-a="wst-go" style="width:100%;margin:14px 0 10px;padding:12px">지금 새 버전으로 열기</button>
+    <div class="webstale-help">${home?`<b>홈 화면 앱</b>(아이폰 · 안드로이드)<br>① 버튼을 눌러도 이 화면이면 → 앱을 <b>완전히 닫았다가</b>(위로 밀어 올려 종료) 다시 켜기<br>② 그래도 같으면 → 홈 화면 아이콘을 <b>지우고</b>, Safari(크롬)에서 관리자 주소를 열어 <b>홈 화면에 다시 추가</b>`:`<b>PC</b> · 버튼을 눌러도 이 화면이면 → 키보드 <b>Ctrl + F5</b>(맥: Cmd + Shift + R)<br><b>바탕화면 앱</b>이면 → 앱을 닫았다가 다시 켜기`}</div></div>`;
+  document.body.appendChild(d);}
+function webVerBanner(){webStale();}
 function webVerBanner(){if(!web.newVer||document.getElementById('webver'))return;const d=document.createElement('div');d.id='webver';d.className='webver';
   d.innerHTML=`<span>새 버전 <b>v${esc(web.newVer)}</b>이 있습니다</span><button class="btn sm pri" data-a="wv-go">새로고침</button><button class="btn sm" data-a="wv-later">나중에</button>`;document.body.appendChild(d);}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a="wst-go"]');if(!el)return;e.preventDefault();el.textContent='새 버전 여는 중…';
+  (async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.update();}catch(_){}try{const cs=await caches.keys();for(const c of cs)if(c.startsWith('tg-admin-'))await caches.delete(c);}catch(_){}webGoNew();})();});
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(a!=='wv-go'&&a!=='wv-later')return;e.preventDefault();
   if(a==='wv-later'){const d=document.getElementById('webver');if(d)d.remove();return;}
   el.textContent='장부 올리는 중…';try{save(true);if(typeof lgOn==='function'&&lgOn())await lgSync('force');}catch(_){}
   try{const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.update();}catch(_){}location.reload();});
-if(WEB){setInterval(webVerCheck,5*60*1000);window.addEventListener('focus',webVerCheck);setTimeout(webVerCheck,4000);}
+if(WEB){setInterval(webVerCheck,2*60*1000);window.addEventListener('focus',webVerCheck);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')webVerCheck();});window.addEventListener('pageshow',()=>webVerCheck());setTimeout(webVerCheck,1500);}
 
 /* --- 이 PC 데이터 지우기 (웹 · 파일 모두) --- */
 function webWipe(){const dirty=typeof lg!=='undefined'&&(lg.dirty||lg.busy);
