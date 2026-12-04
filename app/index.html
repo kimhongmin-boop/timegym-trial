@@ -267,7 +267,8 @@ html[data-skin=studio] .me-prof{display:none}
 .s-tb{flex:none;display:inline-flex;align-items:center;gap:4px;border:0;border-radius:10px;padding:2px 8px;font:inherit;font-size:11.5px;line-height:18px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 11%,#fff);min-height:0;cursor:pointer}.s-tb i{width:5px;height:5px;border-radius:50%;background:var(--c)}.s-tb.on{background:var(--c);color:#fff}.s-tb.on i{background:#fff}
 .s-wsum{display:none;align-items:center;gap:6px;cursor:pointer}.s-wsum b{font-size:16px}.s-wod.closed .s-wsum{display:flex}.s-wbody{display:flex;flex-direction:column;gap:8px}.s-wod.closed .s-wbody{display:none}
 .btn.s-wbtn{background:var(--c);border-color:var(--c);color:#fff}
-.s-tabh .s-pn{font-size:22px}.s-tabh .s-stats{margin-top:8px}.s-tabh .s-stats a{cursor:default}
+.s-tabh .s-pf{cursor:default}.s-tabh .s-stats a{cursor:default}
+.s-pn,.s-mt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s-pn{height:27px;line-height:27px}.s-mt{height:17px;line-height:17px}
 .s-tab-book>.row:first-child h1{display:none}.s-tab-book>.row:first-child{justify-content:flex-end}.s-tab-book>.row:first-child+.sub{display:none}
 .s-sheet .s-band.s-wband{margin:0;border-radius:16px}
 html[data-skin=studio] .rk.me .n{color:#b8002e}html[data-skin=studio] .toast{background:#1f2722;color:#fff}
@@ -300,7 +301,7 @@ html,body{overscroll-behavior-y:none} /* 12/4: 맨 위 · 맨 아래에서 화�
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.24';const PROD='1'==='1';
+const VER='link-3.25';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -1031,7 +1032,7 @@ function stWrap(tab,html){if(!isSt()||tab==='home')return html;const m=D.me;cons
  else if(tab==='record'){ti='기록';sub='오늘의 WOD 기록 · 순위 · PR';stats=st(HI.cal,'이번 달 출석',D.att.length+'회')+st(HI.trophy,'누적 출석',(S.att_total||0)+'회')+st(HI.medal,'RX 기록',(S.rx_n||0)+'개');}
  else{const nm=m.nick&&m.nick!==m.name?`${esc(m.name)} <span class="s-nick">(${esc(m.nick)})</span>`:esc(m.nick||m.name);ti=nm;sub=esc(m.branch)+(m.ms&&(m.ms.name||typeof m.ms==='string')?' · '+esc(m.ms.name||m.ms):'')+' · 종료 '+(end?ko(end):'—');
    stats=st(HI.ticket,'남은 회원권',msV)+st(HI.cal,'이번 달 출석',D.att.length+'회')+st(HI.repeat,'주 이용',RG.me?esc(RG.me):'—');}
- return `<div class="s-band s-hero2 s-tabh"><div class="s-pn">${ti}</div><div class="s-mt" style="letter-spacing:0">${sub}</div><div class="s-stats">${stats}</div></div><div class="s-sheet s-tab-${tab}">${html}</div>`;}
+ return `<div class="s-band s-hero2 s-tabh"><div class="s-pf"><div style="flex:1;min-width:0"><div class="s-pn">${ti}</div><div class="s-mt" style="letter-spacing:0">${sub}</div></div></div><div class="s-stats">${stats}</div></div><div class="s-sheet s-tab-${tab}">${html}</div>`;}
 function render(){const a=document.getElementById('app');if(D&&ui.tab==='record')keepDraft();applyLook();
  if(!L.token){a.innerHTML=vInvite()+(ui.sheet==='install'?installSheet():'');return;}
  if((L.cv||0)<PRIV_VER){a.innerHTML=vConsent();return;}
