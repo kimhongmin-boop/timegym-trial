@@ -843,13 +843,14 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 .t.lg-dev td,.t.lg-dev th{font-size:12px;padding:6px 8px;white-space:nowrap}.t.lg-dev tr.lg-old td{color:var(--mut)}
 .lg-recent{background:#fff1d6;color:#6b4a00;border:1px solid #f0d9a8;border-radius:8px;padding:8px 10px;font-size:12.5px;margin-bottom:10px;line-height:1.5}
 .mo-cls .mo-cbar{width:4px;align-self:stretch;border-radius:2px;background:var(--cc);flex:none;margin:6px 0}.mo-cls .mo-ct{color:var(--cc);font-weight:800}
+.mo-wod .hw-types{margin-top:6px}.mo-wod .hw-rk a{display:none}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.144';
+const APP_VERSION = '0.1.145';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -6663,7 +6664,7 @@ function moStaff(){setTimeout(()=>stLoad(false),0);const sc=scopeIds(),all=sc.le
   const tag=s=>{const r=stRole(s);const bs=stBrs(s);return (r==='hq'?'<span class="mo-tag">본사</span>':bs.map(b=>`<span class="b b-${b}">${esc(brName(b).replace('점',''))}</span>`).join(' '))+` <span class="mo-tag">${esc(ROLE_NAME[r])}</span>`;};
   return `<div class="mo-sub2" style="padding:8px 0 2px">${esc(all?'전 지점':sc.map(brName).join(' · '))} · ${l.length}명</div>`+(l.map(s=>{const ds=stDevs(s.id),iv=stInv(s.id);return `<div class="mo-row"><div class="mo-grow"><b>${esc(s.name)}</b>${stIcon(s)} ${tag(s)}<div class="mo-sub2">${ds.length?`<a href="#" data-a="st-devs" data-v="${s.id}">📱 앱 ${ds.length}대 · ${esc([...new Set(ds.map(d=>stUa(d.ua).split(' · ')[0]))].join(' · '))}</a>`:iv?'초대 대기 · '+esc(iv.exp)+'까지':'앱 미연결'}${ds.length?stPushTxt(s):''}${normPhone(s.phone||'').length<10?' · <span style="color:var(--red)">전화번호 없음</span>':''}</div></div><button class="mo-btn ${ds.length||iv?'':'pri'}" data-a="st-invite" data-v="${s.id}">${ds.length||iv?'다시 초대':'초대'}</button>${ds.length||iv?`<button class="mo-btn" data-a="st-revoke" data-v="${s.id}">끊기</button>`:''}</div>`;}).join('')||'<div class="mo-sub2" style="padding:8px 0">초대할 직원이 없습니다.</div>');}
 function moWod(){const t=today();const ids=scopeIds();
-  const blk=ids.map(b=>{const l=partsOf(b,t);if(!l.length)return '';return `<div class="mo-row" style="display:block"><span class="b b-${b}">${esc(brName(b))}</span>${l.map(w=>`<div style="margin-top:6px"><b>${esc(partOf(w))}. ${esc(w.title||'WOD')}</b>${w.type?` <span class="mo-tag">${esc(w.type)}</span>`:''}<div class="mo-sub2" style="white-space:pre-wrap">${esc(w.desc||'')}</div></div>`).join('')}</div>`;}).join('');
+  const blk=ids.map(b=>{const l=partsOf(b,t);if(!l.length)return '';return `<div class="mo-row mo-wod" style="display:block">${ids.length>1?`<span class="b b-${b}">${esc(brName(b))}</span>`:''}${homeWodTypes(b,t)}</div>`;}).join('');
   return `${blk||'<div class="mo-sub2" style="padding:8px 0">오늘 등록된 WOD가 없습니다.</div>'}<div class="mo-sub2" style="padding:6px 0 8px">WOD 입력 · 수정은 PC 화면에서 할 수 있습니다.</div>`;}
 function moMsg(){return `${moHead('소통',false,true)}<main class="mo-main">${cmBody()}</main>`;}
 function moRender(){const root=document.getElementById('root');const v=ui.mo.tab;
