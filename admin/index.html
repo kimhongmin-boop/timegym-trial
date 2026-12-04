@@ -841,13 +841,14 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 .lg-banner.red{background:#fdecea;color:#8a1f17;border-bottom-color:#f3c2bd}
 .lg-banner .btn{margin-left:auto}.lg-banner .lg-why{opacity:.8}
 .t.lg-dev td,.t.lg-dev th{font-size:12px;padding:6px 8px;white-space:nowrap}.t.lg-dev tr.lg-old td{color:var(--mut)}
+.lg-recent{background:#fff1d6;color:#6b4a00;border:1px solid #f0d9a8;border-radius:8px;padding:8px 10px;font-size:12.5px;margin-bottom:10px;line-height:1.5}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.140';
+const APP_VERSION = '0.1.141';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -3909,7 +3910,7 @@ async function syRpc(fn,args){
 
 /* --- 관리자 툴 → 서버 --- */
 function syEnd(mid){const ms=S.memberships.filter(x=>x.memberId===mid&&!x.voided);return ms.length?ms.map(x=>x.end).sort().pop():null;}
-const syCounts=c=>!/오픈|PT/i.test((c.type||'')+' '+(c.name||''));
+const syCounts=c=>!/오픈|\bPT\b/i.test((c.type||'')+' '+(c.name||''));
 function syPayload(){
   const t=D.realToday();const seen=new Set();let dup=0;
   const slots=[];S.classes.filter(c=>!c.deleted&&(!c.to||c.to>=t)&&(!c.event||(c.from>=t&&D.diff(t,c.from)<=6&&c.book!==false))).sort((a,b)=>(a.from||'')<(b.from||'')?-1:1).forEach(c=>{const k=c.branchId+'|'+c.dow+'|'+c.time;if(seen.has(k)){dup++;const x=slots.find(y=>y._k===k);if(x)x.cap+=c.capacity;return;}seen.add(k); // 같은 시간 수업은 정원을 합쳐 한 칸으로
@@ -5471,7 +5472,7 @@ async function lgSync(why){
         const g=await syRpc('a_ledger_get',{});const R=await lgUnpack(await lgDec(key,g.blob));
         if(R.meta&&R.meta.schema&&R.meta.schema!==SCHEMA_VERSION)throw new Error('다른 버전의 장부입니다. 관리자 툴을 최신 파일로 바꿔 주세요.');
         const r=base?lgMerge(L,R,base):{st:R,rep:{conf:0}};lg.conf+=r.rep.conf;M=r.st;
-        const before=lgH(L);lgApply(M);c.ver=g.ver;lgCfg().ver=g.ver;base=lgIndex(R);lgBaseSet(base);lg.lastBy=g.by||'';
+        lgNoteRemote(R,base,g);const before=lgH(L);lgApply(M);c.ver=g.ver;lgCfg().ver=g.ver;base=lgIndex(R);lgBaseSet(base);lg.lastBy=g.by||'';
         if(lgH(lgShared(S))!==before){lgGotNotice(g);if(typeof lk!=='undefined'&&lk.on&&typeof lkRender==='function')lkRender();else if(!lgTyping())render();}
         M=lgShared(S);
       }
@@ -5484,11 +5485,11 @@ async function lgSync(why){
       if(p.ok){lgCfg().ver=p.ver;lgBaseSet(lgIndex(M));lg.dirty=false;lg.lastBy=who;lg.lastPut=new Date();save(true);break;}
       // 그 사이 다른 PC가 먼저 올림 → 다시 받아서 합치기
     }
-    lg.lastSync=new Date();lg.err='';
-  }catch(e){lg.err=e.message==='E_PW'?'장부 비밀번호가 바뀌었습니다. 도구 → 지점 PC 장부에서 새 비밀번호로 다시 연결해 주세요.':e.message;if(e.message==='E_PW'){lgKeyForget();}}
+    lg.lastSync=new Date();lg.err='';lg.errNet=false;lgExistsMark();
+  }catch(e){lg.errNet=/연결할 수 없습니다/.test(e.message||'');lg.err=e.message==='E_PW'?'장부 비밀번호가 바뀌었습니다. 도구 → 지점 PC 장부에서 새 비밀번호로 다시 연결해 주세요.':e.message;if(e.message==='E_PW'){lgKeyForget();}}
   finally{lg.busy=false;lgBadgeUpd();if(ui.tab==='tools'&&!lgTyping())render();if(lg.again){lg.again=false;setTimeout(()=>lgSync(),3000);}}}
 function lgSoon(){if(!lgOn())return;lg.dirty=true;clearTimeout(lg.t);lg.t=setTimeout(()=>lgSync(),1500);lgBadgeUpd();}
-const _lgCommit=commit;commit=function(act,detail){_lgCommit(act,detail);lgSoon();};
+const _lgCommit=commit;commit=function(act,detail){if(lgLockReason()&&!lgLockOk(act,detail)){lgBlocked(act);return;}_lgCommit(act,detail);lgSoon();};
 setInterval(()=>{if(!lgOn())return;lg.n=(lg.n||0)+1;if(lg.n%15===0)lg.checkLocal=true;if(document.visibilityState==='visible'||lg.dirty)lgSync();},20000);
 
 /* --- 서버 로그인 유지 (장부를 쓰는 PC만): 툴을 열면 자동으로 다시 로그인 --- */
@@ -5570,7 +5571,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
         ${lgPwField('lg-p1','장부 비밀번호')}${lgPwField('lg-p2','한 번 더')}<div class="err" id="lg-err" style="margin-top:6px"></div>`,ok:reset?'바꾸기':'만들기',collect:()=>{if(!lg.mbusy){lg.mbusy=true;lgCreate(reset).then(ok=>{lg.mbusy=false;if(ok)closeModal();});}return null;}});break;}
     case 'lg-join':lgJoinModal();break;
     case 'lg-start':if(!SYS||!syReady()||SYS.url!==syServer().url){ui.tab='tools';render();toast('먼저 도구 → 서버 연동에서 로그인한 뒤 [서버 장부 받기]를 눌러 주세요','bad');}else lgJoinModal();break;
-    case 'lg-off':modal({title:'이 PC 장부 연결 끊기',body:'이 PC는 더 이상 다른 PC와 장부를 맞추지 않습니다. 지금 데이터는 이 PC에 그대로 남습니다. 다시 연결하면 서버 장부로 바뀝니다.',ok:'끊기',onOk:()=>{const c=lgCfg();c.on=false;lgKeyForget();lgBaseSet(null);try{localStorage.removeItem(lgKeepName());}catch(_){}save(true);render();toast('장부 연결을 끊었습니다');}});break;
+    case 'lg-off':modal({title:'이 PC 장부 연결 끊기',body:'이 PC는 더 이상 다른 PC와 장부를 맞추지 않습니다. <b>연결을 끊으면 이 PC는 보기 전용으로 잠기고 저장할 수 없습니다.</b> 지금 데이터는 이 PC에 그대로 남습니다.',ok:'끊기',onOk:()=>{const c=lgCfg();c.on=false;lgKeyForget();lgBaseSet(null);try{localStorage.removeItem(lgKeepName());}catch(_){}save(true);render();toast('장부 연결을 끊었습니다');}});break;
     case 'lg-hist':await lgHist();break;
     case 'lg-restore':closeModal();await lgRestore(el.dataset.v);break;
   }});
@@ -5583,15 +5584,15 @@ function lgGotNotice(g){if(!g||!g.by)return;
   toast(`다른 PC에서 저장한 최신 장부를 받아왔습니다 · ${g.by}${at?' · '+at:''}`,'ok');}
 async function lgOffCheck(){ // 장부가 꺼진 PC: 서버에 장부가 있는지, 이 PC보다 최근인지 확인
   if(SY_BOARD||lgCfg().on||!SYS||!syReady()||SYS.url!==syServer().url)return;
-  try{const h=await syRpc('a_ledger_head',{});const was=String(lg.cfgKnown)+lg.newer;lg.cfgKnown=!!h.cfg;lg.head=h;
+  try{const h=await syRpc('a_ledger_head',{});const was=String(lg.cfgKnown)+lg.newer;lg.cfgKnown=!!h.cfg;lg.head=h;if(h.cfg)lgExistsMark();
     const mine=S.meta.savedAt?new Date(S.meta.savedAt).getTime():0;lg.newer=!!(h.cfg&&h.at&&new Date(h.at).getTime()>mine);
     if(was!==String(lg.cfgKnown)+lg.newer&&!lgTyping())render();}catch(_){}}
-function lgBanner(){if(SY_BOARD)return '';const c=S.meta&&S.meta.ledger;
-  if(c&&c.on){if(!lg.err)return '';
-    return `<div class="lg-banner red"><b>⚠ 장부 연결 끊김</b> · 지금은 이 PC에만 저장되고 다른 PC의 최신본도 받지 못합니다. <span class="lg-why">${esc(lg.err)}</span><button class="btn sm" data-a="lg-go">해결하기</button></div>`;}
-  if(lg.newer){const at=new Date(lg.head.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
-    return `<div class="lg-banner red"><b>⚠ 다른 PC에 더 최근 데이터가 있습니다</b> · 서버 장부 ${at} 저장 · 이 PC는 장부에 연결되지 않아 받지 못했습니다. 여기서 작업하기 전에 먼저 받아오세요.<button class="btn sm pri" data-a="lg-start">서버 장부 받기 · 연결</button></div>`;}
-  return `<div class="lg-banner"><b>이 PC에만 저장 중</b> · 장부가 꺼져 있어 다른 PC(집 · 회사 · 다른 지점)에서는 이 데이터가 보이지 않습니다.${lg.cfgKnown?' 서버에 장부가 있으니 연결해 주세요.':''}<button class="btn sm" data-a="lg-start">서버 장부 받기 · 연결</button></div>`;}
+function lgBanner(){if(SY_BOARD)return '';const why=lgLockReason();const c=S.meta&&S.meta.ledger;
+  if(why==='off')return `<div class="lg-banner red lg-lock"><span><b>🔒 보기 전용</b> · 이 PC는 장부에 연결되어 있지 않아 <b>저장할 수 없습니다</b>. 다른 PC와 엇갈린 데이터에 작업하는 것을 막기 위한 잠금입니다.${lg.newer?' (서버 장부가 더 최신)':''}</span><button class="btn sm pri" data-a="lg-start">서버 장부 받기 · 연결</button></div>`;
+  if(why==='err')return `<div class="lg-banner red lg-lock"><span><b>🔒 보기 전용 · 장부 연결 끊김</b> · 다시 연결될 때까지 저장할 수 없습니다. <span class="lg-why">${esc(lg.err)}</span></span><button class="btn sm pri" data-a="lg-go">해결하기</button></div>`;
+  if(c&&c.on&&lg.err&&lg.errNet)return `<div class="lg-banner red"><span><b>⚠ 인터넷 끊김</b> · 이 PC에 임시 저장 중입니다. 연결되면 자동으로 장부에 합쳐 올립니다. 그동안 다른 PC의 변경은 받지 못합니다.</span></div>`;
+  if(c&&c.on)return '';
+  return `<div class="lg-banner"><span><b>이 PC에만 저장 중</b> · 장부가 꺼져 있어 다른 PC(집 · 회사 · 다른 지점)에서는 이 데이터가 보이지 않습니다.${lg.cfgKnown?' 서버에 장부가 있으니 연결해 주세요.':''}</span><button class="btn sm" data-a="lg-start">서버 장부 받기 · 연결</button></div>`;}
 // C: 창을 닫거나 다른 창으로 가면 바로 올리기, 못 올린 변경이 있으면 닫기 전에 경고
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&lgOn()&&lg.dirty){clearTimeout(lg.t);lgSync();}});
 window.addEventListener('beforeunload',e=>{if(lgOn()&&(lg.dirty||lg.busy)){clearTimeout(lg.t);lgSync();e.preventDefault();e.returnValue='아직 장부에 올리지 못한 변경이 있습니다. 몇 초 뒤에 닫아 주세요.';return e.returnValue;}});
@@ -5638,6 +5639,37 @@ function bkWho(){const own=S.meta&&S.meta.lastBackup;const sh=(S.devices||[]).fi
 
 function lgJoinModal(){modal({title:'서버 장부 받기 · 이 PC 연결',body:`<div class="sub" style="line-height:1.7;margin-bottom:6px">본사 관리자에게 받은 장부 비밀번호를 넣으세요. 비밀번호는 이 PC에 한 번만 넣으면 기억되므로, 지점 직원은 몰라도 됩니다.</div>${lgPwField('lg-pw','장부 비밀번호')}
       <div class="lg-jm" style="margin-top:10px;line-height:1.6;font-size:12.5px"><label style="display:block;margin-bottom:6px"><input type="radio" name="lg-jm" value="take" checked> <b>서버 장부 받기</b> (권장) · 처음 쓰는 PC나 오래 안 쓴 PC. 이 PC 데이터는 서버 장부로 바뀌고, 지금 데이터는 PC 안에 따로 보관됩니다.</label><label style="display:block"><input type="radio" name="lg-jm" value="merge"> <b>이 PC 작업도 합쳐 올리기</b> · 이 PC에서만 해 둔 작업(예: 시간표 등록)이 있을 때. 서버 장부를 받고, 이 PC에만 있는 항목을 더합니다. 같은 항목이 다르면 서버 쪽을 남깁니다.</label></div><div class="err" id="lg-err" style="margin-top:6px"></div>`,ok:'연결',collect:()=>{if(!lg.mbusy){lg.mbusy=true;lgJoin().then(ok=>{lg.mbusy=false;if(ok)closeModal();});}return null;}});}
+
+/* --- 12/4 보기 전용 잠금 (①장부 미연결 PC ②연결 끊김) · ④동시 수정 알림 --- */
+['pointerdown','keydown'].forEach(t=>document.addEventListener(t,()=>{lg.lastAct=Date.now();},true));
+function lgExistsMark(){try{localStorage.setItem('tg.ledger.exists','1');}catch(_){}}
+function lgExistsKnown(){try{return localStorage.getItem('tg.ledger.exists')==='1';}catch(_){return false;}}
+function lgLockReason(){if(SY_BOARD||!S||!S.meta)return '';const c=S.meta.ledger;
+  if(!c||!c.on)return (lg.cfgKnown===true||lgExistsKnown())?'off':'';
+  if(lg.err&&!lg.errNet)return 'err';return '';}
+// 잠겨 있어도 되는 일: 장부 연결 · 되돌리기 · 기기 이름 · 운영 서버 설정 · 전체 백업
+function lgLockOk(act,detail){return /^(장부|기기|전체 백업)/.test(act||'')||(act==='설정 변경'&&/운영 서버/.test(detail||''));}
+function lgBlocked(act){
+  if(!memoryMode){try{const raw=localStorage.getItem(STORE_KEY);if(raw){const st=JSON.parse(raw);if(st&&st.meta){S=st;normalizeStaff(S);}}}catch(_){}} // 방금 바뀐 내용 되돌림
+  if(drawerState)closeDrawer();render();
+  const why=lgLockReason();
+  if(Date.now()-(lg.lastAct||0)>3000)return; // 자동 처리(앱 동기화 등)는 조용히 막기
+  if(document.getElementById('modal').innerHTML){toast('보기 전용: 저장되지 않았습니다','bad');return;}
+  modal({title:'🔒 저장되지 않았습니다',body:`<b>${esc(act||'변경')}</b> 내용이 저장되지 않았습니다.<div class="sub" style="margin-top:8px;line-height:1.7">${why==='off'?'이 PC는 <b>장부에 연결되어 있지 않아</b> 보기 전용입니다. 다른 PC와 엇갈린 데이터에 작업하는 것을 막기 위한 잠금입니다. <b>서버 장부를 받은 뒤</b> 다시 해 주세요.':'<b>장부 연결이 끊겨</b> 보기 전용입니다. 다시 연결하면 바로 풀립니다.<br>'+esc(lg.err||'')}</div>`,
+    ok:why==='off'?'서버 장부 받기 · 연결':'해결하기',onOk:()=>{if(why==='off'&&SYS&&syReady()&&SYS.url===syServer().url)setTimeout(lgJoinModal,50);else{ui.tab='tools';render();}}});}
+// 서버 로그인하면 바로 장부 맞추기 (잠금 즉시 풀림)
+const _lgAuth2=syAuth;syAuth=async function(body,grant){await _lgAuth2(body,grant);if(lgCfg().on)setTimeout(()=>lgSync('force'),300);else setTimeout(lgOffCheck,300);};
+// ④ 다른 기기가 방금 고친 항목 기록 → 그 항목을 보고 있으면 알림
+lg.recent={};
+function lgNoteRemote(R,base,g){if(!base||!R)return;const mine=lgDevId();
+  const dev=((R.devices||[]).filter(d=>d.id!==mine).sort((a,b)=>(b.lastPut||'').localeCompare(a.lastPut||''))[0]||{}).name||'다른 기기';
+  const info={who:g.by||'',dev,at:g.at?Math.min(Date.now(),new Date(g.at).getTime()):Date.now()};const hit=[];
+  ['members','memberships','payments','holds','contacts','classes','staff','products'].forEach(k=>{const b=(base.c&&base.c[k])||{};(R[k]||[]).forEach(x=>{if(b[x.id]!==lgH(x)){lg.recent[x.id]=info;hit.push(x.id);if(x.memberId)lg.recent[x.memberId]=info;}});});
+  const open=lgDrawerIds();if(open.some(id=>hit.includes(id)||(lg.recent[id]===info)))toast(`지금 보고 있는 항목이 방금 ${dev}${info.who?' ('+info.who+')':''}에서 수정되었습니다 · 다시 열어 확인해 주세요`,'bad');}
+function lgDrawerIds(){if(!drawerState)return [];const a=drawerState.arg||{};return [a.id,a.memberId].filter(Boolean);}
+function lgRecentFor(ids){const now=Date.now();for(const id of ids){const r=lg.recent[id];if(r&&now-r.at<10*60000)return r;}return null;}
+const _lgRD=renderDrawer;renderDrawer=function(){_lgRD();const r=lgRecentFor(lgDrawerIds());const b=document.getElementById('dbody');
+  if(r&&b){const m=Math.max(1,Math.round((Date.now()-r.at)/60000));b.insertAdjacentHTML('afterbegin',`<div class="lg-recent">⚠ ${m}분 전 <b>${esc(r.dev)}</b>${r.who?' ('+esc(r.who)+')':''}에서 수정한 항목입니다. 지금 보이는 내용이 최신인지 확인하고 고쳐 주세요.</div>`);}};
 
 /* ===== 앱 운영 (회원 앱으로 나가는 것들) =====
    ① 공지 ② 휴강 ③ 알림 시간 ④ WOD 스케일 가이드 · 전날 공개 ⑤ QR 출석 데스크 화면
