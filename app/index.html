@@ -339,6 +339,10 @@ html[data-sv=dark] .vtip{background:#e9eeeb;color:#121614}html[data-sv=dark] .vt
 .sheet .grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto}.ntnav{border-top:1px solid var(--line);padding-top:10px}
 html[data-sv=dark] .s-nic{background:rgba(224,35,79,.18);color:#ff8aa3}
 .mbdg{display:inline-block;white-space:nowrap;font-size:11px;font-weight:700;border-radius:8px;padding:1px 7px;background:var(--c,#1f2722);color:#fff;vertical-align:1px}html[data-sv=dark] .mbdg{color:#0c100e}
+/* 12/5 강제 새 버전 안내: 화면 전체를 덮고 닫을 수 없음 */
+.verstale{position:fixed;inset:0;z-index:9999;background:rgba(10,14,12,.82);display:flex;align-items:center;justify-content:center;padding:20px;-webkit-backdrop-filter:blur(2px)}
+.verstale-in{background:var(--s1);color:var(--ink);border-radius:20px;padding:22px 20px;max-width:360px;width:100%;text-align:center;display:flex;flex-direction:column;gap:8px}.verstale-in h2{margin:4px 0 0;font-size:20px}
+
 /* 12/5 예약 카드: 버튼 위 「예약 중」 배지 (같은 지점 초록 · 다른 지점은 그 지점 색) · 명단 한 줄 · 주 이용 안내는 맨 아래 */
 .obw{display:flex;flex-direction:column;align-items:stretch;gap:5px;flex:none}.obw .btn{margin:0}
 .obg{display:block;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:700;border-radius:8px;padding:3px 6px;line-height:1.35;background:rgba(63,138,85,.22);color:#9fdcb0}
@@ -366,7 +370,7 @@ html,body{overscroll-behavior-y:none} /* 12/4: 맨 위 · 맨 아래에서 화�
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.38';const PROD='1'==='1';
+const VER='link-3.39';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -952,11 +956,29 @@ function lookCard(){const t=L.theme||'studio',f=String(L.fs||0);return `<section
  window.addEventListener('pageshow',()=>setTimeout(fix,60));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fix,60);});})();
 /* 12/3: 예전 버전이 열려 있는 문제 — 아이폰 홈 화면 앱은 화면을 메모리에 둔 채 다시 보여 줘서 새 버전이 안 열릴 때가 있음
    · 앱을 열거나 다시 돌아올 때 version.json 을 확인하고, 다르면 한 번 새로고침 (1분 안에 두 번은 안 함) */
-(function(){const chk=async()=>{try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
-    if(j&&j.v&&j.v!==VER){const k='tg.verReload';const last=+(sessionStorage.getItem(k)||0);if(Date.now()-last<60000)return;
-      const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return;sessionStorage.setItem(k,Date.now());location.reload();}}catch(_){}};
+/* 12/5 강제 새 버전 안내 (관리자 툴과 같은 방식)
+   · 새 버전을 찾으면 캐시를 피하는 주소(?v=새 버전)로 한 번 자동으로 새로 엶
+   · 그래도 예전 화면이면(아이폰 홈 화면 앱 등) 화면 전체 안내로 멈춤 — 닫을 수 없음 · [새로 열기] + 완전히 닫았다 다시 열기 안내
+   · 확인: 앱을 열 때 · 다시 돌아올 때 · 보고 있는 동안 5분마다 */
+const verNum=v=>String(v||'').replace(/^[a-z-]+/i,'').split('.').map(x=>parseInt(x,10)||0);
+function verNewer(a,b){const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;}
+const TGV={stale:null};
+function verGo(v){location.replace(location.pathname+'?v='+encodeURIComponent(v||Date.now())+location.hash);}
+function verStale(v){TGV.stale=v;if(document.getElementById('verstale'))return;const home=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const d=document.createElement('div');d.id='verstale';d.className='verstale';d.setAttribute('role','alertdialog');d.setAttribute('aria-label','새 버전 안내');
+  d.innerHTML=`<div class="verstale-in"><div style="font-size:34px;line-height:1">⟳</div><h2>새 버전이 나왔어요</h2>
+   <div class="sub">지금 화면 ${esc(VER)} → 새 버전 <b style="color:var(--ink)">${esc(v)}</b></div>
+   <div style="line-height:1.7;margin:6px 0 4px">예약이 잘못 보이지 않도록 <b>예전 화면은 쓸 수 없어요.</b> 아래 버튼으로 새로 열어 주세요.</div>
+   <button class="btn pri" id="ver-go" style="width:100%">새로 열기</button>
+   ${home?`<div class="sub" style="line-height:1.7;text-align:left;margin-top:6px">그래도 이 안내가 다시 나오면<br>① 앱을 <b>완전히 닫았다가</b> (화면 아래에서 위로 밀어 앱 종료) 다시 열어 주세요<br>② 그래도 같으면 홈 화면 아이콘을 지우고 Safari에서 다시 <b>홈 화면에 추가</b>해 주세요 (로그인 · 설정은 그대로예요)</div>`:'<div class="sub" style="margin-top:6px">그래도 같으면 브라우저를 닫았다가 다시 열어 주세요.</div>'}</div>`;
+  document.body.appendChild(d);document.getElementById('ver-go').addEventListener('click',()=>verGo(v));}
+(function(){const chk=async()=>{if(TGV.stale)return;try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+    if(j&&j.v&&verNewer(j.v,VER)){const k='tg.verReload';const last=+(sessionStorage.getItem(k)||0);
+      if(Date.now()-last<60000){verStale(j.v);return;}
+      const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)){verStale(j.v);return;}
+      sessionStorage.setItem(k,Date.now());verGo(j.v);}}catch(_){}};TGV.chk=chk;window.TGV=TGV;
   window.addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(chk,500);});
-  window.addEventListener('pageshow',e=>{if(e.persisted)setTimeout(chk,300);});setInterval(()=>{if(!document.hidden)chk();},30*60000);})();
+  window.addEventListener('pageshow',e=>{if(e.persisted)setTimeout(chk,300);});setInterval(()=>{if(!document.hidden)chk();},5*60000);})();
 /* 12/3 2차: iOS 홈 화면 앱에서 키보드 · 앱 전환 뒤 화면 높이 계산이 줄어든 채 남아 하단 탭이 화면 중간에 떠 있던 문제
    · 하단 탭을 '실제로 보이는 화면'(visualViewport)의 맨 아래에 맞춤 · 글자 입력 중에는 하단 탭을 숨김 (키보드 위로 떠오르지 않게) */
 (function(){const vv=window.visualViewport;let raf=0;
