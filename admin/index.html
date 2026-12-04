@@ -859,7 +859,7 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.159';
+const APP_VERSION = '0.1.160';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -6671,7 +6671,7 @@ function bkBar(){if(!ui.bulk.on)return '';const vis=bkVisible();const times=[...
   return `<div class="bkbar"><b>여러 개 고르기</b><span class="sub">수업 칸을 눌러 고르세요 · 빠른 선택:</span>
    ${times.map(t=>`<button class="btn sm" data-a="bk-time" data-v="${t}">${t} 줄</button>`).join('')}
    ${dows.map(d=>`<button class="btn sm" data-a="bk-dow" data-v="${d}">${DOWK[d]}</button>`).join('')}
-   <button class="btn sm" data-a="bk-all">이 지점 전체</button><button class="btn sm" data-a="bk-none">선택 해제</button><span class="sp" style="flex:1"></span><button class="btn sm ghost" data-a="bk-wipe" style="color:var(--red)">이 지점 시간표 전체 지우기</button></div>
+   <button class="btn sm" data-a="bk-all">이 지점 전체</button><button class="btn sm" data-a="bk-none">선택 해제</button><span class="sp" style="flex:1"></span><button class="btn sm" data-a="tc-copy">${n?'선택한 수업을':'이 지점 시간표를'} 다른 지점으로 복사</button><button class="btn sm ghost" data-a="bk-wipe" style="color:var(--red)">이 지점 시간표 전체 지우기</button></div>
    ${n?`<div class="bkpanel"><b>${n}개 수업 선택됨</b><span class="sub">${esc(bkSummary())}</span><span class="sp"></span><button class="btn ghost" data-a="bk-end" style="color:var(--red)">선택한 수업 지우기</button><button class="btn pri" data-a="bk-edit">선택한 수업 바꾸기</button></div>`:''}`;}
 function bkSummary(){const g={};bkCls().forEach(c=>{const k=c.time+' '+clsTitle(c);(g[k]=g[k]||[]).push(c.dow);});
   return Object.entries(g).map(([k,ds])=>k+' '+ds.sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d=>DOWK[d]).join('')).join(' · ');}
@@ -6698,11 +6698,15 @@ function bkEdit(){const cs=bkCls();if(!cs.length)return;const bid=cs[0].branchId
    <div class="fld"><label>코치</label><select class="f" id="bk-coach"><option value="">그대로 두기</option>${ins.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div></div>
    <div class="row2"><div class="fld"><label>수업 종류</label><select class="f" id="bk-type"><option value="">그대로 두기</option>${CLASS_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></div>
    <div class="fld"><label>수업명</label><input class="f" id="bk-name" list="bk-name-l" maxlength="20" placeholder="그대로 두기 (예: 크로스핏 · 기초반)"><datalist id="bk-name-l">${[...new Set(['크로스핏','기초반','새벽반','오픈박스',...S.classes.filter(x=>!x.deleted).map(clsName)])].filter(Boolean).map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div></div><div class="row2">
+   <div class="fld"><label>진행 시간(분) <span class="sub">지금 ${[...new Set(cs.map(c=>c.dur||60))].join(' · ')}분</span></label><input class="f" type="number" id="bk-dur" min="10" max="300" step="5" placeholder="그대로 두기"></div>
    <div class="fld"><label>적용 시작일</label><input class="f" type="date" id="bk-from" value="${today()}" min="${today()}"></div></div>
+   <div class="row2"><div class="fld"><label>시작 시간 바꾸기 <span class="sub">지금 ${[...new Set(cs.map(c=>c.time))].sort().join(' · ')}</span></label><input class="f" type="time" id="bk-tm" step="300"></div>
+   <div class="fld"><label>또는 시간 옮기기 <span class="sub">고른 수업마다 같은 만큼</span></label><select class="f" id="bk-sh"><option value="">그대로 두기</option>${[-60,-30,-20,-10,-5,5,10,20,30,60].map(m=>`<option value="${m}">${m>0?'+':''}${m}분 (${m>0?'늦게':'일찍'})</option>`).join('')}</select></div></div>
    <div id="bk-prev" class="sub" style="margin-top:6px"></div><div class="err" id="bk-err" style="color:var(--bad);font-size:12px"></div>`,
    ok:'적용',collect:()=>{const cap=val('bk-cap')?Math.round(Number(val('bk-cap'))):null,coach=val('bk-coach')||null,type=val('bk-type')||null,name=(val('bk-name')||'').trim()||null,from=val('bk-from')||today();const er=document.getElementById('bk-err');
-     if(!cap&&!coach&&!type&&!name){er.textContent='바꿀 항목을 하나 이상 고르세요.';return null;}if(cap!==null&&(cap<1||cap>200)){er.textContent='정원은 1~200명입니다.';return null;}if(from<today()){er.textContent='적용 시작일은 오늘 이후로 정해 주세요.';return null;}
-     return {cap,coach,type,name,from};},
+     const tm=val('bk-tm')||null,sh=val('bk-sh')?Number(val('bk-sh')):null,dur=val('bk-dur')?Math.round(Number(val('bk-dur'))):null;
+     if(!cap&&!coach&&!type&&!name&&!tm&&!sh&&!dur){er.textContent='바꿀 항목을 하나 이상 고르세요.';return null;}if(tm&&sh){er.textContent='시작 시간 바꾸기와 시간 옮기기 중 하나만 고르세요.';return null;}if(dur!==null&&(dur<10||dur>300)){er.textContent='진행 시간은 10~300분입니다.';return null;}if(cap!==null&&(cap<1||cap>200)){er.textContent='정원은 1~200명입니다.';return null;}if(from<today()){er.textContent='적용 시작일은 오늘 이후로 정해 주세요.';return null;}
+     return {cap,coach,type,name,from,tm,sh,dur};},
    onOk:d=>bkConfirm(cs,d)});
   setTimeout(()=>{const upd=()=>{const el=document.getElementById('bk-prev');if(!el)return;const cap=Number(val('bk-cap'))||null;const o=cap?bkOver(cs,cap,val('bk-from')||today()):[];
     el.innerHTML=(cap?`정원 ${caps.join('·')} → <b>${cap}</b>명 · ${cs.length}개`:'')+(o.length?`<div style="color:var(--bad);margin-top:4px">줄이면 이미 예약이 정원보다 많은 날 ${o.length}개: ${o.slice(0,5).map(x=>D.md(x.d)+' '+x.t+' '+x.n+'명').join(', ')}${o.length>5?' 외':''} · 넘친 예약은 취소하지 않고 그대로 둡니다</div>`:'');};
@@ -6710,14 +6714,19 @@ function bkEdit(){const cs=bkCls();if(!cs.length)return;const bid=cs[0].branchId
 function bkOver(cs,cap,from){const out=[];cs.forEach(c=>{for(let i=0;i<42;i++){const d=D.add(from,i);if(!classOn(c,d))continue;const n=occBookings(c.id,d).filter(b=>b.status==='booked'&&!isWalk(b)).length;if(n>cap)out.push({d,t:c.time,n});}});return out.sort((a,b)=>a.d<b.d?-1:1);}
 function bkConfirm(cs,d){const t=today();let split=0;const touched=[];
   const clash=d.coach?cs.filter(c=>S.classes.some(x=>x!==c&&!cs.includes(x)&&!x.deleted&&x.coachId===d.coach&&x.dow===c.dow&&x.time===c.time&&(!x.to||x.to>=d.from))):[];
-  const go=()=>{cs.forEach(c=>{const ch={};if(d.cap)ch.capacity=d.cap;if(d.coach)ch.coachId=d.coach;if(d.type)ch.type=d.type;if(d.name)ch.name=d.name;
+  const newT=c=>d.tm?d.tm:d.sh?tShift(c.time,d.sh):c.time;
+  const tclash=(d.tm||d.sh)?cs.filter(c=>S.classes.some(x=>!cs.includes(x)&&!x.deleted&&!x.event&&x.branchId===c.branchId&&x.dow===c.dow&&x.time===newT(c)&&(!x.to||x.to>=d.from))):[];
+  const futBk=(d.tm||d.sh)?S.bookings.filter(b=>cs.some(c=>c.id===b.classId)&&b.date>=d.from&&b.status==='booked').length:0;
+  const go=()=>{cs.forEach(c=>{const ch={};if(d.cap)ch.capacity=d.cap;if(d.coach)ch.coachId=d.coach;if(d.type)ch.type=d.type;if(d.name)ch.name=d.name;if(d.tm||d.sh)ch.time=newT(c);if(d.dur)ch.dur=d.dur;
       if(d.from<=t||!c.from||c.from>=d.from){Object.assign(c,ch);touched.push(c);}
       else{const n=Object.assign({},c,ch,{id:uid('CL'),from:d.from});c.to=D.add(d.from,-1);S.classes.push(n);touched.push(n);split++;
         S.bookings.forEach(b=>{if(b.classId===c.id&&b.date>=d.from)b.classId=n.id;});}});
     if(d.cap)touched.forEach(c=>S.bookings.filter(b=>b.classId===c.id&&b.date>=t&&b.status==='waiting').map(b=>b.date).filter((x,i,a)=>a.indexOf(x)===i).forEach(x=>{while(promote(c.id,x,true));}));
-    const what=[d.cap?'정원 '+d.cap+'명':'',d.coach?'코치 '+staff(d.coach).name:'',d.type?'수업 종류 '+d.type:'',d.name?'수업명 '+d.name:''].filter(Boolean).join(' · ');
+    const what=[d.tm?'시작 '+d.tm:'',d.sh?'시간 '+(d.sh>0?'+':'')+d.sh+'분':'',d.dur?'진행 '+d.dur+'분':'',d.cap?'정원 '+d.cap+'명':'',d.coach?'코치 '+staff(d.coach).name:'',d.type?'수업 종류 '+d.type:'',d.name?'수업명 '+d.name:''].filter(Boolean).join(' · ');
     commit('수업 일괄 변경',`${brName(cs[0].branchId)} ${cs.length}개 · ${what}${d.from>t?' · '+D.md(d.from)+'부터':''}`);
     ui.bulk.ids=[];render();toast(`수업 ${cs.length}개를 바꿨습니다${split?' · '+D.md(d.from)+'부터 적용':''}`,'ok');};
+  const warn=[tclash.length?`같은 요일 · 바뀐 시간에 이미 다른 수업이 있습니다: ${[...new Set(tclash.map(c=>DOWK[c.dow]+' '+newT(c)))].join(', ')}`:'',futBk?`앞으로 예약 ${futBk}건이 바뀐 시간으로 함께 옮겨집니다. 회원에게 안내해 주세요.`:''].filter(Boolean);
+  if(warn.length&&!d._ok){modal({title:'시간 변경 확인',body:warn.map(w=>`<div style="margin-bottom:6px">· ${w}</div>`).join(''),ok:'그래도 적용',onOk:()=>bkConfirm(cs,Object.assign({},d,{_ok:1}))});return;}
   if(clash.length){modal({title:'코치 수업 시간 겹침',body:`${esc(staff(d.coach).name)} 코치는 같은 요일 · 시간에 이미 다른 수업이 있습니다: ${clash.map(c=>DOWK[c.dow]+' '+c.time).join(', ')}<br>그래도 바꿀까요?`,ok:'그래도 적용',onOk:go});return;}
   go();}
 
@@ -6858,6 +6867,45 @@ function bkEnd(list,label){const t=today();list=list.filter(Boolean);if(!list.le
        commit('시간표 완전 삭제',`${brName(bid)} ${list.length}개 · 예약 · 출석 ${nb-S.bookings.length}건 · ${label}`);}
      else{list.forEach(c=>{if(c.from&&c.from>t)c.deleted=true;else c.to=t;});commit('시간표 지우기',`${brName(bid)} ${list.length}개 · ${label}`);}
      ui.bulk.ids=[];ui.bulk.on=false;ui.cls.sel=null;closeDrawer();render();toast(o.mode==='purge'?`${list.length}개 수업을 완전히 지웠습니다 · 새 시간표를 등록해 주세요`:`${list.length}개 수업을 지웠습니다 · 내일부터 빠져요`,'ok');}});}
+
+/* ===== 12/4 시간 옮기기 · 지점 시간표 복사 ===== */
+function tShift(t,m){const [h,mi]=String(t).split(':').map(Number);let x=Math.max(0,Math.min(23*60+55,h*60+mi+m));return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');}
+function tcSrc(from){const bid=classBranch();const sel=bkCls();const base=sel.length?sel:S.classes.filter(c=>!c.deleted&&!c.event&&c.branchId===bid&&(!c.to||c.to>=from));
+  return base.filter(c=>!c.event&&(!c.to||c.to>=from));}
+function tcNextMon(){const t=today();const ws=D.weekStart(t);return D.add(ws,7);}
+function tcModal(){const bid=classBranch();const from0=tcNextMon();const src=tcSrc(from0);if(!src.length){toast('복사할 수업이 없습니다','bad');return;}
+  const others=BRANCHES.filter(b=>b.id!==bid&&scopeIds().includes(b.id));if(!others.length){toast('복사할 다른 지점이 없습니다','bad');return;}
+  modal({title:`${brName(bid)} 시간표를 다른 지점으로 복사`,body:`<div class="sub" style="line-height:1.7;margin-bottom:8px">${ui.bulk.ids.length?'선택한':'이 지점 운영 중인'} 수업 <b>${src.length}개</b> (요일 · 시간 · 진행 시간 · 종류 · 수업명 · 정원)를 복사합니다.</div>
+   <div class="fld"><label>받을 지점</label><div>${others.map(b=>`<label style="margin-right:12px"><input type="checkbox" class="tc-to" value="${b.id}" checked> ${brName(b.id)}</label>`).join('')}</div></div>
+   <div class="row2"><div class="fld"><label>적용 시작일</label><input class="f" type="date" id="tc-from" value="${from0}" min="${today()}"></div>
+   <div class="fld"><label>코치</label><select class="f" id="tc-coach"><option value="same">받는 지점의 같은 요일 · 시간 코치 (없으면 담당 미정)</option><option value="none">모두 담당 미정</option></select></div></div>
+   <div class="fld"><label>받는 지점의 지금 시간표</label>
+    <label style="display:block"><input type="radio" name="tc-mode" value="replace" checked> <b>바꾸기</b> · 지금 시간표는 시작일 전날로 끝내고, 시작일부터 새 시간표 (같은 요일 · 시간 예약은 새 수업으로 옮김)</label>
+    <label style="display:block"><input type="radio" name="tc-mode" value="add"> <b>더하기</b> · 지금 시간표는 두고 없는 요일 · 시간만 추가</label></div>
+   <div id="tc-prev" class="sub" style="margin-top:6px"></div><div class="err" id="tc-err" style="color:var(--bad);font-size:12px"></div>`,
+   ok:'복사하기',collect:()=>{const to=[...document.querySelectorAll('.tc-to:checked')].map(e=>e.value);const from=val('tc-from');const er=document.getElementById('tc-err');
+     if(!to.length){er.textContent='받을 지점을 하나 이상 고르세요.';return null;}if(!from||from<today()){er.textContent='적용 시작일은 오늘 이후로 정해 주세요.';return null;}
+     return {to,from,coach:val('tc-coach'),mode:(document.querySelector('input[name="tc-mode"]:checked')||{}).value||'replace'};},
+   onOk:d=>tcRun(d)});
+  setTimeout(()=>{const upd=()=>{const el=document.getElementById('tc-prev');if(!el)return;const from=val('tc-from')||from0;const to=[...document.querySelectorAll('.tc-to:checked')].map(e=>e.value);
+    const mode=(document.querySelector('input[name="tc-mode"]:checked')||{}).value;el.innerHTML=to.map(b=>{const cur=S.classes.filter(c=>!c.deleted&&!c.event&&c.branchId===b&&(!c.to||c.to>=from));
+      const bk=S.bookings.filter(x=>cur.some(c=>c.id===x.classId)&&x.date>=from&&x.status==='booked').length;
+      return `${brName(b)}: 지금 수업 ${cur.length}개${mode==='replace'?` → 끝내고 새 수업 ${tcSrc(from).length}개${bk?` · 앞으로 예약 ${bk}건 옮기기`:''}`:` · 새로 더할 수업 ${tcSrc(from).filter(s=>!cur.some(c=>c.dow===s.dow&&c.time===s.time)).length}개`}`;}).join('<br>');};
+    document.querySelectorAll('#tc-from,.tc-to,input[name="tc-mode"]').forEach(e=>e.addEventListener('input',upd));document.querySelectorAll('.tc-to,input[name="tc-mode"]').forEach(e=>e.addEventListener('change',upd));upd();},0);}
+function tcUnset(b){const id='R_FP_'+b;if(!S.staff.some(s=>s.id===id))S.staff.push({id,name:'담당 미정',role:'coach',branchId:b,hq:false,manages:[],teachAt:[b],home:b,phone:'',active:true,since:today(),note:'수업 수정에서 코치를 정해 주세요'});return id;}
+function tcRun(d){const src=tcSrc(d.from);const prev=D.add(d.from,-1);let made=0,moved=0,orphan=0,ended=0;const rep=[];
+  d.to.forEach(b=>{const cur=S.classes.filter(c=>!c.deleted&&!c.event&&c.branchId===b&&(!c.to||c.to>=d.from));const coachAt=(dow,t)=>{const x=cur.find(c=>c.dow===dow&&c.time===t);return x?x.coachId:null;};
+    const add=[];src.forEach(s=>{if(d.mode==='add'&&cur.some(c=>c.dow===s.dow&&c.time===s.time))return;
+      const n={id:uid('CL'),branchId:b,dow:s.dow,time:s.time,dur:s.dur||60,type:s.type,name:s.name,capacity:s.capacity,coachId:(d.coach==='same'&&coachAt(s.dow,s.time))||tcUnset(b),from:d.from,to:null};add.push(n);});
+    if(d.mode==='replace'){cur.forEach(c=>{if(c.from&&c.from>=d.from){c.deleted=true;}else c.to=prev;ended++;});
+      S.bookings.forEach(x=>{const c=cur.find(c=>c.id===x.classId);if(!c||x.date<d.from)return;const n=add.find(n=>n.dow===c.dow&&n.time===c.time);if(n){x.classId=n.id;moved++;}else if(x.status==='booked'){orphan++;rep.push(brName(b)+' '+D.md(x.date)+' '+c.time);}});
+      S.classes=S.classes.filter(c=>!(c.deleted&&cur.includes(c)&&!S.bookings.some(x=>x.classId===c.id)));}
+    S.classes.push(...add);made+=add.length;});
+  commit('시간표 복사',`${brName(classBranch())} → ${d.to.map(brName).join(' · ')} · 수업 ${made}개 · ${D.md(d.from)}부터 · ${d.mode==='replace'?'바꾸기':'더하기'}${moved?' · 예약 '+moved+'건 옮김':''}${orphan?' · 확인 필요 예약 '+orphan+'건':''}`);
+  ui.bulk.ids=[];render();
+  if(orphan)modal({title:'시간표 복사 완료 · 확인 필요 예약',body:`수업 ${made}개를 만들었습니다. 새 시간표에 같은 요일 · 시간이 없어 옮기지 못한 예약 ${orphan}건이 있습니다. 회원에게 안내하거나 다른 수업으로 옮겨 주세요.<div class="sub" style="margin-top:6px">${rep.slice(0,20).map(esc).join(' · ')}${rep.length>20?' 외':''}</div>`,ok:'닫기'});
+  else toast(`${d.to.map(brName).join(' · ')}에 수업 ${made}개를 복사했습니다 · ${D.md(d.from)}부터${moved?' · 예약 '+moved+'건 옮김':''}`,'ok');}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a="tc-copy"]');if(!el)return;e.preventDefault();if(!isAdmin()){toast('관리자만 할 수 있습니다','bad');return;}tcModal();});
 
 /* ===== 12/3 휴대폰 화면 (관리자 웹앱 A안) =====
    · 폭 760px 이하(또는 [휴대폰 화면] 선택)면 휴대폰 전용 화면: 홈 · 수업 · 회원 · 더보기
