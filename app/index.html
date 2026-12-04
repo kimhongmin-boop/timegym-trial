@@ -129,7 +129,7 @@ html[data-theme=light] .vf.bc-JG{background:#e1ebfb;color:#1d4f9c}html[data-them
 .btns>.btn{min-width:0;white-space:normal;word-break:keep-all;line-height:1.25;padding-left:6px;padding-right:6px}
 .card.vis{border:1px solid rgba(240,180,60,.45);padding:10px 12px;gap:2px}.card.vis.bc-JG{border-color:#5b8fe0}.card.vis.bc-BM{border-color:#2fb4c2}.card.vis.bc-CG{border-color:#9a7fe6}
 .wk button.shut{opacity:.45}
-.pp.reg{border:1.5px dashed #7cc98f;background:transparent;color:var(--ink)}html[data-theme=light] .pp.reg{border-color:#2D613A;background:transparent}.pp.reg.me{background:rgba(63,138,85,.22)}
+.pp.reg{border:1px solid #3f8a55;background:rgba(63,138,85,.28);color:#d7efdd}html[data-theme=light] .pp.reg{border-color:#9fcfac;background:#e3f1e7;color:#2d613a}.pp.reg.me{background:rgba(63,138,85,.22)}
 .cls.mine:not(.reg){background:#1f4a2e;border:2px solid #2D613A}html[data-theme=light] .cls.mine:not(.reg){background:#cfe6d7;border-color:#2D613A}
 .cls.reg{border:2px solid #5fb57a!important;background:transparent!important;box-shadow:none}html[data-theme=light] .cls.reg{border-color:#2D613A!important}
 .cls .rp{display:block;font-size:15px;color:#7cc98f;line-height:1;margin-top:2px}html[data-theme=light] .cls .rp{color:#2D613A}
@@ -225,7 +225,7 @@ html[data-skin=studio] .days button{border-color:#e1e4e8}html[data-skin=studio] 
 html[data-skin=studio] .cls{border-color:#e1e4e8;box-shadow:0 1px 2px rgba(20,30,40,.04)}html[data-skin=studio] .cls.mine,html[data-skin=studio] .cls.mine:not(.reg){background:#fff;border:1.5px solid #1f2722}html[data-skin=studio] .cls.mine.reg{background:#fff!important}
 html[data-skin=studio] .cls.reg{border-color:#1f2722!important}html[data-skin=studio] .cls .rp{color:#b8002e}
 html[data-skin=studio] .rk{border-color:#e1e4e8}html[data-skin=studio] .rk.me{background:#fbe9ee;border-color:#f0b9c6}html[data-skin=studio] .rk.me *{color:#8a0022}
-html[data-skin=studio] .pp{background:#eef0f3;color:#39414a}html[data-skin=studio] .pp.reg{border-color:#1f2722}
+html[data-skin=studio] .pp{background:#eef0f3;color:#39414a}html[data-skin=studio] .pp.reg{border-color:#9fcfac;background:#e3f1e7;color:#2d613a}
 html[data-skin=studio] .bar,html[data-skin=studio] .seat{background:#e3e6ea}html[data-skin=studio] .bar i{background:#1f2722}
 html[data-skin=studio] .cal .a{background:#1f2722;color:#fff}html[data-skin=studio] .bdg .got .c{background:#1f2722;border-color:#1f2722}
 html[data-skin=studio] .tog.on{background:#b8002e}html[data-skin=studio] .avatar{background:#eef0f3!important;color:#1d232a}
@@ -339,6 +339,16 @@ html[data-sv=dark] .vtip{background:#e9eeeb;color:#121614}html[data-sv=dark] .vt
 .sheet .grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto}.ntnav{border-top:1px solid var(--line);padding-top:10px}
 html[data-sv=dark] .s-nic{background:rgba(224,35,79,.18);color:#ff8aa3}
 .mbdg{display:inline-block;white-space:nowrap;font-size:11px;font-weight:700;border-radius:8px;padding:1px 7px;background:var(--c,#1f2722);color:#fff;vertical-align:1px}html[data-sv=dark] .mbdg{color:#0c100e}
+/* 12/5 예약 카드: 버튼 위 「예약 중」 배지 (같은 지점 초록 · 다른 지점은 그 지점 색) · 명단 한 줄 · 주 이용 안내는 맨 아래 */
+.obw{display:flex;flex-direction:column;align-items:stretch;gap:5px;flex:none}.obw .btn{margin:0}
+.obg{display:block;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:700;border-radius:8px;padding:3px 6px;line-height:1.35;background:rgba(63,138,85,.22);color:#9fdcb0}
+html[data-theme=light] .obg,html[data-skin=studio] .obg{background:#e3f1e7;color:#2d613a}
+.obg.bc-JG{background:rgba(91,143,224,.2);color:#9ec0f2}.obg.bc-BM{background:rgba(47,180,194,.2);color:#7fd8e2}.obg.bc-CG{background:rgba(154,127,230,.22);color:#c3b3f3}
+html[data-theme=light] .obg.bc-JG,html[data-skin=studio] .obg.bc-JG{background:#e6eefb;color:#2a5fb5}html[data-theme=light] .obg.bc-BM,html[data-skin=studio] .obg.bc-BM{background:#e0f5f7;color:#0e6b75}html[data-theme=light] .obg.bc-CG,html[data-skin=studio] .obg.bc-CG{background:#efeafb;color:#5b3fb0}
+@media (max-width:360px){.obg .obs{display:none}}
+.ros.one{flex-wrap:nowrap;overflow:hidden;align-items:center}.ros.one .pp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%}.ppn{font-size:13px;color:var(--sub);flex:none;margin-left:2px}
+.rgnote{font-size:13px;margin:14px 2px 0;line-height:1.6}.rgnote .rpc{color:#7cc98f}html[data-theme=light] .rgnote .rpc,html[data-skin=studio] .rgnote .rpc{color:#2D613A}.rosh{margin-top:4px}
+
 html[data-skin=studio] .cls.mine:not(.past),html[data-skin=studio] .cls.mine.reg:not(.past){background:color-mix(in srgb,var(--c,#1f2722) 8%,var(--s1))!important;border:2px solid var(--c,#1f2722)!important;border-left-width:5px!important}
 /* 12/4 하단 탭 아래 여백이 너무 큼 → 홈 바 자리만 남김 (최대 20px) · 탭 높이도 살짝 줄임 */
 nav.tab{padding-bottom:max(6px,env(safe-area-inset-bottom))!important}nav.tab a{min-height:56px!important}
@@ -356,7 +366,7 @@ html,body{overscroll-behavior-y:none} /* 12/4: 맨 위 · 맨 아래에서 화�
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.37';const PROD='1'==='1';
+const VER='link-3.38';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -590,8 +600,13 @@ function regLine(c){const g=regOf(c);if(!g)return '';const nm=g.names||[];const 
  return `<div class="ros"><span class="sub" style="font-size:12px;flex:none">주 이용 ${g.n}명</span>${nm.slice(0,4).map(x=>`<span class="pp reg ${x==='나'?'me':''}">${esc(x)}</span>`).join('')}${nm.length>4||hid?`<span class="sub" style="font-size:12px">${nm.length>4?'+'+(nm.length-4):''}${hid?' 비공개 '+hid:''}</span>`:''}</div>`;}
 function regOut(c){if(curBr()||RG.me!==c.t||isBk(c)||c.off)return '';if(D.holds.some(h=>h.st==='ok'&&c.d>=h.s&&c.d<=h.e))return '휴회';return c.my&&c.my.st==='cancel'?'취소':'빠짐';}
 function ppName(x){return esc(x.me?'나 · '+x.nm:x.nm)+(x.from?`<i class="vf bc-${brK(x.from)}" aria-label="${esc(x.from)}에서 방문">${esc(brShort(x.from))}</i>`:'');}
-function rosterLine(c){const r=c.roster||[];if(!r.length)return c.started?'':`<span class="sub" style="font-size:12px">예약 없음</span>`;const vis=r.filter(x=>x.nm);const hid=r.length-vis.length;
- return `<div class="ros">${vis.slice(0,6).map(x=>`<span class="pp ${x.me?'me':''} ${x.reg?'reg':''}" ${x.reg?'title="주 이용" aria-label="'+ppName(x)+' 주 이용"':''}>${ppName(x)}</span>`).join('')}${vis.length>6||hid?`<span class="sub">${vis.length>6?'+'+(vis.length-6):''}${hid?' 비공개 '+hid+'명':''}</span>`:''}</div>`;}
+/* 12/5 명단은 한 줄: 이름 칩 1개 + 나머지 인원 (나 → 주 이용 회원 → 예약 순 · 카드 높이가 모두 같게) · 누르면 전체 명단 */
+function rosterLine(c){const r=c.roster||[];if(!r.length)return c.started?'':`<div class="ros"><span class="sub" style="font-size:12px">예약 없음</span></div>`;const vis=r.filter(x=>x.nm);
+ const f=vis.find(x=>x.me)||vis.find(x=>x.reg)||vis[0];const more=r.length-(f?1:0);
+ return `<div class="ros one">${f?`<span class="pp ${f.me?'me':''} ${f.reg?'reg':''}" ${f.reg?'title="주 이용" aria-label="'+ppName(f)+' 주 이용"':''}>${ppName(f)}</span>`:''}${more?`<b class="ppn" aria-label="외 ${more}명">${f?'+'+more:'비공개 '+more+'명'}</b>`:''}</div>`;}
+/* 12/5 「이 시간으로 변경」 버튼 위 배지: 같은 지점이면 시간만(초록) · 다른 지점이면 지점 이름 + 그 지점 색 */
+function obBadge(ob){const other=ob.br&&ob.br!==(curBr()||D.me.branch);
+ return `<span class="obg ${other?'bc-'+brK(ob.br):'home'}">${other?`<span class="obb">${esc(brShort(ob.br))} </span>`:''}${ob.t}<span class="obs"> 예약 중</span></span>`;}
 
 /* 주간 시간표: 시간 × 7일, 칸 = 남은 자리 */
 function weekGrid(){const t=D.now.slice(0,10);const days=[0,1,2,3,4,5,6].map(i=>addD(t,i));const CL=CLS();const times=[...new Set(CL.map(c=>c.t))].sort();
@@ -623,7 +638,7 @@ function vBook(){const xb=curBr();const days=[...new Set(CLS().map(c=>c.d))];con
    else if(c.open===false){s='전날 밤 9시부터 예약 · '+esc(c.open_at)+' 열림 · '+c.taken+'/'+c.cap;btn='<button class="btn sm act" disabled>21시 오픈</button>';}
    else if(full){s=(otherBk(c)&&c.counts?'마감 · 대기해도 '+obL(otherBk(c))+' 예약은 그대로예요':'마감 · 대기 가능');btn=`<button class="btn sm act" data-a="wait" data-v="${v}" style="color:var(--warn)">대기</button>`;}
    else if(ob&&(ob.cut||(ob.my&&ob.my.st==='att'))){const at=ob.my&&ob.my.st==='att';s='남은 자리 '+(c.cap-c.taken)+' · '+(at?obL(ob)+' 출석해서 바꿀 수 없어요':obL(ob)+' 수업이 시작되면 예약할 수 있어요');btn=at?'<button class="btn sm act" disabled>변경 불가</button>':`<button class="btn sm act" disabled>${ob.t} 이후</button>`;}
-   else if(ob){s='남은 자리 '+(c.cap-c.taken)+' · 지금 '+obL(ob)+' 예약 중';btn=`<button class="btn sm act" data-a="move" data-v="${v}">이 시간으로 변경</button>`;}
+   else if(ob){s='남은 자리 '+(c.cap-c.taken);btn=`<div class="obw">${obBadge(ob)}<button class="btn sm act" data-a="move" data-v="${v}">이 시간으로 변경</button></div>`;}
    else if(c.counts&&lim>1&&nBk>=lim){s='오늘 예약 한도('+lim+'개)를 채웠어요';btn='<button class="btn sm act" disabled>한도</button>';}
    else{s='남은 자리 '+(c.cap-c.taken)+' · '+c.taken+'/'+c.cap+(regN(c)?' (주 이용 '+regN(c)+'명 포함)':'')+(regOut(c)?' · 내 주 이용 시간 · 이 날은 '+(regOut(c)==='휴회'?'휴회':'빠짐'):'');btn=`<button class="btn pri sm act" data-a="book" data-v="${v}" ${onHold?'disabled':''}>예약</button>`;}
    if(isEvN(c.n)&&!mine&&!c.started&&!c.off&&!(my&&my.st==='wait'))s+=' · 이벤트 · 출석 횟수에는 안 들어가요';
@@ -631,11 +646,12 @@ function vBook(){const xb=curBr();const days=[...new Set(CLS().map(c=>c.d))];con
  BK_CARD=card;
  if(ui.bv==='week'){return head+weekGrid()+`<div class="tline">${PROD?'':'연동 테스트 · '}5초마다 데스크와 맞춰요 · ${VER} · ${navigator.standalone||matchMedia('(display-mode: standalone)').matches?'홈 화면 앱':'브라우저'}</div>`;}
  return head+`<div class="days">${all.map(d=>`<button class="${d===ui.day?'on':''} ${days.includes(d)?'':'off'}" data-a="day" data-v="${d}" aria-pressed="${d===ui.day}"><span style="font-size:12px">${d===t?'오늘':DOW[dow(d)]}</span><b>${Number(d.slice(8))}</b>${CLS().some(c=>c.d===d&&isEvN(c.n))?'<i class="evstar">★</i>':''}</button>`).join('')}</div>
- ${RG.me&&!xb?`<div class="sub" style="font-size:13px">내 주 이용 시간 <b style="color:var(--ink)">${esc(RG.me)}</b>${onHold?'':' (<b style="color:#7cc98f">↻</b> 테두리 카드)'} · ${onHold?'이 날은 휴회라 주 이용에서 빠져요':(RG.on===false?'자동 예약은 꺼져 있어요 (내 정보에서 켤 수 있어요)':'이 시간은 자동으로 예약돼요. 못 오는 날만 [취소]해 주세요 (그날만 취소돼요)')}${RG.over&&!onHold?' · 지금은 주 이용 회원이 정원보다 많아 자동 예약이 안 되는 날이 있어요':''}</div>`:''}
+ ${''/* 12/5 주 이용 안내는 맨 아래 regNote()로 옮김 */}${false?`<div class="sub" style="font-size:13px">내 주 이용 시간 <b style="color:var(--ink)">${esc(RG.me)}</b>${onHold?'':' (<b style="color:#7cc98f">↻</b> 테두리 카드)'} · ${onHold?'이 날은 휴회라 주 이용에서 빠져요':(RG.on===false?'자동 예약은 꺼져 있어요 (내 정보에서 켤 수 있어요)':'이 시간은 자동으로 예약돼요. 못 오는 날만 [취소]해 주세요 (그날만 취소돼요)')}${RG.over&&!onHold?' · 지금은 주 이용 회원이 정원보다 많아 자동 예약이 안 되는 날이 있어요':''}</div>`:''}
  <div class="row sub" style="font-size:13px;flex-wrap:wrap">${meDisp()?'명단에 <b style="color:var(--ink)">'+esc(meDisp())+'</b>'+ro(meDisp()).slice(meDisp().length)+' 보여요':'내 이름은 명단에 보이지 않아요'} · <a href="#me" data-a="tab" data-v="me">공개 설정</a></div>
  ${onHold?'<div class="card"><b>휴회 기간입니다</b><div class="sub">이 날은 예약할 수 없어요.'+(RG.me?' 주 이용 자리도 이 날은 비워 둬요.':'')+'</div></div>':''}${pastN&&!ui.showPast?`<button class="btn line" data-a="show-past" style="width:100%">지난 수업 ${pastN}개 ›</button>`:''}
  ${xs.length?xs.filter(c=>ui.showPast||!c.started||isBk(c)).map(card).join(''):(dow(ui.day)===0?'<div class="card" style="text-align:center"><b>정기 휴무</b><div class="sub">매주 일요일은 쉬어요 · 이 날은 수업이 없어요.</div></div>':'<div class="card"><b>휴무일</b><div class="sub">이 날은 수업이 없어요.</div></div>')}
- <div class="tline">${PROD?'':'연동 테스트 · '}5초마다 데스크와 맞춰요 · ${VER} · ${navigator.standalone||matchMedia('(display-mode: standalone)').matches?'홈 화면 앱':'브라우저'}</div>`;}
+ ${regNote(onHold)}<div class="tline">${PROD?'':'연동 테스트 · '}5초마다 데스크와 맞춰요 · ${VER} · ${navigator.standalone||matchMedia('(display-mode: standalone)').matches?'홈 화면 앱':'브라우저'}</div>`;}
+function regNote(onHold){return RG.me&&!curBr()?`<div class="sub rgnote">내 주 이용 시간 <b style="color:var(--ink)">${esc(RG.me)}</b>${onHold?'':' (<b class="rpc">↻</b> 테두리 카드)'} · ${onHold?'이 날은 휴회라 주 이용에서 빠져요':(RG.on===false?'자동 예약은 꺼져 있어요 (내 정보에서 켤 수 있어요)':'이 시간은 자동으로 예약돼요. 못 오는 날만 [취소]해 주세요 (그날만 취소돼요)')}${RG.over&&!onHold?' · 지금은 주 이용 회원이 정원보다 많아 자동 예약이 안 되는 날이 있어요':''}</div>`:'';}
 
 /* ---- WOD 기록 해석 (관리자 툴과 같은 규칙) ---- */
 const wTitle=(P,ct)=>{const t=String((P&&P.title)||'').trim();if(t&&t!==WK[P.kind])return t;ct=ct||(P&&(P.ct||ctOfP(P.p)))||'';return ct?ct+' WOD':'오늘의 WOD';};
@@ -1097,8 +1113,10 @@ function sheetHTML(){if(ui.sheet&&ui.sheet.startsWith('ntc|'))return ntcSheet(ui
   return `<div class="sheet wkpop" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="수업 예약"><div class="grab"></div><div class="row" style="align-items:center"><span class="sub">${ko(d)} · ${esc(xb||D.me.branch)}${xb?' 방문':''}</span><span class="sp"></span><button class="wkx" data-a="sheet-x" aria-label="닫기">✕</button></div>${BK_CARD(c)}</div></div>`;}
  if(ui.sheet==='tour')return tourSheet();if(ui.sheet==='priv')return privSheet();if(ui.sheet==='mp')return mpSheet();if(ui.sheet==='inbox')return inboxSheet();if(ui.sheet==='install')return installSheet();if(ui.sheet==='qr')return qrSheet();if(ui.sheet==='notice')return noticeSheet();if(ui.sheet==='fb')return fbSheet();if(ui.sheet&&ui.sheet.startsWith('ros|')){const [,d,t]=ui.sheet.split('|');const c=CLS().find(x=>x.d===d&&x.t===t);if(!c)return '';const r=c.roster||[];const vis=r.filter(x=>x.nm);const hid=r.length-vis.length;
   return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="수업 명단"><h2>${ko(d)} ${t} ${esc(c.n)}</h2><div class="sub">${esc(c.c)} 코치 · 참여 ${c.taken}/${c.cap}${c.taken>=c.cap?' · 마감':''}</div>
-  <div style="display:flex;flex-wrap:wrap;gap:6px">${vis.map(x=>`<span class="pp ${x.me?'me':''} ${x.reg?'reg':''}" style="font-size:14px;padding:4px 10px" ${x.reg?'aria-label="'+ppName(x)+' 주 이용"':''}>${ppName(x)}</span>`).join('')||`<span class="sub">${r.length?'이름을 공개한 회원이 없어요':'예약 없음'}</span>`}</div>
-  ${hid?`<div class="sub">이름을 공개하지 않은 회원 ${hid}명</div>`:''}${r.some(x=>x.reg)?'<div class="sub"><span class="pp reg" style="font-size:12px">점선</span> 이름은 이 시간 주 이용 회원이에요 (자동 예약)</div>':''}${regOut(c)?`<div class="card" style="padding:10px 12px;margin:0">나는 이 날 <b>${{휴회:'휴회라',취소:'취소해서',빠짐:'다른 시간 예약 등으로'}[regOut(c)]}</b> 빠져요 <span class="sub">· 다른 날은 그대로 주 이용</span></div>`:''}<div class="sub">명단에는 이름을 공개하기로 한 회원만 보여요. 내 공개 설정은 내 정보에서 바꿀 수 있어요.</div><button class="btn" data-a="sheet-x">닫기</button></div></div>`;}
+  ${(()=>{const pg=(l,reg)=>l.map(x=>`<span class="pp ${x.me?'me':''} ${reg?'reg':''}" style="font-size:14px;padding:4px 10px" ${reg?'aria-label="'+ppName(x)+' 주 이용"':''}>${ppName(x)}</span>`).join('');const rg=vis.filter(x=>x.reg),bk=vis.filter(x=>!x.reg);
+     if(!vis.length)return `<span class="sub">${r.length?'이름을 공개한 회원이 없어요':'예약 없음'}</span>`;
+     return (rg.length?`<div class="sub rosh">주 이용 ${rg.length}명 · 매주 이 시간</div><div style="display:flex;flex-wrap:wrap;gap:6px">${pg(rg,1)}</div>`:'')+(bk.length?`<div class="sub rosh">예약 ${bk.length}명</div><div style="display:flex;flex-wrap:wrap;gap:6px">${pg(bk,0)}</div>`:'');})()}
+  ${hid?`<div class="sub">이름을 공개하지 않은 회원 ${hid}명</div>`:''}${r.some(x=>x.reg)?'<div class="sub"><span class="pp reg" style="font-size:12px">초록</span> 이름은 이 시간 주 이용 회원이에요 (자동 예약)</div>':''}${regOut(c)?`<div class="card" style="padding:10px 12px;margin:0">나는 이 날 <b>${{휴회:'휴회라',취소:'취소해서',빠짐:'다른 시간 예약 등으로'}[regOut(c)]}</b> 빠져요 <span class="sub">· 다른 날은 그대로 주 이용</span></div>`:''}<div class="sub">명단에는 이름을 공개하기로 한 회원만 보여요. 내 공개 설정은 내 정보에서 바꿀 수 있어요.</div><button class="btn" data-a="sheet-x">닫기</button></div></div>`;}
  if(ui.sheet==='cf'&&ui.cf){const f=ui.cf;return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="${esc(f.h)}"><h2>${esc(f.h)}</h2><div class="sub" style="font-size:15px;color:var(--ink)">${f.b}</div>${f.n?`<div class="sub">${f.n}</div>`:''}<div class="btns">${f.one?'':'<button class="btn line" data-a="sheet-x">그대로 두기</button>'}<button class="btn pri" data-a="${f.ok}" data-v="${f.v}">${esc(f.l)}</button></div></div></div>`;}return '';}
 
 function flashKey(v){} // 누른 숫자 표시는 하지 않음 (PIN 노출 방지) — 점(●)만 채워짐
