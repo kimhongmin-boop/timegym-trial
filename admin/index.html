@@ -842,13 +842,14 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 .lg-banner .btn{margin-left:auto}.lg-banner .lg-why{opacity:.8}
 .t.lg-dev td,.t.lg-dev th{font-size:12px;padding:6px 8px;white-space:nowrap}.t.lg-dev tr.lg-old td{color:var(--mut)}
 .lg-recent{background:#fff1d6;color:#6b4a00;border:1px solid #f0d9a8;border-radius:8px;padding:8px 10px;font-size:12.5px;margin-bottom:10px;line-height:1.5}
+.mo-cls .mo-cbar{width:4px;align-self:stretch;border-radius:2px;background:var(--cc);flex:none;margin:6px 0}.mo-cls .mo-ct{color:var(--cc);font-weight:800}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.143';
+const APP_VERSION = '0.1.144';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -6600,7 +6601,8 @@ function moHome(){const t=today();const ap=moApprovals();if(typeof hrLoad==='fun
 function moEnd(c){const [h,m]=c.time.split(':').map(Number);const e=h*60+m+(c.dur||60);return String(Math.floor(e/60)).padStart(2,'0')+':'+String(e%60).padStart(2,'0');}
 function moClsRow(c,d){const si=seatInfo(c,d,regularsOf(c));const co=S.staff.find(s=>s.id===clsCoach(c,d));const multi=scopeIds().length>1;
   const now=nowStamp();const live=classStartStamp(c,d)<=now&&now<d+'T'+moEnd(c);const done=now>=d+'T'+moEnd(c);
-  return `<button class="mo-row mo-cls ${live?'live':''} ${done?'done':''}" data-a="mo-cls" data-v="${c.id}"><b class="mo-time">${c.time}</b><div class="mo-grow">${esc(clsTitle(c))} ${multi?`<span class="b b-${c.branchId}">${esc(brName(c.branchId).replace('점',''))}</span>`:''}<div class="mo-sub2">${co?esc(co.name)+' 코치 · ':''}${si.total}/${c.capacity}명 · 출석 ${moAttN(c,d)}${live?' · <b style="color:var(--red)">진행 중</b>':''}</div></div><span class="mo-chev">›</span></button>`;}
+  const ct=c.event?'이벤트':c.type;const col=ctColor(ct);const nm=clsName(c);
+  return `<button class="mo-row mo-cls ${live?'live':''} ${done?'done':''}" data-a="mo-cls" data-v="${c.id}" style="--cc:${col}"><i class="mo-cbar"></i><b class="mo-time">${c.time}</b><div class="mo-grow"><b class="mo-ct">${esc(ct)}</b>${nm&&nm!==ct?' · '+esc(nm):''} ${multi?`<span class="b b-${c.branchId}">${esc(brName(c.branchId).replace('점',''))}</span>`:''}<div class="mo-sub2">${co?esc(co.name)+' 코치 · ':''}${si.total}/${c.capacity}명 · 출석 ${moAttN(c,d)}${live?' · <b style="color:var(--red)">진행 중</b>':''}</div></div><span class="mo-chev">›</span></button>`;}
 function moCls(){const t=today();if(ui.mo.cls){const c=S.classes.find(x=>x.id===ui.mo.cls);if(c)return moClsDetail(c,t);}
   const l=moClassesToday();
   return `${moHead(moCoach()?'내 수업':'오늘 수업')}<main class="mo-main"><div class="mo-sub2" style="padding:0 4px">${D.md(t)} (${MO_DOW[D.dow(t)]}) · ${l.length}개 수업</div>
