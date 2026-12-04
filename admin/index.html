@@ -848,7 +848,7 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.141';
+const APP_VERSION = '0.1.142';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -7832,6 +7832,9 @@ function rgFill(cid,date){const c=S.classes.find(x=>x.id===cid);if(!c)return;con
      const ex=bs.find(b=>b.memberId===m.id&&b.status!=='booked');if(ex){ex.status='booked';ex.cancelReason=null;ex.att=null;ex.source=ex.source||'regular';}else S.bookings.push({id:uid('BK'),classId:c.id,date,memberId:m.id,status:'booked',source:'regular',createdAt:nowStamp(),att:null,attBy:null});n++;});
      commit('주 이용 자리 잡기',`${brName(c.branchId)} ${D.md(date)} ${c.time} · ${n}명`);if(typeof syFlushSoon==='function')syFlushSoon();render();toast(`${n}명 자리를 잡았습니다 · 회원 앱에도 반영돼요`,'ok');}});}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a="rg-fill"]');if(!el)return;e.preventDefault();e.stopPropagation();const [cid,d]=el.dataset.v.split('|');rgFill(cid,d);},true);
+
+/* 12/4: TV 보드 창에서는 관리자 화면을 절대 그리지 않음 (소통 · 알림 등 백그라운드 갱신이 render()를 불러도 보드 유지) */
+{const _bdGuard=render;render=function(){if(typeof BOARD!=='undefined'&&BOARD.bid&&document.body.classList.contains('board-body')){try{renderBoard();}catch(_){}return;}return _bdGuard.apply(this,arguments);};}
 
 boot();
 </script></body></html>
