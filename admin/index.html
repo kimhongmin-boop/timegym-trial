@@ -845,13 +845,15 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 .mo-cls .mo-cbar{width:4px;align-self:stretch;border-radius:2px;background:var(--cc);flex:none;margin:6px 0}.mo-cls .mo-ct{color:var(--cc);font-weight:800}
 .mo-wod .hw-types{margin-top:6px}.mo-wod .hw-rk a{display:none}
 .st-acts{white-space:normal;line-height:2.1}
+.lgc-f{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.lgc-l{max-height:60vh;overflow:auto}.lgc{border-top:1px solid var(--line);padding:8px 2px;font-size:13px}.lgc.res{background:#fff8e6}.lgc-h b{font-variant-numeric:tabular-nums}.lgc-i{font-size:12.5px;margin-top:3px}
+.lgc-hist{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:3px}.modal.wide{max-width:760px;width:94vw}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.148';
+const APP_VERSION = '0.1.149';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -5447,15 +5449,19 @@ function lgIndex(sh){const ix={c:{},o:{},t:{}};Object.keys(sh).forEach(k=>{const
 function lgPick(a,c,hb,rep){const ha=a===undefined?null:lgH(a),hc=c===undefined?null:lgH(c);
   if(ha===hc)return a;if(hb!==undefined&&ha===(hb??null))return c;if(hb!==undefined&&hc===(hb??null))return a;
   rep.conf++;if(a===undefined)return c;if(c===undefined)return a;return a;} // 둘 다 바뀜: 이 PC 우선 · 지움보다 고침 우선
-function lgMerge(L,R,B){const out={};const rep={conf:0};const keys=[...new Set([...Object.keys(R),...Object.keys(L)])];
+function lgMerge(L,R,B){const out={};const rep={conf:0,res:[],blocked:[]};const keys=[...new Set([...Object.keys(R),...Object.keys(L)])];
   keys.forEach(k=>{let l=L[k],r=R[k];
     if(k==='log'){const seen=new Set();out.log=[...(l||[]),...(r||[])].filter(x=>{const kk=lgLogKey(x);if(seen.has(kk))return false;seen.add(kk);return true;}).sort((a,b)=>a.ts<b.ts?1:a.ts>b.ts?-1:0).slice(0,300);return;}
     if(lgIsColl(k,l)||lgIsColl(k,r)){const b=(B&&B.c[k])||{};const lm=new Map((l||[]).map(x=>[x.id,x])),rm=new Map((r||[]).map(x=>[x.id,x]));const res=[];const done=new Set();
-      [...(r||[]),...(l||[])].forEach(x=>{if(done.has(x.id))return;done.add(x.id);const v=lgPick(lm.get(x.id),rm.get(x.id),B?(x.id in b?b[x.id]:null):undefined,rep);if(v!==undefined)res.push(v);});
+      [...(r||[]),...(l||[])].forEach(x=>{if(done.has(x.id))return;done.add(x.id);const a0=lm.get(x.id),c0=rm.get(x.id);const v=lgPick(a0,c0,B?(x.id in b?b[x.id]:null):undefined,rep);if(v!==undefined)res.push(v);
+        if(B&&(x.id in b)&&v!==undefined&&(a0===undefined)!==(c0===undefined)&&LG_TRK.includes(k))rep.res.push({k,id:x.id,o:v,side:c0===undefined?'here':'there'});});
       out[k]=res;return;}
     if((l&&typeof l==='object'&&!Array.isArray(l))||(r&&typeof r==='object'&&!Array.isArray(r))){const b=(B&&B.o[k])||{};const o={};l=l||{};r=r||{};
       [...new Set([...Object.keys(r),...Object.keys(l)])].forEach(x=>{const v=lgPick(l[x],r[x],B?(x in b?b[x]:null):undefined,rep);if(v!==undefined)o[x]=v;});out[k]=o;return;}
     const v=lgPick(l,r,B?(k in B.t?B.t[k]:null):undefined,rep);if(v!==undefined)out[k]=v;});
+  // 12/4 완전 삭제한 수업은 어느 PC에 남아 있어도 되살리지 않음 (삭제 표식 tomb)
+  const tombs=new Set([...(L.tomb||[]),...(R.tomb||[])].filter(t=>t&&t.k==='classes').map(t=>t.cid));
+  if(tombs.size&&out.classes){out.classes=out.classes.filter(c=>{if(!tombs.has(c.id))return true;if(lmHas(L,c.id)||lmHas(R,c.id))rep.blocked.push({k:'classes',id:c.id,o:c});return false;});rep.res=rep.res.filter(x=>!(x.k==='classes'&&tombs.has(x.id)));}
   // 같은 서버 예약 · 기록 · 휴회가 두 PC에서 따로 생겼으면 하나만 남김 (먼저 올라간 쪽)
   ['bookings','records','holds'].forEach(k=>{if(!out[k])return;const seen=new Set();out[k]=out[k].filter(x=>{if(!x.srvId)return true;if(seen.has(x.srvId)){rep.dup=(rep.dup||0)+1;return false;}seen.add(x.srvId);return true;});});
   return {st:out,rep};}
@@ -5474,18 +5480,19 @@ async function lgSync(why){
     while(tries++<4){
       const c=lgCfg();const head=await syRpc('a_ledger_head',{});
       if(head.ver===c.ver&&!lg.dirty&&why!=='force'&&!lg.checkLocal){break;}lg.checkLocal=false;
-      let base=lgBaseGet();let L=lgShared(S);let M=L,changedLocal;
+      let base=lgBaseGet();let L=lgShared(S);if(base){const d0=lgDiff(L,base);if(d0.classes&&d0.classes.r.length){lgTombAdd(d0);L=lgShared(S);}}let M=L,changedLocal;
       if(head.ver!==c.ver){ // 다른 PC가 올린 판이 있음 → 받아서 합침
         if(lgTyping()&&why!=='force'){lg.again=true;break;}
         const g=await syRpc('a_ledger_get',{});const R=await lgUnpack(await lgDec(key,g.blob));
         if(R.meta&&R.meta.schema&&R.meta.schema!==SCHEMA_VERSION)throw new Error('다른 버전의 장부입니다. 관리자 툴을 최신 파일로 바꿔 주세요.');
         const r=base?lgMerge(L,R,base):{st:R,rep:{conf:0}};lg.conf+=r.rep.conf;M=r.st;
-        lgNoteRemote(R,base,g);const before=lgH(L);lgApply(M);c.ver=g.ver;lgCfg().ver=g.ver;base=lgIndex(R);lgBaseSet(base);lg.lastBy=g.by||'';
+        lgNoteRemote(R,base,g);const before=lgH(L);lgApply(M);if(r.rep&&((r.rep.res||[]).length||(r.rep.blocked||[]).length))lgChgAdd('res',null,r.rep);c.ver=g.ver;lgCfg().ver=g.ver;base=lgIndex(R);lgBaseSet(base);lg.lastBy=g.by||'';
         if(lgH(lgShared(S))!==before){lgGotNotice(g);if(typeof lk!=='undefined'&&lk.on&&typeof lkRender==='function')lkRender();else if(!lgTyping())render();}
         M=lgShared(S);
       }
       changedLocal=lgH(lgIndex(M))!==lgH(base||{});
       if(!changedLocal){lg.dirty=false;break;}
+      {const df=lgDiff(M,base);lgTombAdd(df);if(Object.keys(df).length)lgChgAdd('put',df);}
       lgDevTouch();M=lgShared(S);
       const blob=await lgEnc(key,await lgPack(M));
       const who=(staff(S.demo.userId)||{}).name||'';
@@ -5525,7 +5532,7 @@ function lgCard(){const c=lgCfg();if(lg.cfgKnown===undefined&&SYS&&!c.on)setTime
   else body=`<div class="sub" style="line-height:1.8">판 <b>${c.ver}</b> · 마지막 맞춤 <b>${hm(lg.lastSync)}</b>${lg.lastBy?' · 최근 저장 '+esc(lg.lastBy):''}${lg.conf?` · 겹친 수정 ${lg.conf}건 (이 PC 쪽을 남김)`:''}</div>
     ${lg.err?`<div class="sub" style="color:var(--red)">${esc(lg.err)}</div>`:''}
     ${lgDevList()}
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" data-a="lg-sync">지금 맞추기</button><button class="btn" data-a="lg-devname">이 기기 이름 바꾸기</button><button class="btn" data-a="lg-hist">이전 판 보기</button>${u.role==='hq'?'<button class="btn" data-a="lg-repw">장부 비밀번호 바꾸기</button>':''}<button class="btn" data-a="lg-off">이 PC 연결 끊기</button></div>`;
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" data-a="lg-sync">지금 맞추기</button><button class="btn" data-a="lg-devname">이 기기 이름 바꾸기</button><button class="btn" data-a="lg-hist">이전 판 보기</button><button class="btn" data-a="lg-chg">변경 기록</button>${u.role==='hq'?'<button class="btn" data-a="lg-repw">장부 비밀번호 바꾸기</button>':''}<button class="btn" data-a="lg-off">이 PC 연결 끊기</button></div>`;
   return `<div class="card"><b>지점 PC 장부 (암호화)</b> ${c.on?'<span class="b green">연결됨</span>':'<span class="b">이 PC만 사용</span>'}
    <div class="sub" style="margin:8px 0;line-height:1.7">여러 지점 PC가 <b>같은 장부</b>를 씁니다. 장부는 이 PC에서 <b>장부 비밀번호로 암호화</b>한 뒤 서버에 올라가며, 서버에는 읽을 수 없는 암호문만 남습니다. 저장하면 몇 초 안에 다른 PC에도 반영됩니다.</div>${body}</div>`;}
 async function lgCfgCheck(){if(!SYS||lgCfg().on)return;try{const h=await syRpc('a_ledger_head',{});const was=lg.cfgKnown;lg.cfgKnown=!!h.cfg;if(was!==lg.cfgKnown&&ui.tab==='tools')render();}catch(_){}}
@@ -5681,6 +5688,59 @@ const _lgRD=renderDrawer;renderDrawer=function(){_lgRD();const r=lgRecentFor(lgD
 /* 12/4: 장부를 맞춘 뒤 미뤄 둔 회원 앱 시간표 보내기 · 하루 한 번은 자동으로 보내기(날짜가 바뀌면 7일 시간표가 달라짐) */
 setInterval(()=>{try{if(typeof syOn!=='function'||!syOn()||SY_BOARD)return;const c=syCfg();const ok=!lgCfg().on||(lg.lastSync&&!lg.err&&!lg.busy);if(!ok)return;
   if((sy.pushWait||c.lastPushDay!==D.realToday())&&Date.now()-(sy.pushTry||0)>300000){sy.pushWait=false;sy.pushTry=Date.now();syPush(true);}}catch(_){}},30000);
+
+/* ===== 12/4 장부 변경 추적: 올림 · 되살림 기록 · 항목 이력 · 수업 삭제 표식(tomb) ===== */
+const LG_TRK=['classes','members','memberships','payments','holds','products','staff','bookings','records','wods','contacts'];
+const LG_TRK_L={classes:'수업',members:'회원',memberships:'회원권',payments:'결제',holds:'휴회',products:'상품',staff:'직원',bookings:'예약',records:'기록',wods:'WOD',contacts:'컨택'};
+const LG_ITEMK=['classes','members','memberships','payments','products','staff','holds'];
+function lmHas(st,id){return (st.classes||[]).some(c=>c.id===id);}
+function lgLab(k,o){try{if(!o)return '';const DW=['일','월','화','수','목','금','토'];
+  if(k==='classes')return `${brName(o.branchId).replace('점','')} ${DW[o.dow]||''} ${o.time||''} ${o.event?'이벤트 '+(o.name||''):(o.type||'')}${o.name&&o.name!==o.type&&!o.event?' · '+o.name:''}`.trim();
+  if(k==='members'||k==='staff')return o.name||'';if(k==='products')return o.name||'';
+  if(k==='memberships'){const m=member(o.memberId);return (m?m.name+' · ':'')+(o.name||'');}
+  if(k==='payments'){const m=member(o.memberId);return (m?m.name+' · ':'')+((o.amount||0).toLocaleString('ko-KR'))+'원';}
+  if(k==='holds'){const m=member(o.memberId);return (m?m.name+' · ':'')+(o.start||'')+'~'+(o.end||'');}
+  return '';}catch(_){return '';}}
+// 지운 항목 이름은 지우기 전에 기억해 둔 것으로
+function lgLabCache(){let c={};try{c=JSON.parse(localStorage.getItem('tg.lg.lab')||'{}')||{};}catch(_){}LG_ITEMK.forEach(k=>(S[k]||[]).forEach(o=>{if(o&&o.id)c[k+'|'+o.id]=lgLab(k,o);}));
+  const ks=Object.keys(c);if(ks.length>4000)ks.slice(0,ks.length-4000).forEach(x=>delete c[x]);try{localStorage.setItem('tg.lg.lab',JSON.stringify(c));}catch(_){}return c;}
+function lgDiff(M,base){const df={};if(!base||!base.c)return df;LG_TRK.forEach(k=>{const b=base.c[k]||{};const now=new Map((M[k]||[]).map(o=>[o.id,o]));const a=[],r=[],m=[];
+  now.forEach((o,id)=>{if(!(id in b))a.push(id);else if(b[id]!==lgH(o))m.push(id);});Object.keys(b).forEach(id=>{if(!now.has(id))r.push(id);});
+  if(a.length||r.length||m.length)df[k]={a,r,m};});return df;}
+function lgTombAdd(df){const r=(df.classes&&df.classes.r)||[];if(!r.length)return;const lab=lgLabCache();S.tomb=Array.isArray(S.tomb)?S.tomb:[];const now=new Date().toISOString();
+  r.forEach(cid=>{if(!S.tomb.some(t=>t.cid===cid))S.tomb.push({id:'T_'+cid,k:'classes',cid,at:now,dev:lgDevName(),who:(staff(S.demo.userId)||{}).name||'',l:lab['classes|'+cid]||''});});
+  const lo=new Date(Date.now()-60*864e5).toISOString();S.tomb=S.tomb.filter(t=>t.at>=lo);}
+function lgChgAdd(kind,df,rep){const lab=lgLabCache();const items=[];const sum={};const now=new Date().toISOString();
+  if(df)Object.keys(df).forEach(k=>{const d=df[k];sum[k]={a:d.a.length,r:d.r.length,m:d.m.length};if(LG_ITEMK.includes(k)){const cur=new Map((S[k]||[]).map(o=>[o.id,o]));
+    [['a',d.a],['r',d.r],['m',d.m]].forEach(([op,ids])=>ids.forEach(id=>{if(items.length<60)items.push({k,id,op,l:op==='r'?(lab[k+'|'+id]||''):lgLab(k,cur.get(id))});}));}});
+  if(rep){(rep.res||[]).forEach(x=>{if(items.length<60)items.push({k:x.k,id:x.id,op:'res',side:x.side,l:lgLab(x.k,x.o)});});(rep.blocked||[]).forEach(x=>{if(items.length<60)items.push({k:x.k,id:x.id,op:'block',l:lgLab(x.k,x.o)});});}
+  if(!items.length&&!Object.keys(sum).length)return;
+  S.chg=Array.isArray(S.chg)?S.chg:[];S.chg.push({id:uid('CH'),at:now,kind,dev:lgDevName(),devId:lgDevId(),who:(staff(S.demo.userId)||{}).name||'',act:(S.log[0]&&S.log[0].act)||'',sum,items});
+  const lo=new Date(Date.now()-30*864e5).toISOString();S.chg=S.chg.filter(x=>x.at>=lo).slice(-400);
+  if(kind==='res')save(true);}
+const LG_OP={a:['추가',''],r:['삭제','red'],m:['수정',''],res:['⚠ 되살림','amb'],block:['삭제 유지','green']};
+function lgChgTime(iso){const t=new Date(iso);return (t.getMonth()+1)+'/'+t.getDate()+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');}
+function lgChgList(){const f=ui.lgchgF||'all';const all=(S.chg||[]).slice().reverse();
+  const ok=x=>f==='all'?true:f==='res'?x.kind==='res':((x.sum&&x.sum[f])||(x.items||[]).some(i=>i.k===f));
+  const L=all.filter(ok).slice(0,150);
+  const sumTxt=x=>Object.keys(x.sum||{}).map(k=>{const s=x.sum[k];return `${LG_TRK_L[k]||k} ${[s.a?'+'+s.a:'',s.r?'−'+s.r:'',s.m?'수정 '+s.m:''].filter(Boolean).join(' ')}`;}).join(' · ');
+  return `<div class="lgc-f">${[['all','전체'],['classes','수업'],['members','회원'],['payments','결제'],['res','⚠ 되살림']].map(([k,l])=>`<button class="btn sm ${f===k?'pri':''}" data-a="lg-chgf" data-v="${k}">${l}</button>`).join('')}</div>
+   <div class="lgc-l">${L.map(x=>`<div class="lgc ${x.kind==='res'?'res':''}"><div class="lgc-h"><b>${lgChgTime(x.at)}</b> · ${esc(x.dev||'')}${x.who?' · '+esc(x.who):''} <span class="sub">${x.kind==='res'?'다른 PC 변경과 합침':esc(x.act||'')}</span></div>
+     ${sumTxt(x)?`<div class="sub">${esc(sumTxt(x))}</div>`:''}${(x.items||[]).filter(i=>f==='all'||f==='res'||i.k===f).slice(0,12).map(i=>`<div class="lgc-i"><span class="b ${LG_OP[i.op][1]}">${LG_OP[i.op][0]}</span> ${LG_TRK_L[i.k]||i.k} <b>${esc(i.l||i.id)}</b>${i.op==='res'?` <span class="sub">${i.side==='here'?'다른 PC가 지웠지만 이 PC에서 고친 기록이 있어 남김':'이 PC가 지웠지만 다른 PC가 고쳐 다시 생김'}</span>`:i.op==='block'?' <span class="sub">완전 삭제된 수업이라 다시 생기지 않게 막음</span>':''}</div>`).join('')}</div>`).join('')||'<div class="sub" style="padding:12px 0">기록이 없습니다. 장부에 올릴 때부터 쌓입니다.</div>'}</div>`;}
+function lgChgModal(){modal({title:'장부 변경 기록 (최근 30일)',body:`<div id="lgc-body">${lgChgList()}</div>`});const m=document.querySelector('.modal');if(m)m.classList.add('wide');}
+function lgItemHist(k,id){const L=(S.chg||[]).filter(x=>(x.items||[]).some(i=>i.k===k&&i.id===id)).slice(-8);const T=(S.tomb||[]).find(t=>t.cid===id);
+  if(!L.length&&!T)return '';return `<div class="lgc-hist"><b>이 ${LG_TRK_L[k]} 이력</b>${L.map(x=>{const i=x.items.find(i=>i.k===k&&i.id===id);return `<div class="sub">${lgChgTime(x.at)} · ${esc(x.dev||'')}${x.who?' · '+esc(x.who):''} · <span class="b ${LG_OP[i.op][1]}">${LG_OP[i.op][0]}</span></div>`;}).join('')}</div>`;}
+// 수업 수정 창에 이력 붙이기
+{const _r2=renderDrawer;renderDrawer=function(){_r2();try{if(drawerState&&drawerState.kind==='cls'&&drawerState.arg&&drawerState.arg.id){const h=lgItemHist('classes',drawerState.arg.id);const b=document.getElementById('dbody');if(h&&b)b.insertAdjacentHTML('beforeend',h);}}catch(_){}};}
+// 되살림 경고 띠
+function lgResBanner(){if(SY_BOARD||!lgOn())return '';let ack='';try{ack=localStorage.getItem('tg.lg.resack')||'';}catch(_){}const me=lgDevId();const day=new Date(Date.now()-864e5).toISOString();
+  const xs=(S.chg||[]).filter(x=>x.kind==='res'&&x.devId===me&&x.at>ack&&x.at>=day);if(!xs.length)return '';const it=xs.flatMap(x=>x.items||[]);const res=it.filter(i=>i.op==='res').length,blk=it.filter(i=>i.op==='block').length;if(!res&&!blk)return '';
+  return `<div class="lg-banner"><span><b>⚠ 다른 PC 변경과 합치는 중 확인할 항목</b> · ${res?`다시 생긴 항목 ${res}개`:''}${res&&blk?' · ':''}${blk?`완전 삭제를 지킨 수업 ${blk}개`:''}</span><button class="btn sm" data-a="lg-chg">기록 보기</button><button class="btn sm" data-a="lg-resack">확인</button></div>`;}
+{const _b=lgBanner;lgBanner=function(){return _b()+lgResBanner();};}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;
+  if(a==='lg-chg'){e.preventDefault();lgChgModal();}
+  else if(a==='lg-chgf'){ui.lgchgF=el.dataset.v;const b=document.getElementById('lgc-body');if(b)b.innerHTML=lgChgList();}
+  else if(a==='lg-resack'){try{localStorage.setItem('tg.lg.resack',new Date().toISOString());}catch(_){}render();}});
 
 /* ===== 앱 운영 (회원 앱으로 나가는 것들) =====
    ① 공지 ② 휴강 ③ 알림 시간 ④ WOD 스케일 가이드 · 전날 공개 ⑤ QR 출석 데스크 화면
