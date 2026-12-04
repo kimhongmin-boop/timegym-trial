@@ -329,6 +329,14 @@ html[data-sv=dark] .wk td button.wc{background:color-mix(in srgb,var(--c) 20%,#1
 html[data-sv=dark] .vtip{background:#e9eeeb;color:#121614}html[data-sv=dark] .vtip b{color:#8a5d00}html[data-sv=dark] .vtip:before{border-bottom-color:#e9eeeb}
 .wk td.offday{background:repeating-linear-gradient(135deg,var(--s2) 0 6px,transparent 6px 12px);border-radius:9px;vertical-align:middle}.wk td.offday span{writing-mode:vertical-rl;font-size:11px;font-weight:700;color:var(--mut);letter-spacing:2px}
 .sheet.wkpop>div{gap:10px}.wkpop .grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto}.wkx{width:30px;height:30px;border-radius:50%;border:0;background:var(--s2);color:var(--ink);font-size:14px;min-height:0;padding:0}.wkpop .cls{margin:0}
+.s-nic{width:24px;height:24px;border-radius:50%;background:#fbe9ee;color:#b8002e;display:inline-flex;align-items:center;justify-content:center;flex:none}.s-nic svg{width:14px!important;height:14px!important}
+.s-ncnt{font-size:11px;background:var(--brand2);color:#fff;border-radius:9px;padding:0 7px;font-weight:700;white-space:nowrap}
+.nnew{font-size:9.5px;font-weight:800;background:var(--brand2);color:#fff;border-radius:5px;padding:0 5px;line-height:17px;flex:none}
+.s-nt .nnew{flex:none!important;color:#fff!important;font-weight:800!important;overflow:visible!important}.s-nt i{background:#9aa1a8!important}.s-nt span{color:var(--mut)}.s-nt.u span{color:var(--ink);font-weight:700}
+.s-nmore{background:none;border:0;padding:6px 0 0;font:inherit;font-size:12.5px;font-weight:700;color:var(--brand2);text-align:left;min-height:0;cursor:pointer}
+.ntl{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 2px;font:inherit;font-size:14px;color:var(--mut);text-align:left;min-height:0;cursor:pointer}.ntl .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ntl.u{color:var(--ink);font-weight:700}.ntl small{font-size:12px;color:var(--mut);font-weight:400;flex:none}.ndot{width:5px;height:5px;border-radius:50%;background:#9aa1a8;flex:none;margin:0 6px}
+.sheet .grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto}.ntnav{border-top:1px solid var(--line);padding-top:10px}
+html[data-sv=dark] .s-nic{background:rgba(224,35,79,.18);color:#ff8aa3}
 .mbdg{display:inline-block;white-space:nowrap;font-size:11px;font-weight:700;border-radius:8px;padding:1px 7px;background:var(--c,#1f2722);color:#fff;vertical-align:1px}html[data-sv=dark] .mbdg{color:#0c100e}
 html[data-skin=studio] .cls.mine:not(.past),html[data-skin=studio] .cls.mine.reg:not(.past){background:color-mix(in srgb,var(--c,#1f2722) 8%,var(--s1))!important;border:2px solid var(--c,#1f2722)!important;border-left-width:5px!important}
 /* 12/4 하단 탭 아래 여백이 너무 큼 → 홈 바 자리만 남김 (최대 20px) · 탭 높이도 살짝 줄임 */
@@ -347,7 +355,7 @@ html,body{overscroll-behavior-y:none} /* 12/4: 맨 위 · 맨 아래에서 화�
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.29';const PROD='1'==='1';
+const VER='link-3.30';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -742,7 +750,8 @@ function vHomeS(){const t=D.now.slice(0,10);const m=D.me;const end=m.ms_end;cons
   ${left!=null&&left<=7&&left>=0?'<div class="s-note">회원권이 곧 끝나요 · 재등록은 데스크에서</div>':''}${pend?`<div class="s-note">휴회 신청 승인 대기 · ${md(pend.s)} ~ ${md(pend.e)}</div>`:''}</div>
  <div class="s-sheet">
  ${dk?`<button class="notice desk" data-a="inbox" data-v="desk"><b>나에게</b><span>${esc(dk.title||dk.msg)}${IB.unread>1?' 외 '+(IB.unread-1)+'개':''}</span>›</button>`:''}
- ${nts.length?`<section class="card s-ntc"><div class="s-ch">${svg(HI.mega)}<span>공지</span><span class="sp"></span><a href="#" data-a="notice">전체보기 ›</a></div>${nts.map(n=>`<button class="s-nt" data-a="notice"><i></i><span>${esc(n.title)}</span><small>${esc(String(n.at||'').replace('/','.'))}</small></button>`).join('')}</section>`:''}
+ ${nts.length?(()=>{const all=D.notices;const un=all.filter(ntcUnread);const rd=all.filter(n=>!ntcUnread(n));const two=[...un,...rd].slice(0,2);
+  return `<section class="card s-ntc"><div class="s-ch"><span class="s-nic">${svg(HI.mega)}</span><span>공지</span>${un.length?`<span class="s-ncnt">새 ${un.length}</span>`:''}<span class="sp"></span><a href="#" data-a="notice">전체 ${all.length} ›</a></div>${two.map(n=>{const u=ntcUnread(n);return `<button class="s-nt ${u?'u':''}" data-a="ntc" data-v="${n.id}">${u?'<span class="nnew">NEW</span>':'<i></i>'}<span>${esc(n.title)}</span><small>${esc(String(n.at||'').replace('/','.'))}</small></button>`;}).join('')}${un.length>2?`<button class="s-nmore" data-a="notice">새 공지 ${un.length-2}개 더 ›</button>`:''}</section>`;})():''}
  <section class="card s-next"><div class="s-ch">${svg(HI.clock)}<span>다음 수업</span><span class="sp"></span>${brs}</div>${nb}
   ${waits.map(c=>`<div class="s-wl">대기 ${c.my.no}번 · ${c.d===t?'오늘':ko(c.d)} ${c.t} · 자리가 나면 자동으로 바뀌어요<span class="sp"></span><button class="btn line sm" data-a="cancel" data-v="${c.d}|${c.t}">대기 취소</button></div>`).join('')}${go}</section>
  ${wod}
@@ -1050,7 +1059,18 @@ async function qrSubmit(code,walk){if(ui.busy)return;ui.busy=true;
   qrStop();setD(r.state);ui.sheet=null;ui.cf=null;render();toast(r.already?`이미 ${r.t} 수업에 출석했어요`:`출석 완료 · ${r.t} 수업${r.walk?' (예약 없이)':''}`);}
  catch(e){ui.busy=false;if(String(e.message).startsWith('E_AUTH'))logout(true);else toast(errText(e));}}
 
-function noticeSheet(){return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="공지사항"><h2>공지사항</h2>${D.notices.map(n=>`<div class="card" style="gap:4px;background:var(--bg)"><div class="row"><b>${esc(n.title)}</b><span class="sp"></span><span class="sub">${esc(n.at)}</span></div>${n.body?`<div style="white-space:pre-line;font-size:15px">${esc(n.body)}</div>`:''}</div>`).join('')||'<div class="sub">최근 30일 동안 공지가 없어요.</div>'}<button class="btn" data-a="sheet-x">닫기</button></div></div>`;}
+function noticeSheet(){const L2=D.notices||[];return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="공지사항"><div class="grab"></div><div class="row" style="align-items:center"><h2 style="margin:0">공지사항</h2><span class="sub">${L2.length}개</span><span class="sp"></span><button class="wkx" data-a="sheet-x" aria-label="닫기">✕</button></div>
+ ${L2.map(n=>{const u=ntcUnread(n);return `<button class="ntl ${u?'u':''}" data-a="ntc" data-v="${n.id}">${u?'<span class="nnew">NEW</span>':'<i class="ndot"></i>'}<span class="t">${esc(n.title)}</span><small>${esc(String(n.at||'').replace('/','.'))}</small></button>`;}).join('')||'<div class="sub">최근 30일 동안 공지가 없어요.</div>'}</div></div>`;}
+function ntcSheet(id){const L2=D.notices||[];const k=L2.findIndex(n=>String(n.id)===String(id));const n=L2[k];if(!n)return '';ntcMark(n);
+ return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="공지"><div class="grab"></div><div class="row" style="align-items:center"><span class="sub" style="color:var(--brand2);font-weight:700">공지</span><span class="sub">${k+1} / ${L2.length}</span><span class="sp"></span><button class="wkx" data-a="sheet-x" aria-label="닫기">✕</button></div>
+ <h2 style="margin:0">${esc(n.title)}</h2><div class="sub">${esc(String(n.at||'').replace('/','.'))}</div>${n.body?`<div style="white-space:pre-line;font-size:15px;line-height:1.7">${esc(n.body)}</div>`:''}
+ <div class="row ntnav"><button class="btn line sm" data-a="ntc" data-v="${k>0?L2[k-1].id:''}" ${k>0?'':'disabled'}>‹ 최신</button><span class="sp"></span><button class="btn line sm" data-a="notice">목록 보기</button><span class="sp"></span><button class="btn line sm" data-a="ntc" data-v="${k<L2.length-1?L2[k+1].id:''}" ${k<L2.length-1?'':'disabled'}>이전 공지 ›</button></div></div></div>`;}
+/* 12/4 공지 읽음: 처음 설치 땐 7일 지난 공지는 읽은 것으로 */
+function ntcRead(){try{return JSON.parse(localStorage.getItem('tg.m.nread')||'null');}catch(_){return null;}}
+function ntcDate(n){const a=String(n.at||'');const t=D.now.slice(0,10);if(!/^\d\d\/\d\d$/.test(a))return t;let y=+t.slice(0,4);const d=y+'-'+a.replace('/','-');return d>t?(y-1)+'-'+a.replace('/','-'):d;}
+function ntcInit(){if(ntcRead())return;const t=D.now.slice(0,10);const old=(D.notices||[]).filter(n=>ntcDate(n)<addD(t,-7)).map(n=>String(n.id));try{localStorage.setItem('tg.m.nread',JSON.stringify(old));}catch(_){}}
+function ntcUnread(n){ntcInit();return !(ntcRead()||[]).includes(String(n.id));}
+function ntcMark(n){const r=ntcRead()||[];if(!r.includes(String(n.id))){r.push(String(n.id));try{localStorage.setItem('tg.m.nread',JSON.stringify(r.slice(-200)));}catch(_){}}}
 
 function inboxSheet(){const t=ui.ibt||'all';const it=IB.items.filter(x=>t==='all'||x.desk);const nd=IB.items.filter(x=>x.desk&&x.new).length;
  return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="알림함"><h2>알림함</h2>
@@ -1072,7 +1092,7 @@ function mpSheet(){const e=ui.mp||{};const k=e.kind||'weight';const o={};const r
   <div class="fld"><label for="mp-d">날짜 (몰라도 돼요)</label><input class="f" type="date" id="mp-d" max="${D.now.slice(0,10)}" value="${esc(e.d||'')}"></div>
   <div class="err" role="alert">${esc(ui.err)}</div>
   <div class="btns">${e.id?'<button class="btn line" data-a="mp-del">지우기</button>':'<button class="btn line" data-a="sheet-x">닫기</button>'}<button class="btn pri" data-a="mp-save" ${MP.busy?'disabled':''}>저장</button></div></div></div>`;}
-function sheetHTML(){if(ui.sheet&&ui.sheet.startsWith('wk|')){const [,d,t]=ui.sheet.split('|');const c=CLS().find(x=>x.d===d&&x.t===t);if(!c||!BK_CARD)return '';const xb=curBr();
+function sheetHTML(){if(ui.sheet&&ui.sheet.startsWith('ntc|'))return ntcSheet(ui.sheet.slice(4));if(ui.sheet&&ui.sheet.startsWith('wk|')){const [,d,t]=ui.sheet.split('|');const c=CLS().find(x=>x.d===d&&x.t===t);if(!c||!BK_CARD)return '';const xb=curBr();
   return `<div class="sheet wkpop" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="수업 예약"><div class="grab"></div><div class="row" style="align-items:center"><span class="sub">${ko(d)} · ${esc(xb||D.me.branch)}${xb?' 방문':''}</span><span class="sp"></span><button class="wkx" data-a="sheet-x" aria-label="닫기">✕</button></div>${BK_CARD(c)}</div></div>`;}
  if(ui.sheet==='tour')return tourSheet();if(ui.sheet==='priv')return privSheet();if(ui.sheet==='mp')return mpSheet();if(ui.sheet==='inbox')return inboxSheet();if(ui.sheet==='install')return installSheet();if(ui.sheet==='qr')return qrSheet();if(ui.sheet==='notice')return noticeSheet();if(ui.sheet==='fb')return fbSheet();if(ui.sheet&&ui.sheet.startsWith('ros|')){const [,d,t]=ui.sheet.split('|');const c=CLS().find(x=>x.d===d&&x.t===t);if(!c)return '';const r=c.roster||[];const vis=r.filter(x=>x.nm);const hid=r.length-vis.length;
   return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="수업 명단"><h2>${ko(d)} ${t} ${esc(c.n)}</h2><div class="sub">${esc(c.c)} 코치 · 참여 ${c.taken}/${c.cap}${c.taken>=c.cap?' · 마감':''}</div>
@@ -1202,6 +1222,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
   case 'qr-go':{const c=(document.getElementById('qrc').value||'').replace(/\D/g,'');if(c.length!==6){toast('숫자 6자리를 입력해 주세요');break;}await qrSubmit(c,false);break;}
   case 'qr-walk':await qrSubmit(v,true);break;
   case 'notice':ui.sheet='notice';render();break;
+  case 'ntc':if(v){ui.sheet='ntc|'+v;try{if(!history.state||!history.state.sh)history.pushState({sh:1},'',location.hash||'#home');}catch(_){}render();}break;
   case 'inbox':ui.sheet='inbox';ui.ibt=v==='desk'?'desk':'all';render();ibLoad(true).then(()=>{if(ui.sheet==='inbox'){render();IB.items.forEach(x=>x.new=false);IB.unread=0;}});break;
   case 'ibt':ui.ibt=v;render();break;
   case 'ib-clear':ui.cf={h:'알림함 비우기',b:'알림함의 알림을 모두 지울까요?',n:'지운 알림은 다시 볼 수 없어요. 앞으로 오는 알림은 그대로 받아요.',ok:'ib-clear-ok',v:'',l:'모두 지우기'};ui.sheet='cf';render();break;
