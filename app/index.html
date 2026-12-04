@@ -355,7 +355,7 @@ html,body{overscroll-behavior-y:none} /* 12/4: 맨 위 · 맨 아래에서 화�
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.32';const PROD='1'==='1';
+const VER='link-3.33';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -595,7 +595,7 @@ function rosterLine(c){const r=c.roster||[];if(!r.length)return c.started?'':`<s
 /* 주간 시간표: 시간 × 7일, 칸 = 남은 자리 */
 function weekGrid(){const t=D.now.slice(0,10);const days=[0,1,2,3,4,5,6].map(i=>addD(t,i));const CL=CLS();const times=[...new Set(CL.map(c=>c.t))].sort();
  if(!times.length)return '<div class="card"><div class="sub">이번 주 수업이 없어요.</div></div>';
- return `<div class="card" style="padding:10px 8px"><table class="wk"><thead><tr><th style="width:42px"></th>${days.map(d=>`<th>${d===t?'오늘':DOW[dow(d)]}<b>${Number(d.slice(8))}</b></th>`).join('')}</tr></thead><tbody>${times.map((tm,ri)=>`<tr><td class="t">${tm}</td>${days.map(d=>{if(!CL.some(x=>x.d===d))return ri===0?`<td class="offday" rowspan="${times.length}"><span>${dow(d)===0?'정기<br>휴무':'휴무'}</span></td>`:'';const c=CL.find(x=>x.d===d&&x.t===tm);if(!c)return '<td class="no">·</td>';const left=c.cap-c.taken;let k='',l;
+ return `<div class="card" style="padding:10px 8px"><table class="wk"><thead><tr><th style="width:42px"></th>${days.map(d=>`<th>${d===t?'오늘':DOW[dow(d)]}<b>${Number(d.slice(8))}</b></th>`).join('')}</tr></thead><tbody>${times.map((tm,ri)=>`<tr><td class="t">${tm}</td>${days.map(d=>{if(!CL.some(x=>x.d===d))return ri===0?`<td class="offday" rowspan="${times.length}"><span>휴무</span></td>`:'';const c=CL.find(x=>x.d===d&&x.t===tm);if(!c)return '<td class="no">·</td>';const left=c.cap-c.taken;let k='',l;
    if(c.off){k='offc';l='휴강';}else if(c.started){k='past';l=c.my&&c.my.st==='att'?'출석':'–';}else if(isBk(c)){k='mine';l='내 예약';}else if(c.my&&c.my.st==='wait'){k='wait';l='대기'+c.my.no;}else if(left<=0){k='full';l='마감';}else if(c.open===false){k='shut';l='–';}else{k=left<=Math.max(2,c.cap*.25)?'mid':'';l=left;}
    const ct=isEvN(c.n)?'이벤트':ctOfN(c.n);const cc=isEvN(c.n)?'#b07c00':(ctCol(ct)||'var(--sub)');const tn=ct?(ct==='Fat Burning'?'Fat':ct.length>6?ct.slice(0,6):ct):'';
    const inner=k==='mine'?`<b class="w1">✓ 내 예약</b><span class="w2">${esc(tn)}</span>`:k==='past'||k==='offc'||k==='shut'?`<span class="w2">${l}</span>`:`<span class="w2">${k==='full'||k==='wait'?esc(String(l)):esc(tn)}</span><b class="w1">${typeof l==='number'?l:k==='full'?'대기':''}</b>`;
