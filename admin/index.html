@@ -245,7 +245,9 @@ body.bd-mouse .bd-fs{opacity:.9}
 .chip{border:1px solid #c9ccd1;border-radius:14px;padding:3px 12px;cursor:pointer;background:#fff;font-size:12px}
 .chip.on{background:var(--blue-bg);border-color:var(--blue);color:var(--blue);font-weight:600}
 .mscrim{position:fixed;inset:0;background:rgba(20,24,30,.4);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
-.modal{background:#fff;border-radius:8px;width:440px;max-width:100%;box-shadow:0 16px 40px rgba(0,0,0,.2);animation:mpop .14s ease-out}
+.modal{background:#fff;border-radius:8px;width:440px;max-width:100%;box-shadow:0 16px 40px rgba(0,0,0,.2);animation:mpop .14s ease-out;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);display:flex;flex-direction:column}
+/* 12/5 긴 팝업: 제목·버튼은 고정, 내용만 스크롤 (이전 판 보기 위아래 잘림 버그) */
+.modal .mh,.modal .mf{flex:none}.modal .mb{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
 @keyframes mpop{from{transform:scale(.97);opacity:.5}}
 .modal .mh{padding:16px 16px 8px;font-size:15px;font-weight:700}
 .modal .mb{padding:0 16px 16px;color:var(--tx2);line-height:1.6}
@@ -853,13 +855,29 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 .webstale-in{background:var(--card,#fff);color:var(--ink,#111);border-radius:16px;max-width:420px;width:100%;padding:22px 20px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)}
 .webstale-in h2{margin:4px 0 0;font-size:20px}
 .webstale-help{font-size:12.5px;line-height:1.7;text-align:left;background:var(--bg2,#f3f4f6);border-radius:10px;padding:10px 12px;color:var(--ink2,#444)}
+/* 12/5 시간표 편집 (수업 틀 + 칠하기) */
+.ted-week .c{cursor:crosshair;user-select:none;-webkit-user-select:none}.ted-week .c.closed{cursor:not-allowed}
+.ted-week .c.ted-sel{outline:2px solid #2563eb;outline-offset:-2px;background:#eef4ff}
+.ted-week .cls{cursor:inherit;pointer-events:none}.ted-week .cls.ted-chg{box-shadow:inset 0 0 0 2px #f1c40f}
+.ted-add{display:none;font-size:12px;color:#2563eb;text-align:center;border:1.5px dashed #9db8f5;border-radius:6px;padding:8px 2px;margin:2px;pointer-events:none}.ted-week .c:hover .ted-add{display:block}
+.ted-ov{color:var(--red);font-weight:600;font-size:11px}
+.ted-bar{margin:0 12px 8px;padding:8px 12px;border-radius:6px;background:#f4f6f9;font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ted-bar.dirty{background:#fff7e0;border:1px solid #f1d58a}
+.ted-tp{--cc:#9aa0a6;display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--line);border-radius:6px;margin-bottom:6px;cursor:pointer;background:#fff}
+.ted-tp>i{width:5px;align-self:stretch;border-radius:3px;background:var(--cc)}.ted-tp.on{border:2px solid #2563eb;padding:7px;background:#f5f9ff}.ted-tpn{flex:1;font-size:12.5px;line-height:1.5}
+.ted-form{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.ted-list{margin:0;padding-left:18px;line-height:1.8;font-size:13px}
+/* 12/5 장부 이전 판 보기 */
+.lgv-f{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.lgv-d{font-size:12px;font-weight:700;color:var(--tx2);padding:12px 0 4px;border-bottom:1px solid var(--line)}
+.lgv-row{display:flex;gap:10px;align-items:flex-start;padding:8px 2px;border-bottom:1px solid var(--line2);font-size:13px}.lgv-row.minor{color:var(--tx3)}.lgv-row.open{background:#f5f9ff}
+.lgv-v{width:40px;color:var(--tx3);font-variant-numeric:tabular-nums}.lgv-t{width:44px;color:var(--tx3);font-variant-numeric:tabular-nums}.lgv-m{flex:1;min-width:0}.lgv-r{flex:none}
+.lgv-cmp{margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12.5px}.lgv-h{font-weight:700;margin-top:6px}.lgv-ul{margin:2px 0 4px;padding-left:18px;line-height:1.7}
+.lgv-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;border-top:1px solid var(--line2);padding-top:8px}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.161';
+const APP_VERSION = '0.1.162';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -2441,15 +2459,17 @@ const DRAWERS={
      <div class="fld"><label>메모</label><textarea class="f" id="f-cn" placeholder="통화 내용">${e?esc(e.note||''):''}</textarea></div>`,foot:e?`<button class="btn ghost" data-a="contact-del" data-v="${e.id}" style="color:var(--red);margin-right:auto">삭제</button><button class="btn" data-a="drawer-x">취소</button><button class="btn pri" data-a="contact-upd" data-v="${e.id}">저장</button>`:`<button class="btn" data-a="drawer-x">취소</button><button class="btn pri" data-a="contact-save" data-v="${m.id}">저장</button>`};},
   cls:(a)=>{const c=a.id?S.classes.find(x=>x.id===a.id):null;const bid=c?c.branchId:classBranch();
     const coaches=instructors(bid,c&&c.coachId);
-    return {title:c?'수업 수정':'수업 등록 (주간 반복)',body:`<div class="row2"><div class="fld"><label>지점</label><select class="f" id="f-cb" ${c?'disabled':''} data-c="cls-branch-form">${scopeIds().map(b=>`<option value="${b}" ${b===bid?'selected':''}>${brName(b)}</option>`).join('')}</select></div>
-     <div class="fld"><label>수업 종류 *</label><select class="f" id="f-ct">${CLASS_TYPES.map(t=>`<option ${c&&c.type===t?'selected':''}>${t}</option>`).join('')}${c&&c.type&&!ctNames().includes(c.type)?`<option selected value="${esc(clsTitle(c))}">${esc(clsTitle(c))} (종류 미지정 · 골라 주세요)</option>`:''}</select></div></div>
-     <div class="fld"><label>수업명 <span class="sub">시간표에 종류 아래 검은 글씨로 보여요 · 예: 크로스핏 · 기초반 · 새벽반</span></label><input class="f" id="f-cn" list="f-cn-l" maxlength="20" value="${esc(c?clsName(c):'크로스핏')}"><datalist id="f-cn-l">${[...new Set(['크로스핏','기초반','새벽반','오픈박스',...S.classes.filter(x=>!x.deleted).map(clsName)])].filter(Boolean).map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
-     <div class="fld"><label>담당 * <span class="sub">코치 · 수업 진행 관리자</span></label><select class="f" id="f-cc">${coaches.map(s=>`<option value="${s.id}" ${c&&c.coachId===s.id?'selected':''}>${esc(s.name)}${s.home&&s.home!==bid?' ('+brName(s.home).replace('점','')+' 지원)':s.role!=='coach'?' ('+ROLE_NAME[s.role]+')':''}</option>`).join('')}</select></div>
-     <div class="row3"><div class="fld"><label>시작 시각 *</label><input class="f" type="time" id="f-tm" value="${c?c.time:(a.pre&&a.pre.time)||'19:00'}" step="600"></div><div class="fld"><label>진행(분)</label><input class="f" type="number" id="f-du" value="${c?c.dur:60}" min="30" step="10"></div><div class="fld"><label>정원 *</label><input class="f" type="number" id="f-cap" value="${c?c.capacity:capDefault(bid)}" min="1" max="200"></div></div>
-     ${c?`<div class="fld"><label>요일</label><div class="hint">${'일월화수목금토'[c.dow]}요일 · 다른 요일은 수업을 새로 등록하세요</div></div>`:`<div class="fld"><label>반복 요일 *</label><div class="chips" id="f-dw">${[1,2,3,4,5,6,0].map(d=>`<span class="chip ${a.pre?(d===a.pre.dow?'on':''):(d>=1&&d<=5?'on':'')}" data-a="chip-multi" data-v="${d}">${'일월화수목금토'[d]}</span>`).join('')}</div><div class="err" id="e-dw"></div></div>`}
+    const d0=c||(typeof teDefaultFor==='function'?teDefaultFor(bid,a):null); /* 12/5 새 수업은 같은 시각(없으면 마지막 등록) 수업 내용으로 채움 */
+    const cpDows=!c&&a.copy&&d0?[...new Set(S.classes.filter(x=>x.branchId===d0.branchId&&!x.deleted&&!x.event&&(!x.to||x.to>=today())&&x.time===d0.time&&x.type===d0.type&&(x.name||'')===(d0.name||'')).map(x=>x.dow))]:null;
+    return {title:c?'수업 수정':a.copy?'수업 복사해서 등록 (주간 반복)':'수업 등록 (주간 반복)',body:`<div class="row2"><div class="fld"><label>지점</label><select class="f" id="f-cb" ${c?'disabled':''} data-c="cls-branch-form">${scopeIds().map(b=>`<option value="${b}" ${b===bid?'selected':''}>${brName(b)}</option>`).join('')}</select></div>
+     <div class="fld"><label>수업 종류 *</label><select class="f" id="f-ct">${CLASS_TYPES.map(t=>`<option ${d0&&d0.type===t?'selected':''}>${t}</option>`).join('')}${c&&c.type&&!ctNames().includes(c.type)?`<option selected value="${esc(clsTitle(c))}">${esc(clsTitle(c))} (종류 미지정 · 골라 주세요)</option>`:''}</select></div></div>
+     <div class="fld"><label>수업명 <span class="sub">시간표에 종류 아래 검은 글씨로 보여요 · 예: 크로스핏 · 기초반 · 새벽반</span></label><input class="f" id="f-cn" list="f-cn-l" maxlength="20" value="${esc(d0?clsName(d0):'크로스핏')}"><datalist id="f-cn-l">${[...new Set(['크로스핏','기초반','새벽반','오픈박스',...S.classes.filter(x=>!x.deleted).map(clsName)])].filter(Boolean).map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
+     <div class="fld"><label>담당 * <span class="sub">코치 · 수업 진행 관리자</span></label><select class="f" id="f-cc">${coaches.map(s=>`<option value="${s.id}" ${d0&&d0.coachId===s.id?'selected':''}>${esc(s.name)}${s.home&&s.home!==bid?' ('+brName(s.home).replace('점','')+' 지원)':s.role!=='coach'?' ('+ROLE_NAME[s.role]+')':''}</option>`).join('')}</select></div>
+     <div class="row3"><div class="fld"><label>시작 시각 *</label><input class="f" type="time" id="f-tm" value="${c?c.time:(a.pre&&a.pre.time)||(a.copy&&d0?d0.time:'19:00')}" step="600"></div><div class="fld"><label>진행(분)</label><input class="f" type="number" id="f-du" value="${d0?(d0.dur||60):60}" min="30" step="10"></div><div class="fld"><label>정원 *</label><input class="f" type="number" id="f-cap" value="${d0?d0.capacity:capDefault(bid)}" min="1" max="200"></div></div>
+     ${c?`<div class="fld"><label>요일</label><div class="hint">${'일월화수목금토'[c.dow]}요일 · 다른 요일은 수업을 새로 등록하세요</div></div>`:`<div class="fld"><label>반복 요일 *</label><div class="chips" id="f-dw">${[1,2,3,4,5,6,0].map(d=>`<span class="chip ${cpDows?(cpDows.includes(d)?'on':''):a.pre?(d===a.pre.dow?'on':''):(d>=1&&d<=5?'on':'')}" data-a="chip-multi" data-v="${d}">${'일월화수목금토'[d]}</span>`).join('')}</div><div class="err" id="e-dw"></div>${d0?`<div class="sub" style="margin-top:4px">${a.copy?'복사한':'같은 시각'} 수업 내용으로 채웠습니다 · 시간 · 요일을 확인하세요</div>`:''}</div>`}
      <div class="row2"><div class="fld"><label>적용 시작</label><input class="f" type="date" id="f-from" value="${c?(c.from||today()):today()}"></div><div class="fld"><label>적용 종료 (선택)</label><input class="f" type="date" id="f-to" value="${c?.to||''}"></div></div>
      <div class="err" id="e-cls"></div>`,
-    foot:c?`<button class="btn danger" data-a="class-del" data-v="${c.id}" style="margin-right:auto">삭제</button><button class="btn" data-a="drawer-x">취소</button><button class="btn pri" data-a="class-save" data-v="${c.id}">저장</button>`:'<button class="btn" data-a="drawer-x">취소</button><button class="btn pri" data-a="class-save">등록</button>'};}
+    foot:c?`<button class="btn danger" data-a="class-del" data-v="${c.id}" style="margin-right:auto">삭제</button><button class="btn" data-a="class-dup" data-v="${c.id}">복사해서 새로</button><button class="btn" data-a="drawer-x">취소</button><button class="btn pri" data-a="class-save" data-v="${c.id}">저장</button>`:'<button class="btn" data-a="drawer-x">취소</button><button class="btn pri" data-a="class-save">등록</button>'};}
 };
 function dupCheck(selfId){
   const p=normPhone(val('f-phone'));const box=document.getElementById('dup');if(!box)return;
@@ -2854,6 +2874,7 @@ document.addEventListener('click',e=>{
     case 'class-new':drawer('cls',{});break;
     case 'cell-new':{const d=el.dataset.d;drawer('cls',{pre:{time:el.dataset.t,dow:new Date(d+'T00:00:00').getDay()}});break;}
     case 'class-edit':drawer('cls',{id:v});break;
+    case 'class-dup':drawer('cls',{copy:v});break;
     case 'class-save':saveClass(v);break;
     case 'class-del':{const c=S.classes.find(x=>x.id===v);if(c)bkEnd([c],brName(c.branchId)+' '+'일월화수목금토'[c.dow]+' '+c.time+' '+clsTitle(c));break;}
     case 'class-close':ui.cls.sel=null;render();break;
@@ -5705,12 +5726,12 @@ async function lgSync(why){if(typeof web!=='undefined'&&web.stale)return; /* 12/
       }
       changedLocal=lgH(lgIndex(M))!==lgH(base||{});
       if(!changedLocal){lg.dirty=false;break;}
-      {const df=lgDiff(M,base);lgTombAdd(df);if(Object.keys(df).length)lgChgAdd('put',df);}
+      {const df=lgDiff(M,base);lgTombAdd(df);if(Object.keys(df).length)lgChgAdd('put',df);lg.lastDf=df;}
       lgDevTouch();M=lgShared(S);
       const blob=await lgEnc(key,await lgPack(M));
       const who=(staff(S.demo.userId)||{}).name||'';
-      const p=await syRpc('a_ledger_put',{p_base:lgCfg().ver,p_blob:blob,p_note:who+' · '+(S.log[0]?S.log[0].act:'')});
-      if(p.ok){lgCfg().ver=p.ver;lgBaseSet(lgIndex(M));lg.dirty=false;lg.lastBy=who;lg.lastPut=new Date();save(true);break;}
+      const p=await syRpc('a_ledger_put',{p_base:lgCfg().ver,p_blob:blob,p_note:(typeof lgNoteMake==='function'?lgNoteMake(who,lg.lastDf):who+' · '+(S.log[0]?S.log[0].act:''))});
+      if(p.ok){lgCfg().ver=p.ver;lgCfg().putAt=new Date().toISOString();lgBaseSet(lgIndex(M));lg.dirty=false;lg.lastBy=who;lg.lastPut=new Date();save(true);break;}
       // 그 사이 다른 PC가 먼저 올림 → 다시 받아서 합치기
     }
     lg.lastSync=new Date();lg.err='';lg.errNet=false;lgExistsMark();
@@ -8229,6 +8250,269 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a="rg-fil
 
 /* 12/4: TV 보드 창에서는 관리자 화면을 절대 그리지 않음 (소통 · 알림 등 백그라운드 갱신이 render()를 불러도 보드 유지) */
 {const _bdGuard=render;render=function(){if(typeof BOARD!=='undefined'&&BOARD.bid&&document.body.classList.contains('board-body')){try{renderBoard();}catch(_){}return;}return _bdGuard.apply(this,arguments);};}
+
+/* ===== 12/5 시간표 편집: 수업 틀 + 칠하기 =====
+   · [시간표 편집]을 켜면 오른쪽 패널이 「수업 틀」 팔레트가 됨 (틀 = 종류 · 수업명 · 기본 코치 · 정원 · 진행 시간)
+   · 틀을 고르고 칸을 누르거나 끌면 그 내용으로 수업이 생김 · 지우개 · 칸 고르기(끌어서 여러 칸 → 틀 · 코치 · 시간 · 지우기)
+   · 틀을 고치면 그 틀을 쓰는 칸이 모두 바뀜 (칸마다 따로 바꾼 값은 그대로 = 「이 칸만」)
+   · 고친 내용은 초안 — [적용]에서 적용 시작일 · 영향받는 예약을 확인한 뒤 한 번에 저장(장부 1판)
+   · 데이터: S.settings.classTpl=[{id,bid,type,name,coachId,cap,dur}] · 수업에 c.tpl (서버 SQL 불필요)
+   · 버튼 이름 접두어 ted- (다른 모듈과 겹치지 않음) */
+const TE_DOWS=[1,2,3,4,5,6,0],TE_F=['type','name','coachId','capacity','dur'],TE_TF={type:'type',name:'name',coachId:'coachId',capacity:'cap',dur:'dur'};
+const TE_FN={time:'시작',type:'종류',name:'수업명',coachId:'코치',capacity:'정원',dur:'진행'};
+ui.te={on:false};
+let teDown=false;
+function teLiveCls(c,t){return !c.deleted&&!c.event&&(!c.to||c.to>=t);}
+/* 기준일: 다음 주부터 바뀌기로 예약된 수업이 있으면 그 날 기준 시간표를 보여 줌 (지금 판 · 다음 판이 한 칸에 겹치지 않게) */
+function teRefDate(bid){const t=today();const fs=S.classes.filter(c=>c.branchId===bid&&!c.deleted&&!c.event&&c.from&&c.from>t&&(!c.to||c.to>=c.from)).map(c=>c.from).sort();return fs.length?fs[fs.length-1]:t;}
+function teStart(){const bid=classBranch();const t=teRefDate(bid);
+  const tpls=((S.settings||{}).classTpl||[]).filter(x=>x.bid===bid).map(x=>Object.assign({},x));
+  const ents=S.classes.filter(c=>c.branchId===bid&&teLiveCls(c,t)).map(c=>({id:c.id,orig:c.id,dow:c.dow,time:c.time,type:c.type||'',name:c.name||'',coachId:c.coachId,capacity:+c.capacity,dur:+(c.dur||60),tpl:tpls.some(x=>x.id===c.tpl)?c.tpl:null,del:false}));
+  let auto=0;const grp={};
+  ents.filter(e=>!e.tpl).forEach(e=>{const k=[e.type,e.name,e.capacity,e.dur].join('|');(grp[k]=grp[k]||[]).push(e);});
+  Object.values(grp).forEach(es=>{const e0=es[0];let tp=tpls.find(x=>x.type===e0.type&&x.name===e0.name&&+x.cap===e0.capacity&&+x.dur===e0.dur);
+    if(!tp){const n={};es.forEach(e=>{n[e.coachId]=(n[e.coachId]||0)+1;});const co=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];
+      tp={id:uid('TP'),bid,type:e0.type,name:e0.name,coachId:co,cap:e0.capacity,dur:e0.dur,auto:true};tpls.push(tp);auto++;}
+    es.forEach(e=>{e.tpl=tp.id;});});
+  const use=id=>ents.filter(e=>e.tpl===id).length;tpls.sort((a,b)=>use(b.id)-use(a.id));
+  ui.te={on:true,bid,tpls,ents,tool:tpls.length?tpls[0].id:'s',sel:new Set(),times:[],from:t,ref:t,edit:null,auto};
+  ui.bulk.on=false;ui.bulk.ids=[];ui.cls.sel=null;}
+function teTpl(id){return ui.te.tpls.find(x=>x.id===id);}
+function teFromTpl(tp){return {type:tp.type,name:tp.name,coachId:tp.coachId,capacity:+tp.cap,dur:+tp.dur,tpl:tp.id};}
+function teOrig(e){if(!e.orig)return null;const c=S.classes.find(x=>x.id===e.orig);return c&&!c.deleted?c:null;}
+function teOv(e){const tp=teTpl(e.tpl);if(!tp)return [];return TE_F.filter(f=>String(e[f])!==String(tp[TE_TF[f]]));}
+function teChg(e,c){const ch={};if(e.time!==c.time)ch.time=e.time;if(e.type!==(c.type||''))ch.type=e.type;if(e.name!==(c.name||''))ch.name=e.name;if(e.coachId!==c.coachId)ch.coachId=e.coachId;if(+e.capacity!==+c.capacity)ch.capacity=+e.capacity;if(+e.dur!==+(c.dur||60))ch.dur=+e.dur;return ch;}
+function teDiff(){const out=[];let gone=0;ui.te.ents.forEach(e=>{
+  if(!e.orig){if(!e.del)out.push({k:'new',e});return;}
+  const c=teOrig(e);if(!c){gone++;return;} /* 다른 PC에서 지운 수업은 되살리지 않음 (지움 우선) */
+  if(e.del){out.push({k:'del',e,c});return;}
+  const ch=teChg(e,c);if(Object.keys(ch).length)out.push({k:'mod',e,c,ch});});out.gone=gone;return out;}
+function teChanged(e){if(!e.orig)return true;const c=teOrig(e);return !!c&&Object.keys(teChg(e,c)).length>0;}
+function teTimes(){const s=new Set(ui.te.ents.filter(e=>!e.del).map(e=>e.time));ui.te.times.forEach(x=>s.add(x));return [...s].sort();}
+function teCell(dow,tm){return ui.te.ents.filter(e=>!e.del&&e.dow===dow&&e.time===tm);}
+function teUse(id){return ui.te.ents.filter(e=>!e.del&&e.tpl===id).length;}
+function teCtLabel(ty){return ctNames().includes(ty)?esc(ty):'종류 미지정';}
+function teCoachName(id){return (staff(id)||{}).name||'코치 없음';}
+
+/* --- 화면 --- */
+function teGrid(){const T=ui.te,cz=closedDows(T.bid),times=teTimes(),tp=teTpl(T.tool);
+  let h=`<div class="week ted-week"><div class="h"></div>${TE_DOWS.map(d=>`<div class="h ${cz.includes(d)?'closed':''}">${'일월화수목금토'[d]}${cz.includes(d)?' <span class="b off-b">휴무</span>':''}</div>`).join('')}`;
+  times.forEach(tm=>{h+=`<div class="tm">${tm}</div>`;TE_DOWS.forEach(d=>{const k=d+'|'+tm,es=teCell(d,tm),cl=cz.includes(d);
+    h+=`<div class="c ted-c ${cl?'closed':''} ${T.sel.has(k)?'ted-sel':''}" data-tk="${k}">${es.map(e=>{const ov=teOv(e);return `<div class="cls ${ctNames().includes(e.type)?'':'ct-old'} ${teChanged(e)?'ted-chg':''}" style="--cc:${ctColor(e.type)};--tc:${ctColor(e.type)}"><div class="ct"><span class="ctn">${teCtLabel(e.type)}</span>${es.length>1?'<span class="sp"></span><span class="ted-ov">겹침</span>':''}</div><div class="cnm">${esc(e.name||e.type)}${ov.some(f=>f!=='coachId')?' <span class="ted-ov" title="이 칸만 다른 값">*</span>':''}</div><div class="cm">${esc(teCoachName(e.coachId))}${ov.includes('coachId')?' <span class="ted-ov">(이 칸만)</span>':''} · ${e.capacity}명 · ${e.dur}분</div></div>`;}).join('')}${!es.length&&tp&&!cl?`<div class="ted-add">+ ${esc(tp.name||tp.type)}</div>`:''}</div>`;});});
+  if(!times.length)h+=`<div class="empty" style="grid-column:1/-1">아직 수업이 없습니다 · [＋ 시간 줄]로 시간을 만들고 칸을 칠하세요</div>`;
+  return h+'</div>';}
+function teRefNote(){return ui.te.ref>today()?`<span class="ted-ov">${D.md(ui.te.ref)}부터 바뀌기로 예약된 시간표 기준 · 이 날 이후로만 적용할 수 있습니다</span>`:'';}
+function teBar(){const ch=teDiff();const n={new:0,mod:0,del:0};ch.forEach(x=>n[x.k]++);
+  if(!ch.length)return `<div class="ted-bar">${teRefNote()}<span class="sub">편집 중 · 오른쪽에서 수업 틀을 고르고 칸을 누르거나 끌어서 칠하세요. 고친 내용은 [적용]을 눌러야 저장됩니다.</span>${ch.gone?` <span class="ted-ov">다른 PC에서 지운 수업 ${ch.gone}개는 건너뜀</span>`:''}</div>`;
+  return `<div class="ted-bar dirty"><b>바뀐 수업 ${ch.length}개</b><span class="sub">새로 ${n.new} · 바뀜 ${n.mod} · 지움 ${n.del} · 아직 저장 전 (회원 앱에도 아직 안 보임)</span>${teRefNote()}<span class="sp" style="flex:1"></span><label class="sub" for="ted-from">적용 시작일</label><input class="f" type="date" id="ted-from" value="${ui.te.from}" min="${ui.te.ref}" style="width:150px"><button class="btn" data-a="ted-cancel">취소</button><button class="btn pri" data-a="ted-apply">적용</button></div>`;}
+function teTplRow(tp){const T=ui.te;return `<div class="ted-tp ${T.tool===tp.id?'on':''}" data-a="ted-tool" data-v="${tp.id}" style="--cc:${ctColor(tp.type)}"><i></i><span class="ted-tpn"><b>${esc(tp.name||tp.type||'이름 없음')}</b> <span class="sub">${teCtLabel(tp.type)}</span><br><span class="sub">${esc(teCoachName(tp.coachId))} · 정원 ${tp.cap} · ${tp.dur}분 · 수업 ${teUse(tp.id)}개</span></span><button class="btn sm ghost" data-a="ted-tedit" data-v="${tp.id}">고치기</button></div>`;}
+function tePal(){const T=ui.te;return T.tpls.map(teTplRow).join('')+`<div style="display:flex;gap:6px;margin:8px 0 2px"><button class="btn sm ${T.tool==='s'?'blue':''}" data-a="ted-tool" data-v="s" style="flex:1">칸 고르기</button><button class="btn sm ${T.tool==='x'?'blue':''}" data-a="ted-tool" data-v="x" style="flex:1">지우개</button></div>`;}
+function teForm(){const T=ui.te;
+  if(T.edit){const tp=teTpl(T.edit);if(!tp){T.edit=null;return teForm();}const ins=instructors(T.bid,tp.coachId);const u=teUse(tp.id);
+    return `<div class="ted-form"><div style="font-weight:700;margin-bottom:2px">틀 고치기</div><div class="sub" style="margin-bottom:8px;color:var(--red)">이 틀을 쓰는 수업 ${u}개가 함께 바뀝니다 (「이 칸만」 바꾼 값은 그대로)</div>
+     <div class="fld"><label>수업 종류</label><select class="f" id="ted-ft">${ctNames().map(n=>`<option ${n===tp.type?'selected':''}>${esc(n)}</option>`).join('')}${ctNames().includes(tp.type)?'':`<option selected value="${esc(tp.type)}">${esc(tp.type||'종류 미지정')} (종류 미지정 · 골라 주세요)</option>`}</select></div>
+     <div class="fld"><label>수업명</label><input class="f" id="ted-fn" maxlength="20" value="${esc(tp.name)}" placeholder="예: 크로스핏 · 기초반 · 새벽반"></div>
+     <div class="fld"><label>기본 코치</label><select class="f" id="ted-fc">${ins.map(s=>`<option value="${s.id}" ${s.id===tp.coachId?'selected':''}>${esc(s.name)}</option>`).join('')}${ins.some(s=>s.id===tp.coachId)?'':'<option selected value="">코치를 골라 주세요</option>'}</select></div>
+     <div class="row2"><div class="fld"><label>정원</label><input class="f" type="number" id="ted-fp" min="1" max="200" value="${tp.cap}"></div><div class="fld"><label>진행(분)</label><input class="f" type="number" id="ted-fd" min="10" max="300" step="5" value="${tp.dur}"></div></div>
+     <div class="err" id="ted-ferr"></div>
+     <div style="display:flex;gap:6px">${u?'':`<button class="btn ghost" data-a="ted-tdel" data-v="${tp.id}" style="color:var(--red)">이 틀 지우기</button>`}<span class="sp" style="flex:1"></span><button class="btn" data-a="ted-tclose">닫기</button></div></div>`;}
+  if(T.tool==='s'){if(!T.sel.size)return `<div class="ted-form sub">시간표에서 칸을 누르거나 끌어서 고르세요 · Shift를 누른 채 끌면 더 고릅니다.</div>`;
+    const es=[...T.sel].flatMap(k=>{const [d,tm]=k.split('|');return teCell(+d,tm);});const ins=instructors(T.bid);
+    return `<div class="ted-form"><div style="font-weight:700;margin-bottom:8px">${T.sel.size}칸 선택 · 수업 ${es.length}개</div>
+     <div class="fld"><label>틀 바꾸기 <span class="sub">(빈칸에는 새 수업)</span></label><select class="f" id="ted-sp"><option value="">그대로</option>${T.tpls.map(tp=>`<option value="${tp.id}">${esc(tp.name||tp.type)}</option>`).join('')}</select></div>
+     <div class="fld"><label>이 칸만 코치 바꾸기 <span class="sub">(요일 예외)</span></label><select class="f" id="ted-sc"><option value="">그대로</option>${ins.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}<option value="__tpl">틀의 기본 코치로 되돌리기</option></select></div>
+     <div class="fld"><label>시간 바꾸기</label><div style="display:flex;gap:6px"><input class="f" type="time" id="ted-st" step="300" style="flex:1"><button class="btn sm" data-a="ted-smove">이 시간으로</button></div>
+      <div style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap">${[-30,-10,-5,5,10,30].map(m=>`<button class="btn sm" data-a="ted-sshift" data-v="${m}">${m>0?'+':''}${m}분</button>`).join('')}</div></div>
+     <div style="display:flex;gap:6px"><button class="btn ghost" data-a="ted-sdel" style="color:var(--red)">고른 수업 지우기</button><span class="sp" style="flex:1"></span><button class="btn" data-a="ted-snone">선택 해제</button></div></div>`;}
+  return `<div class="ted-form sub" style="line-height:1.8">· <b>칠하기</b>: 틀을 고르고 칸을 누르거나 끌면 같은 내용으로 수업이 생김<br>· <b>고치기</b>: 틀의 이름 · 코치 · 정원을 바꾸면 그 틀의 수업이 모두 바뀜<br>· <b>칸 고르기</b>: 여러 칸을 끌어 고른 뒤 틀 · 코치 · 시간을 한 번에<br>· <b>지우개</b>: 누르거나 끌어서 수업 지우기${ui.te.auto?`<br><span class="ted-ov">지금 수업을 틀 ${ui.te.auto}개로 자동으로 묶었습니다 · 이름을 확인해 주세요</span>`:''}</div>`;}
+function teSide(){return `<div class="phead"><h3>수업 틀</h3><span class="sp"></span><button class="btn sm" data-a="ted-tnew">＋ 새 틀</button></div><div class="pbody" style="padding:10px 12px"><div class="sub" style="margin-bottom:8px">틀을 고르고 빈칸을 누르거나 끌면 같은 내용으로 수업이 생깁니다.</div><div id="ted-pal">${tePal()}</div><div id="ted-frm">${teForm()}</div></div>`;}
+function teDraw(keepForm){const g=document.getElementById('ted-grid');if(!g){render();return;}const sc=g.parentElement?g.parentElement.scrollTop:0;
+  g.innerHTML=teGrid();if(g.parentElement)g.parentElement.scrollTop=sc;const fr=document.activeElement&&document.activeElement.id==='ted-from';const b=document.getElementById('ted-bar');if(b&&!fr)b.innerHTML=teBar();
+  const p=document.getElementById('ted-pal');if(p)p.innerHTML=tePal();const f=document.getElementById('ted-frm');if(f&&!keepForm)f.innerHTML=teForm();}
+
+const _tePage=pageClasses;pageClasses=function(){
+  if(me().role==='coach'||!isAdmin()){if(ui.te.on)ui.te={on:false};return _tePage();}
+  if(ui.te.on&&!scopeIds().includes(ui.te.bid))ui.te={on:false};
+  if(!ui.te.on)return _tePage().replace(/<button class="btn[^"]*" data-a="bk-on">[^<]*<\/button>/,'<button class="btn" data-a="ted-on" title="수업 틀로 시간표를 칠하고, 여러 수업을 한 번에 바꿉니다">✎ 시간표 편집</button>');
+  const T=ui.te;
+  return `<section class="pane fill master"><div class="phead" style="flex-wrap:wrap"><h3>시간표 편집</h3><span class="meta">${brName(T.bid)} · 매주 반복</span><span class="sp"></span>
+   <button class="btn sm" data-a="ted-trow">＋ 시간 줄</button><button class="btn sm" data-a="tc-copy">다른 지점으로 복사</button><button class="btn sm ghost" data-a="bk-wipe" style="color:var(--red)">시간표 전체 지우기</button><button class="btn blue" data-a="ted-off">편집 끝내기</button></div>
+   <div id="ted-bar">${teBar()}</div><div class="pbody"><div id="ted-grid">${teGrid()}</div></div></section>
+   <section class="pane detail ted-side" id="ted-side" style="width:360px;flex:none">${teSide()}</section>`;};
+
+/* --- 칠하기 · 고르기 --- */
+function teDelEnt(e){if(e.orig)e.del=true;else ui.te.ents=ui.te.ents.filter(x=>x!==e);}
+function tePaint(dow,tm,tp){const es=teCell(dow,tm);if(es.length){Object.assign(es[0],teFromTpl(tp));return;}
+  if(closedDows(ui.te.bid).includes(dow))return;ui.te.ents.push(Object.assign({id:uid('NE'),orig:null,dow,time:tm,del:false},teFromTpl(tp)));}
+function teHit(k){const T=ui.te;const [d,tm]=k.split('|');const dow=+d;
+  if(T.tool==='s'){T.sel.add(k);return;}
+  if(T.tool==='x'){teCell(dow,tm).forEach(teDelEnt);return;}
+  const tp=teTpl(T.tool);if(tp)tePaint(dow,tm,tp);}
+document.addEventListener('mousedown',e=>{if(!ui.te.on||e.button!==0)return;const c=e.target.closest('#ted-grid [data-tk]');if(!c)return;e.preventDefault();teDown=true;
+  if(ui.te.tool==='s'&&!e.shiftKey)ui.te.sel=new Set();teHit(c.dataset.tk);teDraw(ui.te.tool!=='s');});
+document.addEventListener('mouseover',e=>{if(!teDown||!ui.te.on)return;const c=e.target.closest('#ted-grid [data-tk]');if(!c)return;teHit(c.dataset.tk);teDraw(true);});
+document.addEventListener('mouseup',()=>{if(!teDown)return;teDown=false;if(ui.te.on&&ui.te.tool==='s')teDraw();});
+
+/* --- 틀 고치기 (입력하는 대로 시간표에 반영) --- */
+function teTplSet(tp,f,v){const tf=TE_TF[f];const old=tp[tf];if(String(old)===String(v))return;
+  ui.te.ents.forEach(e=>{if(!e.del&&e.tpl===tp.id&&String(e[f])===String(old))e[f]=v;});tp[tf]=v;}
+function teFormInput(el){const T=ui.te;const tp=teTpl(T.edit);if(!tp)return;const er=document.getElementById('ted-ferr');if(er)er.textContent='';const id=el.id;let v=el.value;
+  if(id==='ted-ft')teTplSet(tp,'type',v);
+  else if(id==='ted-fn')teTplSet(tp,'name',v.trim().slice(0,20));
+  else if(id==='ted-fc'){if(v)teTplSet(tp,'coachId',v);}
+  else if(id==='ted-fp'||id==='ted-fd'){const n=Math.round(Number(v));const lo=id==='ted-fp'?1:10,hi=id==='ted-fp'?200:300;
+    if(!v||!(n>=lo&&n<=hi)){if(er)er.textContent=(id==='ted-fp'?'정원은 1~200명':'진행 시간은 10~300분')+'입니다.';return;}teTplSet(tp,id==='ted-fp'?'capacity':'dur',n);}
+  tp.auto=false;teDraw(true);}
+document.addEventListener('input',e=>{if(ui.te.on&&e.target&&['ted-fn','ted-fp','ted-fd'].includes(e.target.id))teFormInput(e.target);});
+document.addEventListener('change',e=>{if(!ui.te.on||!e.target)return;const id=e.target.id;
+  if(['ted-ft','ted-fc','ted-fn','ted-fp','ted-fd'].includes(id)){teFormInput(e.target);return;}
+  if(id==='ted-from'){ui.te.from=e.target.value||today();return;}
+  const T=ui.te;const sel=[...T.sel];
+  if(id==='ted-sp'&&e.target.value){const tp=teTpl(e.target.value);sel.forEach(k=>{const [d,tm]=k.split('|');tePaint(+d,tm,tp);});teDraw();toast(`${sel.length}칸을 「${tp.name||tp.type}」로 칠했습니다`,'ok');return;}
+  if(id==='ted-sc'&&e.target.value){const v=e.target.value;let n=0;sel.forEach(k=>{const [d,tm]=k.split('|');teCell(+d,tm).forEach(x=>{const tp=teTpl(x.tpl);x.coachId=v==='__tpl'?(tp?tp.coachId:x.coachId):v;n++;});});teDraw();toast(n?`수업 ${n}개의 코치를 바꿨습니다`:'고른 칸에 수업이 없습니다',n?'ok':'bad');}});
+function teMoveSel(fn){const T=ui.te;const es=[...T.sel].flatMap(k=>{const [d,tm]=k.split('|');return teCell(+d,tm);});if(!es.length){toast('고른 칸에 수업이 없습니다','bad');return;}
+  es.forEach(e=>{e.time=fn(e.time);});T.sel=new Set(es.map(e=>e.dow+'|'+e.time));teDraw();toast(`수업 ${es.length}개의 시간을 바꿨습니다`,'ok');}
+
+/* --- 적용 --- */
+function teLine(x){const e=x.e,dw='일월화수목금토'[e.dow];
+  if(x.k==='new')return `<b>새로</b> ${dw} ${e.time} ${esc(e.name||e.type)} · ${esc(teCoachName(e.coachId))} · ${e.capacity}명`;
+  if(x.k==='del')return `<b style="color:var(--red)">지움</b> ${'일월화수목금토'[x.c.dow]} ${x.c.time} ${esc(clsName(x.c))}`;
+  return `<b>바뀜</b> ${'일월화수목금토'[x.c.dow]} ${x.c.time} ${esc(clsName(x.c))} · `+Object.keys(x.ch).map(f=>{const a=f==='coachId'?teCoachName(x.c.coachId):f==='dur'?(x.c.dur||60):x.c[f],b=f==='coachId'?teCoachName(x.ch[f]):x.ch[f];return `${TE_FN[f]} ${esc(String(a||'—'))} → <b>${esc(String(b||'—'))}</b>`;}).join(' · ');}
+function teApply(){const T=ui.te,ch=teDiff();if(!ch.length){toast('바뀐 내용이 없습니다');return;}
+  const t=today(),F=T.from||T.ref;if(F<T.ref){toast(T.ref>t?`${D.md(T.ref)}부터 바뀌기로 예약된 시간표가 있어 그 날 이후로만 적용할 수 있습니다`:'적용 시작일은 오늘 이후로 정해 주세요','bad');return;}
+  const live=T.ents.filter(e=>!e.del);const warn=[];
+  const nobody=live.filter(e=>!staff(e.coachId));if(nobody.length)warn.push(`코치가 정해지지 않은 수업 ${nobody.length}개가 있습니다. 틀에서 코치를 골라 주세요.`);
+  const dup={};live.forEach(e=>{const k=e.dow+'|'+e.time;dup[k]=(dup[k]||0)+1;});const dk=Object.keys(dup).filter(k=>dup[k]>1);if(dk.length)warn.push(`같은 요일 · 시각에 수업이 2개 이상인 칸: ${dk.map(k=>{const [d,tm]=k.split('|');return '일월화수목금토'[d]+' '+tm;}).join(', ')}`);
+  const clash=live.filter(e=>S.classes.some(c=>c.branchId!==T.bid&&teLiveCls(c,F)&&c.coachId===e.coachId&&c.dow===e.dow&&c.time===e.time));if(clash.length)warn.push(`다른 지점에 같은 시각 수업이 있는 코치: ${[...new Set(clash.map(e=>teCoachName(e.coachId)+' '+'일월화수목금토'[e.dow]+' '+e.time))].join(', ')}`);
+  const fb=x=>S.bookings.filter(b=>b.classId===x.c.id&&b.date>=F&&(b.status==='booked'||b.status==='waiting')).length;
+  const tmv=ch.filter(x=>x.k==='mod'&&x.ch.time).reduce((a,x)=>a+fb(x),0),dlb=ch.filter(x=>x.k==='del').reduce((a,x)=>a+fb(x),0);
+  if(tmv)warn.push(`시간이 바뀌는 수업의 앞으로 예약 ${tmv}건은 바뀐 시간으로 함께 옮겨집니다. 회원에게 안내해 주세요.`);
+  if(dlb)warn.push(`지우는 수업에 앞으로 잡힌 예약 ${dlb}건이 있습니다 (같은 요일 · 시각에 새 수업을 만들면 그 수업으로 이어집니다).`);
+  if(nobody.length){modal({title:'코치를 정해 주세요',body:warn[0],ok:null,cancel:'닫기'});return;}
+  modal({title:`시간표 변경 ${ch.length}건 적용`,body:`<div class="sub" style="margin-bottom:8px">${esc(brName(T.bid))} · <b>${F>t?D.md(F)+'부터':'오늘부터'}</b> 적용 · 장부 1판으로 저장되어 [이전 판 보기]에서 한 번에 되돌릴 수 있습니다.</div>
+   <ul class="ted-list">${ch.slice(0,60).map(x=>`<li>${teLine(x)}</li>`).join('')}${ch.length>60?`<li class="sub">외 ${ch.length-60}건</li>`:''}</ul>
+   ${warn.length?`<div class="warnbox" style="margin-top:10px">${warn.map(w=>'· '+w).join('<br>')}</div>`:''}`,ok:'적용',onOk:()=>teCommit(ch,F)});}
+function teCommit(ch,F){const T=ui.te,t=today();let split=0;const capUp=[];const n={new:0,mod:0,del:0};
+  ch.forEach(x=>{const e=x.e;n[x.k]++;
+    if(x.k==='new'){S.classes.push({id:uid('CL'),branchId:T.bid,dow:e.dow,time:e.time,dur:+e.dur,type:e.type,name:e.name,coachId:e.coachId,capacity:+e.capacity,from:F,tpl:e.tpl});return;}
+    const c=x.c;
+    if(x.k==='del'){const end=F>t?D.add(F,-1):t;if(c.from&&c.from>end)c.deleted=true;else if(!c.to||c.to>end)c.to=end;return;}
+    const chg=Object.assign({},x.ch,{tpl:e.tpl});
+    if(F>t&&(c.from||'')<F){const nc=Object.assign({},c,chg,{id:uid('CL'),from:F});c.to=D.add(F,-1);c.tpl=e.tpl;S.classes.push(nc);split++;
+      S.bookings.forEach(b=>{if(b.classId===c.id&&b.date>=F)b.classId=nc.id;});if(chg.capacity>c.capacity)capUp.push(nc);}
+    else{if(chg.capacity&&chg.capacity>c.capacity)capUp.push(c);Object.assign(c,chg);}});
+  const done=new Set(ch.map(x=>x.e));T.ents.forEach(e=>{if(done.has(e)||e.del)return;const c=teOrig(e);if(c&&c.tpl!==e.tpl)c.tpl=e.tpl;});
+  capUp.forEach(c=>S.bookings.filter(b=>b.classId===c.id&&b.date>=t&&b.status==='waiting').map(b=>b.date).filter((x,i,a)=>a.indexOf(x)===i).forEach(d=>{while(promote(c.id,d,true));}));
+  const used=new Set(T.ents.filter(e=>!e.del).map(e=>e.tpl));
+  const keep=T.tpls.filter(tp=>used.has(tp.id)||!tp.auto).map(tp=>{const o=Object.assign({},tp);delete o.auto;return o;});
+  S.settings.classTpl=((S.settings||{}).classTpl||[]).filter(x=>x.bid!==T.bid).concat(keep);
+  commit('시간표 편집',`${brName(T.bid)} · 새로 ${n.new} · 바뀜 ${n.mod} · 지움 ${n.del}${F>t?' · '+D.md(F)+'부터':''}`);
+  teStart();render();toast(`시간표를 적용했습니다 · 새로 ${n.new} · 바뀜 ${n.mod} · 지움 ${n.del}${split?' · '+D.md(F)+'부터':''}`,'ok');}
+
+/* --- 버튼 --- */
+window.addEventListener('click',e=>{const el=e.target.closest('[data-a="tc-copy"],[data-a="bk-wipe"]');if(!el||!ui.te.on)return;
+  if(teDiff().length){e.preventDefault();e.stopImmediatePropagation();toast('먼저 바뀐 내용을 [적용]하거나 [취소]해 주세요','bad');return;}
+  ui.te={on:false};},true); /* 저장된 시간표를 바로 바꾸는 기능이라 편집을 끝내고 실행 */
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(!a.startsWith('ted-'))return;e.preventDefault();e.stopPropagation();
+  if(!isAdmin()){toast('관리자만 할 수 있습니다','bad');return;}const v=el.dataset.v;const T=ui.te;
+  switch(a){
+    case 'ted-on':teStart();render();toast(ui.te.auto?`시간표 편집 · 지금 수업을 틀 ${ui.te.auto}개로 묶었습니다`:'시간표 편집을 시작합니다','ok');break;
+    case 'ted-off':{const k=teDiff().length;if(!k){ui.te={on:false};render();break;}
+      modal({title:'편집 끝내기',body:`저장하지 않은 변경 <b>${k}건</b>이 있습니다. 버리고 끝낼까요?`,ok:'버리고 끝내기',danger:true,onOk:()=>{ui.te={on:false};render();toast('변경을 버렸습니다');}});break;}
+    case 'ted-cancel':modal({title:'변경 취소',body:`바뀐 수업 <b>${teDiff().length}개</b>를 모두 처음대로 돌립니다.`,ok:'처음대로',danger:true,onOk:()=>{teStart();render();toast('처음대로 돌렸습니다');}});break;
+    case 'ted-apply':teApply();break;
+    case 'ted-tool':if(T.tool===v&&v!=='s'&&v!=='x'){toast('이 틀로 칠하는 중입니다 · 시간표 칸을 누르거나 끌어 보세요');break;}
+      T.tool=v;T.edit=null;if(v!=='s')T.sel=new Set();teDraw();break;
+    case 'ted-tedit':T.edit=v;T.tool=v;T.sel=new Set();teDraw();setTimeout(()=>{const i=document.getElementById('ted-fn');if(i)i.focus();},0);break;
+    case 'ted-tclose':T.edit=null;teDraw();break;
+    case 'ted-tdel':if(teUse(v)){toast('쓰고 있는 틀은 지울 수 없습니다','bad');break;}T.tpls=T.tpls.filter(x=>x.id!==v);T.edit=null;if(T.tool===v)T.tool=T.tpls.length?T.tpls[0].id:'s';teDraw();toast('틀을 지웠습니다');break;
+    case 'ted-tnew':{const src=teTpl(T.tool)||T.tpls[0];const ins=instructors(T.bid);
+      const tp={id:uid('TP'),bid:T.bid,type:src?src.type:(ctNames()[0]||''),name:'새 수업',coachId:src?src.coachId:(ins[0]||{}).id||'',cap:src?src.cap:capDefault(T.bid),dur:src?src.dur:60};
+      T.tpls.push(tp);T.tool=tp.id;T.edit=tp.id;T.sel=new Set();teDraw();setTimeout(()=>{const i=document.getElementById('ted-fn');if(i){i.focus();i.select();}},0);toast('새 틀을 만들었습니다 · 이름 · 코치를 정한 뒤 칸을 칠하세요','ok');break;}
+    case 'ted-trow':modal({title:'시간 줄 추가',body:`<div class="fld"><label>시작 시각</label><input class="f" type="time" id="ted-rt" step="300" value="19:00"></div><div class="sub">빈 줄이 생깁니다 · 틀로 칸을 칠해야 수업이 만들어집니다.</div>`,ok:'추가',
+      collect:()=>{const x=(document.getElementById('ted-rt')||{}).value||'';if(!/^\d\d:\d\d$/.test(x))return null;return x;},onOk:x=>{if(!teTimes().includes(x))T.times.push(x);teDraw();toast(x+' 줄을 추가했습니다','ok');}});break;
+    case 'ted-snone':T.sel=new Set();teDraw();break;
+    case 'ted-sdel':{let k=0;[...T.sel].forEach(s=>{const [d,tm]=s.split('|');teCell(+d,tm).forEach(x=>{teDelEnt(x);k++;});});T.sel=new Set();teDraw();toast(k?`수업 ${k}개를 지웠습니다 (적용 전)`:'고른 칸에 수업이 없습니다',k?'ok':'bad');break;}
+    case 'ted-smove':{const x=(document.getElementById('ted-st')||{}).value||'';if(!/^\d\d:\d\d$/.test(x)){toast('바꿀 시간을 넣어 주세요','bad');break;}teMoveSel(()=>x);break;}
+    case 'ted-sshift':teMoveSel(tm=>tShift(tm,Number(v)));break;
+  }});
+
+/* --- 수업 등록 기본값: 같은 시각 다른 요일 수업 → 없으면 이 지점에서 마지막으로 등록한 수업의 내용 --- */
+function teDefaultFor(bid,a){const t=today();const live=S.classes.filter(c=>c.branchId===bid&&!c.event&&teLiveCls(c,t));
+  if(a&&a.copy){const c=S.classes.find(x=>x.id===a.copy);if(c)return c;}
+  if(a&&a.pre&&a.pre.time){const same=live.filter(c=>c.time===a.pre.time);if(same.length)return same[same.length-1];}
+  return live.length?live[live.length-1]:null;}
+
+/* ===== 12/5 장부 이전 판 보기 개선 =====
+   · 판마다 「무엇이 바뀌었나」 요약을 저장할 때 함께 기록 (예: 수업 +2 −1 ~3) → 이름만 보고도 고를 수 있게
+   · 날짜별로 묶음 · 기본은 「중요한 변경만」 (로그인 · 앱 반영처럼 자료가 안 바뀐 판은 숨김)
+   · [차이 보기]: 그 판과 지금을 비교 → 시간표만(전체 · 지점별) 가져오기 또는 장부 전체 되돌리기 (본사 관리자)
+   · 시간표만 가져오기: 회원 · 결제 · 예약은 그대로, 앞으로 예약은 같은 요일 · 시각 수업으로 이어 붙임
+   · 버튼 이름 접두어 lgv- (ledger.js의 lg- 처리기와 겹치지 않음) · 서버 SQL 불필요 (목록은 지금처럼 최근 40판) */
+const LGV_NOISE=['로그인','회원 앱 반영','앱 기록 확인','장부 연결','로그아웃','잠금','잠그기'];
+const LGV_CF={time:'시작',dur:'진행',type:'종류',name:'수업명',coachId:'코치',capacity:'정원',from:'시작일',to:'종료일',deleted:'삭제'};
+let lgv={list:[],f:'imp',open:null,cache:{},cmp:{}};
+function lgvSum(df){return Object.entries(df||{}).map(([k,v])=>(LG_TRK_L[k]||k)+' '+[v.a.length?'+'+v.a.length:'',v.r.length?'−'+v.r.length:'',v.m.length?'~'+v.m.length:''].filter(Boolean).join(' ')).join(', ');}
+function lgNoteMake(who,df){const since=lgCfg().putAt||'';const acts=[];(S.log||[]).forEach(l=>{if((!since||l.ts>since)&&l.act&&!acts.includes(l.act))acts.push(l.act);});
+  const main=acts.filter(a=>!LGV_NOISE.includes(a));const show=(main.length?main:acts).slice(0,3);const more=(main.length?main:acts).length-show.length;
+  const act=(show.join(' · ')||(S.log[0]?S.log[0].act:''))+(more>0?` 외 ${more}`:'');
+  return (who+' · '+act).slice(0,160)+' ⟨'+(lgvSum(df)||'자료 변화 없음')+'⟩';}
+function lgvParse(x){const s=String(x.note||'');const m=s.match(/^(.*?)\s*⟨(.*)⟩\s*$/);const head=m?m[1]:s;const sum=m?m[2]:null;const i=head.indexOf(' · ');const act=i<0?head:head.slice(i+3);
+  return {head,sum,act,minor:sum!==null?sum==='자료 변화 없음':LGV_NOISE.includes(act)};}
+function lgvDay(d){const x=new Date(d+'T00:00:00');return isNaN(x)?d:`${x.getMonth()+1}월 ${x.getDate()}일 (${'일월화수목금토'[x.getDay()]})`;}
+function lgvHTML(){const cur=lgCfg().ver;const L=lgv.list.map(x=>Object.assign({},x,lgvParse(x)));const groups={};
+  L.forEach(x=>{const d=String(x.at||'').slice(0,10);(groups[d]=groups[d]||[]).push(x);});
+  let h=`<div class="lgv-f"><button class="btn sm ${lgv.f==='imp'?'blue':''}" data-a="lgv-f" data-v="imp">중요한 변경만</button><button class="btn sm ${lgv.f==='all'?'blue':''}" data-a="lgv-f" data-v="all">전체 (로그인 · 앱 반영 포함)</button><span class="sp" style="flex:1"></span><span class="sub">최근 ${L.length}판</span></div>
+   <div class="sub" style="margin:6px 0 2px;line-height:1.6">[차이 보기]로 지금과 비교한 뒤 <b>시간표만</b> 가져오거나 <b>장부 전체</b>를 되돌릴 수 있습니다. 되돌려도 그 뒤 판은 이력에 남습니다.</div>`;
+  Object.keys(groups).sort().reverse().forEach(d=>{const g=groups[d];const vis=g.filter(x=>lgv.f==='all'||!x.minor||x.ver===cur||x.ver===lgv.open);const hid=g.length-vis.length;
+    h+=`<div class="lgv-d">${lgvDay(d)}${hid?` · <span class="sub">숨긴 판 ${hid}개</span>`:''}</div>`;
+    h+=vis.map(x=>`<div class="lgv-row ${x.ver===lgv.open?'open':''} ${x.minor?'minor':''}"><span class="lgv-v">${x.ver}</span><span class="lgv-t">${esc(String(x.at||'').slice(11,16))}</span>
+      <div class="lgv-m"><div>${esc(x.by||'')}${x.by?' · ':''}${esc(x.head)}</div><div class="sub">${x.sum===null?'변경 요약 없음 (예전 판)':esc(x.sum)}</div>${x.ver===lgv.open?`<div id="lgv-cmp">${lgv.cmp[x.ver]||'<span class="sub">지금과 비교하는 중…</span>'}</div>`:''}</div>
+      <span class="lgv-r">${x.ver===cur?'<span class="b green">지금</span>':`<button class="btn sm" data-a="lgv-open" data-v="${x.ver}">${x.ver===lgv.open?'접기':'차이 보기'}</button>`}</span></div>`).join('');});
+  if(!L.length)h+='<div class="empty">아직 이전 판이 없습니다.</div>';
+  if(L.length>=40)h+=`<div class="sub" style="text-align:center;padding:10px 0 2px">최근 40판까지 보입니다</div>`;
+  return h;}
+function lgvDraw(){const b=document.getElementById('lgv-body');if(b)b.innerHTML=lgvHTML();}
+lgHist=async function(){try{lgv.list=await syRpc('a_ledger_list',{});}catch(e){toast(e.message,'bad');return;}lgv.open=null;lgv.cmp={};
+  modal({title:'장부 이전 판',body:`<div id="lgv-body">${lgvHTML()}</div>`,cancel:'닫기'});const m=document.querySelector('#modal .modal');if(m)m.classList.add('wide');};
+async function lgvGet(ver){if(lgv.cache[ver])return lgv.cache[ver];const key=await lgKeyLoad();const g=await syRpc('a_ledger_get',{p_ver:+ver});const R=await lgUnpack(await lgDec(key,g.blob));lgv.cache[ver]=R;return R;}
+function lgvClsLab(c){return `${brName(c.branchId)} ${'일월화수목금토'[c.dow]} ${c.time} ${clsName(c)}`;}
+function lgvCmp(R){const out=[];LG_TRK.forEach(k=>{const a=new Map((R[k]||[]).map(o=>[o.id,o])),b=new Map((S[k]||[]).map(o=>[o.id,o]));let only=0,now=0,dif=0;
+  a.forEach((o,id)=>{if(!b.has(id))only++;else if(lgH(o)!==lgH(b.get(id)))dif++;});b.forEach((o,id)=>{if(!a.has(id))now++;});if(only||now||dif)out.push({k,only,now,dif});});return out;}
+function lgvCls(R){const a=new Map((R.classes||[]).map(o=>[o.id,o])),b=new Map((S.classes||[]).map(o=>[o.id,o]));const only=[],now=[],dif=[];
+  a.forEach((o,id)=>{const c=b.get(id);if(!c){if(!o.deleted)only.push(o);}else if(lgH(o)!==lgH(c))dif.push({a:o,b:c,f:Object.keys(LGV_CF).filter(f=>String(o[f]??'')!==String(c[f]??''))});});
+  b.forEach((c,id)=>{if(!a.has(id)&&!c.deleted)now.push(c);});return {only,now,dif:dif.filter(x=>x.f.length)};}
+function lgvList(l,fmt){return l.length?`<ul class="lgv-ul">${l.slice(0,8).map(x=>`<li>${fmt(x)}</li>`).join('')}${l.length>8?`<li class="sub">외 ${l.length-8}개</li>`:''}</ul>`:'';}
+function lgvCmpHTML(ver,R){const rows=lgvCmp(R);if(!rows.length)return `<div class="lgv-cmp">지금과 같습니다.</div>`;const hq=me().role==='hq';const cl=lgvCls(R);
+  const fv=(f,v)=>f==='coachId'?((staff(v)||{}).name||'—'):f==='deleted'?(v?'지움':'—'):String(v??'—');
+  const brs=[...new Set([...cl.only,...cl.now,...cl.dif.map(x=>x.a)].map(c=>c.branchId))].filter(Boolean);const nCls=cl.only.length+cl.now.length+cl.dif.length;
+  return `<div class="lgv-cmp"><b>지금과 비교</b><div class="sub" style="margin:2px 0 6px">${rows.map(r=>`${LG_TRK_L[r.k]||r.k}: ${[r.only?`이 판에만 ${r.only}`:'',r.now?`지금에만 ${r.now}`:'',r.dif?`다름 ${r.dif}`:''].filter(Boolean).join(' · ')}`).join('<br>')}</div>
+   ${cl.only.length?`<div class="lgv-h">이 판에만 있는 수업 ${cl.only.length}개 <span class="sub">(가져오면 되살아남)</span></div>${lgvList(cl.only,c=>esc(lgvClsLab(c)))}`:''}
+   ${cl.now.length?`<div class="lgv-h">지금에만 있는 수업 ${cl.now.length}개 <span class="sub">(가져오면 빠짐)</span></div>${lgvList(cl.now,c=>esc(lgvClsLab(c)))}`:''}
+   ${cl.dif.length?`<div class="lgv-h">내용이 다른 수업 ${cl.dif.length}개</div>${lgvList(cl.dif,x=>esc(lgvClsLab(x.b))+' · '+x.f.map(f=>`${LGV_CF[f]} ${esc(fv(f,x.b[f]))} → <b>${esc(fv(f,x.a[f]))}</b>`).join(' · '))}`:''}
+   <div class="lgv-act">${hq?`${nCls?`<button class="btn sm" data-a="lgv-take" data-v="${ver}" data-s="all">시간표만 가져오기</button>${brs.length>1?brs.map(b=>`<button class="btn sm" data-a="lgv-take" data-v="${ver}" data-s="${b}">${esc(brName(b))}만</button>`).join(''):''}`:''}<span class="sp" style="flex:1"></span><button class="btn sm ghost" data-a="lg-restore" data-v="${ver}" style="color:var(--red)">장부 전체 되돌리기</button>`:'<span class="sub">되돌리기 · 가져오기는 본사 관리자만 할 수 있습니다</span>'}</div></div>`;}
+async function lgvOpen(ver){if(lgv.open===ver){lgv.open=null;lgvDraw();return;}lgv.open=ver;lgvDraw();
+  try{const R=await lgvGet(ver);lgv.cmp[ver]=lgvCmpHTML(ver,R);}catch(e){lgv.cmp[ver]=`<div class="lgv-cmp" style="color:var(--bad)">${esc(e.message==='E_PW'?'이 판은 지금 비밀번호로 풀 수 없습니다 (비밀번호를 바꾸기 전 판)':e.message||String(e))}</div>`;}
+  if(lgv.open===ver)lgvDraw();}
+function lgvTakePlan(R,scope){const inS=c=>scope==='all'||c.branchId===scope;const keep=S.classes.filter(c=>!inS(c));const take=(R.classes||[]).filter(inS).map(c=>JSON.parse(JSON.stringify(c)));
+  const next=keep.concat(take);const ids=new Set(next.map(c=>c.id));const t=today();let moved=0,lost=0;const mv=[];
+  S.bookings.forEach(b=>{if(ids.has(b.classId)||b.date<t||!(b.status==='booked'||b.status==='waiting'))return;const old=S.classes.find(c=>c.id===b.classId);if(!old||!inS(old))return;
+    const n=take.find(c=>c.branchId===old.branchId&&c.time===old.time&&classOn(c,b.date));if(n){mv.push([b,n.id]);moved++;}else lost++;});
+  const gone=S.classes.filter(c=>inS(c)&&!c.deleted&&!ids.has(c.id)).length,back=take.filter(c=>!c.deleted&&!S.classes.some(x=>x.id===c.id&&!x.deleted)).length;
+  return {next,mv,moved,lost,gone,back,n:take.length};}
+async function lgvTake(ver,scope){let R;try{R=await lgvGet(ver);}catch(e){toast(e.message,'bad');return;}const p=lgvTakePlan(R,scope);const lab=scope==='all'?'모든 지점':brName(scope);
+  modal({title:`판 ${ver}에서 시간표 가져오기`,body:`<b>${esc(lab)}</b> 시간표를 판 ${ver} 상태로 바꿉니다. <b>회원 · 결제 · 회원권은 그대로</b>입니다.
+   <div class="sub" style="margin-top:8px;line-height:1.8">· 되살아나는 수업 ${p.back}개 · 빠지는 수업 ${p.gone}개<br>· 앞으로 예약 ${p.moved}건은 같은 요일 · 시각 수업으로 이어 붙임${p.lost?`<br>· <b style="color:var(--red)">이어 붙일 수업이 없는 앞으로 예약 ${p.lost}건</b>은 시간표에서 안 보이게 됩니다`:''}<br>· 장부 1판으로 올라가 모든 PC에 반영 · 이전 판 보기에서 다시 되돌릴 수 있음</div>`,
+   ok:'시간표 가져오기',danger:true,onOk:async()=>{try{if(typeof lgOn==='function'&&lgOn())await lgSync('force');}catch(_){}
+     const q=lgvTakePlan(R,scope);S.classes=q.next;q.mv.forEach(([b,id])=>{b.classId=id;});
+     const live=new Set(S.classes.filter(c=>!c.deleted).map(c=>c.id));const now=new Date().toISOString();S.revive=Array.isArray(S.revive)?S.revive:[];
+     (S.tomb||[]).filter(t=>live.has(t.cid)).forEach(t=>S.revive.push({id:'R_'+t.cid+'_'+Date.now().toString(36),k:'classes',cid:t.cid,at:now}));
+     if(typeof ui!=='undefined'&&ui.te&&ui.te.on)ui.te={on:false};
+     commit('이전 판에서 시간표 가져오기',`판 ${ver} · ${lab} · 되살림 ${q.back} · 빠짐 ${q.gone} · 예약 이어 붙임 ${q.moved}`);render();toast(`판 ${ver}의 ${lab} 시간표를 가져왔습니다`,'ok');}});}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(!a.startsWith('lgv-'))return;e.preventDefault();e.stopPropagation();const v=el.dataset.v;
+  if(a==='lgv-f'){lgv.f=v;lgvDraw();}
+  else if(a==='lgv-open')lgvOpen(+v);
+  else if(a==='lgv-take'){if(me().role!=='hq'){toast('본사 관리자만 할 수 있습니다','bad');return;}lgvTake(+v,el.dataset.s);}});
 
 boot();
 </script></body></html>
