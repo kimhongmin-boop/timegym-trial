@@ -855,7 +855,7 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.150';
+const APP_VERSION = '0.1.151';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -2010,7 +2010,7 @@ function pageTools(){
     <div style="margin-top:8px"><span class="tg on" id="imp-replace" data-a="tg-local"><i></i>이 지점의 기존 회원 데이터 교체 (가상 데이터 삭제)</span></div>
     <div class="sub" style="margin-top:8px">실데이터는 이 PC의 브라우저에만 저장됩니다. JSON 내보내기 파일에는 실명·연락처가 들어가니 공유에 주의하세요.</div><div id="imp-result"></div></div>
    <div class="card"><b>엑셀 내보내기</b><div class="sub" style="margin:8px 0">현재 데이터를 기존 엑셀 양식(수업 시간별 시트, A~L 열)으로 내보냅니다. 범위: ${esc(scopeLabel())}</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-a="export-std">표준 명부 xlsx</button><button class="btn" data-a="export-xlsx">명부 xlsx (예전 양식)</button><button class="btn" data-a="export-csv" data-v="members">회원 CSV</button><button class="btn" data-a="export-csv" data-v="payments">결제 CSV</button></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-a="export-std">표준 명부 xlsx</button><button class="btn" data-a="export-csv" data-v="members">회원 CSV</button><button class="btn" data-a="export-csv" data-v="payments">결제 CSV</button></div></div>
    ${syCard()}
    ${typeof lgCard==='function'?lgCard():''}
    ${lkRecCard()}
@@ -2902,7 +2902,6 @@ document.addEventListener('click',e=>{
     case 'set-noshow':S.settings.noshowDeduct=!S.settings.noshowDeduct;commit('설정 변경','노쇼 차감 '+(S.settings.noshowDeduct?'켬':'끔'));render();break;
     case 'import-file':pickFile('.xlsx,.csv',f=>importExcel(f,document.getElementById('imp-branch').value));break;
     case 'import-apply':confirmBackup('엑셀 가져오기',applyImport);break;
-    case 'export-xlsx':exportXlsx();break;
     case 'export-csv':exportCSV(v);break;
     case 'modal-x':if(e.target===el||el.tagName==='BUTTON')closeModal();break;
     case 'modal-ok':modalOk();break;
