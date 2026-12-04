@@ -855,8 +855,9 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.156';
-const SCHEMA_VERSION = 1;
+const APP_VERSION = '0.1.158';
+const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
+const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
 const freshState = () => { const st = INITIAL ? JSON.parse(JSON.stringify(INITIAL)) : buildSeed(D.realToday()); normalizeStaff(st); return st; };
@@ -1229,8 +1230,8 @@ function load(){
   try{raw=localStorage.getItem(STORE_KEY);}catch(e){memoryMode=true;}
   if(raw){
     try{const st=JSON.parse(raw);
-      if(!st.meta||st.meta.schema!==SCHEMA_VERSION){S=freshState();pendingVersionNotice=(st.meta&&st.meta.schema)||'unknown';}
-      else {S=st;normalizeStaff(S);}
+      if(!st.meta||!schemaOk(st.meta.schema)){S=freshState();pendingVersionNotice=(st.meta&&st.meta.schema)||'unknown';}
+      else {st.meta.schema=SCHEMA_VERSION;S=st;normalizeStaff(S);}
     }catch(e){S=freshState();pendingVersionNotice='broken';}
   } else S=freshState();
   if(!raw) save(true);
@@ -1252,7 +1253,7 @@ function commit(act,detail){
 }
 window.addEventListener('storage',e=>{
   if(e.key!==STORE_KEY||memoryMode||!e.newValue||document.body.classList.contains('board-body')) return; // 회원용 화면은 따로 갱신
-  try{const st=JSON.parse(e.newValue);if(st.meta&&st.meta.schema===SCHEMA_VERSION){const keepDemo=S.demo;S=st;normalizeStaff(S);S.demo=Object.assign({},st.demo,{role:keepDemo.role,userId:keepDemo.userId,branch:keepDemo.branch});render();toast('다른 탭의 변경 내용을 반영했습니다');}}catch(_){}
+  try{const st=JSON.parse(e.newValue);if(st.meta&&schemaOk(st.meta.schema)){st.meta.schema=SCHEMA_VERSION;const keepDemo=S.demo;S=st;normalizeStaff(S);S.demo=Object.assign({},st.demo,{role:keepDemo.role,userId:keepDemo.userId,branch:keepDemo.branch});render();toast('다른 탭의 변경 내용을 반영했습니다');}}catch(_){}
 });
 function me(){const s=staff(S.demo.userId)||S.staff[0];const role=S.demo.role||s.role;
   // 겸직자는 시연 띠에서 고른 역할로 동작. 본사 권한이 있으면 전 지점
@@ -3420,7 +3421,7 @@ function confirmBackup(label,go){
 function importJSON(f){
   f.text().then(t=>{let st;try{st=JSON.parse(t);}catch(e){toast('JSON 형식이 아닙니다','bad');return;}
     if(!st.meta||!st.members){toast('TIME GYM 백업 파일이 아닙니다','bad');return;}
-    if(st.meta.schema!==SCHEMA_VERSION){modal({title:'데이터 버전이 다릅니다',body:`파일 데이터 버전 v${esc(st.meta.schema)} / 현재 앱 v${SCHEMA_VERSION}. 이 버전은 가져올 수 없습니다.`});return;}
+    if(!schemaOk(st.meta.schema)){modal({title:'데이터 버전이 다릅니다',body:`파일 데이터 버전 v${esc(st.meta.schema)} / 현재 앱 v${SCHEMA_VERSION}. 이 버전은 가져올 수 없습니다.`});return;}
     modal({title:'JSON 가져오기',body:`회원 ${st.members.length}명 · 결제 ${st.payments.length}건 데이터로 현재 데이터를 바꿉니다. 현재 데이터는 사라집니다.`,ok:'가져오기',danger:true,onOk:()=>{S=st;save(true);ui.memberId=null;ui.cls.sel=null;render();toast('JSON 데이터를 불러왔습니다');}});
   });
 }
@@ -3813,7 +3814,7 @@ async function bkRead(f){
 function bkImport(f){bkRead(f).then(({st,ok})=>{
     if(!st||!st.meta||!st.members){toast('TIME GYM 백업 파일이 아닙니다','bad');return;}
     if(ok===false){modal({title:'백업 파일이 손상되었습니다',body:'백업정보의 검증값과 원본 JSON이 맞지 않습니다. 다른 백업 파일을 골라 주세요.'});return;}
-    if(st.meta.schema!==SCHEMA_VERSION){modal({title:'데이터 버전이 다릅니다',body:`파일 데이터 버전 v${esc(st.meta.schema)} / 현재 앱 v${SCHEMA_VERSION}. 이 버전은 가져올 수 없습니다.`});return;}
+    if(!schemaOk(st.meta.schema)){modal({title:'데이터 버전이 다릅니다',body:`파일 데이터 버전 v${esc(st.meta.schema)} / 현재 앱 v${SCHEMA_VERSION}. 이 버전은 가져올 수 없습니다.`});return;}
     modal({title:'백업에서 복원',body:`${ok?'<div class="sub" style="color:var(--green);margin-bottom:6px">✓ 검증값 일치 — 손상되지 않은 백업입니다</div>':''}회원 ${st.members.length}명 · 결제 ${st.payments.length}건 데이터로 현재 데이터를 바꿉니다. 현재 데이터는 사라집니다.`,ok:'복원하기',danger:true,onOk:()=>bkApply(st)});
   }).catch(e=>toast('백업 파일을 읽지 못했습니다: '+e.message,'bad'));}
 importJSON=bkImport;
@@ -3866,7 +3867,7 @@ function bkAutoCheck(force){try{if(typeof SY_BOARD!=='undefined'&&SY_BOARD)retur
 setTimeout(()=>{bkAutoCheck();setInterval(()=>bkAutoCheck(),10*60*1000);},8000);
 
 /* 복원 적용: 이 PC의 연결 설정·로그인·기록은 지금 것을 유지하고, 데이터만 백업 시점으로 */
-function bkApply(st){const cur=S;const now=new Date().toISOString();
+function bkApply(st){st.meta.schema=SCHEMA_VERSION;const cur=S;const now=new Date().toISOString();
   ['ledger','sync','mode','lastBackup'].forEach(k=>{if(cur.meta&&cur.meta[k]!==undefined)st.meta[k]=cur.meta[k];else delete st.meta[k];});
   st.demo=cur.demo;if(cur.timers)st.timers=cur.timers;st.chg=cur.chg||[];st.tomb=(cur.tomb||[]).slice();
   const live=new Set((st.classes||[]).filter(c=>!c.deleted).map(c=>c.id));st.revive=(cur.revive||[]).filter(x=>!live.has(x.cid));
@@ -5676,7 +5677,7 @@ function lgMerge(L,R,B){const out={};const rep={conf:0,res:[],blocked:[]};const 
 function lgBaseGet(){try{return JSON.parse(localStorage.getItem(lgBaseName())||'null');}catch(_){return null;}}
 function lgBaseSet(ix){try{ix?localStorage.setItem(lgBaseName(),JSON.stringify(ix)):localStorage.removeItem(lgBaseName());}catch(_){}}
 function lgApply(sh){const keep={};LG_LOCAL_TOP.forEach(k=>{if(S[k]!==undefined)keep[k]=S[k];});const ml={};LG_META_LOCAL.forEach(k=>{if(S.meta[k]!==undefined)ml[k]=S.meta[k];});
-  const n=JSON.parse(JSON.stringify(sh));Object.assign(n,keep);n.meta=Object.assign({},n.meta||{},ml);n.meta.schema=n.meta.schema||SCHEMA_VERSION;S=n;normalizeStaff(S);save(true);}
+  const n=JSON.parse(JSON.stringify(sh));Object.assign(n,keep);n.meta=Object.assign({},n.meta||{},ml);n.meta.schema=SCHEMA_VERSION;S=n;normalizeStaff(S);save(true);}
 const lgTyping=()=>{const a=document.activeElement;return !!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&a.id!=='lk-rec');};
 
 /* --- 서버와 맞추기 --- */
@@ -5692,7 +5693,7 @@ async function lgSync(why){
       if(head.ver!==c.ver){ // 다른 PC가 올린 판이 있음 → 받아서 합침
         if(lgTyping()&&why!=='force'){lg.again=true;break;}
         const g=await syRpc('a_ledger_get',{});const R=await lgUnpack(await lgDec(key,g.blob));
-        if(R.meta&&R.meta.schema&&R.meta.schema!==SCHEMA_VERSION)throw new Error('다른 버전의 장부입니다. 관리자 툴을 최신 파일로 바꿔 주세요.');
+        if(R.meta&&R.meta.schema&&R.meta.schema>SCHEMA_VERSION)throw new Error('다른 버전의 장부입니다. 관리자 툴을 최신 파일로 바꿔 주세요.');
         const r=base?lgMerge(L,R,base):{st:R,rep:{conf:0}};lg.conf+=r.rep.conf;M=r.st;
         lgNoteRemote(R,base,g);const before=lgH(L);lgApply(M);if(r.rep&&((r.rep.res||[]).length||(r.rep.blocked||[]).length))lgChgAdd('res',null,r.rep);c.ver=g.ver;lgCfg().ver=g.ver;base=lgIndex(R);lgBaseSet(base);lg.lastBy=g.by||'';
         if(lgH(lgShared(S))!==before){lgGotNotice(g);if(typeof lk!=='undefined'&&lk.on&&typeof lkRender==='function')lkRender();else if(!lgTyping())render();}
@@ -5960,6 +5961,30 @@ function lgMergeAsk(st,adds){window._lgMA={st,adds};const by=k=>adds.filter(x=>x
      const keep=new Set(adds.filter((x,i)=>pick.has(i)).map(x=>x.k+'|'+x.o.id));const all=new Set(adds.map(x=>x.k+'|'+x.o.id));const sh=lgShared(S);
      adds.forEach(x=>{if(keep.has(x.k+'|'+x.o.id)){sh[x.k]=sh[x.k]||[];sh[x.k].push(x.o);}});lgApply(sh);save(true);render();
      if(keep.size){commit('장부 합치기',`이 PC 항목 ${keep.size}개 더함`);lgSoon();toast(`${keep.size}개를 더했습니다 · 곧 장부에 올립니다`);}else toast('더한 항목이 없습니다');}});}
+
+/* ===== 12/4 되살린 수업 다시 지우기: 변경 기록의 「되살림」 수업 중 아직 남아 있는 것을 골라 완전 삭제 ===== */
+function lgResLeft(){const t=today();const seen=new Set();const out=[];
+  (S.chg||[]).slice().reverse().forEach(x=>(x.items||[]).forEach(i=>{if(i.k!=='classes'||i.op!=='res'||seen.has(i.id))return;seen.add(i.id);
+    const c=S.classes.find(c=>c.id===i.id&&!c.deleted);if(!c)return;const fut=S.bookings.filter(b=>b.classId===c.id&&b.date>=t&&b.status==='booked').length;
+    out.push({c,at:x.at,dev:x.dev||'',fut});}));return out;}
+function lgResUndoModal(){const L=lgResLeft();if(!L.length){modal({title:'되살린 수업 다시 지우기',body:'다시 지울 수업이 없습니다. 되살아난 수업은 모두 정리됐습니다.',ok:'닫기'});return;}
+  window._lgRU=L;const by=b=>L.filter(x=>x.c.branchId===b).length;
+  modal({title:'되살린 수업 다시 지우기 · '+L.length+'개',body:`<div class="sub" style="line-height:1.7;margin-bottom:6px">다른 기기와 합치는 과정에서 <b>지웠다가 다시 생긴 수업</b>입니다. 고른 수업을 완전 삭제하며, 이번에 지우면 어떤 기기에서도 다시 살아나지 않습니다.</div>
+    <div class="sub" style="margin-bottom:6px">${BRANCHES.filter(b=>by(b.id)).map(b=>brName(b.id)+' '+by(b.id)+'개').join(' · ')}</div>
+    <div style="display:flex;gap:6px;margin-bottom:6px"><button class="btn sm" data-a="lg-ru-all">모두 선택</button><button class="btn sm" data-a="lg-ru-none">모두 해제</button></div>
+    <div class="lgc-l" style="max-height:48vh;overflow:auto">${L.map((x,i)=>`<label class="lgc-i" style="display:block"><input type="checkbox" class="lgru" data-i="${i}" ${x.fut?'':'checked'}> ${esc(lgLab('classes',x.c))} <span class="sub">· ${lgChgTime(x.at)} ${esc(x.dev)}에서 되살림${x.fut?` · <b style="color:var(--red)">앞으로 예약 ${x.fut}건</b> (확인 후 고르세요)`:''}</span></label>`).join('')}</div>`,
+    ok:'고른 수업 완전 삭제',danger:true,collect:()=>[...document.querySelectorAll('.lgru:checked')].map(e=>+e.dataset.i),onOk:sel=>{
+      const ids=new Set((sel||[]).map(i=>L[i]&&L[i].c.id).filter(Boolean));if(!ids.size){toast('고른 수업이 없습니다');return;}
+      const nb=S.bookings.length;S.bookings=S.bookings.filter(b=>!ids.has(b.classId));S.classes=S.classes.filter(c=>!ids.has(c.id));
+      commit('되살린 수업 다시 지우기',`수업 ${ids.size}개 완전 삭제${nb-S.bookings.length?' · 예약 '+(nb-S.bookings.length)+'건':''}`);save();render();toast(`되살아난 수업 ${ids.size}개를 다시 지웠습니다 · 다른 기기에도 곧 반영됩니다`);}});
+  const m=document.querySelector('.modal');if(m)m.classList.add('wide');}
+function lgResUndoBanner(){try{if(SY_BOARD||!lgOn()||!isAdmin())return '';const n=lgResLeft().length;if(!n)return '';
+  return `<div class="lg-banner"><span><b>⚠ 지웠다가 다시 생긴 수업 ${n}개</b> · 다른 기기와 합치며 되살아났습니다</span><button class="btn sm pri" data-a="lg-ru">다시 지우기</button><button class="btn sm" data-a="lg-chg">기록 보기</button></div>`;}catch(_){return '';}}
+{const _b=lgBanner;lgBanner=function(){return _b()+lgResUndoBanner();};}
+{const _l=lgChgList;lgChgList=function(){const n=lgResLeft().length;return (n?`<div style="margin-bottom:8px"><button class="btn sm pri" data-a="lg-ru">되살린 수업 다시 지우기 (${n}개)</button></div>`:'')+_l();};}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;
+  if(a==='lg-ru'){e.preventDefault();closeModal();lgResUndoModal();}
+  else if(a==='lg-ru-all'||a==='lg-ru-none'){e.preventDefault();document.querySelectorAll('.lgru').forEach(x=>x.checked=a==='lg-ru-all');}});
 
 /* ===== 앱 운영 (회원 앱으로 나가는 것들) =====
    ① 공지 ② 휴강 ③ 알림 시간 ④ WOD 스케일 가이드 · 전날 공개 ⑤ QR 출석 데스크 화면
