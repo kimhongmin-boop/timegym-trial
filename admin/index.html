@@ -855,7 +855,7 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.151';
+const APP_VERSION = '0.1.152';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -3814,7 +3814,7 @@ function bkImport(f){bkRead(f).then(({st,ok})=>{
     if(!st||!st.meta||!st.members){toast('TIME GYM 백업 파일이 아닙니다','bad');return;}
     if(ok===false){modal({title:'백업 파일이 손상되었습니다',body:'백업정보의 검증값과 원본 JSON이 맞지 않습니다. 다른 백업 파일을 골라 주세요.'});return;}
     if(st.meta.schema!==SCHEMA_VERSION){modal({title:'데이터 버전이 다릅니다',body:`파일 데이터 버전 v${esc(st.meta.schema)} / 현재 앱 v${SCHEMA_VERSION}. 이 버전은 가져올 수 없습니다.`});return;}
-    modal({title:'백업에서 복원',body:`${ok?'<div class="sub" style="color:var(--green);margin-bottom:6px">✓ 검증값 일치 — 손상되지 않은 백업입니다</div>':''}회원 ${st.members.length}명 · 결제 ${st.payments.length}건 데이터로 현재 데이터를 바꿉니다. 현재 데이터는 사라집니다.`,ok:'복원하기',danger:true,onOk:()=>{S=st;save(true);ui.memberId=null;ui.cls.sel=null;render();toast('백업 데이터를 불러왔습니다');}});
+    modal({title:'백업에서 복원',body:`${ok?'<div class="sub" style="color:var(--green);margin-bottom:6px">✓ 검증값 일치 — 손상되지 않은 백업입니다</div>':''}회원 ${st.members.length}명 · 결제 ${st.payments.length}건 데이터로 현재 데이터를 바꿉니다. 현재 데이터는 사라집니다.`,ok:'복원하기',danger:true,onOk:()=>bkApply(st)});
   }).catch(e=>toast('백업 파일을 읽지 못했습니다: '+e.message,'bad'));}
 importJSON=bkImport;
 
@@ -3864,6 +3864,18 @@ function bkAutoCheck(force){try{if(typeof SY_BOARD!=='undefined'&&SY_BOARD)retur
   const u=me();if(!u||u.role!=='hq')return false;if(backupAge()===0)return false;const d=D.realToday();
   if(localStorage.getItem('tg.bk.autoDay')===d)return false;localStorage.setItem('tg.bk.autoDay',d);fullBackup('자동 (매일)');return true;}catch(_){return false;}}
 setTimeout(()=>{bkAutoCheck();setInterval(()=>bkAutoCheck(),10*60*1000);},8000);
+
+/* 복원 적용: 이 PC의 연결 설정·로그인·기록은 지금 것을 유지하고, 데이터만 백업 시점으로 */
+function bkApply(st){const cur=S;const now=new Date().toISOString();
+  ['ledger','sync','mode','lastBackup'].forEach(k=>{if(cur.meta&&cur.meta[k]!==undefined)st.meta[k]=cur.meta[k];else delete st.meta[k];});
+  st.demo=cur.demo;if(cur.timers)st.timers=cur.timers;st.chg=cur.chg||[];st.tomb=(cur.tomb||[]).slice();
+  const live=new Set((st.classes||[]).filter(c=>!c.deleted).map(c=>c.id));st.revive=(cur.revive||[]).filter(x=>!live.has(x.cid));
+  st.tomb.filter(t=>live.has(t.cid)).forEach(t=>st.revive.push({id:'R_'+t.cid+'_'+Date.now().toString(36),k:'classes',cid:t.cid,at:now}));
+  st.log=cur.log||st.log||[];S=st;ui.memberId=null;ui.cls.sel=null;
+  commit('백업에서 복원',`회원 ${st.members.length}명 · 결제 ${st.payments.length}건 · 수업 ${live.size}개`);
+  save(true);render();
+  if(typeof lgCfg==='function'&&lgCfg().on&&typeof lgSync==='function'){toast('백업 데이터로 되돌렸습니다. 다른 PC에도 장부로 전달합니다');setTimeout(()=>lgSync('force'),300);}
+  else toast('백업 데이터로 되돌렸습니다');}
 
 /* ===== 직원별 로그인 · 잠금 (운영 모드) =====
    데스크 PC 한 대를 여러 직원이 번갈아 씀. 잠금 화면에서 이름 + PIN 4자리로 로그인하면 그 직원 권한으로 열림.
@@ -5622,7 +5634,8 @@ function lgMerge(L,R,B){const out={};const rep={conf:0,res:[],blocked:[]};const 
       [...new Set([...Object.keys(r),...Object.keys(l)])].forEach(x=>{const v=lgPick(l[x],r[x],B?(x in b?b[x]:null):undefined,rep);if(v!==undefined)o[x]=v;});out[k]=o;return;}
     const v=lgPick(l,r,B?(k in B.t?B.t[k]:null):undefined,rep);if(v!==undefined)out[k]=v;});
   // 12/4 완전 삭제한 수업은 어느 PC에 남아 있어도 되살리지 않음 (삭제 표식 tomb)
-  const tombs=new Set([...(L.tomb||[]),...(R.tomb||[])].filter(t=>t&&t.k==='classes').map(t=>t.cid));
+  const rv={};[...(L.revive||[]),...(R.revive||[])].forEach(x=>{if(x&&x.cid&&(!rv[x.cid]||x.at>rv[x.cid]))rv[x.cid]=x.at;}); // 12/4 백업 복원으로 되살린 수업은 그 뒤 삭제 표식만 유효
+  const tombs=new Set([...(L.tomb||[]),...(R.tomb||[])].filter(t=>t&&t.k==='classes'&&!(rv[t.cid]&&rv[t.cid]>=t.at)).map(t=>t.cid));
   if(tombs.size&&out.classes){out.classes=out.classes.filter(c=>{if(!tombs.has(c.id))return true;if(lmHas(L,c.id)||lmHas(R,c.id))rep.blocked.push({k:'classes',id:c.id,o:c});return false;});rep.res=rep.res.filter(x=>!(x.k==='classes'&&tombs.has(x.id)));}
   // 같은 서버 예약 · 기록 · 휴회가 두 PC에서 따로 생겼으면 하나만 남김 (먼저 올라간 쪽)
   ['bookings','records','holds'].forEach(k=>{if(!out[k])return;const seen=new Set();out[k]=out[k].filter(x=>{if(!x.srvId)return true;if(seen.has(x.srvId)){rep.dup=(rep.dup||0)+1;return false;}seen.add(x.srvId);return true;});});
@@ -5870,7 +5883,7 @@ function lgDiff(M,base){const df={};if(!base||!base.c)return df;LG_TRK.forEach(k
   now.forEach((o,id)=>{if(!(id in b))a.push(id);else if(b[id]!==lgH(o))m.push(id);});Object.keys(b).forEach(id=>{if(!now.has(id))r.push(id);});
   if(a.length||r.length||m.length)df[k]={a,r,m};});return df;}
 function lgTombAdd(df){const r=(df.classes&&df.classes.r)||[];if(!r.length)return;const lab=lgLabCache();S.tomb=Array.isArray(S.tomb)?S.tomb:[];const now=new Date().toISOString();
-  r.forEach(cid=>{if(!S.tomb.some(t=>t.cid===cid))S.tomb.push({id:'T_'+cid,k:'classes',cid,at:now,dev:lgDevName(),who:(staff(S.demo.userId)||{}).name||'',l:lab['classes|'+cid]||''});});
+  r.forEach(cid=>{const o=S.tomb.find(t=>t.cid===cid);if(o){if((S.revive||[]).some(x=>x.cid===cid&&x.at>=o.at)){o.at=now;o.dev=lgDevName();}}else S.tomb.push({id:'T_'+cid,k:'classes',cid,at:now,dev:lgDevName(),who:(staff(S.demo.userId)||{}).name||'',l:lab['classes|'+cid]||''});});
   const lo=new Date(Date.now()-60*864e5).toISOString();S.tomb=S.tomb.filter(t=>t.at>=lo);}
 function lgChgAdd(kind,df,rep){const lab=lgLabCache();const items=[];const sum={};const now=new Date().toISOString();
   if(df)Object.keys(df).forEach(k=>{const d=df[k];sum[k]={a:d.a.length,r:d.r.length,m:d.m.length};if(LG_ITEMK.includes(k)){const cur=new Map((S[k]||[]).map(o=>[o.id,o]));
