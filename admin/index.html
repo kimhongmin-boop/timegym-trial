@@ -851,7 +851,7 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.147';
+const APP_VERSION = '0.1.148';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -3916,12 +3916,17 @@ function syEnd(mid){const ms=S.memberships.filter(x=>x.memberId===mid&&!x.voided
 const syCounts=c=>!/오픈|\bPT\b/i.test((c.type||'')+' '+(c.name||''));
 function syPayload(){
   const t=D.realToday();const seen=new Set();let dup=0;
-  const slots=[];S.classes.filter(c=>!c.deleted&&(!c.to||c.to>=t)&&(!c.event||(c.from>=t&&D.diff(t,c.from)<=6&&c.book!==false))).sort((a,b)=>(a.from||'')<(b.from||'')?-1:1).forEach(c=>{const k=c.branchId+'|'+c.dow+'|'+c.time;if(seen.has(k)){dup++;const x=slots.find(y=>y._k===k);if(x)x.cap+=c.capacity;return;}seen.add(k); // 같은 시간 수업은 정원을 합쳐 한 칸으로
+  /* 12/4: 회원 앱은 요일별 시간표라, 앞으로 7일 각 날짜에 실제로 열리는 수업만 보냄 (끝난 수업 · 다음 주부터 시작할 수업이 섞이지 않게) */
+  const days7=[0,1,2,3,4,5,6].map(i=>D.add(t,i));const act=c=>days7.some(d=>classOn(c,d))&&(!c.event||(c.book!==false));
+  const slots=[];S.classes.filter(c=>!c.deleted&&act(c)).sort((a,b)=>(a.from||'')<(b.from||'')?-1:1).forEach(c=>{const k=c.branchId+'|'+c.dow+'|'+c.time;if(seen.has(k)){dup++;const x=slots.find(y=>y._k===k);if(x)x.cap+=c.capacity;return;}seen.add(k); // 같은 시간 수업은 정원을 합쳐 한 칸으로
     slots.push({_k:k,ext:c.id,branch:brName(c.branchId),dow:c.dow,t:c.time,name:c.event?'이벤트 · '+(c.name||'이벤트'):(ctNames().includes(c.type)?c.type+(clsName(c)&&clsName(c)!==c.type?' · '+clsName(c):''):clsName(c)),coach:(staff(c.coachId)||{}).name||'',cap:c.capacity,counts:c.event?false:syCounts(c)});});
   slots.forEach(x=>delete x._k);return {dup,p:{branches:BRANCHES.map(b=>b.name),members:S.members.filter(m=>!m.withdrawn).map(m=>({ext:m.id,name:syName(m),nick:m.nick||'',branch:brName(m.branchId),ms_end:syEnd(m.id)})),slots,day_limit:S.settings.appDayLimit??1}};}
 async function syPush(silent){
-  if(!syOn())return;const {dup,p}=syPayload();
-  try{const r=await syRpc('a_sync_push',{p});syRegPush();const c=syCfg();c.lastPush=new Date().toISOString();c.pushInfo={members:r.members,slots:r.slots,skipped:(r.skipped||0)+dup};sy.err='';save();
+  if(!syOn())return;
+  /* 12/4: 장부를 쓰는 PC는 이번에 장부를 받아 맞춘 뒤에만 시간표를 서버로 보냄 — 예전 데이터를 가진 PC가 지운 수업을 다시 올리던 문제 */
+  if(typeof lgCfg==='function'&&lgCfg().on&&(!lg.lastSync||lg.err||lg.busy)){sy.pushWait=true;return;}
+  const {dup,p}=syPayload();
+  try{const r=await syRpc('a_sync_push',{p});syRegPush();const c=syCfg();c.lastPush=new Date().toISOString();c.lastPushDay=D.realToday();c.pushInfo={members:r.members,slots:r.slots,skipped:(r.skipped||0)+dup};sy.err='';save();
     if(!silent)toast(`서버로 보냈습니다 · 회원 ${r.members}명 · 수업 ${r.slots}개${dup?' · 같은 시간 수업 '+dup+'개는 정원을 합쳐 하나로':''}`,'ok');}
   catch(e){sy.err=e.message;if(!silent)toast(e.message,'bad');}
   if(ui.tab==='tools')render();}
@@ -5673,6 +5678,9 @@ function lgDrawerIds(){if(!drawerState)return [];const a=drawerState.arg||{};ret
 function lgRecentFor(ids){const now=Date.now();for(const id of ids){const r=lg.recent[id];if(r&&now-r.at<10*60000)return r;}return null;}
 const _lgRD=renderDrawer;renderDrawer=function(){_lgRD();const r=lgRecentFor(lgDrawerIds());const b=document.getElementById('dbody');
   if(r&&b){const m=Math.max(1,Math.round((Date.now()-r.at)/60000));b.insertAdjacentHTML('afterbegin',`<div class="lg-recent">⚠ ${m}분 전 <b>${esc(r.dev)}</b>${r.who?' ('+esc(r.who)+')':''}에서 수정한 항목입니다. 지금 보이는 내용이 최신인지 확인하고 고쳐 주세요.</div>`);}};
+/* 12/4: 장부를 맞춘 뒤 미뤄 둔 회원 앱 시간표 보내기 · 하루 한 번은 자동으로 보내기(날짜가 바뀌면 7일 시간표가 달라짐) */
+setInterval(()=>{try{if(typeof syOn!=='function'||!syOn()||SY_BOARD)return;const c=syCfg();const ok=!lgCfg().on||(lg.lastSync&&!lg.err&&!lg.busy);if(!ok)return;
+  if((sy.pushWait||c.lastPushDay!==D.realToday())&&Date.now()-(sy.pushTry||0)>300000){sy.pushWait=false;sy.pushTry=Date.now();syPush(true);}}catch(_){}},30000);
 
 /* ===== 앱 운영 (회원 앱으로 나가는 것들) =====
    ① 공지 ② 휴강 ③ 알림 시간 ④ WOD 스케일 가이드 · 전날 공개 ⑤ QR 출석 데스크 화면
