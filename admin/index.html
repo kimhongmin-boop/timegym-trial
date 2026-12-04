@@ -855,7 +855,7 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.153';
+const APP_VERSION = '0.1.154';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -6609,7 +6609,7 @@ const _bkPageClasses=pageClasses;pageClasses=function(){let h=_bkPageClasses();i
   return h;};
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;
   if(ui.bulk.on&&a==='open-class'&&(ui.tab==='classes')){e.preventDefault();e.stopImmediatePropagation();bkToggle([el.dataset.v]);render();return;}
-  if(!['bk-on','bk-time','bk-dow','bk-all','bk-none','bk-end','bk-wipe','bk-edit'].includes(a)||!isAdmin())return; // 12/4 다른 bk- 버튼(예약 취소·백업 없이 진행)은 막지 않음e.preventDefault();e.stopImmediatePropagation();const v=el.dataset.v;const vis=bkVisible();
+  if(!['bk-on','bk-time','bk-dow','bk-all','bk-none','bk-end','bk-wipe','bk-edit'].includes(a)||!isAdmin())return;/* 12/4 다른 bk- 버튼(예약 취소·백업 없이 진행)은 막지 않음 */e.preventDefault();e.stopImmediatePropagation();const v=el.dataset.v;const vis=bkVisible();
   if(a==='bk-on'){ui.bulk.on=!ui.bulk.on;ui.bulk.ids=[];ui.cls.sel=null;render();return;}
   if(a==='bk-time'){bkToggle(vis.filter(c=>c.time===v).map(c=>c.id));render();return;}
   if(a==='bk-dow'){bkToggle(vis.filter(c=>c.dow===+v).map(c=>c.id));render();return;}
