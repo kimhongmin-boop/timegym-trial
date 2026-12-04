@@ -847,13 +847,15 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 .st-acts{white-space:normal;line-height:2.1}
 .lgc-f{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.lgc-l{max-height:60vh;overflow:auto}.lgc{border-top:1px solid var(--line);padding:8px 2px;font-size:13px}.lgc.res{background:#fff8e6}.lgc-h b{font-variant-numeric:tabular-nums}.lgc-i{font-size:12.5px;margin-top:3px}
 .lgc-hist{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:3px}.modal.wide{max-width:760px;width:94vw}
+.bkc-sum{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.bkc-l{max-height:56vh;overflow:auto}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.149';
+const APP_VERSION = '0.1.150';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -1551,7 +1553,7 @@ function pageHome(){
     <div class="todo"><span class="n ${miss.length?'hot':''}">${miss.length}</span><span class="txt"><b>출석 체크 안 한 수업</b><span class="sub">${miss.length?miss.slice(0,3).map(x=>x.c.time+' '+brName(x.c.branchId)).join(' · '):'끝난 수업은 모두 체크했습니다'}</span></span>${miss.length?`<button class="btn sm" data-a="open-class" data-v="${miss[0].c.id}" data-d="${t}">체크하기</button>`:''}</div>
     ${(()=>{const o=dayOver(ids);return o.length?`<div class="todo"><span class="n hot">${o.length}</span><span class="txt"><b>하루 예약 한도 초과</b><span class="sub">${o.slice(0,2).map(x=>esc(member(x.mid).name)+' '+D.md(x.date)+' '+x.l.map(b=>syTime(b)).join('·')).join(' / ')}</span></span><button class="btn sm" data-a="dov-fix">정리하기</button></div>`:'';})()}
     ${todo(issN,'정책 질문 미해결','확인 · 결정이 필요한 항목','하나씩 정리','policy',false)}
-    ${me().role==='hq'&&backupDue()?`<div class="todo"><span class="n hot">${backupAge()==null?'!':backupAge()}</span><span class="txt"><b>백업할 때가 됐습니다</b><span class="sub">${backupAge()==null?'아직 백업한 적이 없습니다':'마지막 백업 '+backupAge()+'일 전'} · 매주 월요일 정기 백업</span></span><button class="btn sm" data-a="backup">전체 백업</button></div>`:''}
+    ${me().role==='hq'&&backupDue()?`<div class="todo"><span class="n hot">${backupAge()==null?'!':backupAge()}</span><span class="txt"><b>백업할 때가 됐습니다</b><span class="sub">${backupAge()==null?'아직 백업한 적이 없습니다':'마지막 백업 '+backupAge()+'일 전'} · 매일 1번 (zip 하나)</span></span><button class="btn sm" data-a="backup">전체 백업</button></div>`:''}
     <div class="todo"><span class="n">${payN}</span><span class="txt"><b>오늘 결제 <span class="sub" style="display:inline">건수만</span></b><span class="sub">금액은 매출 탭에서 확인</span></span></div>
     <div class="quick">
      <div class="qh"><b>빠른 업무</b><span class="sub">회원을 찾고 바로 처리</span></div>
@@ -2008,12 +2010,12 @@ function pageTools(){
     <div style="margin-top:8px"><span class="tg on" id="imp-replace" data-a="tg-local"><i></i>이 지점의 기존 회원 데이터 교체 (가상 데이터 삭제)</span></div>
     <div class="sub" style="margin-top:8px">실데이터는 이 PC의 브라우저에만 저장됩니다. JSON 내보내기 파일에는 실명·연락처가 들어가니 공유에 주의하세요.</div><div id="imp-result"></div></div>
    <div class="card"><b>엑셀 내보내기</b><div class="sub" style="margin:8px 0">현재 데이터를 기존 엑셀 양식(수업 시간별 시트, A~L 열)으로 내보냅니다. 범위: ${esc(scopeLabel())}</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-a="export-xlsx">명부 xlsx</button><button class="btn" data-a="export-csv" data-v="members">회원 CSV</button><button class="btn" data-a="export-csv" data-v="payments">결제 CSV</button></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-a="export-std">표준 명부 xlsx</button><button class="btn" data-a="export-xlsx">명부 xlsx (예전 양식)</button><button class="btn" data-a="export-csv" data-v="members">회원 CSV</button><button class="btn" data-a="export-csv" data-v="payments">결제 CSV</button></div></div>
    ${syCard()}
    ${typeof lgCard==='function'?lgCard():''}
    ${lkRecCard()}
    <div class="card"><b>운영 모드</b> ${isLive()?'<span class="b green">사용 중</span>':'<span class="b">꺼짐 · 시연 모드</span>'}<div class="sub" style="margin:8px 0">${isLive()?'시연 기능을 숨기고 실제 오늘 날짜로 운영 중입니다. 툴을 열면 잠금 화면에서 직원이 이름 + PIN으로 로그인합니다.':'시연 띠(역할 바꾸기 · 가상 날짜 · 초기화)를 숨기고, 실제 오늘 날짜와 사용자 선택으로 운영합니다. 시범 운영 전에 집에서 먼저 써 보세요.'}</div>${isLive()?'<button class="btn" data-a="live-off">시연 모드로 돌아가기</button>':'<button class="btn pri" data-a="live-on">운영 모드로 전환</button>'}</div>
-   <div class="card"><b>JSON 백업</b><div class="sub" style="margin:8px 0">전체 데이터를 JSON으로 저장하거나 복원합니다. 데이터 버전 v${SCHEMA_VERSION}만 복원합니다.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="backup">전체 백업 (JSON + 명부 xlsx)</button><button class="btn" data-a="json-out">JSON 내보내기</button><button class="btn" data-a="json-in">JSON 가져오기</button></div><div class="sub" style="margin-top:8px">${(a=>a==null?'아직 백업한 적이 없습니다':'마지막 백업 '+(a===0?'오늘':a+'일 전')+' · '+esc(bkWho()))(backupAge())} · 담당: 본사 관리자 · 매주 월요일 + 큰 작업 전 · 내려받은 파일은 관리자 PC 백업 폴더로 옮겨 주세요</div></div>
+   <div class="card"><b>백업 · 복원</b><div class="sub" style="margin:8px 0;line-height:1.7">백업 1번 = <b>zip 파일 1개</b> (복원용 원본 JSON + 열람용 표준 명부 엑셀 + 백업정보·검증값). 데이터 버전 v${SCHEMA_VERSION}만 복원합니다.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="backup">전체 백업 (zip)</button><button class="btn" data-a="bk-restore">백업에서 복원</button><button class="btn" data-a="bk-cmp">백업 비교</button><button class="btn" data-a="json-out">JSON만 내보내기</button></div><div class="sub" style="margin-top:8px">${(a=>a==null?'아직 백업한 적이 없습니다':'마지막 백업 '+(a===0?'오늘':a+'일 전')+' · '+esc(bkWho()))(backupAge())} · 담당: 본사 관리자 · 매일 1번 + 큰 작업 전 · 내려받은 파일은 관리자 PC 백업 폴더로 옮겨 주세요</div><label class="sub" style="display:flex;align-items:center;gap:6px;margin-top:8px;cursor:pointer"><input type="checkbox" data-a="bk-auto" ${bkAutoOn()?'checked':''}> 매일 자동 백업 — 이 PC에서 본사 관리자로 운영 모드를 열면 하루 1번 zip을 내려받습니다</label></div>
    <div class="card"><b>데이터 정보</b><div class="sub" style="margin-top:8px;line-height:1.8">앱 v${APP_VERSION} · 데이터 버전 v${S.meta.schema}<br>회원 ${S.members.length} · 회원권 ${S.memberships.length} · 결제 ${S.payments.length} · 예약 ${S.bookings.length}<br>저장: ${memoryMode?'메모리 모드':'브라우저 저장소 (자동)'} · 마지막 저장 ${S.meta.savedAt?new Date(S.meta.savedAt).toLocaleString('ko-KR'):'—'}</div><div style="margin-top:8px"><button class="btn danger" data-a="reset">데이터 초기화</button></div></div>
   </div>
   <div class="sect">운영 설정 ${demoTag()}</div>
@@ -2892,7 +2894,7 @@ document.addEventListener('click',e=>{
     case 'guide-reset':S.demo.guide={};save();renderDrawer();break;
     case 'guide-role':ui.guideRole=v;renderDrawer();break;
     case 'json-out':exportJSON();break;
-    case 'json-in':confirmBackup('JSON 가져오기(현재 데이터 덮어쓰기)',()=>pickFile('.json',importJSON));break;
+    case 'json-in':confirmBackup('백업에서 복원(현재 데이터 덮어쓰기)',()=>pickFile('.json,.zip',importJSON));break;
     case 'backup':fullBackup('수동');break;
     case 'bk-skip':{const g=bkPending;bkPending=null;closeModal();if(g)g();break;}
     case 'reset':confirmBackup('데이터 초기화',()=>modal({title:'데이터 초기화',body:INITIAL?'모든 변경 내용을 지우고 처음 받은 상태('+(INITIAL.meta.realSources||'실데이터')+')로 되돌립니다. 되돌릴 수 없습니다. 먼저 JSON으로 백업할 수 있습니다.':'모든 변경 내용을 지우고 가상 데이터를 새로 만듭니다. 되돌릴 수 없습니다. 먼저 JSON으로 백업할 수 있습니다.',ok:'초기화',danger:true,onOk:()=>{S=freshState();save(true);ui.tab='home';ui.memberId=null;ui.cls.sel=null;ui.cls.week=null;render();toast('데이터를 초기화했습니다');}}));break;
@@ -3702,6 +3704,167 @@ function boot(){
   if(S.demo.pendingReload){const p=S.payments.find(x=>x.id===S.demo.pendingReload);if(p&&p.status==='cancelled'){mark('5c');toast('새로고침 후에도 결제 취소 내역이 유지되었습니다');}delete S.demo.pendingReload;save();}
   if(memoryMode) toast('브라우저 저장소를 쓸 수 없어 메모리 모드로 실행합니다','bad');
 }
+
+/* ===== 12/4 표준 백업: zip 하나 = 복원용 JSON + 표준 명부 xlsx + 백업정보 ===== */
+const BK_FMT='표준 백업 v1';
+const BK_ATT_DAYS=92; // 출석 시트: 최근 3개월
+const bkDt=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d/.test(v)?{date:v.slice(0,10)}:(v==null?'':v);
+const bkSt=id=>{const s=staff(id);return s?s.name:(id||'');};
+const bkDW=['일','월','화','수','목','금','토'];
+/* zip 쓰기: 글자 또는 바이트 모두 */
+{const _z=zip;zip=function(files,type){const enc=new TextEncoder();const fs=files.map(([n,d])=>[n,d instanceof Uint8Array?d:enc.encode(d)]);
+  return bkZip(fs,type||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');};}
+function bkZip(files,type){const enc=new TextEncoder();const parts=[];const central=[];let off=0;
+  const t=new Date();const dt=((t.getFullYear()-1980)<<9)|((t.getMonth()+1)<<5)|t.getDate(),tm=(t.getHours()<<11)|(t.getMinutes()<<5)|(t.getSeconds()>>1);
+  files.forEach(([name,data])=>{const nb=enc.encode(name),crc=crc32(data);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nb.length,true);
+    parts.push(new Uint8Array(h.buffer),nb,data);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(12,tm,true);c.setUint16(14,dt,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+    central.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+data.length;});
+  const csize=central.reduce((a,b)=>a+b.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,csize,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...central,new Uint8Array(e.buffer)],{type});}
+/* 자동 필터 */
+{const _sx=sheetXML;sheetXML=function(rows,widths,af){const x=_sx(rows,widths);if(!af||rows.length<2)return x;const w=Math.max(...rows.map(r=>r.length));return x.replace('</sheetData>',`</sheetData><autoFilter ref="A1:${colName(w-1)}${rows.length}"/>`);};}
+{const _bx=buildXlsx;buildXlsx=function(sheets){if(!sheets.some(s=>s.af))return _bx(sheets);
+  const o=sheetXML;sheetXML=(r,w)=>o(r,w,true);try{return _bx(sheets);}finally{sheetXML=o;}};}
+
+/* --- 표준 명부 시트 --- */
+function bkSheets(){const t=today();const ym=t.slice(0,7);const B=BRANCHES.map(b=>b.id);const mm=new Map(S.members.map(m=>[m.id,m]));const nm=id=>(mm.get(id)||{}).name||'';
+  const cnt=f=>{const r=B.map(f);return [...r,r.reduce((a,b)=>a+b,0)];};
+  const pays=S.payments.filter(p=>p.date&&p.date.slice(0,7)===ym&&p.status==='ok');
+  const stOf=new Map(S.members.map(m=>{let s;try{s=memberState(m);}catch(_){s={k:'',label:''};}return [m.id,s];}));
+  const attFrom=D.add(t,-BK_ATT_DAYS);const cmap=new Map(S.classes.map(c=>[c.id,c]));
+  const att=S.bookings.filter(b=>b.date>=attFrom&&b.date<=t).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+  const chg=(S.chg||[]).slice().reverse();const OPL={a:'추가',r:'삭제',m:'수정',res:'되살림',block:'삭제 유지'};
+  const info=[['항목','장기','범물','칠곡','합계'],
+    ['백업 일시',new Date().toLocaleString('ko-KR'),'','',''],['만든 사람',(staff(S.demo.userId)||{}).name||'','','',''],
+    ['기기',typeof lgDevName==='function'?lgDevName():'','','',''],['양식',BK_FMT+' · 앱 v'+APP_VERSION+' · 데이터 v'+S.meta.schema,'','',''],
+    ['회원 (탈퇴 제외)',...cnt(b=>S.members.filter(m=>m.branchId===b&&!m.withdrawn).length)],
+    ['이용 중 회원',...cnt(b=>S.members.filter(m=>m.branchId===b&&(stOf.get(m.id)||{}).k==='active').length)],
+    ['휴회 중',...cnt(b=>S.members.filter(m=>m.branchId===b&&(stOf.get(m.id)||{}).k==='hold').length)],
+    ['만료',...cnt(b=>S.members.filter(m=>m.branchId===b&&(stOf.get(m.id)||{}).k==='expired').length)],
+    [`이번 달(${ym}) 결제 건수`,...cnt(b=>pays.filter(p=>p.branchId===b).length)],
+    [`이번 달(${ym}) 실결제 합계`,...cnt(b=>pays.filter(p=>p.branchId===b).reduce((a,p)=>a+(p.type==='refund'?-1:1)*(p.paid||0),0))],
+    ['운영 중 수업 (주간)',...cnt(b=>S.classes.filter(c=>c.branchId===b&&!c.deleted&&(!c.to||c.to>=t)&&!c.event).length)],
+    ['출석 시트 범위',attFrom+' ~ '+t,'','',''],['변경 기록 범위','최근 30일 · '+chg.length+'건','','',''],
+    ['안내','복원은 함께 들어 있는 복원용_원본.json으로 합니다. 이 엑셀은 열람·확인용입니다.','','','']];
+  const sh=(name,rows,widths)=>({name,rows,widths,af:true});
+  const out=[{name:'0. 안내',rows:info,widths:[24,22,14,14,14]}];
+  out.push(sh('1. 회원',[['회원번호','지점','이름','성별','생년월일','연락처','최초 등록','소속 시간대','구분','상태','기초 코치','추천인','메모'],
+    ...S.members.slice().sort((a,b)=>(a.branchId+a.name).localeCompare(b.branchId+b.name,'ko')).map(m=>[m.id,brName(m.branchId),m.name||'',m.gender||'',bkDt(m.birth),m.phone||'',bkDt(m.firstJoin),m.slot||'',m.group||'',m.withdrawn?'탈퇴':((stOf.get(m.id)||{}).label||''),m.basicCoach||'',m.referrer||'',m.memo||''])],
+    [12,7,9,5,11,14,11,10,9,8,9,9,30]));
+  out.push(sh('2. 회원권',[['회원권번호','회원번호','이름','지점','상품','종류','시작일','종료일','총 횟수','사용','남은 횟수','상태','결제번호'],
+    ...S.memberships.slice().sort((a,b)=>a.start<b.start?1:-1).map(x=>{const c=x.kind==='count';let st='';try{st=msStatus(x,t)[0];}catch(_){}
+      return [x.id,x.memberId,nm(x.memberId),brName(x.branchId),x.name||((product(x.productId)||{}).name)||'',c?'횟수형':'기간형',bkDt(x.start),bkDt(x.end),c?(x.sessions||0):'',c?(x.used||0):'',c?Math.max(0,(x.sessions||0)-(x.used||0)):'',st,x.paymentId||''];})],
+    [13,12,9,7,18,7,11,11,7,6,8,8,13]));
+  const prow=[];S.payments.slice().sort((a,b)=>a.date<b.date?1:-1).forEach(p=>{const ps=payParts(p);const st=p.status==='ok'?(p.type==='refund'?'환불':'정상'):'취소';
+    ps.forEach((x,i)=>prow.push([bkDt(p.date),p.id,ps.length>1?(i+1)+'/'+ps.length:'',brName(p.branchId),p.memberId||'',nm(p.memberId),p.item||'',i?'':(p.list||0),i?'':(p.discount||0),Number(x.amount)||0,METHODS[x.method]||x.method||'',i?'':(p.reason||''),st,i?'':(p.cancelReason||''),i?'':(p.by||''),i?'':(p.note||'')]));});
+  out.push(sh('3. 결제',[['결제일','결제번호','분할','지점','회원번호','이름','항목','정가','할인','실결제','결제수단','할인 사유','상태','취소 사유','처리','메모'],...prow],[11,13,6,7,12,9,20,10,9,10,9,12,6,16,9,20]));
+  out.push(sh('4. 휴회',[['휴회번호','회원번호','이름','지점','시작','끝','일수','사유','상태','요청일','결정일','결정한 사람','종료일 변경 전','종료일 변경 후'],
+    ...S.holds.slice().sort((a,b)=>a.start<b.start?1:-1).map(h=>[h.id,h.memberId,nm(h.memberId),brName(h.branchId),bkDt(h.start),bkDt(h.end),h.days||0,h.reason||'',({approved:'승인',pending:'대기',rejected:'거절',cancelled:'취소'})[h.status]||h.status||'',bkDt(h.requestedAt),bkDt(h.decidedAt),bkSt(h.decidedBy),bkDt(h.prevEnd),bkDt(h.newEnd)])],
+    [13,12,9,7,11,11,6,14,6,11,11,10,12,12]));
+  out.push(sh('5. 출석',[['날짜','지점','수업','시간','회원번호','이름','예약','출석','구분'],
+    ...att.map(b=>{const c=cmap.get(b.classId)||{};return [bkDt(b.date),brName(c.branchId),clsName(c),c.time||'',b.memberId,nm(b.memberId),b.status==='booked'?'예약':b.status==='cancelled'?'취소':b.status==='auto_cancelled'?'자동 취소':(b.status||''),b.att?(ATT[b.att]||[b.att])[0]:'',isWalk(b)?'현장':''];})],
+    [11,7,12,7,12,9,9,7,6]));
+  out.push(sh('6. 상담·컨택',[['날짜','회원번호','이름','지점','방법','결과','메모','담당'],
+    ...S.contacts.slice().sort((a,b)=>a.date<b.date?1:-1).map(c=>{const m=mm.get(c.memberId)||{};return [bkDt(c.date),c.memberId,m.name||'',brName(m.branchId),c.channel||'',c.result||'',c.note||'',bkSt(c.by)];})],
+    [11,12,9,7,7,14,30,10]));
+  out.push(sh('7. 시간표',[['수업번호','지점','요일','시간','진행(분)','종류','수업명','코치','정원','적용 시작','적용 종료','이벤트'],
+    ...S.classes.filter(c=>!c.deleted).sort((a,b)=>(a.branchId+((a.dow+6)%7)+a.time).localeCompare(b.branchId+((b.dow+6)%7)+b.time)).map(c=>[c.id,brName(c.branchId),c.event?(c.date||''):bkDW[c.dow]||'',c.time||'',c.dur||'',c.type||'',c.name||'',bkSt(c.coachId),c.capacity||0,bkDt(c.from),bkDt(c.to),c.event?'예':''])],
+    [13,7,6,7,8,10,14,9,6,11,11,6]));
+  out.push(sh('8. 상품·가격',[['상품번호','지점','상품명','분류','종류','기간(개월)','횟수','가격','판매 중'],
+    ...S.products.map(p=>[p.id,brName(p.branchId),p.name||'',p.cat||'',p.kind==='count'?'횟수형':'기간형',p.weeks?'':(p.months||''),p.kind==='count'?(p.sessions||0):'',p.price||0,p.active===false?'아니오':'예'])],
+    [11,7,18,9,7,9,6,10,7]));
+  const crow=[];chg.forEach(x=>{const at=new Date(x.at).toLocaleString('ko-KR');const kd=x.kind==='res'?'받음(합침)':'올림';
+    if(!(x.items||[]).length)crow.push([at,kd,x.dev||'',x.who||'',x.act||'',Object.keys(x.sum||{}).map(k=>(LG_TRK_L[k]||k)).join(', '),'','']);
+    (x.items||[]).forEach(i=>crow.push([at,kd,x.dev||'',x.who||'',x.act||'',(typeof LG_TRK_L!=='undefined'&&LG_TRK_L[i.k])||i.k,OPL[i.op]||i.op,i.l||i.id]));});
+  out.push(sh('9. 변경 기록',[['일시','종류','기기','사람','작업','대상','변경','항목'],...crow],[20,10,12,9,14,7,8,30]));
+  return out;}
+
+/* --- 백업정보.txt --- */
+function bkInfoTxt(st,jsonBytes,stamp){const c=k=>(st[k]||[]).length;
+  return ['TIME GYM 백업 정보','','백업 일시: '+new Date().toLocaleString('ko-KR')+' ('+stamp+')','만든 사람: '+((staff(st.demo&&st.demo.userId)||{}).name||''),'기기: '+(typeof lgDevName==='function'?lgDevName():''),'양식: '+BK_FMT,'앱 버전: '+APP_VERSION+' · 데이터 버전: '+(st.meta&&st.meta.schema),'',
+    '[건수]','회원 '+c('members')+' · 회원권 '+c('memberships')+' · 결제 '+c('payments')+' · 휴회 '+c('holds')+' · 수업 '+c('classes')+' · 예약 '+c('bookings')+' · 컨택 '+c('contacts'),'',
+    '[검증값]','복원용 원본 JSON CRC32: '+crc32(jsonBytes).toString(16).padStart(8,'0').toUpperCase()+' · 크기 '+jsonBytes.length+' 바이트','',
+    '복원: TIME 스튜디오 → 도구 → 백업·복원 → [백업에서 복원]에서 이 zip 파일을 그대로 고르면 됩니다.','열람: 열람용_표준명부.xlsx (연락처가 들어 있으니 관리자 PC 백업 폴더에만 보관해 주세요)'].join('\r\n');}
+
+async function bkZipBlob(stamp){const enc=new TextEncoder();const jb=enc.encode(JSON.stringify(S,null,1));
+  const xb=new Uint8Array(await buildXlsx(bkSheets()).arrayBuffer());
+  const dn=bkDateName(stamp);return bkZip([[`복원용_원본_${dn}.json`,jb],[`열람용_표준명부_${dn}.xlsx`,xb],[`백업정보_${dn}.txt`,enc.encode('\ufeff'+bkInfoTxt(S,jb,stamp))]],'application/zip');}
+/* 파일 이름 날짜: 20261204_1600 → 2026-12-04_16시00분 */
+function bkDateName(st){const m=String(st).match(/^(\d{4})(\d\d)(\d\d)_(\d\d)(\d\d)/);return m?`${m[1]}-${m[2]}-${m[3]}_${m[4]}시${m[5]}분`:String(st);}
+
+/* 전체 백업 = zip 하나 */
+fullBackup=async function(reason){
+  const st=backupStamp();S.meta=S.meta||{};S.meta.lastBackup={date:D.realToday(),at:new Date().toISOString(),by:me().name,reason:reason||'정기'};
+  commit('전체 백업',(reason||'정기')+' · '+st);
+  try{const z=await bkZipBlob(st);download(`TIMEGYM_백업_${bkDateName(st)}.zip`,z);}
+  catch(e){download(`TIMEGYM_백업_${bkDateName(st)}.json`,JSON.stringify(S,null,1),'application/json');toast('묶음 파일을 만들지 못해 JSON만 내려받았습니다','bad');return;}
+  if(typeof render==='function'&&ui.tab==='home')render();
+  toast(reason&&/자동/.test(reason)?'오늘 자동 백업 파일(zip)을 내려받았습니다. 백업 폴더로 옮겨 주세요':'백업 파일 1개(zip: 원본 JSON + 표준 명부 엑셀 + 백업정보)를 내려받았습니다. 백업 폴더로 옮겨 주세요');};
+backupDue=function(){const a=backupAge();return a==null||a>=1;};
+
+/* --- 백업 파일 읽기 (zip 또는 json) --- */
+async function bkRead(f){
+  if(/\.zip$/i.test(f.name)){const z=await unzip(await f.arrayBuffer());const jn=z.names.find(n=>/\.json$/i.test(n));if(!jn)throw new Error('zip 안에 복원용 JSON이 없습니다');
+    const t=await z.read(jn);const inN=z.names.find(n=>/^백업정보.*\.txt$/.test(n));const info=(inN&&await z.read(inN))||'';let ok=null;const m=info.match(/CRC32: ([0-9A-F]{8})/);
+    if(m)ok=crc32(new TextEncoder().encode(t)).toString(16).padStart(8,'0').toUpperCase()===m[1];
+    return {st:JSON.parse(t),ok,name:f.name};}
+  return {st:JSON.parse(await f.text()),ok:null,name:f.name};}
+function bkImport(f){bkRead(f).then(({st,ok})=>{
+    if(!st||!st.meta||!st.members){toast('TIME GYM 백업 파일이 아닙니다','bad');return;}
+    if(ok===false){modal({title:'백업 파일이 손상되었습니다',body:'백업정보의 검증값과 원본 JSON이 맞지 않습니다. 다른 백업 파일을 골라 주세요.'});return;}
+    if(st.meta.schema!==SCHEMA_VERSION){modal({title:'데이터 버전이 다릅니다',body:`파일 데이터 버전 v${esc(st.meta.schema)} / 현재 앱 v${SCHEMA_VERSION}. 이 버전은 가져올 수 없습니다.`});return;}
+    modal({title:'백업에서 복원',body:`${ok?'<div class="sub" style="color:var(--green);margin-bottom:6px">✓ 검증값 일치 — 손상되지 않은 백업입니다</div>':''}회원 ${st.members.length}명 · 결제 ${st.payments.length}건 데이터로 현재 데이터를 바꿉니다. 현재 데이터는 사라집니다.`,ok:'복원하기',danger:true,onOk:()=>{S=st;save(true);ui.memberId=null;ui.cls.sel=null;render();toast('백업 데이터를 불러왔습니다');}});
+  }).catch(e=>toast('백업 파일을 읽지 못했습니다: '+e.message,'bad'));}
+importJSON=bkImport;
+
+/* --- 백업 비교 --- */
+const BK_CMP=['members','memberships','payments','holds','classes','contacts','products','staff'];
+const BK_CMP_L={members:'회원',memberships:'회원권',payments:'결제',holds:'휴회',classes:'수업',contacts:'컨택',products:'상품',staff:'직원'};
+const BK_SKIP=new Set(['updatedAt','savedAt','_h']);
+function bkLab(st,k,o){const nm=id=>((st.members||[]).find(m=>m.id===id)||{}).name||'';
+  if(k==='classes')return `${brName(o.branchId).replace('점','')} ${o.event?(o.date||''):bkDW[o.dow]||''} ${o.time||''} ${o.event?'이벤트 '+(o.name||''):(o.type||'')}${o.name&&o.name!==o.type&&!o.event?' · '+o.name:''}`;
+  if(k==='members'||k==='staff'||k==='products')return (o.name||'')+(o.branchId?' ('+brName(o.branchId).replace('점','')+')':'');
+  if(k==='memberships')return nm(o.memberId)+' · '+(o.name||'')+' '+(o.start||'')+'~'+(o.end||'');
+  if(k==='payments')return nm(o.memberId)+' · '+(o.item||'')+' · '+(o.paid||0).toLocaleString('ko-KR')+'원 · '+(o.date||'');
+  if(k==='holds')return nm(o.memberId)+' · '+(o.start||'')+'~'+(o.end||'');
+  if(k==='contacts')return nm(o.memberId)+' · '+(o.date||'')+' '+(o.result||'');return o.id;}
+const BK_FL={name:'이름',phone:'연락처',birth:'생년월일',slot:'시간대',memo:'메모',end:'종료일',start:'시작일',used:'사용',sessions:'총 횟수',voided:'취소',paid:'실결제',list:'정가',discount:'할인',method:'결제수단',status:'상태',date:'날짜',time:'시간',dow:'요일',type:'종류',coachId:'코치',capacity:'정원',from:'적용 시작',to:'적용 종료',deleted:'삭제',price:'가격',active:'판매 중',withdrawn:'탈퇴',reason:'사유',days:'일수',newEnd:'변경 종료일',branchId:'지점',gender:'성별',group:'구분'};
+function bkFieldDiff(a,b){const ks=new Set([...Object.keys(a),...Object.keys(b)]);const out=[];ks.forEach(k=>{if(BK_SKIP.has(k))return;const x=JSON.stringify(a[k]),y=JSON.stringify(b[k]);if(x!==y)out.push({k,a:a[k],b:b[k]});});return out;}
+function bkCompare(A,B){const r={};BK_CMP.forEach(k=>{const am=new Map((A[k]||[]).map(o=>[o.id,o])),bm=new Map((B[k]||[]).map(o=>[o.id,o]));const add=[],del=[],mod=[];
+    bm.forEach((o,id)=>{if(!am.has(id))add.push({o,l:bkLab(B,k,o)});else{const f=bkFieldDiff(am.get(id),o);if(f.length)mod.push({o,l:bkLab(B,k,o),f});}});
+    am.forEach((o,id)=>{if(!bm.has(id))del.push({o,l:bkLab(A,k,o)});});r[k]={add,del,mod};});return r;}
+const bkV=v=>v==null||v===''?'—':typeof v==='object'?JSON.stringify(v).slice(0,40):String(v).slice(0,40);
+function bkCmpHTML(r,la,lb){const tot=k=>r[k].add.length+r[k].del.length+r[k].mod.length;const ks=BK_CMP.filter(k=>tot(k));
+  const sum=`<div class="bkc-sum">${BK_CMP.map(k=>`<span class="b${tot(k)?' amb':''}">${BK_CMP_L[k]} ${tot(k)?`+${r[k].add.length} −${r[k].del.length} ~${r[k].mod.length}`:'같음'}</span>`).join(' ')}</div>`;
+  if(!ks.length)return `<div class="sub">${esc(la)} → ${esc(lb)}</div>${sum}<div class="sub" style="margin-top:10px">두 데이터가 같습니다.</div>`;
+  const li=(cls,tag,x,extra)=>`<div class="lgc-i"><span class="b ${cls}">${tag}</span> ${esc(x.l)}${extra||''}</div>`;
+  return `<div class="sub">기준 <b>${esc(la)}</b> → 비교 <b>${esc(lb)}</b></div>${sum}<div class="bkc-l">${ks.map(k=>{const d=r[k];const lim=a=>a.slice(0,80);
+    return `<div class="lgc"><div><b>${BK_CMP_L[k]}</b> <span class="sub">추가 ${d.add.length} · 삭제 ${d.del.length} · 수정 ${d.mod.length}</span></div>
+      ${lim(d.add).map(x=>li('','추가',x)).join('')}${lim(d.del).map(x=>li('red','삭제',x)).join('')}
+      ${lim(d.mod).map(x=>li('','수정',x,`<div class="sub" style="margin-left:46px">${x.f.slice(0,4).map(f=>`${esc(BK_FL[f.k]||f.k)}: ${esc(bkV(f.a))} → ${esc(bkV(f.b))}`).join(' · ')}${x.f.length>4?' 외 '+(x.f.length-4)+'개':''}</div>`)).join('')}
+      ${d.add.length+d.del.length+d.mod.length>240?'<div class="sub">… 일부만 표시</div>':''}</div>`;}).join('')}</div>`;}
+let bkCmpA=null;
+function bkCmpStart(){pickFile('.zip,.json',f=>bkRead(f).then(x=>{if(!x.st||!x.st.members){toast('TIME GYM 백업 파일이 아닙니다','bad');return;}bkCmpA=x;
+  modal({title:'백업 비교',body:`<div class="sub" style="line-height:1.8">기준 파일: <b>${esc(x.name)}</b>${x.ok?' <span class="b green">검증값 일치</span>':''}<br>무엇과 비교할까요?</div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn pri" data-a="bkc-now">지금 데이터와 비교</button><button class="btn" data-a="bkc-file">다른 백업 파일과 비교</button></div>`,ok:null,cancel:'닫기'});}).catch(e=>toast('백업 파일을 읽지 못했습니다: '+e.message,'bad')));}
+function bkCmpShow(B,lb){const A=bkCmpA;if(!A)return;closeModal();modal({title:'백업 비교 결과',body:`<div id="bkc-body">${bkCmpHTML(bkCompare(A.st,B),A.name,lb)}</div>`});const m=document.querySelector('.modal');if(m)m.classList.add('wide');}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;
+  if(a==='export-std'){e.preventDefault();download(`TIMEGYM_표준명부_${bkDateName(backupStamp())}.xlsx`,buildXlsx(bkSheets()));commit('표준 명부 내보내기','');toast('표준 명부 엑셀을 내려받았습니다');}
+  else if(a==='bk-cmp'){e.preventDefault();bkCmpStart();}
+  else if(a==='bkc-now'){bkCmpShow(S,'지금 데이터');}
+  else if(a==='bkc-file'){pickFile('.zip,.json',f=>bkRead(f).then(x=>bkCmpShow(x.st,x.name)).catch(er=>toast('백업 파일을 읽지 못했습니다: '+er.message,'bad')));}
+  else if(a==='bk-auto'){bkAutoSet(!bkAutoOn());render();}
+  else if(a==='bk-restore'){e.preventDefault();confirmBackup('백업에서 복원(현재 데이터 덮어쓰기)',()=>pickFile('.zip,.json',bkImport));}});
+
+/* --- 매일 자동 백업 (본사 관리자 PC · 운영 모드 · 하루 1번) --- */
+function bkAutoOn(){try{return localStorage.getItem('tg.bk.auto')!=='0';}catch(_){return true;}}
+function bkAutoSet(on){try{localStorage.setItem('tg.bk.auto',on?'1':'0');}catch(_){}}
+function bkAutoCheck(force){try{if(typeof SY_BOARD!=='undefined'&&SY_BOARD)return false;if(!force&&!isLive())return false;if(!bkAutoOn())return false;
+  const u=me();if(!u||u.role!=='hq')return false;if(backupAge()===0)return false;const d=D.realToday();
+  if(localStorage.getItem('tg.bk.autoDay')===d)return false;localStorage.setItem('tg.bk.autoDay',d);fullBackup('자동 (매일)');return true;}catch(_){return false;}}
+setTimeout(()=>{bkAutoCheck();setInterval(()=>bkAutoCheck(),10*60*1000);},8000);
 
 /* ===== 직원별 로그인 · 잠금 (운영 모드) =====
    데스크 PC 한 대를 여러 직원이 번갈아 씀. 잠금 화면에서 이름 + PIN 4자리로 로그인하면 그 직원 권한으로 열림.
@@ -5698,7 +5861,7 @@ function lgLab(k,o){try{if(!o)return '';const DW=['일','월','화','수','목',
   if(k==='classes')return `${brName(o.branchId).replace('점','')} ${DW[o.dow]||''} ${o.time||''} ${o.event?'이벤트 '+(o.name||''):(o.type||'')}${o.name&&o.name!==o.type&&!o.event?' · '+o.name:''}`.trim();
   if(k==='members'||k==='staff')return o.name||'';if(k==='products')return o.name||'';
   if(k==='memberships'){const m=member(o.memberId);return (m?m.name+' · ':'')+(o.name||'');}
-  if(k==='payments'){const m=member(o.memberId);return (m?m.name+' · ':'')+((o.amount||0).toLocaleString('ko-KR'))+'원';}
+  if(k==='payments'){const m=member(o.memberId);return (m?m.name+' · ':'')+((o.paid??o.amount??0).toLocaleString('ko-KR'))+'원';}
   if(k==='holds'){const m=member(o.memberId);return (m?m.name+' · ':'')+(o.start||'')+'~'+(o.end||'');}
   return '';}catch(_){return '';}}
 // 지운 항목 이름은 지우기 전에 기억해 둔 것으로
