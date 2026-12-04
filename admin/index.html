@@ -844,13 +844,14 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 .lg-recent{background:#fff1d6;color:#6b4a00;border:1px solid #f0d9a8;border-radius:8px;padding:8px 10px;font-size:12.5px;margin-bottom:10px;line-height:1.5}
 .mo-cls .mo-cbar{width:4px;align-self:stretch;border-radius:2px;background:var(--cc);flex:none;margin:6px 0}.mo-cls .mo-ct{color:var(--cc);font-weight:800}
 .mo-wod .hw-types{margin-top:6px}.mo-wod .hw-rk a{display:none}
+.st-acts{white-space:normal;line-height:2.1}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.146';
+const APP_VERSION = '0.1.147';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -1907,8 +1908,8 @@ function pageStaff(){
   const row=(s,b)=>{const n=weekCls(s);const sup=S.classes.filter(c=>c.coachId===s.id&&!c.deleted&&s.home&&c.branchId!==s.home&&days.some(d=>classOn(c,d))).length;
     const ls=lkState(s);const pinB=s.active===false?'':' '+badge(LK_LABEL[ls.k][0].startsWith('PIN')?LK_LABEL[ls.k][0]:'PIN '+LK_LABEL[ls.k][0],LK_LABEL[ls.k][1]);
     return `<tr class="${s.active===false?'void':''}"><td>${teaches(s)?coachDot(s.id):esc(s.name)}${pinB}${b&&s.home&&s.home!==b&&!s.manages.includes(b)?' '+badge(brName(s.home).replace('점','')+' 소속','warn'):''}${typeof stCell==='function'?stCell(s):''}</td><td>${roleBadges(s).map(x=>badge(x,x.startsWith('수업')?'blue':(x.endsWith(' 관리')&&x!=='본사 관리')?'amb':'')).join(' ')}</td><td class="hide-m">${esc(s.phone||'')}</td><td class="num">${teaches(s)?n+'개'+(sup?` <span class="sub">(지원 ${sup})</span>`:''):''}</td><td>${s.active===false?badge('퇴사',''):badge('재직','ok')}${s.id===u.id?' '+badge('나','blue'):''}</td>
-    <td class="num nowrap st-acts">${staffActsHTML(s,ls,u)}</td></tr>`;};
-  const head='<colgroup><col style="width:20%"><col style="width:34%"><col class="hide-m" style="width:14%"><col style="width:10%"><col style="width:10%"><col style="width:12%"></colgroup><thead><tr><th>이름</th><th>역할 · 수업 지점</th><th class="hide-m">연락처</th><th class="num">이번 주 수업</th><th>상태</th><th></th></tr></thead>';
+    <td class="num st-acts">${staffActsHTML(s,ls,u)}</td></tr>`;};
+  const head='<colgroup><col style="width:18%"><col style="width:25%"><col class="hide-m" style="width:13%"><col style="width:10%"><col style="width:10%"><col style="width:24%"></colgroup><thead><tr><th>이름</th><th>역할 · 수업 지점</th><th class="hide-m">연락처</th><th class="num">이번 주 수업</th><th>상태</th><th></th></tr></thead>';
   const order=(x,y)=>(x.active===false)-(y.active===false)||(y.hq-x.hq)||(y.manages.length-x.manages.length)||x.name.localeCompare(y.name,'ko');
   const hqList=S.staff.filter(s=>s.hq&&!s.deleted).sort(order);
   const dup=dupStaffPairs().length;const cc=colorConflicts();
@@ -1938,7 +1939,7 @@ function pageExpiry2(){
   rows.sort((a,b)=>a.left-b.left);
   const need=rows.filter(r=>!r.renewal),done=rows.filter(r=>r.renewal);
   const tr=r=>{const lc=lastContact(r.m.id);return `<tr class="${r.renewal?'void':''}"><td><div class="who">${scopeIds().length>1?brChip(r.m.branchId):''}<a class="nm" href="#" data-a="member-go" data-v="${r.m.id}">${esc(r.m.name)}</a>${r.m.group!=='일반'?badge(r.m.group):''}</div><div class="sub">${esc(r.m.phone)}</div></td><td class="hide-m">${brCell(r.m.branchId)}</td><td class="hide-m">${esc(slotLabel(r.m.slot))}</td><td>${esc(r.ms.name)}</td><td class="nowrap">${r.ms.end}</td><td class="num">${r.left<=3&&!r.renewal?`<b style="color:var(--red)">${dday(r.left)}</b>`:dday(r.left)}</td><td class="hide-m">${r.left>=0?progress(r.ms,t):''}</td><td class="sub hide-m">${lc?D.md(lc.date)+' '+esc(lc.channel)+' · '+esc(lc.result):'<span style="color:var(--bad)">없음</span>'}</td>
-   <td class="num nowrap">${r.renewal?badge('재결제 완료 · '+D.md(r.renewal.start),'ok'):`<button class="btn sm pri" data-a="pay" data-v="${r.m.id}">재결제</button> <button class="btn sm" data-a="contact-new" data-v="${r.m.id}">컨택</button>`}</td></tr>`;};
+   <td class="num nowrap">${r.renewal?badge('재결제 ✓ '+D.md(r.renewal.start),'ok'):`<button class="btn sm pri" data-a="pay" data-v="${r.m.id}">재결제</button> <button class="btn sm" data-a="contact-new" data-v="${r.m.id}">컨택</button>`}</td></tr>`;};
   const head='<colgroup><col style="width:15%"><col class="hide-m" style="width:8%"><col class="hide-m" style="width:8%"><col style="width:15%"><col style="width:10%"><col style="width:7%"><col class="hide-m" style="width:11%"><col class="hide-m" style="width:13%"><col style="width:13%"></colgroup><thead><tr><th>회원</th><th class="hide-m">지점</th><th class="hide-m">수업</th><th>상품</th><th>종료일</th><th class="num">D-day</th><th class="hide-m">남은 기간</th><th class="hide-m">최종 컨택</th><th></th></tr></thead>';
   return `<section class="pane fill"><div class="phead"><h3>만료 관리</h3><span class="meta">${esc(scopeLabel())}</span><span class="sp"></span>
    <span class="seg"><button class="${w===7?'on':''}" data-a="expwin" data-v="7">7일 이내</button><button class="${w===30?'on':''}" data-a="expwin" data-v="30">30일 이내</button><button class="${w==='past'?'on':''}" data-a="expwin" data-v="past">만료 후 30일</button></span></div>

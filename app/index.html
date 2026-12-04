@@ -323,6 +323,7 @@ html[data-sv=bright] .s-sheet .s-band.s-wband{border:1px solid #e1e4e8}html[data
 .wk td button.wc.mine{background:var(--c)!important;color:#fff!important}.wk td button.wc.mine .w1{font-size:9px;letter-spacing:-.6px;font-weight:800}.wk td button.wc.mine .w2{opacity:.9}
 .wk td button.wc.past,.wk td button.wc.offc,.wk td button.wc.shut{background:transparent!important;color:var(--mut)!important}
 html[data-sv=dark] .wk td button.wc{background:color-mix(in srgb,var(--c) 20%,#1b211e)!important}html[data-sv=dark] .wk td button.wc.mine{background:var(--c)!important;color:#0c100e!important}html[data-sv=dark] .wk td button.wc.past,html[data-sv=dark] .wk td button.wc.offc,html[data-sv=dark] .wk td button.wc.shut{background:transparent!important;color:var(--mut)!important}html[data-sv=dark] .wk td button.wc.full,html[data-sv=dark] .wk td button.wc.wait{background:#3a321c!important;color:#f2c46d!important}
+html[data-fs="1"] .wk td button.wc .w2{font-size:8.2px}html[data-fs="2"] .wk td button.wc .w2{font-size:7.4px;letter-spacing:-.3px}html[data-fs="1"] .wk td button.wc.mine .w1{font-size:8.2px}html[data-fs="2"] .wk td button.wc.mine .w1{font-size:7.4px}
 .wk td button.wc.sel{box-shadow:0 0 0 2px var(--ink);position:relative;z-index:1}.wsel{display:flex;flex-direction:column}
 .bkrow{position:relative}.vchip{border:0;border-radius:10px;padding:5px 10px;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;min-height:0}
 .vtip{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:6;background:#1f2722;color:#fff;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.55;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}.vtip b{color:#f2c46d}.vtip:before{content:"";position:absolute;top:-6px;left:28px;border:6px solid transparent;border-bottom-color:#1f2722;border-top:0}
@@ -355,7 +356,7 @@ html,body{overscroll-behavior-y:none} /* 12/4: 맨 위 · 맨 아래에서 화�
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.36';const PROD='1'==='1';
+const VER='link-3.37';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
