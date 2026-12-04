@@ -859,7 +859,7 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.160';
+const APP_VERSION = '0.1.161';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -6874,7 +6874,8 @@ function tcSrc(from){const bid=classBranch();const sel=bkCls();const base=sel.le
   return base.filter(c=>!c.event&&(!c.to||c.to>=from));}
 function tcNextMon(){const t=today();const ws=D.weekStart(t);return D.add(ws,7);}
 function tcModal(){const bid=classBranch();const from0=tcNextMon();const src=tcSrc(from0);if(!src.length){toast('복사할 수업이 없습니다','bad');return;}
-  const others=BRANCHES.filter(b=>b.id!==bid&&scopeIds().includes(b.id));if(!others.length){toast('복사할 다른 지점이 없습니다','bad');return;}
+  const u=me();const mine=u.role==='hq'?BRANCHES.map(b=>b.id):u.role==='branch'?(u.manages&&u.manages.length?u.manages:[u.branchId]):scopeIds(); /* 12/5 화면에서 한 지점만 보고 있어도 관리 권한 있는 지점은 모두 */
+  const others=BRANCHES.filter(b=>b.id!==bid&&mine.includes(b.id));if(!others.length){toast('복사할 다른 지점이 없습니다','bad');return;}
   modal({title:`${brName(bid)} 시간표를 다른 지점으로 복사`,body:`<div class="sub" style="line-height:1.7;margin-bottom:8px">${ui.bulk.ids.length?'선택한':'이 지점 운영 중인'} 수업 <b>${src.length}개</b> (요일 · 시간 · 진행 시간 · 종류 · 수업명 · 정원)를 복사합니다.</div>
    <div class="fld"><label>받을 지점</label><div>${others.map(b=>`<label style="margin-right:12px"><input type="checkbox" class="tc-to" value="${b.id}" checked> ${brName(b.id)}</label>`).join('')}</div></div>
    <div class="row2"><div class="fld"><label>적용 시작일</label><input class="f" type="date" id="tc-from" value="${from0}" min="${today()}"></div>
