@@ -855,7 +855,7 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.155';
+const APP_VERSION = '0.1.156';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -5657,7 +5657,10 @@ function lgMerge(L,R,B){const out={};const rep={conf:0,res:[],blocked:[]};const 
   keys.forEach(k=>{let l=L[k],r=R[k];
     if(k==='log'){const seen=new Set();out.log=[...(l||[]),...(r||[])].filter(x=>{const kk=lgLogKey(x);if(seen.has(kk))return false;seen.add(kk);return true;}).sort((a,b)=>a.ts<b.ts?1:a.ts>b.ts?-1:0).slice(0,300);return;}
     if(lgIsColl(k,l)||lgIsColl(k,r)){const b=(B&&B.c[k])||{};const lm=new Map((l||[]).map(x=>[x.id,x])),rm=new Map((r||[]).map(x=>[x.id,x]));const res=[];const done=new Set();
-      [...(r||[]),...(l||[])].forEach(x=>{if(done.has(x.id))return;done.add(x.id);const a0=lm.get(x.id),c0=rm.get(x.id);const v=lgPick(a0,c0,B?(x.id in b?b[x.id]:null):undefined,rep);if(v!==undefined)res.push(v);
+      [...(r||[]),...(l||[])].forEach(x=>{if(done.has(x.id))return;done.add(x.id);const a0=lm.get(x.id),c0=rm.get(x.id);
+        /* 12/4 수업: 한쪽이 지웠으면 다른 쪽이 고쳤어도(자동 변환 포함) 지움 우선 — 지운 수업이 되살아나지 않게 */
+        if(k==='classes'&&B&&(x.id in b)&&(a0===undefined)!==(c0===undefined)){rep.blocked.push({k,id:x.id,o:a0||c0});return;}
+        const v=lgPick(a0,c0,B?(x.id in b?b[x.id]:null):undefined,rep);if(v!==undefined)res.push(v);
         if(B&&(x.id in b)&&v!==undefined&&(a0===undefined)!==(c0===undefined)&&LG_TRK.includes(k))rep.res.push({k,id:x.id,o:v,side:c0===undefined?'here':'there'});});
       out[k]=res;return;}
     if((l&&typeof l==='object'&&!Array.isArray(l))||(r&&typeof r==='object'&&!Array.isArray(r))){const b=(B&&B.o[k])||{};const o={};l=l||{};r=r||{};
@@ -5764,7 +5767,8 @@ async function lgJoin(){const pw=(document.getElementById('lg-pw')||{}).value||'
     try{localStorage.setItem(lgKeepName(),JSON.stringify({rt:SYS.rt,email:SYS.email}));}catch(_){}
     const jm=(document.querySelector('input[name="lg-jm"]:checked')||{}).value||'take';let added=0;
     if(g.ver){const R=await lgUnpack(await lgDec(key,g.blob));
-      if(jm==='merge'){const L=lgShared(S);const r=lgMerge(R,L);added=lgH(lgIndex(r.st))!==lgH(lgIndex(R));lgApply(r.st);}else lgApply(R);
+      if(jm==='merge'){const L=lgShared(S);const r=lgMerge(R,L);const adds=[];LG_TRK.forEach(k=>{const ids=new Set((R[k]||[]).map(o=>o.id));(r.st[k]||[]).forEach(o=>{if(!ids.has(o.id))adds.push({k,o});});});
+        lgApply(R);if(adds.length)setTimeout(()=>lgMergeAsk(r.st,adds),400);}else lgApply(R);
       lgCfg().on=true;lgCfg().ver=g.ver;lgBaseSet(lgIndex(R));lg.lastBy=g.by||'';}
     else{lgCfg().ver=0;lgBaseSet(null);}
     save(true);lg.lastSync=new Date();lg.err='';commit('장부 연결',g.ver?'서버 장부 판 '+g.ver+' 받음'+(jm==='merge'?' · 이 PC 작업 합침':''):'빈 장부');render();if(added)lgSoon();
@@ -5946,6 +5950,16 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
   if(a==='lg-chg'){e.preventDefault();lgChgModal();}
   else if(a==='lg-chgf'){ui.lgchgF=el.dataset.v;const b=document.getElementById('lgc-body');if(b)b.innerHTML=lgChgList();}
   else if(a==='lg-resack'){try{localStorage.setItem('tg.lg.resack',new Date().toISOString());}catch(_){}render();}});
+
+/* 12/4 「합쳐 올리기」: 서버에 없는 이 PC 항목을 바로 올리지 않고 목록을 보여 주고 고르게 함 (예전에 지운 수업이 섞여 올라가는 것 방지) */
+function lgMergeAsk(st,adds){window._lgMA={st,adds};const by=k=>adds.filter(x=>x.k===k).length;
+  modal({title:'이 PC에만 있는 항목 '+adds.length+'개',body:`<div class="sub" style="line-height:1.7;margin-bottom:8px">서버 장부는 받았습니다. 아래는 <b>이 PC에만 있는 항목</b>입니다. 이 PC에서 새로 만든 것이면 더하고, <b>예전에 지웠던 것이면 더하지 마세요.</b></div>
+   <div class="sub" style="margin-bottom:6px">${LG_TRK.filter(by).map(k=>(LG_TRK_L[k]||k)+' '+by(k)).join(' · ')}</div>
+   <div class="lgc-l" style="max-height:46vh;overflow:auto">${adds.slice(0,200).map((x,i)=>`<label class="lgc-i" style="display:block"><input type="checkbox" class="lgma" data-i="${i}" ${x.k==='classes'?'':'checked'}> <span class="b">${esc(LG_TRK_L[x.k]||x.k)}</span> ${esc(lgLab(x.k,x.o))}</label>`).join('')}</div>
+   <div class="sub" style="margin-top:6px">수업은 기본으로 선택하지 않았습니다. 필요한 것만 골라 주세요.</div>`,ok:'고른 항목 더하기',cancel:'더하지 않기',collect:()=>[...document.querySelectorAll('.lgma:checked')].map(e=>+e.dataset.i),onOk:(sel)=>{const pick=new Set(sel||[]);
+     const keep=new Set(adds.filter((x,i)=>pick.has(i)).map(x=>x.k+'|'+x.o.id));const all=new Set(adds.map(x=>x.k+'|'+x.o.id));const sh=lgShared(S);
+     adds.forEach(x=>{if(keep.has(x.k+'|'+x.o.id)){sh[x.k]=sh[x.k]||[];sh[x.k].push(x.o);}});lgApply(sh);save(true);render();
+     if(keep.size){commit('장부 합치기',`이 PC 항목 ${keep.size}개 더함`);lgSoon();toast(`${keep.size}개를 더했습니다 · 곧 장부에 올립니다`);}else toast('더한 항목이 없습니다');}});}
 
 /* ===== 앱 운영 (회원 앱으로 나가는 것들) =====
    ① 공지 ② 휴강 ③ 알림 시간 ④ WOD 스케일 가이드 · 전날 공개 ⑤ QR 출석 데스크 화면
