@@ -106,7 +106,7 @@ a{color:var(--brand2)}
 .sync i{width:8px;height:8px;border-radius:4px;background:var(--brand2)}.sync.off i{background:var(--bad)}
 .att{display:flex;flex-wrap:wrap;gap:6px}
 /* 번호를 누르면 잠깐 초록색으로 → 눌린 느낌 */
-.pad button{transition:background .12s,transform .08s,color .12s;-webkit-tap-highlight-color:transparent}
+.pad button{transition:background .12s,transform .08s,color .12s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}.pad{touch-action:manipulation}html{touch-action:manipulation}
 .pin i{transition:background .15s,transform .15s}.pin i.on{transform:scale(1.15)}
 /* 아이폰 날짜 칸이 카드 밖으로 넘치지 않게 */
 .fld{min-width:0}
@@ -355,7 +355,7 @@ html,body{overscroll-behavior-y:none} /* 12/4: 맨 위 · 맨 아래에서 화�
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.35';const PROD='1'==='1';
+const VER='link-3.36';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -1123,6 +1123,15 @@ function render(){const a=document.getElementById('app');if(D&&ui.tab==='record'
  if(ui.sheet==='qr')setTimeout(qrStart,0);else if(QR.stream)qrStop();
  if(ui.focus){const el=document.querySelector(`.cls[data-k="${ui.focus}"]`);ui.focus=null;if(el){el.scrollIntoView({block:'center'});el.classList.add('hot');}}}
 
+async function pinKey(v){setTimeout(()=>flashKey(v),0);if(v==='del'){ui.pinBuf=ui.pinBuf.slice(0,-1);render();return;}if(ui.pinBuf.length>=6)return;ui.pinBuf+=v;ui.err='';
+   if(ui.pinBuf.length===6){const p=ui.pinBuf;ui.pinBuf='';
+    if(pinSet()&&ui.pinWait&&Date.now()<ui.pinWait){ui.err=`잠시 뒤에 다시 해 주세요 (${Math.ceil((ui.pinWait-Date.now())/1000)}초)`;render();return;}
+    if(!pinSet()){if(!ui.pinStep){if(/^(\d)\1{5}$/.test(p)||'0123456789'.includes(p)||'9876543210'.includes(p)){ui.err='너무 쉬운 비밀번호는 쓸 수 없어요.';}else{ui.pinFirst=p;ui.pinStep=1;}}
+     else if(p===ui.pinFirst){await pinStore(p);L.in=true;L.seen=Date.now();saveL();ui.pinStep=0;await refresh(true);return;}else{ui.pinStep=0;ui.err='서로 달라요. 다시 정해 주세요.';}}
+    else if(await pinCheck(p)){ui.pinFail=0;L.in=true;L.seen=Date.now();saveL();await refresh(true);return;}else{ui.pinFail=(ui.pinFail||0)+1;if(ui.pinFail>=5){ui.pinFail=0;ui.pinWait=Date.now()+30000;ui.err='5번 틀렸어요. 30초 뒤에 다시 해 주세요.';}else ui.err=`비밀번호가 맞지 않아요. (${ui.pinFail}/5)`;}}
+   render();}
+/* 12/4: 비밀번호 키패드 — 손가락이 닿는 순간(pointerdown) 바로 입력. 빠르게 누르면 화면이 다시 그려지는 사이 click이 사라지고, 같은 키 두 번은 iOS가 확대(더블탭)로 먹던 문제 */
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.pad button[data-a="pin"]');if(!b||b.disabled)return;e.preventDefault();ui.pinPD=Date.now();pinKey(b.dataset.v);},{passive:false});
 /* ---- 동작 ---- */
 document.addEventListener('change',e=>{const el=e.target.closest('[data-c="hbr"]');if(!el)return;const v=el.value;ui.br=v===D.me.branch?null:v;if(curBr()&&XB.br!==curBr()){XB.classes=null;XB.br=null;}render();if(curBr())xbLoad();});
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]');if(!el)return;
@@ -1146,13 +1155,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
    ui.busy=true;ui.err='';render();
    try{const r=await rpc('m_link',{p_code:c});if(r.error){ui.err=MSG[r.error]||r.error;}else{L={token:r.token,name:r.name};saveL();}}catch(err){ui.err=errText(err);}
    ui.busy=false;render();break;}
-  case 'pin':{setTimeout(()=>flashKey(v),0);if(v==='del'){ui.pinBuf=ui.pinBuf.slice(0,-1);render();break;}if(ui.pinBuf.length>=6)break;ui.pinBuf+=v;ui.err='';
-   if(ui.pinBuf.length===6){const p=ui.pinBuf;ui.pinBuf='';
-    if(pinSet()&&ui.pinWait&&Date.now()<ui.pinWait){ui.err=`잠시 뒤에 다시 해 주세요 (${Math.ceil((ui.pinWait-Date.now())/1000)}초)`;render();break;}
-    if(!pinSet()){if(!ui.pinStep){if(/^(\d)\1{5}$/.test(p)||'0123456789'.includes(p)||'9876543210'.includes(p)){ui.err='너무 쉬운 비밀번호는 쓸 수 없어요.';}else{ui.pinFirst=p;ui.pinStep=1;}}
-     else if(p===ui.pinFirst){await pinStore(p);L.in=true;L.seen=Date.now();saveL();ui.pinStep=0;await refresh(true);return;}else{ui.pinStep=0;ui.err='서로 달라요. 다시 정해 주세요.';}}
-    else if(await pinCheck(p)){ui.pinFail=0;L.in=true;L.seen=Date.now();saveL();await refresh(true);return;}else{ui.pinFail=(ui.pinFail||0)+1;if(ui.pinFail>=5){ui.pinFail=0;ui.pinWait=Date.now()+30000;ui.err='5번 틀렸어요. 30초 뒤에 다시 해 주세요.';}else ui.err=`비밀번호가 맞지 않아요. (${ui.pinFail}/5)`;}}
-   render();break;}
+  case 'pin':if(Date.now()-(ui.pinPD||0)<900)break;await pinKey(v);break;
   case 'pin-help':if(pinSet()){ui.err='데스크에서 초대 코드를 다시 받아 연결하면 새로 정할 수 있어요.';render();}break;
   case 'book':await act('m_book',dv(),'예약했어요');break;
   case 'rg-book':{ui.br=null;const [d,t]=v.split('|');await act('m_book',{p_d:d,p_t:t},'예약했어요');break;}

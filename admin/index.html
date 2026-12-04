@@ -850,7 +850,7 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.145';
+const APP_VERSION = '0.1.146';
 const SCHEMA_VERSION = 1;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
 const STORE_KEY = window.__TG_WEB__ ? 'timegym.studio.v1.web' : INITIAL ? 'timegym.studio.v1.real' : 'timegym.studio.v1';
@@ -3165,7 +3165,7 @@ function hwMoves(p){const d=bdDesc(p.desc);return [d.scheme,...d.moves.map(m=>m.
 function homeWodTypes(b,t){const cts=dayCts(b,t);const ks=cts.length?cts:[''];const open=ui.hwOpen||(ui.hwOpen=new Set());
   return `<div class="hw-types">${ks.map(ct=>{const ps=partsOf(b,t,ct,!!cts.length);const w=ps[0];if(!w)return '';const sc=ps.find(p=>p.type!=='none')||w;const top=ranking(sc,{rx:'rx'});const k=b+'|'+ct;const on=open.has(k);const tt=hwTitle(w);const mv=hwMoves(w);
     return `<div class="hw-t ${on?'on':''}"><div class="hw-h" data-a="hw-tog" data-v="${esc(k)}" role="button" aria-expanded="${on}">${ct||cts.length>1?`<span class="hw-ct" style="--c:${ct?WCT_COL[ct]||'#555d66':'#555d66'}">${esc(ct||'공통')}</span>`:''}<b class="hw-tt ${tt?'':'none'}">${tt?esc(tt):'제목 없음'}${ps.length>1?` <span class="sub">+${ps.length-1} 파트</span>`:''}</b>${hwKind(w)?`<span class="hw-k">${esc(hwKind(w))}</span>`:''}<span class="hw-top">${top[0]?'1위 '+esc(rankName(top[0]))+' <b>'+esc(top[0].r.display)+'</b>':'기록 없음'}</span><span class="hw-car">${on?'▴':'▾'}</span></div>
-     ${on?`<div class="hw-full">${ps.map(p=>`<div class="hw-p">${ps.length>1?`<div class="hw-ph"><b class="hw-pt">${partOf(p)}</b> <b>${esc(hwTitle(p)||'제목 없음')}</b>${hwKind(p)?` <span class="hw-k">${esc(hwKind(p))}</span>`:''}</div>`:''}<ul class="hw-mv">${hwMoves(p).map(x=>`<li>${esc(x)}</li>`).join('')||'<li class="sub">동작 없음</li>'}</ul>${p.scaled?`<div class="sub">SCALED · ${esc(p.scaled)}</div>`:''}</div>`).join('')}
+     ${on?`<div class="hw-full">${ps.map(p=>`<div class="hw-p">${ps.length>1?`<div class="hw-ph"><b class="hw-pt">${partOf(p)}</b> <b>${esc(hwTitle(p)||'제목 없음')}</b>${hwKind(p)?` <span class="hw-k">${esc(hwKind(p))}</span>`:''}</div>`:''}<ul class="hw-mv">${hwMoves(p).map(x=>`<li>${esc(x)}</li>`).join('')||'<li class="sub">동작 없음</li>'}</ul>${bdDesc(p.desc).notes.length?`<div class="sub">메모 · ${esc(bdDesc(p.desc).notes.join(' · '))}</div>`:''}${p.scaled?`<div class="sub">SCALED · ${esc(p.scaled)}</div>`:''}</div>`).join('')}
        <div class="hw-rk"><span class="sub">RX 순위</span>${top.slice(0,3).map(x=>`<span><b class="rk rk${x.rank}">${x.rank}</b> ${esc(rankName(x))} <b>${esc(x.r.display)}</b></span>`).join('')||'<span class="sub">아직 기록 없음</span>'}<span style="flex:1"></span><a href="#" data-a="w-goto" data-v="${b}|${t}|${esc(ct)}">WOD 화면 ›</a></div></div>`
      :mv.length?`<div class="hw-pv" data-a="hw-tog" data-v="${esc(k)}">${esc(mv.slice(0,4).join(' · '))}${mv.length>4?' …':''}</div>`:''}</div>`;}).join('')}</div>`;}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a="hw-tog"]');if(!el)return;e.preventDefault();e.stopPropagation();const o=ui.hwOpen||(ui.hwOpen=new Set());const k=el.dataset.v;o.has(k)?o.delete(k):o.add(k);render();},true);
@@ -3277,7 +3277,7 @@ function parseDesc(desc){const lines=String(desc||'').split('\n').map(s=>s.trim(
 const bdTitle=t=>String(t||'').replace(/^\s*\d{1,2}\s*\/\s*\d{1,2}\s*/,'').trim()||String(t||'');
 function bdChip(p){const T={fortime:'FOR TIME',amrap:'AMRAP',emom:'EMOM',weight:'1RM · 무게',reps:'총 횟수',other:'',none:''};
   return [p.cap?(p.type==='fortime'?'캡 '+p.cap+'분':(T[p.type]&&p.type!=='reps'?T[p.type]+' ':'')+p.cap+'분'):T[p.type],p.cap&&p.type==='reps'?'총 횟수':'',p.team?p.team+'인 팀':''].filter(Boolean).join(' · ');}
-function bdDesc(desc){const d=parseDesc(desc);const notes=[];if(d.moves[0]&&!d.moves[0].load&&/(AMRAP|E\d?MOM|For\s*Time|RFT|Tabata|\d+\s*Min)/i.test(d.moves[0].name)&&!/^\d+\s+[A-Za-z가-힣]/.test(d.moves[0].name.replace(/^\d+\s*(IN|RFT|Rounds?)\b/i,'')))notes.push(d.moves.shift().name);const moves=d.moves.filter(m=>{if(/^@/.test(m.name)){notes.push(m.name.replace(/^@\s*/,'')+(m.load?' '+m.load:''));return false;}return true;});
+function bdDesc(desc){const d=parseDesc(desc);const notes=[];if(d.moves[0]&&!d.moves[0].load&&/(AMRAP|E\d?MOM|For\s*Time|RFT|Tabata|\d+\s*Min)/i.test(d.moves[0].name)&&!/^\d+\s+[A-Za-z가-힣]/.test(d.moves[0].name.replace(/^\d+\s*(IN|RFT|Rounds?)\b/i,'')))notes.push(d.moves.shift().name);const DT=/^@?\s*\d{4}[-./]\d{1,2}[-./]\d{1,2}([\s,·~]+\d{4}[-./]\d{1,2}[-./]\d{1,2})*\s*$/;const moves=d.moves.filter(m=>{const s=m.name+(m.load?' '+m.load:'');if(/^@/.test(m.name)||DT.test(s)){notes.push(s.replace(/^@\s*/,''));return false;}return true;}); // 12/4: '@날짜' · 날짜만 있는 줄 = 메모(지난 실시일) — 동작에서 뺌
   return {scheme:d.scheme,moves,notes};}
 function bdViewsLive(bid,t){return boardViews(bid,t).filter(v=>{const l=ranking(v.w,{rx:v.rx,all:v.all});if(!l.length)return false;
   if(v.all)return l.some(x=>x.r.branchId!==bid);return true;});}
