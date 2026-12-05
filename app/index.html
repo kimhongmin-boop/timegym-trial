@@ -339,6 +339,20 @@ html[data-sv=dark] .vtip{background:#e9eeeb;color:#121614}html[data-sv=dark] .vt
 .sheet .grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto}.ntnav{border-top:1px solid var(--line);padding-top:10px}
 html[data-sv=dark] .s-nic{background:rgba(224,35,79,.18);color:#ff8aa3}
 .mbdg{display:inline-block;white-space:nowrap;font-size:11px;font-weight:700;border-radius:8px;padding:1px 7px;background:var(--c,#1f2722);color:#fff;vertical-align:1px}html[data-sv=dark] .mbdg{color:#0c100e}
+/* 12/5 주간 WOD: 날짜 칸 · 종류 색 점 · 종류 색 카드 */
+.ww-nav{min-width:36px;padding:0}.ww-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.ww-d{position:relative;border:1px solid var(--line);background:var(--s1);color:var(--ink);border-radius:12px;padding:5px 0 4px;display:flex;flex-direction:column;align-items:center;gap:1px;font:inherit;min-height:56px}
+.ww-d small{font-size:11px;color:var(--mut)}.ww-d b{font-size:16px}.ww-d.td small{color:var(--bad);font-weight:700}
+.ww-d.on{background:var(--ink);border-color:var(--ink);color:var(--s1)}.ww-d.on small{color:inherit;opacity:.8}
+.ww-dots{display:flex;gap:2px;height:6px}.ww-dots i{width:6px;height:6px;border-radius:50%}.ww-lk{position:absolute;top:2px;right:3px;font-size:9px}
+.ww-cts button{border-color:var(--c);color:var(--c);font-weight:700}.ww-cts button.on{background:var(--c);border-color:var(--c);color:#fff}
+.ww-card{border-left:5px solid var(--c)!important;padding-top:0!important;overflow:hidden}
+.ww-band{display:flex;align-items:center;margin:0 -16px 4px;padding:9px 16px;background:color-mix(in srgb,var(--c) 12%,transparent)}.ww-band b{color:var(--c);letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.ww-p.nx{border-top:1px solid var(--line);padding-top:10px}.ww-t{font-size:18px}.ww-p pre{margin:6px 0 0}
+.ww-rs{display:flex;gap:10px;margin-top:8px}.ww-rs>div{flex:1;display:flex;flex-direction:column;background:var(--s2);border-radius:10px;padding:6px 10px}.ww-rs b{font-size:16px}.ww-rs b.me{color:var(--c)}.ww-rs small{font-size:11px;font-weight:400;color:var(--mut)}
+.ww-lock{text-align:center;padding:18px 0 10px}.ww-lki{font-size:26px;filter:grayscale(1);opacity:.6}
+.ww-go{width:100%;background:var(--c)!important;border-color:var(--c)!important;color:#fff!important;font-weight:700}
+
 /* 12/5 머리글 TIME CROSSFIT · 초대 코드 로고 · 기록 공유 */
 header.top .brand{display:inline-flex;align-items:baseline;gap:7px;white-space:nowrap}header.top .brt{font-weight:800;letter-spacing:.14em}header.top .brc{font-size:11px;font-weight:400;letter-spacing:.22em;opacity:.78}header.top .brb{margin-left:2px}
 @media (max-width:360px){header.top .brc{font-size:9.5px;letter-spacing:.16em}header.top .brb{display:none}}
@@ -376,7 +390,7 @@ html,body{overscroll-behavior-y:none} /* 12/4: 맨 위 · 맨 아래에서 화�
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.40';const PROD='1'==='1';
+const VER='link-3.41';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -797,7 +811,39 @@ function attDays(){let c=[];try{c=JSON.parse(localStorage.getItem('tg.m.attd')||
 function streakD(){const s=attDays();const t=D.now.slice(0,10);let d=s.has(t)?t:addD(t,-1);let n=0,g=0; // 일요일(휴무)은 건너뜀 · 오늘 아직 안 왔으면 어제부터
  while(g++<400){if(new Date(d+'T00:00:00').getDay()===0){d=addD(d,-1);continue;}if(!s.has(d))break;n++;d=addD(d,-1);}return n;}
 /* ---- 기록 · 순위 · PR ---- */
-function vRecord(){const t=ui.rt||'wod';return `<div class="seg" role="group" aria-label="기록 화면"><button class="${t==='wod'?'on':''}" data-a="rt" data-v="wod">오늘 WOD</button><button class="${t==='hist'?'on':''}" data-a="rt" data-v="hist">내 기록</button><button class="${t==='pr'?'on':''}" data-a="rt" data-v="pr">PR · 배지</button></div>`+(t==='pr'?vPR():t==='hist'?vHist():vWod());}
+/* ===== 12/5 주간 WOD (기록 › 주간) =====
+   · 이번 주 월~일 · ‹ › 로 다른 주 (지난 6주 ~ 다음 2주)
+   · 날짜 칸 아래 색 점 = 그날 수업 종류 · 잠긴 날은 자물쇠 (점은 보임)
+   · 카드는 수업 종류 색 (예약 카드와 같은 색) · 칩으로 종류 바꾸기 · 처음은 내가 예약한 종류
+   · 지난 날: 내 기록 · 지점 1위 · 지난 7일은 [기록 남기기] · 오늘: [기록하기]
+   · 잠김/전체 공개는 관리자 툴 앱 운영에서 정하고, 잠긴 날은 서버가 내용을 보내지 않음 */
+let WW={from:null,data:null,busy:false,ok:null,sel:null,ct:null,at:0};
+const wwMon=s=>addD(s,-((dow(s)+6)%7));
+async function wwLoad(){WW.busy=true;render();try{WW.data=await rpc('m_wod_week',{p_token:L.token,p_from:WW.from});WW.ok=true;}
+  catch(e){const m=String(e&&e.message||e);if(m.startsWith('E_AUTH')){WW.busy=false;logout(true);return;}
+    if(/m_wod_week|PGRST202|Could not find the function|404/.test(m)){WW.ok=false;}else{toast(errText(e));}WW.data=WW.data&&WW.data.from===WW.from?WW.data:null;}
+  WW.busy=false;WW.at=Date.now();render();}
+const wwCts=d=>{const ks=d.locked?(d.keys||[]):(d.parts||[]).map(p=>p.p);return [...new Set(ks.map(ctOfP))];};
+const wwLab=k=>k?esc(k):'공통';
+function vWeek(){const t=D.now.slice(0,10);if(!WW.from)WW.from=wwMon(t);
+ if(!WW.busy&&WW.ok!==false&&(WW.at===0||Date.now()-WW.at>60000||((!WW.data||WW.data.from!==WW.from)&&Date.now()-WW.at>15000)))wwLoad();
+ if(WW.ok===false)return `<h1>주간 WOD</h1><div class="card"><div class="sub">서버 업데이트 후 볼 수 있어요.</div></div>`;
+ if(!WW.data||WW.data.from!==WW.from)return `<h1>주간 WOD</h1><div class="card"><b>불러오는 중…</b></div>`;
+ const days=WW.data.days||[];if(!WW.sel||!days.some(x=>x.d===WW.sel))WW.sel=days.some(x=>x.d===t)?t:((days.find(x=>!x.none)||days[0]||{}).d);
+ const lo=addD(wwMon(t),-42),hi=addD(wwMon(t),14);
+ const head=`<div class="row"><h1 style="margin:0">주간 WOD</h1><span class="sp"></span><button class="btn line sm ww-nav" data-a="ww-prev" aria-label="지난주" ${WW.from<=lo?'disabled':''}>‹</button><span class="sub" style="white-space:nowrap">${md(WW.from)} ~ ${md(addD(WW.from,6))}</span><button class="btn line sm ww-nav" data-a="ww-next" aria-label="다음 주" ${WW.from>=hi?'disabled':''}>›</button></div>`;
+ const strip=`<div class="ww-days" role="tablist" aria-label="날짜">${days.map(x=>{const cs=x.none?[]:wwCts(x);return `<button class="ww-d ${x.d===WW.sel?'on':''} ${x.d===t?'td':''}" data-a="ww-day" data-v="${x.d}" role="tab" aria-selected="${x.d===WW.sel}" aria-label="${ko(x.d)}${x.locked?' 공개 전':''}${x.none?' WOD 없음':''}"><small>${x.d===t?'오늘':DOW[dow(x.d)]}</small><b>${Number(x.d.slice(8))}</b><span class="ww-dots">${cs.map(k=>`<i style="background:${ctCol(k)||'#8a948f'}"></i>`).join('')}</span>${x.locked?'<span class="ww-lk" aria-hidden="true">🔒</span>':''}</button>`;}).join('')}</div>`;
+ const x=days.find(d=>d.d===WW.sel);let body='';
+ if(!x||x.none)body=`<section class="card" style="text-align:center"><b>${x&&dow(x.d)===0?'정기 휴무':'이날은 WOD가 없어요'}</b><div class="sub">${x&&dow(x.d)===0?'일요일은 수업과 WOD가 없어요':'코치가 WOD를 올리면 여기에 보여요'}</div></section>`;
+ else{const cs=wwCts(x);const mine=x.d===t?myCt():'';if(WW.ct==null||!cs.includes(WW.ct))WW.ct=cs.includes(mine)?mine:cs[0];const k=WW.ct;const col=ctCol(k)||'#5f6b64';
+  const chips=cs.length>1||cs[0]?`<div class="fl ww-cts" role="group" aria-label="수업 종류">${cs.map(c=>`<button class="${c===k?'on':''}" data-a="ww-ct" data-v="${c}" style="--c:${ctCol(c)||'#5f6b64'}">${wwLab(c)}${c&&c===mine?' · 내 수업':''}</button>`).join('')}</div>`:'';
+  const band=`<div class="ww-band"><b>${wwLab(k)}</b><span class="sp"></span><span class="sub">${ko(x.d)}${x.d===t?' · 오늘':''}</span></div>`;
+  if(x.locked){body=chips+`<section class="card ww-card" style="--c:${col}">${band}<div class="ww-lock"><div class="ww-lki" aria-hidden="true">🔒</div><b>${x.open_at?'전날 '+Number(x.open_at.slice(11,13))+'시에 공개돼요':'코치가 공개하면 보여요'}</b><div class="sub">${x.open_at?ko(x.open_at.slice(0,10))+' '+x.open_at.slice(11,16):'아직 미리 공개하지 않은 WOD예요'}</div></div></section>`;}
+  else{const ps=(x.parts||[]).filter(p=>ctOfP(p.p)===k);const past=x.d<t,today=x.d===t,rec7=x.d>=addD(t,-7)&&x.d<=t;
+   body=chips+`<section class="card ww-card" style="--c:${col}">${band}${ps.map((p,i)=>`<div class="ww-p ${i?'nx':''}"><div class="row"><b class="ww-t">${ps.length>1?esc(pLab(p.p))+' · ':''}${esc(wTitle(p,k))}</b><span class="sp"></span><span class="chip gray">${WK[p.kind]||'WOD'}${p.cap?' · 캡 '+p.cap+'분':''}</span></div>${p.descr?`<pre>${esc(p.descr)}</pre>`:''}${(past||today)&&p.kind!=='none'&&p.kind!=='other'?`<div class="ww-rs"><div><span class="sub">내 기록</span><b class="${p.rec?'me':''}">${p.rec?esc(p.rec.display)+(p.rec.rx===false?' <small>Scaled</small>':''):'—'}</b></div>${past?`<div><span class="sub">지점 1위</span><b>${p.top?esc(p.top.display)+' <small>'+esc(p.top.nm||'')+'</small>':'—'}</b></div>`:''}</div>`:''}</div>`).join('')||'<div class="sub">이 종류의 WOD가 없어요</div>'}</section>
+   ${rec7&&ps.some(p=>p.kind!=='none')?`<button class="btn ww-go" style="--c:${col}" data-a="ww-rec" data-v="${x.d}">${today?wwLab(k)+' 기록하기':ps.some(p=>p.rec)?'기록 고치기':'기록 남기기'}</button>`:''}`;}}
+ return head+strip+body+`<div class="sub">${WW.data.mode==='all'?'코치가 이번 주 WOD를 미리 공개했어요.':'다음 날 WOD는 코치가 정한 시각부터 보여요.'} 지난 7일 기록은 남기거나 고칠 수 있어요.</div>`;}
+function vRecord(){const t=ui.rt||'wod';return `<div class="seg" role="group" aria-label="기록 화면"><button class="${t==='wod'?'on':''}" data-a="rt" data-v="wod">오늘 WOD</button><button class="${t==='week'?'on':''}" data-a="rt" data-v="week">주간</button><button class="${t==='hist'?'on':''}" data-a="rt" data-v="hist">내 기록</button><button class="${t==='pr'?'on':''}" data-a="rt" data-v="pr">PR · 배지</button></div>`+(t==='pr'?vPR():t==='hist'?vHist():t==='week'?vWeek():vWod());}
 /* ---- 내 기록 (지난 기록 전체) ---- */
 let MR={list:null,busy:false,at:0};
 async function mrLoad(){MR.busy=true;try{MR.list=await rpc('m_my_records',{p_token:L.token,p_limit:120})||[];MR.ok=true;}catch(e){MR.ok=false;MR.list=[];}MR.busy=false;MR.at=Date.now();render();}
@@ -1288,6 +1334,10 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
   case 'wct':{keepDraft();ui.ct=v;ui.part=null;ui.draft={};ui.err='';render();break;}
   case 'scale':{keepDraft();ui.scale=v;const P=curPart();if(P&&P.rec&&P.rec.st!=='ok')P.rec.rx=v==='Rx';render();break;}
   case 'rt':ui.rt=v;ui.err='';render();appTop();break;
+  case 'ww-day':WW.sel=v;WW.ct=null;render();break;
+  case 'ww-ct':WW.ct=v;render();break;
+  case 'ww-prev':case 'ww-next':{const f=addD(WW.from,a==='ww-prev'?-7:7);if(f<addD(wwMon(D.now.slice(0,10)),-42)||f>addD(wwMon(D.now.slice(0,10)),14))break;WW.from=f;WW.sel=null;WW.ct=null;await wwLoad();break;}
+  case 'ww-rec':{keepDraft();ui.draft={};ui.part=null;ui.err='';ui.ct=WW.ct;ui.rt='wod';if(v===D.now.slice(0,10)){RD.d=null;RD.data=null;render();}else await rdLoad(v);appTop();break;}
   case 'pr':ui.tab='record';ui.rt='pr';render();appTop();break;
   case 'h-book':ui.showPast=false;ui.day=v;try{ui.bv=localStorage.getItem('tg.m.bv')||'list';}catch(_){ui.bv='list';}ui.tab='book';try{history.pushState(null,'','#book');}catch(_){}render();appTop();if(curBr())xbLoad();break;
   case 'h-wod':{const o=!wodOpen();try{localStorage.setItem('tg.m.wodopen',o?'1':'0');}catch(_){}render();break;}
