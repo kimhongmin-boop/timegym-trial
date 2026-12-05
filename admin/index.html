@@ -877,7 +877,7 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.162';
+const APP_VERSION = '0.1.163';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -6017,7 +6017,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
 const ap={loaded:false,loading:false,notices:[],offs:[],notify:null,err:'',nbr:null,ob:null,od:null,ot:null,sb:null,sd:null,qb:null};
 const AP_APP_URL=()=>S.settings.appUrl||(syReal()?'https://kimhongmin-boop.github.io/timegym-trial/app/':'https://kimhongmin-boop.github.io/timegym-trial/link/');
 async function apLoad(){if(ap.loading||!syOn())return;ap.loading=true;
-  try{const [n,o,s]=await Promise.all([syRpc('a_notice_list',{}),syRpc('a_class_off_list',{}),syRpc('a_notify_get',{})]);ap.notices=n||[];ap.offs=o||[];ap.notify=s;ap.err='';ap.loaded=true;}
+  try{const [n,o,s]=await Promise.all([syRpc('a_notice_list',{}),syRpc('a_class_off_list',{}),syRpc('a_notify_get',{})]);ap.notices=n||[];ap.offs=o||[];ap.notify=s;ap.err='';ap.loaded=true;
+    /* 12/5 주간 WOD 공개 방식 (서버 v6 SQL 필요 · 없으면 안내만) */try{ap.wweek=(await syRpc('a_wod_week',{})).mode;}catch(_){ap.wweek=null;}}
   catch(e){ap.err=e.message;ap.loaded=true;}finally{ap.loading=false;if(ui.tab==='app'&&!lgTypingAp())render();}}
 const lgTypingAp=()=>{const a=document.activeElement;return !!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&document.getElementById('root').contains(a));};
 const apOpt=(list,cur)=>list.map(([v,l])=>`<option value="${v}" ${String(v)===String(cur)?'selected':''}>${esc(l)}</option>`).join('');
@@ -6063,6 +6064,7 @@ function apNotifyCard(){const n=ap.notify;const hq=me().role==='hq';
     <tr><td>수업 전 알림</td><td><select class="f" id="ap-pre" ${dis}>${apOpt([[30,'30분 전'],[60,'1시간 전'],[90,'1시간 30분 전'],[120,'2시간 전'],[180,'3시간 전']],n.pre_min)}</select></td></tr>
     <tr><td>회원권 만료 알림</td><td><div class="row2"><input class="f" id="ap-expd" value="${esc(n.exp_days)}" placeholder="7,3" ${dis}><select class="f" id="ap-exph" ${dis}>${apOpt(apHours(),n.exp_hour)}</select></div><div class="sub">며칠 전 (쉼표로 최대 4개) · 보내는 시각</div></td></tr>
     <tr><td>내일 WOD 공개 알림</td><td><select class="f" id="ap-wodh" ${dis}>${apOpt(apHours(),n.wod_hour)}</select><div class="sub">3번에서 '전날 공개'를 켠 WOD만 · 이 시각부터 앱에도 보임</div></td></tr>
+    <tr><td>회원 앱 주간 WOD</td><td>${ap.wweek?`<select class="f" id="ap-wweek" ${dis}>${apOpt([['lock','잠김 · 내일 WOD는 위 시각부터 (미리 공개 켠 WOD만)'],['all','전체 공개 · 다음 날 WOD도 미리 보임']],ap.wweek)}</select>`:'<span class="sub">서버 업데이트(timegym_v6_addon.sql) 후 쓸 수 있습니다</span>'}<div class="sub">회원 앱 기록 › 주간에서 이번 주 WOD · 내 기록 · 지점 1위를 봅니다</div></td></tr>
     <tr><td>조용한 시간</td><td><div class="row2"><select class="f" id="ap-qs" ${dis}>${apOpt(apHours(),n.quiet_s)}</select><select class="f" id="ap-qe" ${dis}>${apOpt(apHours(),n.quiet_e)}</select></div><div class="sub">이 사이에는 예약 알림을 보내지 않음 (예약 · 휴강 · 공지 알림은 바로 감)</div></td></tr>
    </tbody></table>${hq?'<button class="btn pri" style="margin-top:8px" data-a="ap-nset">알림 시간 저장</button>':''}</div>`;}
 
@@ -6132,7 +6134,8 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
           await syPull(false);ap.loaded=false;render();toast(`휴강 처리 · 예약 · 대기 ${r.cancelled}명 취소 · 알림 발송`,'ok');}catch(err){toast(err.message,'bad');}}});break;}
     case 'ap-on':{const [b,d,t]=v.split('|');modal({title:'휴강 풀기',body:`${esc(b)} ${D.ko(d)} ${esc(t)} 수업을 다시 열어 예약을 받습니다. <b>이미 취소된 예약은 돌아오지 않습니다.</b> 필요하면 회원에게 다시 예약해 달라고 알려 주세요.`,ok:'휴강 풀기',onOk:async()=>{try{await syRpc('a_class_on',{p_branch:b,p_d:d,p_t:t});commit('휴강 풀기',`${b} ${d} ${t}`);ap.loaded=false;render();toast('휴강을 풀었습니다');}catch(err){toast(err.message,'bad');}}});break;}
     case 'ap-nset':{const p={pre_min:+val('ap-pre'),exp_days:val('ap-expd'),exp_hour:+val('ap-exph'),wod_hour:+val('ap-wodh'),quiet_s:+val('ap-qs'),quiet_e:+val('ap-qe')};
-      try{ap.notify=await syRpc('a_notify_set',{p});commit('알림 시간 설정',`수업 ${p.pre_min}분 전 · 만료 ${p.exp_days}일 전 ${p.exp_hour}시 · WOD ${p.wod_hour}시 · 조용한 시간 ${p.quiet_s}~${p.quiet_e}시`);render();toast('알림 시간을 저장했습니다','ok');}
+      try{ap.notify=await syRpc('a_notify_set',{p});const wm=val('ap-wweek');let wl='';if(wm&&wm!==ap.wweek){ap.wweek=(await syRpc('a_wod_week',{p_mode:wm})).mode;wl=' · 주간 WOD '+(ap.wweek==='all'?'전체 공개':'잠김');}
+        commit('알림 시간 설정',`수업 ${p.pre_min}분 전 · 만료 ${p.exp_days}일 전 ${p.exp_hour}시 · WOD ${p.wod_hour}시 · 조용한 시간 ${p.quiet_s}~${p.quiet_e}시${wl}`);render();toast('알림 시간을 저장했습니다','ok');}
       catch(err){toast(/E_INPUT/.test(err.message)?'값을 확인해 주세요 (만료 알림은 7,3 처럼 숫자와 쉼표)':err.message,'bad');}break;}
     case 'ap-gowod':ui.tab='wod';ui.wod=ui.wod||{};ui.wod.branch=ap.sb;ui.wod.date=ap.sd;ui.wod.week=D.weekStart(ap.sd);render();break;
     case 'ap-rowadd':ap.rows.push({m:'',rx:'',sc:'',beg:''});render();break;
