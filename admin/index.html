@@ -888,7 +888,7 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.168';
+const APP_VERSION = '0.1.169';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -1245,14 +1245,17 @@ function methodLabel(p,withAmt){const ps=payParts(p);if(ps.length===1)return MET
 function slotRefDay(bid){const t=today(),lim=D.add(t,31);let r=t;S.classes.forEach(c=>{if(c.branchId===bid&&!c.deleted&&c.from&&c.from>r&&c.from<=lim)r=c.from;});return r;}
 function slotClass(s,bid){if(!bid||!SLOT_TIME[s])return null;const t=slotRefDay(bid);const l=S.classes.filter(c=>c.branchId===bid&&!c.deleted&&!c.event&&(!c.to||c.to>=t)&&(!c.from||c.from<=t)&&slotOfClass(c)===s);if(!l.length)return null;
   /* 12/4: 오늘로 끝나는 옛 수업(시간표를 다시 짠 날)보다 앞으로 계속 운영하는 수업을 먼저 · 그중 가장 최근에 시작한 수업 */
-  return l.sort((a,b)=>((a.to&&a.to<=t)?1:0)-((b.to&&b.to<=t)?1:0)||String(b.from||'').localeCompare(String(a.from||'')))[0];}
+  const pf=c=>s==='소방경찰'&&c.type!=='소방경찰반'?1:0; /* 소방경찰: 소방경찰반 수업을 15시대 일반 수업보다 먼저 */
+  return l.sort((a,b)=>pf(a)-pf(b)||((a.to&&a.to<=t)?1:0)-((b.to&&b.to<=t)?1:0)||String(b.from||'').localeCompare(String(a.from||'')))[0];}
 function slotLabel(s,bid){const c=slotClass(s,bid);if(c)return c.time+(c.type!=='크로스핏'?' '+(c.type==='소방경찰반'?'소방·경찰반':c.type):'');if(s==='소방경찰')return '소방·경찰반 '+SLOT_TIME[s];return SLOT_TIME[s]||s||'미지정';}
 // 지점에서 고를 수 있는 주 이용 시간: 지금 · 앞으로 수업이 있는 시간 + 퍼블릭 · PT · 미지정
 function slotsFor(bid){return SLOTS.filter(s=>!SLOT_TIME[s]||slotClass(s,bid));}
 // 회원의 '주 이용' 시간 ↔ 수업: 같은 시(hour)면 같은 시간대로 봄 (예: 오전6시 ↔ 장기 06:40 새벽반)
 function slotOfClass(c){/* 12/3: Blue · Red · Fat Burning · Hyrox 등 새 수업 종류도 주 이용 시간과 연결 (시간이 같으면 소방경찰 15:00 포함) */
-  if(typeof ctNames==='function'&&ctNames().includes(c.type))return Object.keys(SLOT_TIME).find(s=>SLOT_TIME[s]===c.time)||Object.keys(SLOT_TIME).find(s=>s!=='소방경찰'&&SLOT_TIME[s].slice(0,2)===c.time.slice(0,2))||null;
-  if(!['크로스핏','새벽반','소방경찰반'].includes(c.type))return null;return Object.keys(SLOT_TIME).find(s=>SLOT_TIME[s]===c.time&&((s==='소방경찰')===(c.type==='소방경찰반')))||Object.keys(SLOT_TIME).find(s=>s!=='소방경찰'&&c.type!=='소방경찰반'&&SLOT_TIME[s].slice(0,2)===c.time.slice(0,2))||null;}
+  /* 12/10: 「소방경찰」 주 이용 = ① 소방경찰반 수업(시간 무관) ② 없으면 15시대 수업(15:00 · 15:10 …) — 예전엔 15:00 정각만 연결돼 10분 단위 시간표에서 주 이용이 서버로 안 갔음 */
+  if(c.type==='소방경찰반'||/소방|경찰/.test(String(c.type||'')))return '소방경찰';
+  if(!(typeof ctNames==='function'&&ctNames().includes(c.type))&&!['크로스핏','새벽반'].includes(c.type))return null;const tm=String(c.time||''),h=tm.slice(0,2);
+  return Object.keys(SLOT_TIME).find(s=>s!=='소방경찰'&&SLOT_TIME[s]===tm)||Object.keys(SLOT_TIME).find(s=>s!=='소방경찰'&&SLOT_TIME[s].slice(0,2)===h)||(h==='15'?'소방경찰':null);}
 const isWalk=b=>b.source==='regular'||b.source==='extra';
 function occStats(c,date){const bs=occBookings(c.id,date);return {booked:bs.filter(b=>b.status==='booked'&&!isWalk(b)).length,waiting:bs.filter(b=>b.status==='waiting').length,att:bs.filter(b=>b.att).length};}
 function age(birth){if(!birth)return '';const t=today();let a=Number(t.slice(0,4))-Number(birth.slice(0,4));if(t.slice(5)<birth.slice(5))a--;return a;}
@@ -4373,7 +4376,7 @@ async function rwMark(id,ok){const x=rwVis().find(y=>String(y.id)===String(id));
     rw.list=rw.list.filter(y=>y!==x);render();toast(ok?'기록을 확인했습니다 · 회원에게 알림':'기록을 반려했습니다 · 회원에게 알림',ok?'ok':'');}catch(e){toast(e.message,'bad');}}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(!a.startsWith('rw-'))return;e.preventDefault();
   if(a==='rw-load')rwLoad(true);else if(a==='rw-ok')rwMark(el.dataset.v,true);else if(a==='rw-no')rwMark(el.dataset.v,false);});
-const _rwHome=pageHome;pageHome=function(){return _rwHome().replace('<div class="pbody home-left">','<div class="pbody home-left">'+rwCard()+regOverCard());};
+const _rwHome=pageHome;pageHome=function(){return _rwHome().replace('<div class="pbody home-left">','<div class="pbody home-left">'+rwCard()+regMissCard()+regOverCard());};
 const _rwCoachHome=pageCoachHome;pageCoachHome=function(){return _rwCoachHome().replace('<div class="pbody home-left">','<div class="pbody home-left">'+rwCard());};
 // WOD 탭의 확인 카드에서 처리해도 홈 목록이 맞게
 const _rwMark=syRecMark;syRecMark=async function(id,ok){await _rwMark(id,ok);rw.at=0;};
@@ -8610,6 +8613,20 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
     modal({title:'주 이용 시간 변경 승인',body:`<b>${esc(m?m.name:x.name)}</b> 회원의 주 이용 시간을 <b>${esc(m?slotLabel(m.slot,m.branchId):x.from_t||'')} → ${esc(x.to_t)}</b>(으)로 바꿉니다.<div class="sub" style="margin-top:8px">오늘부터 적용 · 시작 전인 기존 자동 예약은 새 시간으로 옮겨지고, 회원에게 알림이 갑니다.</div>`,ok:'승인',onOk:()=>rrDecide(v,true)});return;}
   if(a==='rr-no'){modal({title:'주 이용 시간 변경 반려',body:`<div class="fld"><label>반려 사유 (회원에게 보임 · 선택)</label><input class="f" id="rr-why" maxlength="80" placeholder="예: 그 시간 주 이용 자리가 곧 찹니다"></div>`,ok:'반려',danger:true,collect:()=>(document.getElementById('rr-why')||{}).value||'',onOk:r=>rrDecide(v,false,r.trim())});return;}
 },true);
+
+/* 12/10 주 이용 시간에 맞는 수업이 없는 회원 (시간표를 바꾸면 생김) → 서버로 안 가서 회원 앱에 주 이용 · 자동 예약이 없음 · 지점 · 주 이용별로 한 번에 옮기기 */
+function regMiss(){const ids=scopeIds();const g={};S.members.forEach(m=>{if(!m.slot||!SLOT_TIME[m.slot]||!ids.includes(m.branchId))return;if(!['active','near','hold'].includes(memberState(m).k))return;if(slotClass(m.slot,m.branchId))return;
+  const k=m.branchId+'|'+m.slot;(g[k]=g[k]||{bid:m.branchId,s:m.slot,ms:[]}).ms.push(m);});return Object.values(g);}
+function regMissCard(){const o=regMiss();if(!o.length)return '';const n=o.reduce((a,x)=>a+x.ms.length,0);
+  return `<div class="card rgm-card" style="border-left:3px solid var(--bad);margin-bottom:12px;padding:12px 14px"><b>주 이용 시간에 맞는 수업이 없는 회원 ${n}명</b>
+   <div class="sub" style="margin:4px 0 8px">시간표에 그 시간 수업이 없어 회원 앱에 주 이용이 안 보이고 자동 예약도 안 됩니다. 실제로 다니는 시간으로 옮겨 주세요.</div>
+   <div class="aprl">${o.map(x=>`<div class="apr"><div class="apr-m">${brCell(x.bid)} <b>${esc(slotLabel(x.s,x.bid))}</b> · ${x.ms.length}명<div class="sub apr-t">${x.ms.slice(0,6).map(m=>esc(m.name)).join(' · ')}${x.ms.length>6?' 외 '+(x.ms.length-6)+'명':''}</div></div><div class="apr-b"><button class="btn sm pri" data-a="rgm-fix" data-v="${x.bid}|${x.s}">옮길 시간 정하기</button></div></div>`).join('')}</div></div>`;}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a="rgm-fix"]');if(!el)return;e.preventDefault();e.stopPropagation();
+  const [bid,s]=el.dataset.v.split('|');const g=regMiss().find(x=>x.bid===bid&&x.s===s);if(!g)return;const opts=slotsFor(bid).filter(x=>SLOT_TIME[x]&&slotClass(x,bid));
+  if(!opts.length){toast(brName(bid)+'에 주 이용으로 고를 수 있는 수업이 없습니다','bad');return;}
+  modal({title:`${brName(bid)} · ${slotLabel(s,bid)} 주 이용 ${g.ms.length}명 옮기기`,body:`<div class="sub" style="line-height:1.7">${g.ms.map(m=>esc(m.name)).join(' · ')}</div><div class="sub" style="margin:10px 0 6px">옮길 시간 (오늘부터 자동 예약이 새 시간으로 잡혀요)</div><div class="chips mvgrid" id="rgm-to">${opts.map((x,i)=>`<span class="chip ${i===0?'on':''}" data-a="chip" data-v="${x}">${esc(slotLabel(x,bid))} <span class="sub">${regCount(x,bid)}/${(slotClass(x,bid)||{}).capacity||'-'}</span></span>`).join('')}</div>`,ok:`${g.ms.length}명 옮기기`,
+    collect:()=>{const c=document.querySelector('#rgm-to .on');return c?c.dataset.v:null;},
+    onOk:to=>{if(!to)return;g.ms.forEach(m=>applySlot(m,to));commit('주 이용 일괄 변경',`${brName(bid)} · ${slotLabel(s,bid)} → ${slotLabel(to,bid)} · ${g.ms.length}명`);if(typeof syRegPush==='function')syRegPush();render();toast(`${g.ms.length}명을 ${slotLabel(to,bid)}(으)로 옮겼습니다`,'ok');}});},true);
 
 boot();
 </script></body></html>
