@@ -387,11 +387,11 @@ main{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
 @media (display-mode: standalone){.top{padding-top:calc(env(safe-area-inset-top) + 10px + min(20px, env(safe-area-inset-top) * 20))!important}} /* 예전에 추가한 앱(상태바 투명)만 20px 더 · 새로 추가한 앱(상태바 검정)은 그대로 */
 html,body{overscroll-behavior-y:none} /* 12/4: 맨 위 · 맨 아래에서 화면 전체가 튕기지 않게 */
 .bw{margin:12px 0}.wkpop .bw{margin:4px 0 12px}
-.msb{display:block;margin:12px 0 2px;border-radius:14px;padding:11px 13px;border:1.5px solid #7fc08a;background:rgba(255,255,255,.07);color:#eef3ee;font-size:13px;cursor:pointer;--mc:#7fc08a}
-.msb.o{--mc:#EF9F27;border-color:#EF9F27}.msb.r{--mc:#F0605D;border-color:#F0605D}.msb.x{--mc:#b4b2a9;border-color:#b4b2a9;text-decoration:none}
-.msb .r{display:flex;align-items:center;gap:6px;min-width:0}.msb b{color:#fff}.msb .tk{font-size:15px}.msb .dd{font-size:22px;font-weight:800;letter-spacing:.5px;color:var(--mc);white-space:nowrap}
-.msb .bb{height:6px;border-radius:3px;background:rgba(255,255,255,.15);margin-top:8px;overflow:hidden}.msb .bb i{display:block;height:100%;background:var(--mc)}
-.msb .s{font-size:12px;opacity:.8}.msb .btn2{border:1px solid var(--mc);color:var(--mc);background:transparent;border-radius:9px;padding:5px 10px;font-size:12px;font-weight:700;font-family:inherit;min-height:32px}
+.msb{display:block;margin:0 0 12px;border-radius:16px;padding:12px 14px;border:1.5px solid #97c459;background:#f3f8ee;color:#27500a;font-size:13px;cursor:pointer;--mc:#3b6d11;--mb:#639922}
+.msb.o{--mc:#854f0b;--mb:#EF9F27;border-color:#EF9F27;background:#fdf3e3;color:#633806}.msb.r{--mc:#a32d2d;--mb:#E24B4A;border-color:#E24B4A;background:#fcecec;color:#791f1f}.msb.x{--mc:#5f5e5a;--mb:#b4b2a9;border-color:#b4b2a9;background:#f1efe8;color:#444441;text-decoration:none}
+.msb .r{display:flex;align-items:center;gap:6px;min-width:0}.msb b{color:inherit}.msb .tk{font-size:15px}.msb .dd{font-size:22px;font-weight:800;letter-spacing:.5px;color:var(--mc);white-space:nowrap}
+.msb .bb{height:6px;border-radius:3px;background:rgba(0,0,0,.08);margin-top:8px;overflow:hidden}.msb .bb i{display:block;height:100%;background:var(--mb)}
+.msb .s{font-size:12px;color:var(--mc)}.msb .btn2{border:1px solid var(--mc);color:var(--mc);background:transparent;border-radius:9px;padding:5px 10px;font-size:12px;font-weight:700;font-family:inherit;min-height:32px}
 .msl{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:9px;border:1px solid #EF9F27;color:#EF9F27;background:rgba(239,159,39,.12)}.msl.r,.msl.x{border-color:#F0605D;color:#F0605D;background:rgba(240,96,93,.12)}
 .wk .msx{background:#eceae4!important;color:#888!important}.msx-c{border:1px solid #f0c3c2}
 </style>
@@ -403,7 +403,7 @@ html,body{overscroll-behavior-y:none} /* 12/4: 맨 위 · 맨 아래에서 화�
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.46';const PROD='1'==='1';
+const VER='link-3.47';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -813,11 +813,12 @@ function vHomeS(){const t=D.now.slice(0,10);const m=D.me;const end=m.ms_end;cons
   <div class="s-wbody"><span class="chip gray" style="align-self:flex-start">${esc(kd)}</span><div class="s-wt">${esc(W.title)}${ps.length>1?` <span class="sub" style="font-size:13px;font-weight:400">파트 ${ps.length}개</span>`:''}</div>${ps.length>1?ps.map(x=>`<div><b style="font-size:13px">${esc(wTitle(x))}</b>${x.descr?`<pre>${esc(x.descr)}</pre>`:''}</div>`).join(''):W.descr?`<pre>${esc(W.descr)}</pre>`:''}
   <div class="row"><span class="sub">${R?'내 기록 '+esc(R.display)+' · '+(R.st==='ok'?'코치 확인':'확인 대기'):'아직 기록이 없어요'}</span><span class="sp"></span><button class="btn sm s-wbtn" data-a="h-rec" data-v="${esc(cur)}">${R?'순위 보기':'기록 남기기'}</button></div></div>`:'<div class="sub">오늘 WOD가 아직 올라오지 않았어요.</div>'}</section>`;
  return `<div class="s-band s-hero s-hero2"><div class="s-pf" data-a="tab" data-v="me" role="button"><div style="flex:1;min-width:0"><div class="s-pn">${nm}</div><div class="s-mt">${esc(motto)}</div></div><span class="s-arr">›</span></div>
-  ${msBand()}<div class="s-stats"><a href="#record" data-a="pr"><span>${svg(HI.cal)}이번 달 출석</span><b>${D.att.length}회</b></a><a href="#record" data-a="pr"><span>${svg(HI.flame)}연속 출석</span><b>${sd?sd+'일':'—'}</b></a><a href="#me" data-a="go-rg"><span>${svg(HI.repeat)}주 이용</span><b>${RG.me?esc(RG.me):'—'}</b></a></div>${pend?`<div class="s-note">휴회 신청 승인 대기 · ${md(pend.s)} ~ ${md(pend.e)}</div>`:''}</div>
+  <div class="s-stats"><a href="#record" data-a="pr"><span>${svg(HI.cal)}이번 달 출석</span><b>${D.att.length}회</b></a><a href="#record" data-a="pr"><span>${svg(HI.flame)}연속 출석</span><b>${sd?sd+'일':'—'}</b></a><a href="#me" data-a="go-rg"><span>${svg(HI.repeat)}주 이용</span><b>${RG.me?esc(RG.me):'—'}</b></a></div>${pend?`<div class="s-note">휴회 신청 승인 대기 · ${md(pend.s)} ~ ${md(pend.e)}</div>`:''}</div>
  <div class="s-sheet">
  ${dk?`<button class="notice desk" data-a="inbox" data-v="desk"><b>나에게</b><span>${esc(dk.title||dk.msg)}${IB.unread>1?' 외 '+(IB.unread-1)+'개':''}</span>›</button>`:''}
  ${nts.length?(()=>{const all=D.notices;const un=all.filter(ntcUnread);const rd=all.filter(n=>!ntcUnread(n));const two=[...un,...rd].slice(0,2);
   return `<section class="card s-ntc"><div class="s-ch"><span class="s-nic">${svg(HI.mega)}</span><span>공지</span>${un.length?`<span class="s-ncnt">새 ${un.length}</span>`:''}<span class="sp"></span><a href="#" data-a="notice">전체 ${all.length} ›</a></div>${two.map(n=>{const u=ntcUnread(n);return `<button class="s-nt ${u?'u':''}" data-a="ntc" data-v="${n.id}">${u?'<span class="nnew">NEW</span>':'<i></i>'}<span>${esc(n.title)}</span><small>${esc(String(n.at||'').replace('/','.'))}</small></button>`;}).join('')}${un.length>2?`<button class="s-nmore" data-a="notice">새 공지 ${un.length-2}개 더 ›</button>`:''}</section>`;})():''}
+ ${''/* 12/9 회원권 띠: 흰 영역 · 공지 아래 · 다음 수업 위 (머리 높이를 모든 탭과 같게 → 탭 전환 때 출렁임 없음) */}${msBand()}
  <section class="card s-next"><div class="s-ch">${svg(HI.clock)}<span>다음 수업</span><span class="sp"></span>${brs}</div>${nb}
   ${waits.map(c=>`<div class="s-wl">대기 ${c.my.no}번 · ${c.d===t?'오늘':ko(c.d)} ${c.t} · 자리가 나면 자동으로 바뀌어요<span class="sp"></span><button class="btn line sm" data-a="cancel" data-v="${c.d}|${c.t}">대기 취소</button></div>`).join('')}${go}</section>
  ${wod}
