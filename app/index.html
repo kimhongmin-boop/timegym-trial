@@ -394,6 +394,7 @@ html,body{overscroll-behavior-y:none} /* 12/4: 맨 위 · 맨 아래에서 화�
 .msb .s{font-size:12px;opacity:.8}.msb .btn2{border:1px solid var(--mc);color:var(--mc);background:transparent;border-radius:9px;padding:5px 10px;font-size:12px;font-weight:700;font-family:inherit;min-height:32px}
 .msl{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:9px;border:1px solid #EF9F27;color:#EF9F27;background:rgba(239,159,39,.12)}.msl.r,.msl.x{border-color:#F0605D;color:#F0605D;background:rgba(240,96,93,.12)}
 .wk .msx{background:#eceae4!important;color:#888!important}.msx-c{border:1px solid #f0c3c2}
+.s-hero .msb{margin:4px 0 0;height:64px;box-sizing:border-box;padding:9px 12px;display:flex;flex-direction:column;justify-content:center;border-radius:10px}.s-hero .msb .dd{font-size:20px}.s-hero .msb .bb{margin-top:6px;height:5px}.s-hero .msb .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.s-hero .msb .btn2{min-height:26px;padding:2px 8px;margin-left:4px;flex:none}
 </style>
 </head>
 <body>
@@ -403,7 +404,7 @@ html,body{overscroll-behavior-y:none} /* 12/4: 맨 위 · 맨 아래에서 화�
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.49';const PROD='1'==='1';
+const VER='link-3.50';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -769,14 +770,16 @@ function vHome(){if(isSt())return vHomeS();const t=D.now.slice(0,10);const m=D.m
 function msInfo(){const m=D.me;const ms=(m.ms&&typeof m.ms==='object')?m.ms:{};const end=ms.e||m.ms_end;if(!end)return null;const t=D.now.slice(0,10);
  const left=Math.round((new Date(end+'T00:00:00')-new Date(t+'T00:00:00'))/864e5);const s0=ms.s;const tot=s0?Math.max(1,Math.round((new Date(end)-new Date(s0))/864e5)+1):0;
  const used=s0?Math.min(tot,Math.max(0,Math.round((new Date(t)-new Date(s0))/864e5)+1)):0;const lv=left<0?'x':left<=7?'r':left<=14?'o':'g';return {end,left,tot,used,ms,lv,name:ms.name||(typeof m.ms==='string'?m.ms:'')};}
-function msBand(){const I=msInfo();if(!I)return '';const {end,left,tot,used,ms,lv,name}=I;const wd=ko(end);
- if(lv==='x')return `<a class="msb x" href="#me" data-a="go-ms"><div class="r"><b>회원권이 끝났어요</b><span class="sp"></span><span class="s">${esc(md(end))} 종료</span></div><div class="s" style="margin-top:4px">재등록하면 바로 예약할 수 있어요 · 데스크에 문의해 주세요</div></a>`;
+/* 12/9 홈 머리: 다른 탭 숫자 칸과 같은 자리 · 같은 높이(64px) 한 줄 띠 → 탭을 바꿔도 흰 영역이 움직이지 않음 */
+function msBand(){const I=msInfo();if(!I)return `<a class="msb x" href="#me" data-a="go-ms"><div class="r"><b>회원권 정보가 아직 없어요</b><span class="sp"></span><span class="s">데스크 문의 ›</span></div></a>`;const {end,left,tot,used,ms,lv,name}=I;const wd=ko(end);
+ if(lv==='x')return `<a class="msb x" href="#me" data-a="go-ms"><div class="r"><b>회원권이 끝났어요</b><span class="sp"></span><span class="s">${esc(md(end))} 종료 · 데스크 문의 ›</span></div></a>`;
  const cnt=ms.kind==='count'&&ms.total;const asked=(L.renew||'')===end;
- const head=cnt?`<span class="tk">🎫</span><b>${esc(name||'횟수권')}</b><span class="s">· 남은 횟수</span><span class="sp"></span><span class="dd">${ms.left??'—'} / ${ms.total}회</span>`:`<span class="tk">🎫</span><b>${name?esc(name)+' · ':''}${esc(wd)}까지</b><span class="sp"></span><span class="dd">D-${left}</span>`;
+ const btn=lv==='r'?(asked?'<span class="s">문의 보냄</span>':`<button class="btn2" data-a="renew" data-v="${end}">갱신 문의</button>`):'';
+ const head=cnt?`<span class="tk">🎫</span><b class="nm">${esc(name||'횟수권')} · ${esc(md(end))}까지</b>${btn}<span class="sp"></span><span class="dd">${ms.left??'—'} / ${ms.total}회</span>`:`<span class="tk">🎫</span><b class="nm">${lv==='g'&&name?esc(name)+' · ':''}${esc(wd)}까지${lv==='o'?' <span class="s">· 재등록 시기예요</span>':''}</b>${btn}<span class="sp"></span><span class="dd">D-${left}</span>`;
  const pct=cnt?Math.round((ms.left||0)/ms.total*100):tot?Math.round(used/tot*100):null;
  const sub=cnt?esc(md(end))+'까지 사용':lv==='r'?'곧 끝나요':lv==='o'?'재등록 시기예요'+(tot?' · '+tot+'일 중 '+used+'일째':''):tot?tot+'일 중 '+used+'일째':'';
  const act=lv==='r'?(asked?'<span class="s">갱신 문의 보냄</span>':`<button class="btn2" data-a="renew" data-v="${end}">데스크에 갱신 문의</button>`):'<span class="s">자세히 ›</span>';
- return `<div class="msb ${lv}" data-a="go-ms" role="button" aria-label="내 회원권 · ${cnt?'남은 횟수 '+(ms.left??'')+'회':'D-'+left}"><div class="r">${head}</div>${pct!=null?`<div class="bb"><i style="width:${Math.max(3,Math.min(100,pct))}%"></i></div>`:''}<div class="r" style="margin-top:6px"><span class="s">${sub}</span><span class="sp"></span>${act}</div></div>`;}
+ return `<div class="msb ${lv}" data-a="go-ms" role="button" aria-label="내 회원권 · ${cnt?'남은 횟수 '+(ms.left??'')+'회':'D-'+left} · ${esc(sub)}"><div class="r">${head}</div>${pct!=null?`<div class="bb"><i style="width:${Math.max(3,Math.min(100,pct))}%"></i></div>`:''}</div>`;}
 function vHomeS(){const t=D.now.slice(0,10);const m=D.me;const end=m.ms_end;const left=end?Math.round((new Date(end+'T00:00:00')-new Date(t+'T00:00:00'))/864e5):null;
  const nc0=nextClass();const pend=D.holds.find(h=>h.st==='wait');const today=allMine().filter(c=>c.d===t);const myT=today.find(c=>!c.off&&holdsDay(c))||today.find(c=>!c.off&&c.my&&c.my.st==='att');
  const attT=!!(myT&&myT.my.st==='att');const qrOk=today.some(c=>!c.off&&inWin(c))&&!attT;const waits=allMine().filter(c=>!c.started&&!c.off&&c.my&&c.my.st==='wait');const dk=IB.unread?IB.items.find(x=>x.desk&&x.new):null;
@@ -813,7 +816,7 @@ function vHomeS(){const t=D.now.slice(0,10);const m=D.me;const end=m.ms_end;cons
   <div class="s-wbody"><span class="chip gray" style="align-self:flex-start">${esc(kd)}</span><div class="s-wt">${esc(W.title)}${ps.length>1?` <span class="sub" style="font-size:13px;font-weight:400">파트 ${ps.length}개</span>`:''}</div>${ps.length>1?ps.map(x=>`<div><b style="font-size:13px">${esc(wTitle(x))}</b>${x.descr?`<pre>${esc(x.descr)}</pre>`:''}</div>`).join(''):W.descr?`<pre>${esc(W.descr)}</pre>`:''}
   <div class="row"><span class="sub">${R?'내 기록 '+esc(R.display)+' · '+(R.st==='ok'?'코치 확인':'확인 대기'):'아직 기록이 없어요'}</span><span class="sp"></span><button class="btn sm s-wbtn" data-a="h-rec" data-v="${esc(cur)}">${R?'순위 보기':'기록 남기기'}</button></div></div>`:'<div class="sub">오늘 WOD가 아직 올라오지 않았어요.</div>'}</section>`;
  return `<div class="s-band s-hero s-hero2"><div class="s-pf" data-a="tab" data-v="me" role="button"><div style="flex:1;min-width:0"><div class="s-pn">${nm}</div><div class="s-mt">${esc(motto)}</div></div><span class="s-arr">›</span></div>
-  ${msBand()}<div class="s-stats"><a href="#record" data-a="pr"><span>${svg(HI.cal)}이번 달 출석</span><b>${D.att.length}회</b></a><a href="#record" data-a="pr"><span>${svg(HI.flame)}연속 출석</span><b>${sd?sd+'일':'—'}</b></a><a href="#me" data-a="go-rg"><span>${svg(HI.repeat)}주 이용</span><b>${RG.me?esc(RG.me):'—'}</b></a></div>${pend?`<div class="s-note">휴회 신청 승인 대기 · ${md(pend.s)} ~ ${md(pend.e)}</div>`:''}</div>
+  ${msBand()}${pend?`<div class="s-note">휴회 신청 승인 대기 · ${md(pend.s)} ~ ${md(pend.e)}</div>`:''}</div>
  <div class="s-sheet">
  ${dk?`<button class="notice desk" data-a="inbox" data-v="desk"><b>나에게</b><span>${esc(dk.title||dk.msg)}${IB.unread>1?' 외 '+(IB.unread-1)+'개':''}</span>›</button>`:''}
  ${nts.length?(()=>{const all=D.notices;const un=all.filter(ntcUnread);const rd=all.filter(n=>!ntcUnread(n));const two=[...un,...rd].slice(0,2);
@@ -821,10 +824,9 @@ function vHomeS(){const t=D.now.slice(0,10);const m=D.me;const end=m.ms_end;cons
  <section class="card s-next"><div class="s-ch">${svg(HI.clock)}<span>다음 수업</span><span class="sp"></span>${brs}</div>${nb}
   ${waits.map(c=>`<div class="s-wl">대기 ${c.my.no}번 · ${c.d===t?'오늘':ko(c.d)} ${c.t} · 자리가 나면 자동으로 바뀌어요<span class="sp"></span><button class="btn line sm" data-a="cancel" data-v="${c.d}|${c.t}">대기 취소</button></div>`).join('')}${go}</section>
  ${wod}
- <section class="card"><div class="row"><span class="lbl">${Number(t.slice(5,7))}월 출석</span><span class="sp"></span><b>${D.att.length} / 10회</b></div>
-  <div class="bar"><i style="width:${Math.min(100,D.att.length*10)}%"></i></div><div class="sub">${D.att.length>=10?'이번 달 10회 달성! 배지를 받았어요':(10-D.att.length)+'회 더 오면 <b style="color:var(--ink)">월 10회 배지</b>'} · <a href="#record" data-a="pr">배지 보기</a></div></section>
+ ${''/* 12/9 출석 숫자 · 배지 진행은 내 정보로 */}
  ${D.wod_next?wodCard(D.wod_next,'내일 WOD 미리 보기'):''}
- ${(MR.list===null&&!MR.busy&&L.token?(mrLoad(),''):'')}${MR.ok!==false&&(MR.list||[]).length?`<section class="card" style="gap:4px"><div class="row"><span class="lbl">내 최근 기록</span><span class="sp"></span><a href="#record" data-a="go-hist">모두 보기</a></div>${MR.list.slice(0,3).map(x=>mrRow(x)).join('')}</section>`:''}
+ ${''/* 12/9 내 최근 기록은 WOD 탭 › 내 기록 */}
  </div>`;}
 /* 12/4 홈 개편: 아이콘 · 연속 출석(일) · WOD 접기 기억 */
 const HI={cal:icon.book,flame:'<path d="M12 21c-3.9 0-7-2.6-7-6.6 0-2.9 1.8-4.9 3.4-6.4.2 1.8 1.3 2.9 2.4 2.9 0-3 .9-5.8 3.9-7.9 0 3 4.3 5.4 4.3 10.9 0 4.2-3 7.1-7 7.1z"/>',ticket:'<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M14 5v2M14 11v2M14 17v2"/>',
@@ -947,7 +949,7 @@ function teamHTML(P,locked){if(!P.team)return '';const sel=ui.team[P.p]||(ui.tea
  return `<div class="lbl">팀원 (${P.team}인 팀 · 오늘 같은 수업 회원 중 ${max}명)</div><div class="fl" role="group" aria-label="팀원 고르기"><span class="pp me">나 · ${esc(D.me.disp||D.me.nick||D.me.name)}</span>${mates.length?mates.map(x=>`<button class="${sel.has(x.id)?'on':''}" data-a="mate" data-v="${x.id}" ${locked?'disabled':''} aria-pressed="${sel.has(x.id)}">${esc(x.nm)}${sel.has(x.id)?' ✓':''}</button>`).join(''):'<span class="sub">같은 수업 예약 회원이 없어요 (혼자 기록돼요)</span>'}</div>
  ${sel.size?`<div class="sub">저장하면 <b style="color:var(--ink)">${[...sel].map(id=>esc((mates.find(m=>m.id===id)||{}).nm||'')).join(', ')}</b> 님 기록에도 같은 값이 들어가요.</div>`:''}`;}
 function vWod(){if(RD.d&&RD.data)return vWodPast();if(RD.busy)return rdBar()+'<div class="card"><b>불러오는 중…</b></div>';const w=D.wod;const t=D.now.slice(0,10);const nx=D.wod_next?wodCard(D.wod_next,'내일 WOD 미리 보기'):'';
- if(!w||!D.parts.length||!curParts().length)return `${rdBar()}<h1>기록 · 순위</h1><div class="card"><b>오늘은 WOD가 없어요</b><div class="sub">코치가 WOD를 올리면 여기에 보여요.</div></div>${nx}`;
+ if(!w||!D.parts.length||!curParts().length)return `${rdBar()}<h1>WOD · 순위</h1><div class="card"><b>오늘은 WOD가 없어요</b><div class="sub">코치가 WOD를 올리면 여기에 보여요.</div></div>${nx}`;
  const P=curPart();const PS=curParts();const multi=PS.length>1;const r=P.rec;const locked=r&&r.st==='ok';const rx=r?r.rx!==false:ui.scale==='Rx';const ct=ctOfP(P.p);
  return `${isSt()?'<div class="s-band s-wband">'+rdBar():rdBar()}${ctBar()}<div><h1>${multi?'오늘 WOD':esc(wTitle(P))}</h1><div class="sub">${ko(t)}${ct?' · '+esc(ct):''}${multi?' · 파트 '+PS.length+'개 · 파트마다 기록':' · '+(WK[P.kind]||'')+(P.cap?' · 타임캡 '+P.cap+'분':'')}</div></div>${isSt()?'</div>':''}
  ${multi?`<div class="seg" role="tablist" aria-label="파트">${PS.map(x=>`<button class="${x===P?'on':''}" data-a="part" data-v="${x.p}" role="tab" aria-selected="${x===P}" title="${esc(x.title)}" style="font-size:13px;line-height:1.25">${pLab(x.p)}${x.rec?' ✓':''}<br><span style="font-size:11px;opacity:.85">${esc(x.title.length>9?x.title.slice(0,8)+'…':x.title)}</span></button>`).join('')}</div>`:''}
@@ -1028,7 +1030,7 @@ function vPin(){const set=!pinSet();const step=set?(ui.pinStep?'한 번 더 입�
 function calHTML(){const t=D.now.slice(0,10);const y=+t.slice(0,4),mo=+t.slice(5,7);const first=`${y}-${pad2(mo)}-01`;const dim=new Date(y,mo,0).getDate();const off=dow(first);const att=new Set(D.att);
  return `<section class="card"><div class="row"><h2>${mo}월 출석</h2><span class="sp"></span><b style="color:var(--brand2)">${D.att.length}회</b></div>
   <div class="cal">${[...'일월화수목금토'].map(x=>`<span class="h">${x}</span>`).join('')}${'<span class="e"></span>'.repeat(off)}${[...Array(dim)].map((_,i)=>{const d=`${y}-${pad2(mo)}-${pad2(i+1)}`;return `<span class="${att.has(d)?'a':''} ${d===t?'t':''}">${i+1}</span>`;}).join('')}</div>
-  <div class="sub">데스크에서 출석 체크하면 바로 표시돼요.</div></section>`;}
+  <div class="sub">${D.att.length>=10?'이번 달 10회 달성 · 배지를 받았어요':(10-D.att.length)+'회 더 오면 <b style="color:var(--ink)">월 10회 배지</b>'} · <a href="#record" data-a="pr" style="white-space:nowrap">배지 보기</a></div><div class="sub">데스크에서 출석 체크하면 바로 표시돼요.</div></section>`;}
 
 /* ---- 설치 안내 ---- */
 const UA=navigator.userAgent;
@@ -1285,9 +1287,10 @@ function stWrap(tab,html){if(!isSt()||tab==='home')return html;const m=D.me;cons
  const msV=left==null?'—':left>=0?'D-'+left:'만료';const S=D.stats||{};const st=(a,b,c)=>`<a><span>${svg(a)}${b}</span><b>${c}</b></a>`;let ti,sub,stats;
  if(tab==='book'){const lim=D.set.day_limit;const my=allMine().filter(c=>c.d===t&&c.my&&['bk','att'].includes(c.my.st))[0];const wk=allMine().filter(c=>c.d>=t&&c.d<=addD(t,6)&&c.my&&c.my.st==='bk').length;
    ti='수업 예약';sub=(lim?'하루 '+lim+'개 수업':'예약 한도 없음')+' · 취소 · 변경은 수업 '+cutL()+' 전까지';{const I=msInfo();if(I&&I.left<=14)sub+=`<div class="msl ${I.lv}">${I.left<0?'회원권이 끝났어요 · 재등록 후 예약할 수 있어요':'회원권 '+esc(ko(I.end))+'까지 · D-'+I.left}</div>`;}stats=st(HI.cal,'오늘 수업',my?my.t:'—')+st(HI.clock,'이번 주 예약',wk+'회')+st(HI.repeat,'주 이용',RG.me?esc(RG.me):'—');}
- else if(tab==='record'){ti='기록';sub='오늘의 WOD 기록 · 순위 · PR';stats=st(HI.cal,'이번 달 출석',D.att.length+'회')+st(HI.trophy,'누적 출석',(S.att_total||0)+'회')+st(HI.medal,'RX 기록',(S.rx_n||0)+'개');}
+ else if(tab==='record'){ti='WOD';sub='오늘의 WOD 기록 · 순위 · PR';if(MR.list===null&&!MR.busy&&L.token)setTimeout(mrLoad,0);const mon=addD(t,-((dow(t)+6)%7));const wk=MR.list?MR.list.filter(x=>x.d>=mon&&x.d<=t).length+'회':'—';
+   stats=st(HI.cal,'이번 주 기록',wk)+st(HI.medal,'RX 기록',(S.rx_n||0)+'개')+st(HI.trophy,'PR',(D.prs||[]).length+'개');}
  else{const nm=m.nick&&m.nick!==m.name?`${esc(m.name)} <span class="s-nick">(${esc(m.nick)})</span>`:esc(m.nick||m.name);ti=nm;sub=esc(m.branch)+(m.ms&&(m.ms.name||typeof m.ms==='string')?' · '+esc(m.ms.name||m.ms):'')+' · 종료 '+(end?ko(end):'—');
-   stats=st(HI.ticket,'남은 회원권',msV)+st(HI.cal,'이번 달 출석',D.att.length+'회')+st(HI.repeat,'주 이용',RG.me?esc(RG.me):'—');}
+   stats=st(HI.cal,'이번 달 출석',D.att.length+' / 10회')+st(HI.flame,'연속 출석',(()=>{const n=streakD();return n?n+'일':'—';})())+st(HI.trophy,'누적 출석',(S.att_total||0)+'회');}
  return `<div class="s-band s-hero2 s-tabh"><div class="s-pf"><div style="flex:1;min-width:0"><div class="s-pn">${ti}</div><div class="s-mt" style="letter-spacing:0">${sub}</div></div></div><div class="s-stats">${stats}</div></div><div class="s-sheet s-tab-${tab}">${html}</div>`;}
 function render(){const a=document.getElementById('app');if(D&&ui.tab==='record')keepDraft();applyLook();
  if(!L.token){a.innerHTML=vInvite()+(ui.sheet==='install'?installSheet():'');return;}
