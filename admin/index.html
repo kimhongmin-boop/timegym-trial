@@ -876,13 +876,19 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 .slotpill{background:#f3faf5;border-color:#9fcfac;color:#2D613A;margin-left:4px}.slotpill b{color:#2D613A}
 .slotnow{font-size:15px}.slotnow b{color:#2D613A;font-size:17px}
 .mvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.mvgrid .chip{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:8px;font-size:14px}
+
+/* 12/9 승인 목록(앱 기록 확인 · 주 이용 변경): 좁은 칸에서도 버튼이 잘리지 않게 줄바꿈 */
+.aprl{display:flex;flex-direction:column}
+.apr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:9px 0;border-top:1px solid var(--line,#e5e5e0)}
+.apr-m{flex:1 1 160px;min-width:0}.apr-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apr-v{flex:none;white-space:nowrap}.apr-b{flex:none;display:flex;gap:6px;margin-left:auto}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.167';
+const APP_VERSION = '0.1.168';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -4359,7 +4365,7 @@ function rwCard(){if(!syOn())return '';setTimeout(()=>rwLoad(false),0);const l=r
   if(!l.length)return '';
   return `<div class="card" style="margin-bottom:12px;border-color:#f0dfb2;background:#fffaf0"><div style="display:flex;align-items:center;gap:8px"><b>회원 앱 기록 · 확인 대기 ${l.length}</b><span style="flex:1"></span><button class="btn sm" data-a="rw-load">새로고침</button></div>
    <div class="sub" style="margin:4px 0 8px">회원이 앱에서 올린 WOD 기록입니다. 확인하면 회원 앱에 '코치 확인'으로 바뀌고 전 지점 순위에도 올라가요. 반려하면 기록이 빠지고 회원에게 알림이 가요.</div>
-   <table class="t"><tbody>${l.slice(0,20).map(x=>{const m=member(x.ext);return `<tr><td class="nowrap sub">${esc(x.d.slice(5).replace('-','/'))} · ${esc(String(x.branch).replace('점',''))}</td><td>${m?esc(m.name):esc(x.nm)}${x.team?' <span class="sub">팀</span>':''}</td><td class="sub">${esc(x.part||'A')} · ${esc(x.title)}</td><td class="num"><b>${esc(x.display)}</b> ${x.rx?'Rx':'Sc'}</td><td class="num nowrap"><button class="btn sm blue" data-a="rw-ok" data-v="${x.id}">확인</button> <button class="btn sm" data-a="rw-no" data-v="${x.id}">반려</button></td></tr>`;}).join('')}</tbody></table>${l.length>20?`<div class="sub">외 ${l.length-20}건</div>`:''}</div>`;}
+   <div class="aprl">${l.slice(0,20).map(x=>{const m=member(x.ext);return `<div class="apr"><div class="apr-m"><b>${m?esc(m.name):esc(x.nm)}</b>${x.team?' <span class="sub">팀</span>':''} <span class="sub nowrap">${esc(x.d.slice(5).replace('-','/'))} · ${esc(String(x.branch).replace('점',''))}</span><div class="sub apr-t">${esc(x.part||'A')} · ${esc(x.title)}</div></div><div class="apr-v"><b>${esc(x.display)}</b> ${x.rx?'Rx':'Sc'}</div><div class="apr-b"><button class="btn sm" data-a="rw-no" data-v="${x.id}">반려</button><button class="btn sm blue" data-a="rw-ok" data-v="${x.id}">확인</button></div></div>`;}).join('')}</div>${l.length>20?`<div class="sub">외 ${l.length-20}건</div>`:''}</div>`;}
 async function rwMark(id,ok){const x=rwVis().find(y=>String(y.id)===String(id));if(!x)return;
   try{const j=await syRpc('a_record_mark',{p_id:x.id,p_ok:ok});const r=(S.records||[]).find(k=>k.srvId===x.id);
     if(r){if(ok){r.appSt='ok';if(j&&j.at)r.srvAt=j.at;}else S.records=S.records.filter(k=>k!==r);}
@@ -8582,10 +8588,8 @@ function rrVis(){const bs=scopeIds().map(brName);return (rr.list||[]).filter(x=>
 function rrCard(){if(typeof syOn!=='function'||!syOn()||!isAdmin())return '';setTimeout(()=>rrLoad(false),0);const l=rrVis();if(!l.length)return '';
   return `<div class="card rr-card" style="margin-bottom:12px;border-color:#b9dcc2;background:#f4fbf6"><div style="display:flex;align-items:center;gap:8px"><b>주 이용 시간 변경 요청 ${l.length}</b><span style="flex:1"></span><button class="btn sm" data-a="rr-load">새로고침</button></div>
    <div class="sub" style="margin:4px 0 8px">회원이 앱에서 주 이용 시간을 바꿔 달라고 했습니다. 승인하면 <b>오늘부터</b> 새 시간으로 바뀌고 자동 예약도 옮겨지며, 회원에게 알림이 갑니다.</div>
-   <table class="t"><tbody>${l.map(x=>{const m=member(x.ext);const s=rrSlotFor(m,x.to_t);const c=s&&m?slotClass(s,m.branchId):null;const n=s&&m?regCount(s,m.branchId):0;
-     return `<tr><td class="nowrap">${m?`<a href="#" data-a="member-go" data-v="${m.id}">${esc(m.name)}</a>`:esc(x.name||'?')} ${m&&scopeIds().length>1?brChip(m.branchId):''}</td>
-      <td>${badge('주 이용 변경','ok')} <span class="sub">${esc(m?slotLabel(m.slot,m.branchId):(x.from_t||'없음'))} → </span><b>${esc(x.to_t)}</b>${c?` <span class="sub" style="${n>=c.capacity?'color:var(--bad)':''}">· 주 이용 ${n}/${c.capacity}</span>`:''}<div class="sub">${esc(x.at||'')} 신청${m?'':' · 툴에 회원이 없음'}${m&&!s?' · <span style="color:var(--bad)">이 지점에 그 시간 주 이용 수업이 없음</span>':''}</div></td>
-      <td class="num nowrap"><button class="btn sm" data-a="rr-no" data-v="${x.id}">반려</button> <button class="btn sm pri" data-a="rr-ok" data-v="${x.id}" ${m&&s?'':'disabled'}>승인</button></td></tr>`;}).join('')}</tbody></table></div>`;}
+   <div class="aprl">${l.map(x=>{const m=member(x.ext);const s=rrSlotFor(m,x.to_t);const c=s&&m?slotClass(s,m.branchId):null;const n=s&&m?regCount(s,m.branchId):0;
+     return `<div class="apr"><div class="apr-m"><div>${m?`<a href="#" data-a="member-go" data-v="${m.id}"><b>${esc(m.name)}</b></a>`:esc(x.name||'?')} ${m&&scopeIds().length>1?brChip(m.branchId):''} ${badge('주 이용 변경','ok')}</div><div> <span class="sub">${esc(m?slotLabel(m.slot,m.branchId):(x.from_t||'없음'))} → </span><b>${esc(x.to_t)}</b>${c?` <span class="sub" style="${n>=c.capacity?'color:var(--bad)':''}">· 주 이용 ${n}/${c.capacity}</span>`:''}<div class="sub">${esc(x.at||'')} 신청${m?'':' · 툴에 회원이 없음'}${m&&!s?' · <span style="color:var(--bad)">이 지점에 그 시간 주 이용 수업이 없음</span>':''}</div></div><div class="apr-b"><button class="btn sm" data-a="rr-no" data-v="${x.id}">반려</button><button class="btn sm pri" data-a="rr-ok" data-v="${x.id}" ${m&&s?'':'disabled'}>승인</button></div></div>`;}).join('')}</div></div>`;}
 async function rrDecide(id,ok,reason){const x=rrVis().find(y=>String(y.id)===String(id));if(!x)return;const m=member(x.ext);
   if(ok){const s=rrSlotFor(m,x.to_t);if(!m||!s){toast('이 지점에 그 시간 주 이용 수업이 없어 승인할 수 없습니다','bad');return;}
     const from=m.slot;applySlot(m,s);if(m.slot===from&&from!==s){toast('주 이용 시간을 바꾸지 못했습니다','bad');return;}
