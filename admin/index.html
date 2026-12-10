@@ -888,7 +888,7 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.171';
+const APP_VERSION = '0.1.172';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -8590,7 +8590,8 @@ async function syDayLimits(){if(typeof syOn!=='function'||!syOn())return;const p
 /* ---------- 주 이용 변경 요청 (홈) ---------- */
 const rr={list:null,at:0,loading:false,err:''};
 async function rrLoad(force){if(typeof syOn!=='function'||!syOn()||rr.loading||!isAdmin())return;const k=scopeIds().join(',');if(!force&&k===rr.k&&Date.now()-rr.at<20000)return;rr.k=k;rr.loading=true;
-  try{rr.list=await syRpc('a_reg_reqs',{p_branches:scopeIds().map(brName)})||[];rr.err='';}catch(e){rr.list=[];rr.err=e.message;}
+  try{const bl=scopeIds().map(brName);/* 12/10 직원 휴대폰(s_rpc)은 글자 목록을 '{a,b}'로 바꿔 보내는데 이 함수는 JSON(jsonb)을 받음 → JSON 글자로 보내야 함 (본사 로그인은 그대로 목록) */
+    rr.list=await syRpc('a_reg_reqs',{p_branches:(typeof SYS!=='undefined'&&SYS&&SYS.staff)?JSON.stringify(bl):bl})||[];rr.err='';}catch(e){rr.list=[];rr.err=e.message;}
   finally{rr.loading=false;rr.at=Date.now();const ae=document.activeElement;if(ui.tab==='home'&&!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))render();}}
 function rrSlotFor(m,t){if(!m)return null;return slotsFor(m.branchId).find(s=>{const c=slotClass(s,m.branchId);return c&&c.time===t;})||Object.keys(SLOT_TIME).find(s=>SLOT_TIME[s]===t&&slotsFor(m.branchId).includes(s))||null;}
 /* 12/9 지금 고른 지점(칩)의 요청만 */
