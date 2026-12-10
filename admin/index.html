@@ -888,7 +888,7 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.173';
+const APP_VERSION = '0.1.174';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -4322,14 +4322,20 @@ function syWodPayload(){const safe=!!(sy.caps&&sy.caps.safe_push);const from=D.a
   return {from,to,branches:BRANCHES.map(b=>b.name),wods,del};}
 const syRecSig=r=>{const w=S.wods.find(w=>w.id===r.wodId);return [r.sort,r.display,r.rx?1:0,r.team||'',w?partKey(w):'A'].join('|');};
 async function syWodPush(){if(!syOn())return;if(sy.caps===undefined){try{sy.caps=await syRpc('a_caps',{})||{};}catch(_){sy.caps={};}}try{await syRpc('a_sync_wods',{p:syWodPayload()});}catch(e){sy.err=e.message;}}
-async function syRecFlush(){if(!syOn())return;const c=syCfg();c.recSent=c.recSent||{};const from=D.add(D.realToday(),-7);
-  const mine=(S.records||[]).filter(r=>r.date>=from&&r.src!=='app');const out=[];const keep={};
-  mine.forEach(r=>{const w=(S.wods||[]).find(x=>x.id===r.wodId);if(!w||w.type==='none')return;
-   keep[r.id]=1;const sig=syRecSig(r);if(c.recSent[r.id]===sig)return;
+async function syRecFlush(){if(!syOn())return;const c=syCfg();c.recSent=c.recSent||{};const t=D.realToday();const from=D.add(t,-90),wk=D.add(t,-7);
+  /* 12/11 버그 수정: 예전에는 7일 지난 기록을 '지워진 것'으로 보고 서버에서 지웠음 → 90일 안의 기록은 계속 비교하고, 장부에서 실제로 지운 기록만 서버에서 지움
+     recFix1: 한 번만, 지난 90일 데스크 기록을 다시 보내 회원 앱에서 사라진 기록을 되살림 (같은 날 · 같은 파트에 회원이 앱으로 올린 기록이 있으면 건드리지 않음) */
+  const fix=!c.recFix1;if(fix&&typeof lgCfg==='function'&&lgCfg().on&&(!lg.lastSync||lg.err||lg.busy))return; /* 되살리기는 장부를 맞춘 뒤에만 */const recs=S.records||[];
+  const wodOf=r=>(S.wods||[]).find(x=>x.id===r.wodId);
+  const appHas=(r,w)=>recs.some(k=>k!==r&&k.src==='app'&&k.memberId===r.memberId&&k.date===r.date&&(()=>{const kw=wodOf(k);return kw&&partKey(kw)===partKey(w);})());
+  const mine=recs.filter(r=>r.date>=from&&r.src!=='app');const out=[];const keep={};
+  mine.forEach(r=>{const w=wodOf(r);if(!w||w.type==='none')return;
+   keep[r.id]=1;const sig=syRecSig(r);if(c.recSent[r.id]===sig&&!(fix&&r.date<wk))return;
+   if(fix&&r.date<wk&&c.recSent[r.id]!==sig&&appHas(r,w))return;
     out.push({ext:r.id,member:r.memberId,branch:brName(r.branchId),d:r.date,part:partKey(w),title:w.title||'',kind:w.type||'other',sort:r.sort,display:r.display,raw:r.raw||'',rx:!!r.rx,team:r.team||null,bench:isBench(w),_sig:sig});});
-  Object.keys(c.recSent).forEach(id=>{if(!keep[id])out.push({ext:id,del:true});});
-  if(!out.length)return;
-  try{await syRpc('a_sync_records',{p:out.map(({_sig,...x})=>x)});out.forEach(x=>{if(x.del)delete c.recSent[x.ext];else c.recSent[x.ext]=x._sig;});save();}catch(e){sy.err=e.message;}}
+  Object.keys(c.recSent).forEach(id=>{if(keep[id])return;const r=recs.find(x=>x.id===id);if(r&&r.date<from){delete c.recSent[id];return;}out.push({ext:id,del:true});});
+  try{for(let i=0;i<out.length;i+=300){const part=out.slice(i,i+300);await syRpc('a_sync_records',{p:part.map(({_sig,...x})=>x)});part.forEach(x=>{if(x.del)delete c.recSent[x.ext];else c.recSent[x.ext]=x._sig;});save();}
+    if(fix){c.recFix1=new Date().toISOString();save();}}catch(e){sy.err=e.message;}}
 function syApplyRecs(list){let n=0;const msgs=[];
   (list||[]).forEach(x=>{if(S.recGone&&S.recGone.includes(x.id))return;const m=member(x.ext);if(!m)return;let r=(S.records||[]).find(k=>k.srvId===x.id);
     if(r&&r.srvAt&&x.updated_at<=r.srvAt)return;
