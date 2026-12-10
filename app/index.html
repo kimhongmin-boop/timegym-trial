@@ -404,7 +404,7 @@ html,body{overscroll-behavior-y:none} /* 12/4: 맨 위 · 맨 아래에서 화�
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.50';const PROD='1'==='1';
+const VER='link-3.51';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -631,7 +631,7 @@ function tabs(){return `<nav class="tab">${[['home','홈'],['book','예약'],['r
 // 주 이용 회원 (예약 없이 그 시간 수업 참여 · 정원에서 먼저 빠짐) · v5 서버
 let RG={list:null,me:null,at:0,busy:false};let BK_CARD=null;
 async function rgSet(on,dows,msg){if(ui.busy)return;ui.busy=true;render();try{await rpc('m_reg_auto',{p_token:L.token,p_on:on,p_dows:dows&&dows.length?'{'+dows.join(',')+'}':null});ui.sheet=null;ui.cf=null;RG.at=0;ui.busy=false;await rgLoad();await refresh(true);toast(msg);}catch(e){ui.busy=false;toast(errText(e));render();}}
-async function rgLoad(){if(RG.busy||!L.token)return;RG.busy=true;try{const r=await rpc('m_regulars',{p_token:L.token});RG.list=r.list||{};RG.me=r.me;RG.over=!!r.over;RG.days=r.days||{};RG.on=r.on!==false;RG.dows=r.dows||null;RG.wdays=r.wdays||[];RG.mine=r.mine||0;RG.cut=r.mine_cut||0;}catch(e){RG.list={};}if(RG.me&&RQ.ok!==false)await rqLoad();RG.busy=false;RG.at=Date.now();if(D)render();}
+async function rgLoad(){if(RG.busy||!L.token)return;RG.busy=true;try{const r=await rpc('m_regulars',{p_token:L.token});RG.list=r.list||{};RG.me=r.me;RG.over=!!r.over;RG.days=r.days||{};RG.on=r.on!==false;RG.dows=r.dows||null;RG.wdays=r.wdays||[];RG.mine=r.mine||0;RG.cut=r.mine_cut||0;}catch(e){RG.list={};}if(RQ.ok!==false)await rqLoad(); /* 12/10 주 이용이 없어도 등록 신청 가능 */RG.busy=false;RG.at=Date.now();if(D)render();}
 function regN(c){if(curBr())return 0;return (RG.days||{})[c.d+'|'+c.t]||0;}
 function regOf(c){if(curBr()||!RG.list||c.off)return null;const g=RG.list[c.t];return g&&g.n?g:null;}
 function regLine(c){const g=regOf(c);if(!g)return '';const nm=g.names||[];const hid=g.n-nm.length;
@@ -1125,7 +1125,7 @@ const onHoldD=d=>D.holds.some(h=>h.st==='ok'&&d>=h.s&&d<=h.e);
 const DOWK=['일','월','화','수','목','금','토'];
 function rgSel(){return RG.dows||RG.wdays;}
 function rgDowN(dw){const t=D.now.slice(0,10);return D.classes.filter(c=>c.my&&c.my.st==='bk'&&c.my.src==='reg'&&!c.started&&!c.cut&&c.t===RG.me&&new Date(c.d+'T00:00:00').getDay()===dw).length;}
-function regCard(){if(!RG.me)return '';const on=RG.on!==false;const sel=rgSel();
+function regCard(){if(!RG.me)return RG.at?`<section class="card rg-none"><div class="row" style="justify-content:space-between"><h2>내 주 이용 시간</h2><b class="sub">아직 없어요</b></div><div class="sub">주 이용 시간을 정해 두면 그 시간에 자리를 미리 잡아 드려요(자동 예약). 원하는 시간을 골라 신청하면 데스크가 확인해요.</div>${rqBlock()}</section>`:'';const on=RG.on!==false;const sel=rgSel();
  const nx=!on&&D.classes.find(c=>c.t===RG.me&&!c.started&&!c.off&&!c.my&&c.taken<c.cap&&!onHoldD(c.d));
  return `<section class="card"><div class="row" style="justify-content:space-between"><h2>내 주 이용 시간</h2><b>${esc(RG.me)}</b></div>
   <div class="row" style="justify-content:space-between;margin-top:6px"><span>자동 예약</span><button class="sw ${on?'on':''}" role="switch" aria-checked="${on}" aria-label="주 이용 자동 예약" data-a="rg-auto" ${ui.busy?'disabled':''}><i></i></button></div>
@@ -1136,10 +1136,10 @@ function regCard(){if(!RG.me)return '';const on=RG.on!==false;const sel=rgSel();
 let RQ={d:null,ok:null,at:0};
 async function rqLoad(){if(!L.token)return;try{RQ.d=await rpc('m_reg_req_get',{p_token:L.token});RQ.ok=true;}catch(e){RQ.ok=/m_reg_req_get|PGRST202|Could not find|404/.test(String(e&&e.message||e))?false:RQ.ok;}RQ.at=Date.now();}
 function rqBlock(){if(RQ.ok!==true||!RQ.d)return '';const p=RQ.d.pending,l=RQ.d.last;
- if(p)return `<div class="rq-wait"><div class="sub" style="color:#8a5a00">데스크 확인 대기</div><b>${esc(p.from_t||RG.me||'')} → ${esc(p.to_t)} 변경 신청 중</b><div class="sub">승인되면 알림이 오고, 승인한 날부터 새 시간으로 자동 예약돼요.</div><button class="btn line" data-a="rq-cancel" data-v="${p.id}" ${ui.busy?'disabled':''}>신청 취소</button></div>`;
- return `${l?`<div class="sub rq-last">${l.st==='ok'?'✓ '+esc(md(l.at.slice(0,10)))+' '+esc(l.to_t)+'(으)로 바뀌었어요':'변경 신청이 반려됐어요'+(l.reason?' · '+esc(l.reason):'')}</div>`:''}${RQ.d.week_used?`<div class="sub rq-week" style="margin-top:8px">주 이용 시간은 <b style="color:var(--ink)">한 주에 한 번</b> 바꿀 수 있어요 · ${esc(md(String(RQ.d.next_from||'')))}(월)부터 다시 신청할 수 있어요.</div>`:`<button class="btn line" style="margin-top:8px" data-a="rq-open">주 이용 시간 바꾸기 신청</button><div class="sub" style="margin-top:4px">한 주(월~일)에 한 번 신청할 수 있어요.</div>`}`;}
+ if(p)return `<div class="rq-wait"><div class="sub" style="color:#8a5a00">데스크 확인 대기</div><b>${p.from_t||RG.me?esc(p.from_t||RG.me)+' → '+esc(p.to_t)+' 변경':esc(p.to_t)+' 등록'} 신청 중</b><div class="sub">승인되면 알림이 오고, 승인한 날부터 새 시간으로 자동 예약돼요.</div><button class="btn line" data-a="rq-cancel" data-v="${p.id}" ${ui.busy?'disabled':''}>신청 취소</button></div>`;
+ return `${l?`<div class="sub rq-last">${l.st==='ok'?'✓ '+esc(md(l.at.slice(0,10)))+' '+esc(l.to_t)+'(으)로 바뀌었어요':'변경 신청이 반려됐어요'+(l.reason?' · '+esc(l.reason):'')}</div>`:''}${RQ.d.week_used?`<div class="sub rq-week" style="margin-top:8px">주 이용 시간은 <b style="color:var(--ink)">한 주에 한 번</b> 바꿀 수 있어요 · ${esc(md(String(RQ.d.next_from||'')))}(월)부터 다시 신청할 수 있어요.</div>`:`<button class="btn line" style="margin-top:8px" data-a="rq-open">주 이용 시간 ${RG.me?'바꾸기':'등록'} 신청</button><div class="sub" style="margin-top:4px">한 주(월~일)에 한 번 신청할 수 있어요.</div>`}`;}
 function rqSheet(){const o=((RQ.d||{}).options||[]).filter(x=>x.t!==RG.me);
- return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="주 이용 시간 바꾸기"><h2>새 주 이용 시간 고르기</h2><div class="sub">지금 <b style="color:var(--ink)">${esc(RG.me||'없음')}</b> · 숫자는 그 시간 주 이용 회원 / 정원이에요.</div>
+ return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="주 이용 시간 바꾸기"><h2>${RG.me?'새 ':''}주 이용 시간 고르기</h2><div class="sub">지금 <b style="color:var(--ink)">${esc(RG.me||'없음')}</b> · 숫자는 그 시간 주 이용 회원 / 정원이에요.</div>
   ${o.length?o.map(x=>{const full=x.n>=x.cap;return `<div class="row rq-o ${full?'full':''}"><b style="width:56px">${esc(x.t)}</b><span class="sub" style="flex:1">주 이용 ${x.n}/${x.cap}${full?' · 마감':''}</span><button class="btn line sm" data-a="rq-pick" data-v="${x.t}" ${full?'disabled':''}>고르기</button></div>`;}).join(''):'<div class="sub">고를 수 있는 시간이 없어요. 데스크에 말씀해 주세요.</div>'}
   <button class="btn" data-a="sheet-x">닫기</button></div></div>`;}
 function vMe(){const m=D.me;const pend=D.holds.find(h=>h.st==='wait');const ok=D.holds.filter(h=>h.st==='ok');const t=D.now.slice(0,10);
@@ -1326,8 +1326,8 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
   case 'rg-off-ok':await rgSet(false,null,'자동 예약을 껐어요');break;
   case 'lim-help':{const l=allMine().filter(x=>x.d===v&&x.counts&&holdsDay(x)).map(x=>x.t+' '+x.n);ui.cf={h:'오늘 예약 한도',b:`${esc(md(v))} 예약 <b>${l.length}개</b>: ${l.map(esc).join(' · ')}`,n:'하루 '+D.set.day_limit+'개까지 예약할 수 있어요. 다른 시간으로 바꾸려면 위 예약 중 하나를 먼저 [취소]한 뒤 예약해 주세요.',ok:'sheet-x',v:'',l:'확인',one:true};ui.sheet='cf';render();break;}
   case 'rq-open':if(!RQ.d)await rqLoad();ui.sheet='rq';render();break;
-  case 'rq-pick':{ui.cf={h:'주 이용 시간 변경 신청',b:`<b>${esc(RG.me||'없음')}</b> → <b>${esc(v)}</b>`,n:'데스크가 확인하면 알림으로 알려 드려요. 승인한 날부터 새 시간으로 자동 예약돼요. 그 전까지는 지금 시간 그대로예요.',ok:'rq-ok',v,l:'신청하기'};ui.sheet='cf';render();break;}
-  case 'rq-ok':{if(ui.busy)break;ui.busy=true;try{RQ.d=await rpc('m_reg_req',{p_token:L.token,p_t:v});ui.sheet=null;ui.cf=null;toast(v+'(으)로 변경을 신청했어요 · 데스크 확인 후 알려 드려요');}catch(e){if(String(e.message).startsWith('E_AUTH'))logout(true);else toast(errText(e));}finally{ui.busy=false;render();}break;}
+  case 'rq-pick':{ui.cf={h:RG.me?'주 이용 시간 변경 신청':'주 이용 시간 등록 신청',b:RG.me?`<b>${esc(RG.me)}</b> → <b>${esc(v)}</b>`:`주 이용 <b>${esc(v)}</b>`,n:RG.me?'데스크가 확인하면 알림으로 알려 드려요. 승인한 날부터 새 시간으로 자동 예약돼요. 그 전까지는 지금 시간 그대로예요.':'데스크가 확인하면 알림으로 알려 드려요. 승인한 날부터 이 시간으로 자동 예약돼요.',ok:'rq-ok',v,l:'신청하기'};ui.sheet='cf';render();break;}
+  case 'rq-ok':{if(ui.busy)break;ui.busy=true;try{RQ.d=await rpc('m_reg_req',{p_token:L.token,p_t:v});ui.sheet=null;ui.cf=null;toast(v+(RG.me?'(으)로 변경을':' 주 이용 등록을')+' 신청했어요 · 데스크 확인 후 알려 드려요');}catch(e){if(String(e.message).startsWith('E_AUTH'))logout(true);else toast(errText(e));}finally{ui.busy=false;render();}break;}
   case 'rq-cancel':{if(ui.busy)break;ui.busy=true;try{RQ.d=await rpc('m_reg_req_cancel',{p_token:L.token,p_id:+v});toast('변경 신청을 취소했어요');}catch(e){toast(errText(e));}finally{ui.busy=false;render();}break;}
   case 'rg-dow':{const dw=+v;let sel=rgSel().slice();if(sel.includes(dw)){if(sel.length<=1){toast('하루 이상은 골라 주세요. 모두 빼려면 자동 예약을 꺼 주세요.');break;}sel=sel.filter(x=>x!==dw);const n=rgDowN(dw);
       if(n){ui.cf={h:DOWK[dw]+'요일 빼기',b:`${DOWK[dw]}요일 주 이용 자동 예약 <b>${n}건</b>이 <b>취소</b>돼요.`,n:'취소된 자리는 대기 중인 회원에게 넘어가요. 다시 넣으면 빈자리가 있을 때 자동 예약돼요.',ok:'rg-dow-ok',v:sel.join(','),l:'빼고 '+n+'건 취소'};ui.sheet='cf';render();break;}}
