@@ -888,7 +888,7 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.174';
+const APP_VERSION = '0.1.175';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -5759,7 +5759,7 @@ const lgTyping=()=>{const a=document.activeElement;return !!(a&&/INPUT|SELECT|TE
 async function lgSync(why){if(typeof web!=='undefined'&&web.stale)return; /* 12/4 예전 버전 화면은 장부를 건드리지 않음 */
   if(!lgOn()||lg.busy){if(lg.busy)lg.again=true;return;}
   const key=await lgKeyLoad();if(!key){lg.err='이 PC에 장부 비밀번호가 없습니다. 도구 → 지점 PC 장부에서 연결해 주세요.';return;}
-  lg.busy=true;lgBadgeUpd();let tries=0;
+  lg.busy=true;lgBadgeUpd();let tries=0;const g0=lg.gen||0; /* 12/11 주고받는 도중에 고친 내용은 끝난 뒤 바로 한 번 더 보냄 (예전: '보낼 것 있음' 표시가 지워져 5분 점검 때까지 늦어짐) */
   try{
     while(tries++<4){
       const c=lgCfg();const head=await syRpc('a_ledger_head',{});
@@ -5768,6 +5768,8 @@ async function lgSync(why){if(typeof web!=='undefined'&&web.stale)return; /* 12/
       if(head.ver!==c.ver){ // 다른 PC가 올린 판이 있음 → 받아서 합침
         if(lgTyping()&&why!=='force'){lg.again=true;break;}
         const g=await syRpc('a_ledger_get',{});const R=await lgUnpack(await lgDec(key,g.blob));
+        /* 12/11 받는 동안(통신 · 복호화) 이 PC에서 고친 내용이 받기 전 사본으로 덮여 사라지던 문제 → 받은 직후의 현재 상태로 다시 합침 */
+        L=lgShared(S);if(base){const d1=lgDiff(L,base);if(d1.classes&&d1.classes.r.length){lgTombAdd(d1);L=lgShared(S);}}
         if(R.meta&&R.meta.schema&&R.meta.schema>SCHEMA_VERSION)throw new Error('다른 버전의 장부입니다. 관리자 툴을 최신 파일로 바꿔 주세요.');
         const r=base?lgMerge(L,R,base):{st:R,rep:{conf:0}};lg.conf+=r.rep.conf;M=r.st;
         lgNoteRemote(R,base,g);const before=lgH(L);lgApply(M);if(r.rep&&((r.rep.res||[]).length||(r.rep.blocked||[]).length))lgChgAdd('res',null,r.rep);c.ver=g.ver;lgCfg().ver=g.ver;base=lgIndex(R);lgBaseSet(base);lg.lastBy=g.by||'';
@@ -5786,8 +5788,8 @@ async function lgSync(why){if(typeof web!=='undefined'&&web.stale)return; /* 12/
     }
     lg.lastSync=new Date();lg.err='';lg.errNet=false;lgExistsMark();
   }catch(e){lg.errNet=/연결할 수 없습니다/.test(e.message||'');lg.err=e.message==='E_PW'?'장부 비밀번호가 바뀌었습니다. 도구 → 지점 PC 장부에서 새 비밀번호로 다시 연결해 주세요.':e.message;if(e.message==='E_PW'){lgKeyForget();}}
-  finally{lg.busy=false;lgBadgeUpd();if(ui.tab==='tools'&&!lgTyping())render();if(lg.again){lg.again=false;setTimeout(()=>lgSync(),3000);}}}
-function lgSoon(){if(!lgOn())return;lg.dirty=true;clearTimeout(lg.t);lg.t=setTimeout(()=>lgSync(),1500);lgBadgeUpd();}
+  finally{lg.busy=false;if((lg.gen||0)!==g0){lg.dirty=true;lg.again=true;}lgBadgeUpd();if(ui.tab==='tools'&&!lgTyping())render();if(lg.again){lg.again=false;setTimeout(()=>lgSync(),3000);}}}
+function lgSoon(){if(!lgOn())return;lg.dirty=true;lg.gen=(lg.gen||0)+1;clearTimeout(lg.t);lg.t=setTimeout(()=>lgSync(),1500);lgBadgeUpd();}
 const _lgCommit=commit;commit=function(act,detail){if(lgLockReason()&&!lgLockOk(act,detail)){lgBlocked(act);return;}_lgCommit(act,detail);lgSoon();};
 setInterval(()=>{if(!lgOn())return;lg.n=(lg.n||0)+1;if(lg.n%15===0)lg.checkLocal=true;if(document.visibilityState==='visible'||lg.dirty)lgSync();},20000);
 
@@ -7046,10 +7048,15 @@ function moHome(){const t=today();const ap=moApprovals();if(typeof hrLoad==='fun
   return `${moHead(moCoach()?'오늘 할 일':'TIME 스튜디오')}<main class="mo-main">${moSyncCard()}${moInstallCard()}${typeof cmpCard==='function'?cmpCard():''}${typeof cmHomeCard==='function'?cmHomeCard():''}
    ${ap.length?`<section class="mo-card mo-alert"><h3>승인할 일 ${ap.length}</h3>${ap.slice(0,ui.mo.apAll?99:3).map(a=>`<div class="mo-row"><div class="mo-grow"><b>${esc(a.name)}</b> · ${esc(a.t)}<div class="mo-sub2">${esc(a.d)}</div></div><button class="mo-btn pri" data-a="${a.ok||'mo-ok'}" data-k="${a.k}" data-v="${a.id}">승인</button><button class="mo-btn" data-a="${a.no||'mo-no'}" data-k="${a.k}" data-v="${a.id}">반려</button></div>`).join('')}
      ${ap.length>3&&!ui.mo.apAll?`<button class="mo-link" data-a="mo-apall">+ ${ap.length-3}건 더 보기</button>`:''}</section>`:moCoach()||!moSyncOk()?'':`<section class="mo-card"><div class="mo-sub2">승인할 일이 없습니다.</div></section>`}
+   ${moCoach()?'':moRegMiss()}
    ${moCoach()?'':`<div class="mo-metrics"><div><span>오늘 출석</span><b>${attN}</b></div><div><span>이용 중</span><b>${st.filter(k=>k==='active'||k==='near').length}</b></div><div><span>만료 임박 (7일)</span><b class="${st.filter(k=>k==='near').length?'bad':''}">${st.filter(k=>k==='near').length}</b></div><div><span>휴회 중</span><b>${st.filter(k=>k==='hold').length}</b></div></div>`}
    <section class="mo-card"><h3>${cur.length?'지금 · 다음 수업':'오늘 수업'}</h3>${cur.length?cur.map(c=>moClsRow(c,t)).join(''):'<div class="mo-sub2">남은 수업이 없습니다.</div>'}
     <button class="mo-link" data-a="mo-tab" data-v="cls">오늘 수업 전체 ›</button></section>
   </main>`;}
+/* 12/11 주 이용 시간에 맞는 수업이 없는 회원: PC 홈과 같은 알림 (버튼은 regx.js의 rgm-fix를 그대로 씀) */
+function moRegMiss(){if(typeof regMiss!=='function')return '';const o=regMiss();if(!o.length)return '';const n=o.reduce((a,x)=>a+x.ms.length,0);
+  return `<section class="mo-card mo-alert mo-rgm"><h3>주 이용 수업 없는 회원 ${n}명</h3><div class="mo-sub2" style="margin-bottom:6px">시간표에 그 시간 수업이 없어 회원 앱에 주 이용이 안 보이고 자동 예약도 안 됩니다.</div>
+   ${o.map(x=>`<div class="mo-row"><div class="mo-grow"><b>${esc(brName(x.bid))} · ${esc(slotLabel(x.s,x.bid))}</b> · ${x.ms.length}명<div class="mo-sub2">${x.ms.slice(0,4).map(m=>esc(m.name)).join(' · ')}${x.ms.length>4?' 외 '+(x.ms.length-4)+'명':''}</div></div><button class="mo-btn pri" data-a="rgm-fix" data-v="${x.bid}|${x.s}">옮길 시간</button></div>`).join('')}</section>`;}
 function moEnd(c){const [h,m]=c.time.split(':').map(Number);const e=h*60+m+(c.dur||60);return String(Math.floor(e/60)).padStart(2,'0')+':'+String(e%60).padStart(2,'0');}
 function moClsRow(c,d){const si=seatInfo(c,d,regularsOf(c));const co=S.staff.find(s=>s.id===clsCoach(c,d));const multi=scopeIds().length>1;
   const now=nowStamp();const live=classStartStamp(c,d)<=now&&now<d+'T'+moEnd(c);const done=now>=d+'T'+moEnd(c);
