@@ -888,7 +888,7 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.176';
+const APP_VERSION = '0.1.177';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -2534,7 +2534,7 @@ function saveMember(id,next){
   const data={nick,name,phone:fmtPhone(phone),gender,birth:val('f-birth'),slot:val('f-slot'),group:val('f-group'),basicCoach:val('f-coach'),referrer:val('f-ref'),memo:val('f-memo')};{const tb=document.getElementById('f-test');if(tb)data.test=tb.checked;}
   if(id){const mm=member(id);{const fe=document.getElementById('f-first');if(fe){const v=fe.value;if(v&&v>today()){toast('최초 등록일은 오늘 이후일 수 없습니다','bad');return;}if(v&&v!==firstJoinOf(mm))data.firstJoin=v;}}if(mm.slot!==data.slot){applySlot(mm,data.slot);}Object.assign(mm,data);commit('회원 수정',name);closeDrawer();render();toast('회원 정보를 저장했습니다');return;}
   {const fe=document.getElementById('f-first');const v=fe?fe.value:'';if(v&&v>today()){setErr('e-first','최초 등록일은 오늘 이후일 수 없습니다.');toast('최초 등록일은 오늘 이후일 수 없습니다','bad');return;}if(v)data.firstJoin=v;}  /* 12/9 신규 등록에도 최초 등록일 */
-  const m=Object.assign({id:uid('M'),branchId:document.getElementById('f-branch').value,firstJoin:null,createdAt:today()},data);
+  const m=Object.assign({id:uid('M'),branchId:document.getElementById('f-branch').value,firstJoin:null,createdAt:today(),regAuto:false},data); /* 12/13 새 회원은 주 이용 자동 예약 기본 끔 (서버 v13) */
   S.members.push(m);commit('회원 등록',brName(m.branchId)+' · '+name);mark('1a');
   ui.tab='members';ui.memberId=m.id;ui.dtab='ms';ui.q='';
   if(qpay){if(qpay.p.branchId!==m.branchId){toast('소속 지점 상품만 결제할 수 있습니다','bad');}else{const {ms,py}=issueMembership(m,qpay);commit('결제',`${m.name} · ${qpay.p.name} · ${won(py.paid)}원 · ${methodLabel(py)}`);mark('1b');mark('12a');closeDrawer();render();toast(`${name} 등록 + 결제 완료 · ${qpay.p.name} (${D.md(ms.start)} ~ ${D.md(ms.end)})`);return;}}
@@ -4352,7 +4352,7 @@ const _syFlush2=syFlush;syFlush=async function(){await _syFlush2();await syRecFl
 function syApplyMembers(list){let n=0;const msgs=[];(list||[]).forEach(x=>{const m=member(x.ext);if(!m)return;
   if(x.nick!=null&&(m.nick||'')!==x.nick){msgs.push(`${m.name} 별명 → ${x.nick||'(없음)'}`);m.nick=x.nick;n++;}
   if(x.show&&m.appShow!==x.show){m.appShow=x.show;}
-  if('reg_auto' in x){const a=x.reg_auto!==false,dw=x.reg_dows||null;if(m.regAuto!==a||JSON.stringify(m.regDows||null)!==JSON.stringify(dw)){if(m.regAuto!==undefined||!a||dw)msgs.push(`${m.name} 주 이용 자동 예약 ${regPrefText({regAuto:a,regDows:dw})}`);m.regAuto=a;m.regDows=dw;n++;}}});return {n,msgs};}
+  if('reg_auto' in x){const a=x.reg_auto!==false,dw=x.reg_dows||null;if(m.regAuto!==a||JSON.stringify(m.regDows||null)!==JSON.stringify(dw)){if(m.regAuto!==undefined||dw)msgs.push( /* 12/13 새 회원 기본 끔은 알림 없이 */`${m.name} 주 이용 자동 예약 ${regPrefText({regAuto:a,regDows:dw})}`);m.regAuto=a;m.regDows=dw;n++;}}});return {n,msgs};}
 const _syApply2=syApply;syApply=function(r){const n=_syApply2(r);const x=syApplyRecs(r.records);const y=syApplyMembers(r.members);n.bk+=x.n+y.n;n.msgs.push(...x.msgs,...y.msgs);return n;};
 async function syRecMark(id,ok){const r=(S.records||[]).find(k=>k.id===id);if(!r||!r.srvId)return;
   try{const j=await syRpc('a_record_mark',{p_id:r.srvId,p_ok:ok});const m=member(r.memberId);
@@ -6807,7 +6807,7 @@ function bkConfirm(cs,d){const t=today();let split=0;const touched=[];
   if(clash.length){modal({title:'코치 수업 시간 겹침',body:`${esc(staff(d.coach).name)} 코치는 같은 요일 · 시간에 이미 다른 수업이 있습니다: ${clash.map(c=>DOWK[c.dow]+' '+c.time).join(', ')}<br>그래도 바꿀까요?`,ok:'그래도 적용',onOk:go});return;}
   go();}
 
-/* 12/2 주 이용 자동 예약: 회원이 앱에서 켬/끔 · 요일 선택 (기본 켬) · 데스크가 대신 바꿀 수 있음 */
+/* 12/2 주 이용 자동 예약: 회원이 앱에서 켬/끔 · 요일 선택 (12/13부터 새 회원은 기본 끔) · 데스크가 대신 바꿀 수 있음 */
 const RPDOW=['일','월','화','수','목','금','토'];
 function regPrefText(m){if(m.regAuto===false)return '끔';if(m.regDows&&m.regDows.length)return m.regDows.map(d=>RPDOW[d]).join('·')+'만';return '켬';}
 function regPrefBadge(m){if(m.regAuto===false)return badge('자동 예약 끔','warn')+' ';if(m.regDows&&m.regDows.length)return badge(regPrefText(m)+' 자동','blue')+' ';return '';}
