@@ -392,7 +392,7 @@ html,body{overscroll-behavior-y:none} /* 12/4: 맨 위 · 맨 아래에서 화�
 .msb.o{--mc:#EF9F27;border-color:#EF9F27}.msb.r{--mc:#F0605D;border-color:#F0605D}.msb.x{--mc:#b4b2a9;border-color:#b4b2a9;text-decoration:none}
 .msb .r{display:flex;align-items:center;gap:6px;min-width:0}.msb b{color:#fff}.msb .tk{font-size:15px}.msb .dd{font-size:22px;font-weight:800;letter-spacing:.5px;color:var(--mc);white-space:nowrap}
 .msb .bb{height:6px;border-radius:3px;background:rgba(255,255,255,.15);margin-top:8px;overflow:hidden}.msb .bb i{display:block;height:100%;background:var(--mc)}
-.vnum{font-size:24px}.chip.okv{background:#e7f4ea;color:#1a6b2d;border-color:#9fd3ab}.vnew{margin:10px 0 6px;padding:10px 12px;border-radius:10px;background:#fff4e0;font-size:14px;line-height:1.5}.vtag{align-self:flex-start;flex:none;font-size:11px;font-weight:700;color:#9fd3ab;border:1px solid #4e7a58;border-radius:8px;padding:1px 6px;margin-left:8px;cursor:pointer}
+.vnum{font-size:24px}.verbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 8px);z-index:60;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);padding:8px 8px 8px 14px;border-radius:14px;background:#1d2a22;color:#fff;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}.verbar .vb-go{border:0;border-radius:10px;padding:6px 12px;font-weight:700;background:var(--brand2,#c8102e);color:#fff}.verbar .vb-x{border:0;background:transparent;color:#bbb;font-size:16px;padding:4px 6px}.chip.okv{background:#e7f4ea;color:#1a6b2d;border-color:#9fd3ab}.vnew{margin:10px 0 6px;padding:10px 12px;border-radius:10px;background:#fff4e0;font-size:14px;line-height:1.5}.vtag{align-self:flex-start;flex:none;font-size:11px;font-weight:700;color:#9fd3ab;border:1px solid #4e7a58;border-radius:8px;padding:1px 6px;margin-left:8px;cursor:pointer}
 .msb .s{font-size:12px;opacity:.8}.msb .rnw{font-size:11px;font-weight:700;border:1px solid var(--mc);color:var(--mc);border-radius:8px;padding:2px 7px;white-space:nowrap;flex:none}.msb .bb{position:relative}.msb .bb .cut,.card .bar .cut{position:absolute;top:0;bottom:0;width:2px;background:#1d2a22}.card .bar{position:relative}.card .bar .cut{background:#fff}.msb .btn2{border:1px solid var(--mc);color:var(--mc);background:transparent;border-radius:9px;padding:5px 10px;font-size:12px;font-weight:700;font-family:inherit;min-height:32px}
 .msl{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:9px;border:1px solid #EF9F27;color:#EF9F27;background:rgba(239,159,39,.12)}.msl.r,.msl.x{border-color:#F0605D;color:#F0605D;background:rgba(240,96,93,.12)}
 .wk .msx{background:#eceae4!important;color:#888!important}.msx-c{border:1px solid #f0c3c2}
@@ -406,7 +406,7 @@ html,body{overscroll-behavior-y:none} /* 12/4: 맨 위 · 맨 아래에서 화�
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.55',VER_DATE='2026-12-13';const PROD='1'==='1';
+const VER='link-3.56',VER_DATE='2026-12-14';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -1104,17 +1104,27 @@ function verStale(v){TGV.stale=v;if(document.getElementById('verstale'))return;c
   d.innerHTML=`<div class="verstale-in"><div style="font-size:34px;line-height:1">⟳</div><h2>새 버전이 나왔어요</h2>
    <div class="sub">지금 화면 ${esc(VER)} → 새 버전 <b style="color:var(--ink)">${esc(v)}</b></div>
    <div style="line-height:1.7;margin:6px 0 4px">예약이 잘못 보이지 않도록 <b>예전 화면은 쓸 수 없어요.</b> 아래 버튼으로 새로 열어 주세요.</div>
-   <button class="btn pri" id="ver-go" style="width:100%">새로 열기</button>
+   <button class="btn pri" id="ver-go" style="width:100%">새로 열기</button><button class="btn line" id="ver-later" style="width:100%;margin-top:6px">나중에</button>
    ${home?`<div class="sub" style="line-height:1.7;text-align:left;margin-top:6px">그래도 이 안내가 다시 나오면<br>① 앱을 <b>완전히 닫았다가</b> (화면 아래에서 위로 밀어 앱 종료) 다시 열어 주세요<br>② 그래도 같으면 홈 화면 아이콘을 지우고 Safari에서 다시 <b>홈 화면에 추가</b>해 주세요 (로그인 · 설정은 그대로예요)</div>`:'<div class="sub" style="margin-top:6px">그래도 같으면 브라우저를 닫았다가 다시 열어 주세요.</div>'}</div>`;
-  document.body.appendChild(d);document.getElementById('ver-go').addEventListener('click',()=>verGo(v));}
-(function(){const chk=async()=>{if(TGV.stale)return;try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+  document.body.appendChild(d);document.getElementById('ver-go').addEventListener('click',()=>verGo(v));
+  document.getElementById('ver-later').addEventListener('click',()=>{d.remove();verBar(v);}); /* 12/14 닫을 수 있게 · 위쪽 작은 띠로 남김 */}
+/* 12/14 쓰는 중에는 저절로 새로 열지 않음 (갤럭시 등에서 '튕김'으로 느껴짐)
+   · 자동으로 새로 여는 때: 앱을 처음 열 때 · 5분 넘게 다른 앱을 쓰다 돌아왔을 때 (입력 중이면 안 함)
+   · 그 밖(보고 있는 동안 5분마다 · 잠깐 나갔다 옴): 화면 위 작은 띠 「새 버전이 있어요 · [업데이트]」만 */
+function verBar(v){if(document.getElementById('verbar'))return;const d=document.createElement('div');d.id='verbar';d.className='verbar';d.setAttribute('role','status');
+  d.innerHTML=`<span>새 버전 <b>${esc(verShow(v))}</b>이 있어요</span><button class="vb-go" id="vb-go">업데이트</button><button class="vb-x" id="vb-x" aria-label="닫기">✕</button>`;
+  document.body.appendChild(d);document.getElementById('vb-go').addEventListener('click',()=>{try{sessionStorage.setItem('tg.verReload',Date.now());}catch(_){}verGo(v);});document.getElementById('vb-x').addEventListener('click',()=>{TGV.barOff=v;d.remove();});}
+(function(){const chk=async(why)=>{if(TGV.stale)return;try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(j&&j.v){TGV.latest=j.v;TGV.at=new Date();if(ui&&ui.tab==='me'&&document.getElementById('vercard'))render();}
     if(j&&j.v&&verNewer(j.v,VER)){const k='tg.verReload';const last=+(sessionStorage.getItem(k)||0);
+      const auto=why==='open'||(why==='back'&&(TGV.awayMs||0)>=5*60000);
+      if(!auto){if(TGV.barOff!==j.v)verBar(j.v);return;}
       if(Date.now()-last<60000){verStale(j.v);return;}
-      const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)){verStale(j.v);return;}
+      const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)){verBar(j.v);return;}
       sessionStorage.setItem(k,Date.now());verGo(j.v);}}catch(_){}};TGV.chk=chk;window.TGV=TGV;
-  window.addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(chk,500);});
-  window.addEventListener('pageshow',e=>{if(e.persisted)setTimeout(chk,300);});setInterval(()=>{if(!document.hidden)chk();},5*60000);})();
+  window.addEventListener('load',()=>setTimeout(()=>chk('open'),1500));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){TGV.hidAt=Date.now();return;}TGV.awayMs=TGV.hidAt?Date.now()-TGV.hidAt:0;setTimeout(()=>chk('back'),500);});
+  window.addEventListener('pageshow',e=>{if(e.persisted){TGV.awayMs=TGV.hidAt?Date.now()-TGV.hidAt:0;setTimeout(()=>chk('back'),300);}});setInterval(()=>{if(!document.hidden)chk('timer');},5*60000);})();
 /* 12/3 2차: iOS 홈 화면 앱에서 키보드 · 앱 전환 뒤 화면 높이 계산이 줄어든 채 남아 하단 탭이 화면 중간에 떠 있던 문제
    · 하단 탭을 '실제로 보이는 화면'(visualViewport)의 맨 아래에 맞춤 · 글자 입력 중에는 하단 탭을 숨김 (키보드 위로 떠오르지 않게) */
 (function(){const vv=window.visualViewport;let raf=0;
