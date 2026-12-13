@@ -392,7 +392,7 @@ html,body{overscroll-behavior-y:none} /* 12/4: 맨 위 · 맨 아래에서 화�
 .msb.o{--mc:#EF9F27;border-color:#EF9F27}.msb.r{--mc:#F0605D;border-color:#F0605D}.msb.x{--mc:#b4b2a9;border-color:#b4b2a9;text-decoration:none}
 .msb .r{display:flex;align-items:center;gap:6px;min-width:0}.msb b{color:#fff}.msb .tk{font-size:15px}.msb .dd{font-size:22px;font-weight:800;letter-spacing:.5px;color:var(--mc);white-space:nowrap}
 .msb .bb{height:6px;border-radius:3px;background:rgba(255,255,255,.15);margin-top:8px;overflow:hidden}.msb .bb i{display:block;height:100%;background:var(--mc)}
-.msb .s{font-size:12px;opacity:.8}.msb .btn2{border:1px solid var(--mc);color:var(--mc);background:transparent;border-radius:9px;padding:5px 10px;font-size:12px;font-weight:700;font-family:inherit;min-height:32px}
+.msb .s{font-size:12px;opacity:.8}.msb .rnw{font-size:11px;font-weight:700;border:1px solid var(--mc);color:var(--mc);border-radius:8px;padding:2px 7px;white-space:nowrap;flex:none}.msb .bb{position:relative}.msb .bb .cut,.card .bar .cut{position:absolute;top:0;bottom:0;width:2px;background:#1d2a22}.card .bar{position:relative}.card .bar .cut{background:#fff}.msb .btn2{border:1px solid var(--mc);color:var(--mc);background:transparent;border-radius:9px;padding:5px 10px;font-size:12px;font-weight:700;font-family:inherit;min-height:32px}
 .msl{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:9px;border:1px solid #EF9F27;color:#EF9F27;background:rgba(239,159,39,.12)}.msl.r,.msl.x{border-color:#F0605D;color:#F0605D;background:rgba(240,96,93,.12)}
 .wk .msx{background:#eceae4!important;color:#888!important}.msx-c{border:1px solid #f0c3c2}
 .s-hero .msb{margin:4px 0 0;height:64px;box-sizing:border-box;padding:9px 12px;display:flex;flex-direction:column;justify-content:center;border-radius:10px}.s-hero .msb .dd{font-size:20px}.s-hero .msb .bb{margin-top:6px;height:5px}.s-hero .msb .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.s-hero .msb .btn2{min-height:26px;padding:2px 8px;margin-left:4px;flex:none}
@@ -405,7 +405,7 @@ html,body{overscroll-behavior-y:none} /* 12/4: 맨 위 · 맨 아래에서 화�
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.52';const PROD='1'==='1';
+const VER='link-3.53';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -768,19 +768,25 @@ function vHome(){if(isSt())return vHomeS();const t=D.now.slice(0,10);const m=D.m
 
 /* ---- 12/3 스튜디오 홈: 진한 머리띠(인사 · 요약 3칸) → 다음 수업(종류 색 띠) → 오늘 WOD → 출석 ---- */
 /* 12/9 회원권 띠 (홈 맨 위): 날짜 + D-day + 진행 막대 · 남은 기간별 색(15일↑ 기본 · 8~14 주황 · 7↓ 빨강 + 갱신 문의 · 만료 회색) · 횟수권은 남은 횟수를 크게 */
-function msInfo(){const m=D.me;const ms=(m.ms&&typeof m.ms==='object')?m.ms:{};const end=ms.e||m.ms_end;if(!end)return null;const t=D.now.slice(0,10);
+/* 12/13 재등록: 이어지는 회원권이 있으면 마지막 회원권이 끝나는 날 기준 D-day (A안) · 갱신 안내는 마지막 날 14일 전부터 */
+function msChain(){const m=D.me;const ms=(m.ms&&typeof m.ms==='object')?m.ms:{};const nx=(Array.isArray(ms.nexts)&&ms.nexts.length?ms.nexts:(ms.next?[ms.next]:[])).filter(x=>x&&x.s);
+ let fin=ms.e||m.ms_end||null;nx.forEach(x=>{if(x.e&&(!fin||x.e>fin))fin=x.e;});if(nx.length&&m.ms_end&&(!fin||m.ms_end>fin))fin=m.ms_end;return {ms,nx,fin,renewed:nx.length>0};}
+function msInfo(){const m=D.me;const C=msChain();const ms=C.ms;const end=C.fin;if(!end)return null;const t=D.now.slice(0,10);
  const left=Math.round((new Date(end+'T00:00:00')-new Date(t+'T00:00:00'))/864e5);const s0=ms.s;const tot=s0?Math.max(1,Math.round((new Date(end)-new Date(s0))/864e5)+1):0;
- const used=s0?Math.min(tot,Math.max(0,Math.round((new Date(t)-new Date(s0))/864e5)+1)):0;const lv=left<0?'x':left<=7?'r':left<=14?'o':'g';return {end,left,tot,used,ms,lv,name:ms.name||(typeof m.ms==='string'?m.ms:'')};}
+ const used=s0?Math.min(tot,Math.max(0,Math.round((new Date(t)-new Date(s0))/864e5)+1)):0;const lv=left<0?'x':left<=7?'r':left<=14?'o':'g';
+ const cut=(C.renewed&&s0&&ms.e&&tot)?Math.round((Math.round((new Date(ms.e)-new Date(s0))/864e5)+1)/tot*100):null;
+ return {end,left,tot,used,ms,lv,name:ms.name||(typeof m.ms==='string'?m.ms:''),renewed:C.renewed,nx:C.nx,cut};}
 /* 12/9 홈 머리: 다른 탭 숫자 칸과 같은 자리 · 같은 높이(64px) 한 줄 띠 → 탭을 바꿔도 흰 영역이 움직이지 않음 */
-function msBand(){const I=msInfo();if(!I)return `<a class="msb x" href="#me" data-a="go-ms"><div class="r"><b>회원권 정보가 아직 없어요</b><span class="sp"></span><span class="s">데스크 문의 ›</span></div></a>`;const {end,left,tot,used,ms,lv,name}=I;const wd=ko(end);
+function msBand(){const I=msInfo();if(!I)return `<a class="msb x" href="#me" data-a="go-ms"><div class="r"><b>회원권 정보가 아직 없어요</b><span class="sp"></span><span class="s">데스크 문의 ›</span></div></a>`;const {end,left,tot,used,ms,lv,name,renewed,cut}=I;const wd=ko(end);
  if(lv==='x')return `<a class="msb x" href="#me" data-a="go-ms"><div class="r"><b>회원권이 끝났어요</b><span class="sp"></span><span class="s">${esc(md(end))} 종료 · 데스크 문의 ›</span></div></a>`;
- const cnt=ms.kind==='count'&&ms.total;const asked=(L.renew||'')===end;
+ const cnt=!renewed&&ms.kind==='count'&&ms.total;const asked=(L.renew||'')===end;
+ const RN=renewed&&lv==='g'?'<span class="rnw">재등록 완료 ✓</span>':'';
  const btn=lv==='r'?(asked?'<span class="s">문의 보냄</span>':`<button class="btn2" data-a="renew" data-v="${end}">갱신 문의</button>`):'';
- const head=cnt?`<span class="tk">🎫</span><b class="nm">${esc(name||'횟수권')} · ${esc(md(end))}까지</b>${btn}<span class="sp"></span><span class="dd">${ms.left??'—'} / ${ms.total}회</span>`:`<span class="tk">🎫</span><b class="nm">${lv==='g'&&name?esc(name)+' · ':''}${esc(wd)}까지${lv==='o'?' <span class="s">· 재등록 시기예요</span>':''}</b>${btn}<span class="sp"></span><span class="dd">D-${left}</span>`;
+ const head=cnt?`<span class="tk">🎫</span><b class="nm">${esc(name||'횟수권')} · ${esc(md(end))}까지</b>${btn}<span class="sp"></span><span class="dd">${ms.left??'—'} / ${ms.total}회</span>`:`<span class="tk">🎫</span><b class="nm">${lv==='g'&&name&&!renewed?esc(name)+' · ':''}${esc(wd)}까지${lv==='o'?' <span class="s">· 재등록 시기예요</span>':''}</b>${RN}${btn}<span class="sp"></span><span class="dd">D-${left}</span>`;
  const pct=cnt?Math.round((ms.left||0)/ms.total*100):tot?Math.round(used/tot*100):null;
  const sub=cnt?esc(md(end))+'까지 사용':lv==='r'?'곧 끝나요':lv==='o'?'재등록 시기예요'+(tot?' · '+tot+'일 중 '+used+'일째':''):tot?tot+'일 중 '+used+'일째':'';
  const act=lv==='r'?(asked?'<span class="s">갱신 문의 보냄</span>':`<button class="btn2" data-a="renew" data-v="${end}">데스크에 갱신 문의</button>`):'<span class="s">자세히 ›</span>';
- return `<div class="msb ${lv}" data-a="go-ms" role="button" aria-label="내 회원권 · ${cnt?'남은 횟수 '+(ms.left??'')+'회':'D-'+left} · ${esc(sub)}"><div class="r">${head}</div>${pct!=null?`<div class="bb"><i style="width:${Math.max(3,Math.min(100,pct))}%"></i></div>`:''}</div>`;}
+ return `<div class="msb ${lv}" data-a="go-ms" role="button" aria-label="내 회원권 · ${cnt?'남은 횟수 '+(ms.left??'')+'회':'D-'+left} · ${esc(sub)}"><div class="r">${head}</div>${pct!=null?`<div class="bb"><i style="width:${Math.max(3,Math.min(100,pct))}%"></i>${cut!=null&&!cnt?`<span class="cut" style="left:${cut}%"></span>`:''}</div>`:''}</div>`;}
 function vHomeS(){const t=D.now.slice(0,10);const m=D.me;const end=m.ms_end;const left=end?Math.round((new Date(end+'T00:00:00')-new Date(t+'T00:00:00'))/864e5):null;
  const nc0=nextClass();const pend=D.holds.find(h=>h.st==='wait');const today=allMine().filter(c=>c.d===t);const myT=today.find(c=>!c.off&&holdsDay(c))||today.find(c=>!c.off&&c.my&&c.my.st==='att');
  const attT=!!(myT&&myT.my.st==='att');const qrOk=today.some(c=>!c.off&&inWin(c))&&!attT;const waits=allMine().filter(c=>!c.started&&!c.off&&c.my&&c.my.st==='wait');const dk=IB.unread?IB.items.find(x=>x.desk&&x.new):null;
@@ -1175,18 +1181,20 @@ function tourSheet(){const i=Math.min(ui.tourI||0,TOUR.length-1);const [ic,h,b0]
 
 /* ---- 내 회원권 한눈에 (D-7) ---- */
 function sinceT(d,t){const a=d.split('-').map(Number),b=t.split('-').map(Number);let mo=(b[0]-a[0])*12+(b[1]-a[1])-(b[2]<a[2]?1:0);if(mo<1)return Math.max(1,Math.round((new Date(t)-new Date(d))/864e5)+1)+'일';const y=Math.floor(mo/12);mo%=12;return (y?y+'년'+(mo?' ':''):'')+(mo?mo+'개월':'');}
-function msCard(){const m=D.me;const ms=m.ms||{};const t=D.now.slice(0,10);const end=ms.e||m.ms_end;if(!end)return '';
- const left=Math.round((new Date(end+'T00:00:00')-new Date(t+'T00:00:00'))/864e5);const s0=ms.s;const tot=s0?Math.max(1,Math.round((new Date(end)-new Date(s0))/864e5)+1):0;
- const used=s0?Math.min(tot,Math.max(0,Math.round((new Date(t)-new Date(s0))/864e5)+1)):0;
- const hd=(ms.hold&&ms.hold.days)||0;const asked=(L.renew||'')===end;
+function msCard(){const I=msInfo();if(!I)return '';const {end,left,tot,used,ms,renewed,nx,cut}=I;const t=D.now.slice(0,10);const s0=ms.s;
+ const hd=(ms.hold&&ms.hold.days)||0;const asked=(L.renew||'')===end;const days=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5)+1;
+ const curLeft=ms.e?Math.round((new Date(ms.e+'T00:00:00')-new Date(t+'T00:00:00'))/864e5):null;
+ /* 12/13 재등록: 이용 가능 기간 전체 + 지금 / 다음 회원권 줄 */
+ const rows=renewed?`<div class="li"><span><b>지금</b> · ${esc(ms.name||'회원권')}</span><span>${s0?esc(md(s0))+' ~ ':''}${esc(md(ms.e||''))}${curLeft!=null&&curLeft>=0?' · <b>D-'+curLeft+'</b>':''}</span></div>`+
+   nx.map(x=>`<div class="li"><span><b>다음</b> · ${esc(x.name||'회원권')}</span><span>${esc(md(x.s))}${x.e?' ~ '+esc(md(x.e))+' · '+(x.kind==='count'&&x.total?x.total+'회':days(x.s,x.e)+'일'):'부터'}</span></div>`).join(''):'';
  return `<section class="card" id="ms"><div class="row"><h2>내 회원권</h2><span class="sp"></span><span class="chip ${left<0?'bad':left<=7?'warn':''}">${left<0?'만료':left<=7?'만료 임박':'이용 중'}</span></div>
-  ${ms.name?`<div style="font-size:17px;font-weight:700">${esc(ms.name)}</div>`:''}
+  ${renewed?'<div style="font-size:17px;font-weight:700">이용 가능 기간</div>':ms.name?`<div style="font-size:17px;font-weight:700">${esc(ms.name)}</div>`:''}
   <div class="row"><div class="sub">${s0?ko(s0)+' ~ ':''}${ko(end)}</div><span class="sp"></span><b style="font-size:20px;color:var(--brand2)">${left>=0?'D-'+left:'만료'}</b></div>
-  ${tot?`<div class="bar" aria-label="기간 ${used}/${tot}일"><i style="width:${Math.round(used/tot*100)}%"></i></div><div class="sub">${tot}일 중 ${used}일째</div>`:''}
-  ${ms.kind==='count'?`<div class="li"><span>남은 횟수</span><b>${ms.left??'—'} / ${ms.total??'—'}회</b></div>`:''}
+  ${tot?`<div class="bar" aria-label="기간 ${used}/${tot}일"><i style="width:${Math.round(used/tot*100)}%"></i>${cut!=null?`<span class="cut" style="left:${cut}%"></span>`:''}</div><div class="sub">${tot}일 중 ${used}일째${renewed?' · 회원권 '+(nx.length+1)+'개 이어서':''}</div>`:''}
+  ${rows}
+  ${ms.kind==='count'?`<div class="li"><span>${renewed?'지금 회원권 ':''}남은 횟수</span><b>${ms.left??'—'} / ${ms.total??'—'}회</b></div>`:''}
   ${hd?`<div class="li"><span>휴회로 늘어난 날</span><b>+${hd}일 <span class="sub">(${ms.hold.n||1}번)</span></b></div>`:''}
   ${ms.since?`<div class="since"><span>TIME GYM과 함께한 지 <b>${sinceT(ms.since,t)}</b></span><span class="sub">${ko(ms.since)}부터${ms.renew?' · 재등록 '+ms.renew+'회':''}</span></div>`:''}
-  ${ms.next?`<div class="li"><span>다음 회원권</span><span>${esc(ms.next.name||'')} · ${ko(ms.next.s)}부터</span></div>`:''}
   ${left<=14?(asked?'<div class="sub">갱신 문의를 보냈어요 · 데스크에서 연락드릴게요</div>':`<button class="btn" data-a="renew" data-v="${end}">데스크에 갱신 문의</button>`):''}</section>`;}
 
 /* ---- 휴회: 승인 전 수정 · 승인 뒤 변경 요청 (C) ---- */
@@ -1290,7 +1298,7 @@ function stWrap(tab,html){if(!isSt()||tab==='home')return html;const m=D.me;cons
    ti='수업 예약';sub=(lim?'하루 '+lim+'개 수업':'예약 한도 없음')+' · 취소 · 변경은 수업 '+cutL()+' 전까지';{const I=msInfo();if(I&&I.left<=14)sub+=`<div class="msl ${I.lv}">${I.left<0?'회원권이 끝났어요 · 재등록 후 예약할 수 있어요':'회원권 '+esc(ko(I.end))+'까지 · D-'+I.left}</div>`;}stats=st(HI.cal,'오늘 수업',my?my.t:'—')+st(HI.clock,'이번 주 예약',wk+'회')+st(HI.repeat,'주 이용',RG.me?esc(RG.me):'—');}
  else if(tab==='record'){ti='WOD';sub='오늘의 WOD 기록 · 순위 · PR';if(MR.list===null&&!MR.busy&&L.token)setTimeout(mrLoad,0);const mon=addD(t,-((dow(t)+6)%7));const wk=MR.list?MR.list.filter(x=>x.d>=mon&&x.d<=t).length+'회':'—';
    stats=st(HI.cal,'이번 주 기록',wk)+st(HI.medal,'RX 기록',(S.rx_n||0)+'개')+st(HI.trophy,'PR',(D.prs||[]).length+'개');}
- else{const nm=m.nick&&m.nick!==m.name?`${esc(m.name)} <span class="s-nick">(${esc(m.nick)})</span>`:esc(m.nick||m.name);ti=nm;sub=esc(m.branch)+(m.ms&&(m.ms.name||typeof m.ms==='string')?' · '+esc(m.ms.name||m.ms):'')+' · 종료 '+(end?ko(end):'—');
+ else{const nm=m.nick&&m.nick!==m.name?`${esc(m.name)} <span class="s-nick">(${esc(m.nick)})</span>`:esc(m.nick||m.name);ti=nm;const rn=msChain().renewed;sub=esc(m.branch)+(!rn&&m.ms&&(m.ms.name||typeof m.ms==='string')?' · '+esc(m.ms.name||m.ms):'')+(rn?' · 이용 가능 ':' · 종료 ')+(end?ko(end):'—')+(rn?'까지':''); /* 12/13 재등록: 마지막 날 기준 */
    stats=st(HI.cal,'이번 달 출석',D.att.length+' / 10회')+st(HI.flame,'연속 출석',(()=>{const n=streakD();return n?n+'일':'—';})())+st(HI.trophy,'누적 출석',(S.att_total||0)+'회');}
  return `<div class="s-band s-hero2 s-tabh"><div class="s-pf"><div style="flex:1;min-width:0"><div class="s-pn">${ti}</div><div class="s-mt" style="letter-spacing:0">${sub}</div></div></div><div class="s-stats">${stats}</div></div><div class="s-sheet s-tab-${tab}">${html}</div>`;}
 function render(){const a=document.getElementById('app');if(D&&ui.tab==='record')keepDraft();applyLook();
