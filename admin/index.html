@@ -888,7 +888,7 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.175';
+const APP_VERSION = '0.1.176';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -6626,9 +6626,9 @@ function syMsPayload(){const t=D.realToday();const list=[];const ctc={};ctypes()
   S.members.forEach(m=>{const k=memberState(m).k;if(!['active','near','hold','expired'].includes(k))return;
     const all=S.memberships.filter(x=>x.memberId===m.id&&!x.voided).sort((a,b)=>a.start<b.start?-1:1);
     const cur=currentMembership(S,m.id,t)||all.filter(x=>x.start<=t).pop();if(!cur)return;
-    const nx=all.find(x=>x.start>cur.end);const hs=S.holds.filter(h=>h.memberId===m.id&&h.status==='approved'&&h.membershipId===cur.id);
+    const nxs=all.filter(x=>x.start>cur.end);const nx=nxs[0]; /* 12/13 재등록: 이어지는 회원권 모두(끝나는 날 포함) → 회원 앱이 마지막 날 기준 D-day */const hs=S.holds.filter(h=>h.memberId===m.id&&h.status==='approved'&&h.membershipId===cur.id);
     list.push({ext:m.id,ms:{name:cur.name,s:cur.start,e:cur.end,kind:cur.kind,left:cur.kind==='count'?Math.max(0,(cur.sessions||0)-(cur.used||0)):null,total:cur.kind==='count'?cur.sessions:null,
-      hold:hs.length?{days:hs.reduce((a,h)=>a+h.days,0),n:hs.length}:null,next:nx?{name:nx.name,s:nx.start}:null,since:firstJoinOf(m)||null,renew:renewCnt(m),ctc,motto:(S.meta.motto||'').trim()||null}});});
+      hold:hs.length?{days:hs.reduce((a,h)=>a+h.days,0),n:hs.length}:null,next:nx?{name:nx.name,s:nx.start,e:nx.end}:null,nexts:nxs.length?nxs.map(x=>({name:x.name,s:x.start,e:x.end,kind:x.kind,total:x.kind==='count'?x.sessions:null})):null,since:firstJoinOf(m)||null,renew:renewCnt(m),ctc,motto:(S.meta.motto||'').trim()||null}});});
   return {list};}
 const _v59RegPush=syRegPush;syRegPush=async function(){await _v59RegPush();
   try{await syRpc('a_sync_holds',{p:syHoldsPayload()});}catch(e){}
