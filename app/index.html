@@ -392,6 +392,7 @@ html,body{overscroll-behavior-y:none} /* 12/4: 맨 위 · 맨 아래에서 화�
 .msb.o{--mc:#EF9F27;border-color:#EF9F27}.msb.r{--mc:#F0605D;border-color:#F0605D}.msb.x{--mc:#b4b2a9;border-color:#b4b2a9;text-decoration:none}
 .msb .r{display:flex;align-items:center;gap:6px;min-width:0}.msb b{color:#fff}.msb .tk{font-size:15px}.msb .dd{font-size:22px;font-weight:800;letter-spacing:.5px;color:var(--mc);white-space:nowrap}
 .msb .bb{height:6px;border-radius:3px;background:rgba(255,255,255,.15);margin-top:8px;overflow:hidden}.msb .bb i{display:block;height:100%;background:var(--mc)}
+.vnum{font-size:24px}.chip.okv{background:#e7f4ea;color:#1a6b2d;border-color:#9fd3ab}.vnew{margin:10px 0 6px;padding:10px 12px;border-radius:10px;background:#fff4e0;font-size:14px;line-height:1.5}.vtag{align-self:flex-start;flex:none;font-size:11px;font-weight:700;color:#9fd3ab;border:1px solid #4e7a58;border-radius:8px;padding:1px 6px;margin-left:8px;cursor:pointer}
 .msb .s{font-size:12px;opacity:.8}.msb .rnw{font-size:11px;font-weight:700;border:1px solid var(--mc);color:var(--mc);border-radius:8px;padding:2px 7px;white-space:nowrap;flex:none}.msb .bb{position:relative}.msb .bb .cut,.card .bar .cut{position:absolute;top:0;bottom:0;width:2px;background:#1d2a22}.card .bar{position:relative}.card .bar .cut{background:#fff}.msb .btn2{border:1px solid var(--mc);color:var(--mc);background:transparent;border-radius:9px;padding:5px 10px;font-size:12px;font-weight:700;font-family:inherit;min-height:32px}
 .msl{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:9px;border:1px solid #EF9F27;color:#EF9F27;background:rgba(239,159,39,.12)}.msl.r,.msl.x{border-color:#F0605D;color:#F0605D;background:rgba(240,96,93,.12)}
 .wk .msx{background:#eceae4!important;color:#888!important}.msx-c{border:1px solid #f0c3c2}
@@ -405,7 +406,7 @@ html,body{overscroll-behavior-y:none} /* 12/4: 맨 위 · 맨 아래에서 화�
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.53';const PROD='1'==='1';
+const VER='link-3.54',VER_DATE='2026-12-13';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -1107,6 +1108,7 @@ function verStale(v){TGV.stale=v;if(document.getElementById('verstale'))return;c
    ${home?`<div class="sub" style="line-height:1.7;text-align:left;margin-top:6px">그래도 이 안내가 다시 나오면<br>① 앱을 <b>완전히 닫았다가</b> (화면 아래에서 위로 밀어 앱 종료) 다시 열어 주세요<br>② 그래도 같으면 홈 화면 아이콘을 지우고 Safari에서 다시 <b>홈 화면에 추가</b>해 주세요 (로그인 · 설정은 그대로예요)</div>`:'<div class="sub" style="margin-top:6px">그래도 같으면 브라우저를 닫았다가 다시 열어 주세요.</div>'}</div>`;
   document.body.appendChild(d);document.getElementById('ver-go').addEventListener('click',()=>verGo(v));}
 (function(){const chk=async()=>{if(TGV.stale)return;try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+    if(j&&j.v){TGV.latest=j.v;TGV.at=new Date();if(ui&&ui.tab==='me'&&document.getElementById('vercard'))render();}
     if(j&&j.v&&verNewer(j.v,VER)){const k='tg.verReload';const last=+(sessionStorage.getItem(k)||0);
       if(Date.now()-last<60000){verStale(j.v);return;}
       const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)){verStale(j.v);return;}
@@ -1164,12 +1166,20 @@ ${calHTML()}
  ${notifyCard()}
  ${lookCard()}
  <section class="card"><div class="row"><h2>개인정보</h2><span class="sp"></span><button class="btn line sm" data-a="priv">처리방침 보기</button></div><div class="sub">${L.ca?esc(L.ca)+'에 동의 · ':''}동의 철회도 여기서 할 수 있어요</div></section>
- <section class="card"><h2>${PROD?'앱 정보':'연동 테스트'}</h2><div class="sub">마지막 확인 ${esc(D.now.slice(11,16))} · 5초마다 자동으로 새로 받아요 · ${VER}</div>
+ ${verCard()}
   <button class="btn line sm wide" data-a="install">📲 홈 화면에 추가 방법</button>
   <div class="btns info"><button class="btn line sm" data-a="notice">공지사항${D.notices.length?' ('+D.notices.length+')':''}</button><button class="btn line sm" data-a="tour">사용 안내</button></div>
   <div class="btns"><button class="btn line sm" data-a="fb">의견 보내기${(L.fb||[]).length?' ('+L.fb.length+')':''}</button><button class="btn line sm" data-a="refresh">지금 새로고침</button></div>
   <div class="btns"><button class="btn line sm" data-a="lock">잠그기</button><button class="btn line sm" data-a="unlink" style="color:var(--bad)">이 휴대폰 연결 해제</button></div></section>`;}
 
+/* 12/13 앱 버전: 앱 정보 카드 맨 위에 크게 · 최신이면 ✓ · 새 버전이 있으면 [지금 업데이트] (버전 확인은 앱을 열 때 · 돌아올 때 · 5분마다) */
+const verShow=v=>String(v||'').replace(/^[a-z]+-/i,'');
+function verCard(){const nw=TGV.latest&&verNewer(TGV.latest,VER);const dt=VER_DATE?(+VER_DATE.slice(5,7))+'월 '+(+VER_DATE.slice(8,10))+'일 업데이트':'';
+ const chip=nw?'<span class="chip warn">새 버전 있음</span>':TGV.latest?'<span class="chip okv">최신 버전 ✓</span>':'';
+ return `<section class="card" id="vercard"><div class="row"><h2>${PROD?'앱 정보':'앱 정보 · 연동 테스트'}</h2><span class="sp"></span>${chip}</div>
+  <div class="row" style="margin:6px 0 2px;align-items:baseline"><span class="sub" style="font-size:15px">앱 버전</span><span class="sp"></span><b class="vnum">${esc(verShow(VER))}</b></div>
+  <div class="sub">${dt}${TGV.at?' · 버전 확인 '+String(TGV.at.getHours()).padStart(2,'0')+':'+String(TGV.at.getMinutes()).padStart(2,'0'):''} · 예약 정보는 5초마다 새로 받아요</div>
+  ${nw?`<div class="vnew">새 버전 <b>${esc(verShow(TGV.latest))}</b>가 나왔어요. 눌러서 바로 바꿀 수 있어요.</div><button class="btn pri wide" data-a="ver-up">지금 업데이트</button>`:''}`;}
 /* ---- 첫 사용 안내 3장 (D-3) ---- */
 const TOUR=[['📅','수업 예약은 예약 탭에서','날짜를 고르고 [예약]을 누르면 끝이에요. 꽉 찬 수업은 [대기]해 두면 자리가 날 때 자동으로 예약돼요. 취소 · 변경은 수업 {CUT} 전까지.'],
  ['⏰','주 이용 시간은 자동 예약','데스크에 주 이용 시간을 정해 두면 예약하지 않아도 그 시간에 자리가 잡혀요. 내 주 이용 수업은 ↻ 표시가 있는 테두리 카드, 직접 예약한 수업은 초록으로 채운 카드, 명단의 주 이용 회원은 점선 이름으로 보여요. 못 오는 날만 [취소]해 주세요. 그날만 취소돼요.'],
@@ -1300,7 +1310,7 @@ function stWrap(tab,html){if(!isSt()||tab==='home')return html;const m=D.me;cons
    stats=st(HI.cal,'이번 주 기록',wk)+st(HI.medal,'RX 기록',(S.rx_n||0)+'개')+st(HI.trophy,'PR',(D.prs||[]).length+'개');}
  else{const nm=m.nick&&m.nick!==m.name?`${esc(m.name)} <span class="s-nick">(${esc(m.nick)})</span>`:esc(m.nick||m.name);ti=nm;const rn=msChain().renewed;sub=esc(m.branch)+(!rn&&m.ms&&(m.ms.name||typeof m.ms==='string')?' · '+esc(m.ms.name||m.ms):'')+(rn?' · 이용 가능 ':' · 종료 ')+(end?ko(end):'—')+(rn?'까지':''); /* 12/13 재등록: 마지막 날 기준 */
    stats=st(HI.cal,'이번 달 출석',D.att.length+' / 10회')+st(HI.flame,'연속 출석',(()=>{const n=streakD();return n?n+'일':'—';})())+st(HI.trophy,'누적 출석',(S.att_total||0)+'회');}
- return `<div class="s-band s-hero2 s-tabh"><div class="s-pf"><div style="flex:1;min-width:0"><div class="s-pn">${ti}</div><div class="s-mt" style="letter-spacing:0">${sub}</div></div></div><div class="s-stats">${stats}</div></div><div class="s-sheet s-tab-${tab}">${html}</div>`;}
+ return `<div class="s-band s-hero2 s-tabh"><div class="s-pf"><div style="flex:1;min-width:0"><div class="s-pn">${ti}</div><div class="s-mt" style="letter-spacing:0">${sub}</div></div>${tab==='me'?`<span class="vtag" data-a="go-ver" role="button" aria-label="앱 버전 ${esc(verShow(VER))}">v${esc(verShow(VER))}</span>`:''}</div><div class="s-stats">${stats}</div></div><div class="s-sheet s-tab-${tab}">${html}</div>`;}
 function render(){const a=document.getElementById('app');if(D&&ui.tab==='record')keepDraft();applyLook();
  if(!L.token){a.innerHTML=vInvite()+(ui.sheet==='install'?installSheet():'');return;}
  if((L.cv||0)<PRIV_VER){a.innerHTML=vConsent();return;}
@@ -1376,6 +1386,8 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
    ui.cf={h:'휴회 신청',b:`<b>${ko(s)} ~ ${ko(en)}</b> (${days}일) 휴회를 신청할까요?`,n:(inb.length?`<b style="color:var(--warn)">이 기간 예약 ${inb.length}건(${inb.map(c=>md(c.d)+' '+c.t).join(', ')})은 승인되면 자동으로 취소돼요.</b><br>`:'')+'데스크가 승인하면 종료일이 '+days+'일 늘어나요.',ok:'hold-ok',v:'',l:'휴회 신청'};ui.sheet='cf';render();break;}
   case 'hold-ok':{const h=ui.cfHold;if(!h)break;ui.cfHold=null;await act('m_hold',h,'휴회를 신청했어요 · 데스크 승인 대기');break;}
   case 'renew':ui.cf={h:'갱신 문의',b:'회원권 갱신을 문의할까요?',n:'데스크로 문의가 가고, 데스크에서 연락드려요.',ok:'renew-ok',v,l:'문의 보내기'};ui.sheet='cf';render();break;
+  case 'ver-up':{if(TGV.latest)verGo(TGV.latest);else location.reload();break;}
+  case 'go-ver':{const e=document.getElementById('vercard');if(e)e.scrollIntoView({behavior:'smooth',block:'center'});break;}
   case 'renew-ok':{try{await rpc('m_feedback',{p_token:L.token,p_body:'[갱신 문의] 회원권 갱신하고 싶어요 (종료 '+v+')'});L.renew=v;saveL();ui.sheet=null;ui.cf=null;render();toast('갱신 문의를 보냈어요');}catch(e){toast(errText(e));}break;}
   case 'bdg':{const x=badges().find(b=>b.code===v);if(!x)break;const CN={att_month:'이번 달 출석',streak_w:'연속 출석 주',dawn:'새벽반(7시 전) 출석',att_total:'누적 출석',rx:'Rx 기록',pr:'PR 갱신',manual:'관리자가 직접 줘요'};
    ui.cf={h:x.hidden&&!x.got?'숨은 배지':x.name,b:`<div style="display:flex;justify-content:center">${medal(x).replace('class="md"','class="md" style="width:150px;height:150px"')}</div>`,n:x.got?(x.at?md(x.at)+'에 받았어요':'받은 배지예요'):x.hidden?'대회 · 이벤트 등에서 관리자가 직접 주는 배지예요':(CN[x.cond]||'')+' '+x.goal+(x.cond==='streak_w'?'주':'회')+' · 지금 '+x.v,ok:'sheet-x',v:'',l:'닫기',one:true};ui.sheet='cf';ui.bnew=(ui.bnew||[]).filter(c=>c!==v);render();break;}
