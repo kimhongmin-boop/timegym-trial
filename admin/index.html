@@ -882,13 +882,24 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 .apr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:9px 0;border-top:1px solid var(--line,#e5e5e0)}
 .apr-m{flex:1 1 160px;min-width:0}.apr-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .apr-v{flex:none;white-space:nowrap}.apr-b{flex:none;display:flex;gap:6px;margin-left:auto}
+/* 12/16 홈 날짜 이동 */
+.hd-phead{flex-wrap:wrap;gap:8px}.hnav{position:relative;display:flex;align-items:center;gap:6px;margin-left:6px}.hnav .hd-pick{min-width:150px;font-weight:700}
+.hnav.off .hd-pick{background:#eef3ff;border-color:#1d4ed8;color:#1d4ed8}
+.hcal{position:absolute;top:36px;left:52px;z-index:40;width:300px;background:#fff;border:1px solid #d0d4da;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:12px}
+.hc-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.hc-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.hc-w{font-size:11px;color:#888;text-align:center;margin-bottom:4px}.hc-w .sun,.hc-d.sun{color:#c8102e}
+.hc-d{border:1.5px solid transparent;background:none;border-radius:8px;padding:5px 0 3px;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.hc-d:hover{background:#f1f3f6}.hc-d.td{border-color:#1d4ed8;font-weight:700}.hc-d.on{background:#1d4ed8;color:#fff;font-weight:700}
+.hc-d i{width:5px;height:5px;border-radius:50%}.hc-d i.w{background:#16a34a}.hc-d.on i.w{background:#fff}
+.hc-f{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:11px;color:#666;border-top:1px solid #eee;padding-top:8px}
+.hc-f .lg{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-2px;margin-right:3px}.hc-f .lg.td{border:1.5px solid #1d4ed8}.hc-f .lg.on{background:#1d4ed8}.hc-f .lg.w{width:6px;height:6px;border-radius:50%;background:#16a34a;vertical-align:1px}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.178';
+const APP_VERSION = '0.1.179';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -1605,23 +1616,53 @@ function pageHome(){
      </div>
     </div>
    </div></section>
-   <section class="pane fill"><div class="phead"><h3>오늘 운영</h3><span class="meta">${esc(scopeLabel())} · ${Number(t.slice(5,7))}월</span></div>
+   ${homeOpsPane(ids,t,tot,rows,newM,renewN)}`;
+}
+/* 12/16 홈 「운영」 날짜 이동 (PC만): ‹ 어제 · 날짜(달력) · 내일 › · 오늘로 · 키보드 ← →
+   · 그날 기준: 예약 · 출석, 수업 카드, 지점별 수업 · 출석, WOD
+   · 지금 기준(날짜와 상관없음): 활성 회원 · 만료 임박 · 이번 달 신규 · 재등록 → 다른 날을 볼 때는 흐리게
+   · 다른 탭에 갔다 오거나 날짜가 바뀌면 오늘로 */
+function homeDay(){const t=today();if(!ui.homeDate||ui.homeDateOn!==t){ui.homeDate=null;return t;}return ui.homeDate;}
+function homeRel(d,t){const n=D.diff(t,d);return n===0?'오늘':n===-1?'어제':n===1?'내일':n<0?(-n)+'일 전':n+'일 뒤';}
+function homeCal(ids,hd,t){const ym=ui.hcalYm||hd.slice(0,7);const [y,m]=ym.split('-').map(Number);const first=new Date(y,m-1,1).getDay();const last=new Date(y,m,0).getDate();
+  let cells='';for(let i=0;i<first;i++)cells+='<span></span>';
+  for(let dd=1;dd<=last;dd++){const d=ym+'-'+String(dd).padStart(2,'0');const w=ids.some(b=>dayWods(b,d).length);const sun=(first+dd-1)%7===0;
+    cells+=`<button class="hc-d${d===hd?' on':''}${d===t?' td':''}${sun?' sun':''}" data-a="hd-go" data-v="${d}">${dd}<i class="${w?'w':''}"></i></button>`;}
+  return `<div class="hcal" id="hcal"><div class="hc-h"><button class="btn sm" data-a="hd-ym" data-v="-1" aria-label="지난달">‹</button><b>${y}년 ${m}월</b><button class="btn sm" data-a="hd-ym" data-v="1" aria-label="다음 달">›</button></div>
+   <div class="hc-g hc-w"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class="hc-g">${cells}</div>
+   <div class="hc-f"><span><i class="lg td"></i>오늘</span><span><i class="lg on"></i>보는 날</span><span><i class="lg w"></i>WOD 있음</span><span style="flex:1"></span><button class="btn sm blue" data-a="hd-go" data-v="${t}">오늘</button></div></div>`;}
+function homeOpsPane(ids,t,tot,rows,newM,renewN){const hd=homeDay();const isT=hd===t;const md=D.md(hd);
+  const cls=S.classes.filter(c=>ids.includes(c.branchId)&&classOn(c,hd)).sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);
+  const info=cls.filter(c=>!c.event).map(c=>{const s=occStats(c,hd);const ended=classEnded(c,hd),started=classStarted(c,hd);const reg=regularsOf(c);const att=attOf(c,hd);return {c,s,ended,started,reg,att,miss:ended&&!s.att&&(s.booked+reg)>0};});
+  const next=isT?info.find(x=>!x.started):null;const booked=info.reduce((a,x)=>a+x.s.booked,0),attended=info.reduce((a,x)=>a+x.att,0);
+  const attB=b=>info.filter(x=>x.c.branchId===b).reduce((a,x)=>a+x.att,0);const clsB=b=>info.filter(x=>x.c.branchId===b).length;
+  const past=hd<t;const lab=isT?'오늘':md;const dim=isT?'':' style="opacity:.5" title="날짜와 상관없는 지금 기준 숫자"';
+  const nav=`<div class="hnav${isT?'':' off'}"><button class="btn sm" data-a="hd-step" data-v="-1">‹ 어제</button><button class="btn sm hd-pick" data-a="hd-cal">${esc(D.md(hd))} (${'일월화수목금토'[new Date(hd+'T00:00:00').getDay()]}) · ${homeRel(hd,t)} ▾</button><button class="btn sm" data-a="hd-step" data-v="1">내일 ›</button>${isT?'':'<button class="btn sm blue" data-a="hd-go" data-v="'+t+'">오늘로</button>'}${ui.hcalOpen?homeCal(ids,hd,t):''}</div>`;
+  return `<section class="pane fill"><div class="phead hd-phead"><h3>${isT?'오늘 운영':esc(md)+' 운영'}</h3>${nav}<span class="meta">${esc(scopeLabel())} · ${isT?Number(t.slice(5,7))+'월':past?'지난 날 · 출석 기준':'앞으로의 날 · 예약 기준'}</span></div>
    <div class="pbody pad">
     <div class="kpis">
-     <div class="kpi"><div class="l">활성 회원</div><div class="v">${tot.active}명</div><div class="s">휴회 ${tot.hold}명 별도</div></div>
-     <div class="kpi"><div class="l">오늘 예약 · 출석</div><div class="v">${booked} · ${attended}명</div><div class="s">수업 ${cls.length}개 중 ${info.filter(x=>x.ended).length}개 종료</div></div>
-     <div class="kpi"><div class="l">만료 임박 (${S.settings.expiryNear}일)</div><div class="v" style="color:var(--red)">${tot.near}명</div><div class="s">재결제 전 회원</div></div>
-     <div class="kpi"><div class="l">이번 달 신규 · 재등록</div><div class="v">${newM.length} · ${renewN}건</div><div class="s">금액은 매출 탭</div></div>
+     <div class="kpi"${dim}><div class="l">활성 회원</div><div class="v">${tot.active}명</div><div class="s">휴회 ${tot.hold}명 별도${isT?'':' · 지금 기준'}</div></div>
+     <div class="kpi"><div class="l">${lab} 예약 · 출석</div><div class="v">${booked} · ${attended}명</div><div class="s">수업 ${cls.length}개${isT?` 중 ${info.filter(x=>x.ended).length}개 종료`:past?' · 모두 종료':' · 아직 시작 전'}</div></div>
+     <div class="kpi"${dim}><div class="l">만료 임박 (${S.settings.expiryNear}일)</div><div class="v" style="color:var(--red)">${tot.near}명</div><div class="s">재결제 전 회원${isT?'':' · 지금 기준'}</div></div>
+     <div class="kpi"${dim}><div class="l">이번 달 신규 · 재등록</div><div class="v">${newM.length} · ${renewN}건</div><div class="s">금액은 매출 탭${isT?'':' · 지금 기준'}</div></div>
     </div>
-    <div class="sect" style="padding-left:0">오늘 수업</div>
-    ${info.length?`<div class="tline">${timelineCards(info,next,ids,t)}</div>`:'<div class="empty">오늘 수업이 없습니다.</div>'}
+    <div class="sect" style="padding-left:0">${isT?'오늘 수업':esc(md)+' 수업'+(past?' · 출석':' · 예약')}</div>
+    ${info.length?`<div class="tline">${timelineCards(info,next,ids,hd)}</div>`:`<div class="empty">${isT?'오늘':esc(md)} 수업이 없습니다.</div>`}
     <div class="sect" style="padding-left:0">지점별 현황</div>
-    <table class="t"><thead><tr><th>지점</th><th class="num">활성 회원</th><th class="num">휴회</th><th class="num">오늘 수업</th><th class="num">오늘 출석</th><th class="num">만료 임박</th><th class="num">휴회 대기</th></tr></thead><tbody>
-    ${rows.map(([b,s])=>`<tr class="row" data-a="pick-branch" data-v="${b}"><td><b>${brCell(b)}</b></td><td class="num">${s.active}</td><td class="num">${s.hold}</td><td class="num">${s.classes}</td><td class="num">${attB(b)}</td><td class="num">${s.near?`<span style="color:var(--red);font-weight:700">${s.near}</span>`:0}</td><td class="num">${s.pend}</td></tr>`).join('')}
+    <table class="t"><thead><tr><th>지점</th><th class="num">활성 회원</th><th class="num">휴회</th><th class="num">${lab} 수업</th><th class="num">${lab} 출석</th><th class="num">만료 임박</th><th class="num">휴회 대기</th></tr></thead><tbody>
+    ${rows.map(([b,s])=>`<tr class="row" data-a="pick-branch" data-v="${b}"><td><b>${brCell(b)}</b></td><td class="num"${dim}>${s.active}</td><td class="num"${dim}>${s.hold}</td><td class="num">${isT?s.classes:clsB(b)}</td><td class="num">${attB(b)}</td><td class="num"${dim}>${s.near?`<span style="color:var(--red);font-weight:700">${s.near}</span>`:0}</td><td class="num"${dim}>${s.pend}</td></tr>`).join('')}
     </tbody></table>
-    ${homeWodCard(ids)}
-   </div></section>`;
-}
+    ${homeWodCard(ids,hd)}
+   </div></section>`;}
+function hdSet(d){ui.homeDate=d===today()?null:d;ui.homeDateOn=today();ui.hcalOpen=false;ui.hcalYm=null;render();}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');const a=el&&el.dataset.a;
+  if(a&&a.startsWith('hd-')){e.preventDefault();e.stopImmediatePropagation();const v=el.dataset.v;const hd=homeDay();
+    if(a==='hd-step')hdSet(D.add(hd,+v));else if(a==='hd-go')hdSet(v);else if(a==='hd-cal'){ui.hcalOpen=!ui.hcalOpen;ui.hcalYm=null;render();}
+    else if(a==='hd-ym'){const [y,m]=(ui.hcalYm||hd.slice(0,7)).split('-').map(Number);const dt=new Date(y,m-1+(+v),1);ui.hcalYm=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0');render();}
+    return;}
+  if(ui.hcalOpen&&!e.target.closest('#hcal')){ui.hcalOpen=false;render();}},true);
+document.addEventListener('keydown',e=>{if(ui.tab!=='home'||e.ctrlKey||e.metaKey||e.altKey)return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;if(document.querySelector('#modal .modal')||document.querySelector('.drawer.open'))return;
+  if(e.key==='Escape'&&ui.hcalOpen){ui.hcalOpen=false;render();return;}if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();hdSet(D.add(homeDay(),e.key==='ArrowLeft'?-1:1));}});
 function timelineCards(info,next,ids,t){
   const stOf=x=>x.miss?'miss':x.started&&!x.ended?'live':x.ended?'past':x===next?'next':'';
   const lab={live:'진행 중',miss:'체크 안 함',next:'다음'};
@@ -2820,7 +2861,7 @@ document.addEventListener('click',e=>{
   const a=el.dataset.a,v=el.dataset.v;
   if(el.tagName==='A')e.preventDefault();
   switch(a){
-    case 'tab':if(v==='expiry'&&isAdmin()&&S.demo.guide['7b'])mark('7c');if(v==='sales'&&S.demo.guide['12b']&&S.demo.guide['12c'])mark('12d');ui.tab=v;ui.from=null;if(v!=='members')ui.memberId=null;render();break;
+    case 'tab':if(v==='expiry'&&isAdmin()&&S.demo.guide['7b'])mark('7c');if(v==='sales'&&S.demo.guide['12b']&&S.demo.guide['12c'])mark('12d');ui.tab=v;ui.from=null;if(v!=='home'){ui.homeDate=null;ui.hcalOpen=false;} /* 12/16 다른 탭에 가면 홈은 오늘로 */if(v!=='members')ui.memberId=null;render();break;
     case 'go':go(v);break;
     case 'issue':ui.issueSel=v;render();break;
     case 'money':setMoney(v);break;
@@ -3242,11 +3283,11 @@ function memberWodHTML(m){
 function memberWodBrief(m){ensureWod();const r=S.records.filter(x=>x.memberId===m.id).sort((a,b)=>a.date<b.date?1:-1).slice(0,3);return r.length?r.map(x=>{const w=S.wods.find(y=>y.id===x.wodId);return `<div>${D.md(x.date)} ${w?esc(w.title):''} <b>${esc(x.display)}</b>${isPR(x)?' '+badge('PR','ok'):''}</div>`;}).join(''):'<span class="muted">없음</span>';}
 
 /* ----- 홈 카드 ----- */
-function homeWodCard(ids){
-  ensureWod();const t=today();const list=ids.map(b=>[b,scoredParts(b,t)[0]||wodOf(b,t)]);
-  return `<div class="sect" style="padding-left:0;display:flex;align-items:center">오늘의 WOD<span style="flex:1"></span><button class="btn sm" data-a="tab" data-v="wod">WOD 관리</button></div>
+function homeWodCard(ids,day){
+  ensureWod();const t=day||today();const isT=t===today(); /* 12/16 홈 날짜 이동: 그날 WOD */const list=ids.map(b=>[b,scoredParts(b,t)[0]||wodOf(b,t)]);
+  return `<div class="sect" style="padding-left:0;display:flex;align-items:center">${isT?'오늘의 WOD':D.md(t)+' WOD'}<span style="flex:1"></span><button class="btn sm" data-a="tab" data-v="wod">WOD 관리</button></div>
   <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">${list.map(([b,w])=>`<div class="card" style="margin:0"><div style="display:flex;align-items:center;gap:8px"><b>${brCell(b)}</b><span style="flex:1"></span>${w?`<a href="#" data-a="w-goto" data-v="${b}|${t}">열기</a>`:''}<a href="#" data-a="w-board" data-v="${b}" title="${esc(brName(b))} TV 보드 열기">TV 보드</a></div>
-   ${w?homeWodTypes(b,t):`<div class="sub" style="margin:4px 0 8px">오늘 WOD가 아직 없습니다</div>${canEditWod(b)?`<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm pri" data-a="w-goto" data-v="${b}|${t}">WOD 등록</button>${list.some(([x,ww])=>x!==b&&ww)||BRANCHES.some(x=>x.id!==b&&wodOf(x.id,t))?`<button class="btn sm" data-a="w-pull" data-v="${b}">다른 지점 것 가져오기</button>`:''}</div>`:''}`}</div>`).join('')}</div>`;
+   ${w?homeWodTypes(b,t):`<div class="sub" style="margin:4px 0 8px">${isT?'오늘':D.md(t)} WOD가 아직 없습니다</div>${canEditWod(b)?`<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm pri" data-a="w-goto" data-v="${b}|${t}">WOD 등록</button>${list.some(([x,ww])=>x!==b&&ww)||BRANCHES.some(x=>x.id!==b&&wodOf(x.id,t))?`<button class="btn sm" data-a="w-pull" data-v="${b}|${t}">다른 지점 것 가져오기</button>`:''}</div>`:''}`}</div>`).join('')}</div>`;
 }
 
 /* 12/4 홈 「오늘의 WOD」: 수업 종류마다 한 줄 = 종류 · 제목 · 방식(캡) · 1위 + 동작 미리보기 2줄 · 누르면 전체 파트 · 동작 · 순위 펼침 */
