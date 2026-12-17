@@ -388,6 +388,11 @@ main{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
 @media (display-mode: standalone){.top{padding-top:calc(env(safe-area-inset-top) + 10px + min(20px, env(safe-area-inset-top) * 20))!important}} /* 예전에 추가한 앱(상태바 투명)만 20px 더 · 새로 추가한 앱(상태바 검정)은 그대로 */
 html,body{overscroll-behavior-y:none} /* 12/4: 맨 위 · 맨 아래에서 화면 전체가 튕기지 않게 */
 .bw{margin:12px 0}.wkpop .bw{margin:4px 0 12px}
+.scx .scls{display:flex;flex-direction:column;gap:6px;margin-top:4px}.scx .scl{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;font:inherit;font-size:15px;color:var(--ink);cursor:pointer}
+.scx .scl span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.scx .scl em{font-style:normal;font-size:12px;color:var(--sub);white-space:nowrap}.scx .scl s{font-size:12.5px;color:var(--sub)}
+.scx .scl.chg{background:#fff6e0;border-color:#f0c674}.scx .scl.chg em{color:#a06a00;font-weight:700}.scx .scl.ed{flex-direction:column;align-items:stretch;border:2px solid #2e7d4f;background:#f4fbf6;cursor:default}
+.scx .scl.ed .f{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:16px;background:#fff;color:#1d2420}
+html[data-theme=dark] .scx .scl.chg,html[data-theme=dark] .scx .scl.ed{color:#1d2420}
 .scx{margin:10px 0 4px;padding:12px;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:6px}.scx .sch{font-size:15px;font-weight:800}
 .scx .scr{padding:8px 0 2px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}.scx .scr b{font-size:14px}
 .scx .scc{display:flex;gap:6px;flex-wrap:wrap}.scx .scc button{border:1px solid var(--line);background:transparent;color:var(--sub);border-radius:8px;padding:6px 9px;font:inherit;font-size:12.5px;cursor:pointer}
@@ -415,7 +420,7 @@ html,body{overscroll-behavior-y:none} /* 12/4: 맨 위 · 맨 아래에서 화�
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.59',VER_DATE='2026-12-17';const PROD='1'==='1';
+const VER='link-3.60',VER_DATE='2026-12-17';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -967,18 +972,33 @@ const SC={k:null,map:{},busy:false};
 function scKey(){return RD.d||D.now.slice(0,10);}
 async function scLoad(){const k=scKey();if(SC.busy||SC.k===k)return;SC.busy=true;try{const l=await rpc('m_rec_sc',{p_token:L.token,p_d:k})||[];SC.map={};l.forEach(x=>SC.map[x.part||'A']=x.sc);}catch(e){SC.map={};}SC.k=k;SC.busy=false;render();}
 function scParse(v){if(!v)return null;try{const o=JSON.parse(v);if(o&&typeof o==='object')return o;}catch(_){}return {s:String(v),c:[],t:[],free:String(v)};}
-function scState(P){ui.scp=ui.scp||{};const k=scKey()+'|'+P.p;if(!ui.scp[k]){const o=scParse(SC.map[P.p]);ui.scp[k]=o?{c:o.c||[],t:o.t||[],free:o.free||''}:{c:[],t:[],free:''};}return ui.scp[k];}
-function scRows(P){return (P.scale||[]).filter(x=>x&&x.m);}
-function scSum(P,st){const out=[];scRows(P).forEach((x,i)=>{const k=st.c[i]||'rx';const v=k==='sc'?x.sc:k==='beg'?x.beg:k==='own'?(st.t[i]||'').trim():'';if(v)out.push(x.m+' → '+v);});if((st.free||'').trim())out.push(st.free.trim());return out.join(' · ');}
-function scGrab(P){const st=scState(P);document.querySelectorAll('[data-sct]').forEach(e=>{st.t[+e.dataset.sct]=e.value;});const f=document.getElementById('sc-free');if(f)st.free=f.value;return st;}
+/* 12/17 v2: 오늘 WOD를 줄마다 그대로 보여 주고, 바꾼 줄만 눌러서 고침 · 자주 쓰는 대체 동작 칩 · 코치 스케일 가이드 값도 칩으로 */
+const SC_ALT=[[/double[\s-]*unders?|\bDUs?\b/i,['Single Under ×2','Single Under']],[/chest[\s-]*to[\s-]*bar|\bC2B\b|\bCTB\b/i,['Pull-up','Jumping Pull-up','Ring Row']],
+ [/bar[\s-]*muscle[\s-]*ups?|\bBMU\b/i,['Chest to Bar','Pull-up','Jumping Muscle-up']],[/ring[\s-]*muscle[\s-]*ups?|\bRMU\b|muscle[\s-]*ups?/i,['Jumping Muscle-up','Ring Row + Ring Dip','Pull-up']],
+ [/toes[\s-]*to[\s-]*bar|\bT2B\b|\bTTB\b/i,['Hanging Knee Raise','V-up','Sit-up']],[/handstand[\s-]*push[\s-]*ups?|\bHSPU\b/i,['Pike Push-up','Box HSPU','Push-up']],
+ [/handstand[\s-]*walk/i,['Bear Crawl','Wall Walk']],[/burpee[\s-]*box[\s-]*jump(?:[\s-]*overs?)?/i,['Burpee Step-up','Burpee']],[/box[\s-]*jump(?:[\s-]*overs?)?/i,['Step-up','낮은 박스']],
+ [/rope[\s-]*climbs?/i,['Rope Pull','Ring Row ×3']],[/pistols?/i,['Air Squat','Box Pistol']],[/ring[\s-]*dips?|bar[\s-]*dips?|\bdips?\b/i,['Box Dip','Push-up']],
+ [/pull[\s-]*ups?/i,['Jumping Pull-up','Ring Row','Band Pull-up']],[/push[\s-]*ups?/i,['Knee Push-up','Box Push-up']],[/wall[\s-]*balls?/i,['가벼운 볼','낮은 타깃']],
+ [/burpees?/i,['Up-down','Step-back Burpee']],[/\brun\b|running/i,['Row','Bike']],[/\brow\b|rowing/i,['Bike','Run']],[/sit[\s-]*ups?/i,['Crunch']],[/lunges?/i,['Step-back Lunge','Air Squat']]];
+function scLines(P){return String(P.descr||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30);}
+function scState(P){ui.scp=ui.scp||{};const k=scKey()+'|'+P.p;if(!ui.scp[k]){const o=scParse(SC.map[P.p]);const ls=scLines(P);const ed={};
+  if(o&&Array.isArray(o.L))o.L.forEach(x=>{const i=ls[x.i]===x.o?x.i:ls.indexOf(x.o);if(i>=0)ed[i]=x.n;});ui.scp[k]={ed,at:null,free:o&&!o.L&&o.free?o.free:(o&&o.free)||''};}return ui.scp[k];}
+function scTail(o,n){const a=o.split(/\s+/),b=n.split(/\s+/);let i=0;while(i<a.length-1&&i<b.length-1&&a[i].toLowerCase()===b[i].toLowerCase())i++;return b.slice(i).join(' ');}
+function scSum(P,st){const ls=scLines(P);const out=Object.keys(st.ed).map(Number).sort((a,b)=>a-b).filter(i=>ls[i]!=null&&st.ed[i]&&st.ed[i]!==ls[i]).map(i=>ls[i]+' → '+scTail(ls[i],st.ed[i]));if((st.free||'').trim())out.push(st.free.trim());return out.join(' · ');}
+function scGrab(P){const st=scState(P);const e=document.getElementById('sc-line');if(e&&st.at!=null){const v=e.value.trim();const o=scLines(P)[st.at];if(!v||v===o)delete st.ed[st.at];else st.ed[st.at]=v;}const f=document.getElementById('sc-free');if(f)st.free=f.value;return st;}
+function scChips(P,line){const out=[];const seen=new Set();const add=(lab,val)=>{if(!seen.has(val)){seen.add(val);out.push([lab,val]);}};
+  (P.scale||[]).forEach(x=>{if(!x||!x.m||!line.toLowerCase().includes(String(x.m).toLowerCase()))return;[x.sc,x.beg].forEach(v=>{if(!v)return;add(v,/^\d/.test(v)?line.replace(/\d+(\.\d+)?\s*(\/\s*\d+(\.\d+)?)?\s*(kg|lb|in|cm|cal)?\b.*$/i,'').trim()+' '+v:line.replace(new RegExp(String(x.m).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),v));});});
+  for(const [re,alts] of SC_ALT){const m=line.match(re);if(m){alts.forEach(a=>add(a,line.replace(m[0],a)));break;}}return out.slice(0,5);}
+const SC_IN='autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"';
 function scPick(P,locked,rx){if(rx||P.kind==='none')return '';if(SC.k!==scKey()){scLoad();return '<div class="scx"><div class="sub">불러오는 중…</div></div>';}
  if(locked){const o=scParse(SC.map[P.p]);const sum=o&&o.s;return sum?`<div class="scx"><div class="lbl">Scaled 내용</div><div class="scs">${esc(sum)}</div></div>`:'';}
- const st=scState(P);const sum=scSum(P,st);const rows=scRows(P);const chip=(i,k,lab,on)=>`<button class="${on?'on':''}" data-a="scp" data-v="${i}|${k}" aria-pressed="${on}">${esc(lab)}</button>`;
- return `<div class="scx"><div class="sch">어떻게 바꿨나요?</div><div class="sub">${rows.length?'동작마다 골라 주세요 · 코치가 적은 스케일 가이드 기준':'바꾼 동작 · 무게 · 횟수를 적어 주세요'}</div>
-  ${rows.map((x,i)=>{const k=st.c[i]||'rx';return `<div class="scr"><b>${esc(x.m)}</b><div class="scc">${chip(i,'rx','Rx'+(x.rx&&x.rx!==x.m?' '+x.rx:' 그대로'),k==='rx')}${x.sc?chip(i,'sc',x.sc,k==='sc'):''}${x.beg?chip(i,'beg',x.beg,k==='beg'):''}${chip(i,'own','직접 입력',k==='own')}</div>${k==='own'?`<input class="f" data-sct="${i}" maxlength="40" value="${esc(st.t[i]||'')}" placeholder="예: Step-up 20회">`:''}</div>`;}).join('')}
-  ${rows.length?'':`<input class="f" id="sc-free" maxlength="120" value="${esc(st.free||'')}" placeholder="예: Thruster 30kg · Pull-up → Ring Row">`}
+ const st=scState(P);const ls=scLines(P);const sum=scSum(P,st);
+ const row=(t,i)=>{const n=st.ed[i];if(st.at===i){const ch=scChips(P,n||t);return `<div class="scl ed"><div class="sub">원래: ${esc(t)}</div><input class="f" id="sc-line" name="tgx-sc-${i}" ${SC_IN} value="${esc(ui.scLineV!=null?ui.scLineV:(n||t))}">${ch.length?`<div class="scc">${ch.map(([lab,val])=>`<button data-a="scq" data-v="${esc(val)}">${esc(lab)}</button>`).join('')}</div>`:''}<div class="scc"><button data-a="scr" data-v="${i}">원래대로</button><button class="on" data-a="sco">완료</button></div></div>`;}
+  return n?`<button class="scl chg" data-a="sce" data-v="${i}"><span><b>${esc(n)}</b><s>${esc(t)}</s></span><em>바꿈 ✎</em></button>`:`<button class="scl" data-a="sce" data-v="${i}"><span>${esc(t)}</span><em>눌러서 수정</em></button>`;};
+ return `<div class="scx"><div class="sch">내가 한 WOD</div><div class="sub">${ls.length?'오늘 WOD를 그대로 가져왔어요 · 바꾼 줄만 눌러서 고쳐 주세요':'바꾼 동작 · 무게 · 횟수를 적어 주세요'}</div>
+  ${ls.length?`<div class="scls">${ls.map(row).join('')}</div>`:`<input class="f" id="sc-free" name="tgx-sc-free" ${SC_IN} maxlength="120" value="${esc(st.free||'')}" placeholder="예: Thruster 30kg · Pull-up → Ring Row">`}
   ${sum?`<div class="scs">기록에 남는 내용: <b>Scaled · ${esc(sum)}</b></div>`:''}</div>`;}
-async function scSave(P,rx){if(SC.k!==scKey())return;const st=scGrab(P);const sum=rx?'':scSum(P,st);const v=sum?JSON.stringify({s:sum,c:st.c,t:st.t,free:st.free}):'';
+async function scSave(P,rx){if(SC.k!==scKey())return;const st=scGrab(P);st.at=null;ui.scLineV=null;const sum=rx?'':scSum(P,st);const ls=scLines(P);const v=sum?JSON.stringify({v:2,s:sum,L:Object.keys(st.ed).map(Number).filter(i=>ls[i]!=null).map(i=>({i,o:ls[i],n:st.ed[i]})),free:st.free||''}):'';
  const args={p_token:L.token,p_part:P.p,p_sc:v};if(RD.d)args.p_d=RD.d;
  try{await rpc('m_record_sc',args);SC.map[P.p]=v||null;}catch(e){if(sum)toast('바꾼 내용은 저장하지 못했어요 · 잠시 뒤 다시 저장해 주세요');}}
 function vWodPast(){const ps=curParts();if(!ps.length)return `${rdBar()}<div class="card"><b>${md(RD.d)}에는 WOD가 없어요</b></div>`;
@@ -1370,7 +1390,7 @@ function stWrap(tab,html){if(!isSt()||tab==='home')return html;const m=D.me;cons
  else{const nm=m.nick&&m.nick!==m.name?`${esc(m.name)} <span class="s-nick">(${esc(m.nick)})</span>`:esc(m.nick||m.name);ti=nm;const rn=msChain().renewed;sub=esc(m.branch)+(!rn&&m.ms&&(m.ms.name||typeof m.ms==='string')?' · '+esc(m.ms.name||m.ms):'')+(rn?' · 이용 가능 ':' · 종료 ')+(end?ko(end):'—')+(rn?'까지':''); /* 12/13 재등록: 마지막 날 기준 */
    stats=st(HI.cal,'이번 달 출석',D.att.length+' / 10회')+st(HI.flame,'연속 출석',(()=>{const n=streakD();return n?n+'일':'—';})())+st(HI.trophy,'누적 출석',(S.att_total||0)+'회');}
  return `<div class="s-band s-hero2 s-tabh"><div class="s-pf"><div style="flex:1;min-width:0"><div class="s-pn">${ti}</div><div class="s-mt" style="letter-spacing:0">${sub}</div></div>${tab==='me'?`<span class="vtag" data-a="go-ver" role="button" aria-label="앱 버전 ${esc(verShow(VER))}">v${esc(verShow(VER))}</span>`:''}</div><div class="s-stats">${stats}</div></div><div class="s-sheet s-tab-${tab}">${html}</div>`;}
-function render(){const a=document.getElementById('app');if(D&&ui.tab==='record')keepDraft();applyLook();
+function render(){const a=document.getElementById('app');if(D&&ui.tab==='record'){keepDraft();const sl=document.getElementById('sc-line');if(sl)ui.scLineV=sl.value;}applyLook();
  if(!L.token){a.innerHTML=vInvite()+(ui.sheet==='install'?installSheet():'');return;}
  if((L.cv||0)<PRIV_VER){a.innerHTML=vConsent();return;}
  if(!pinSet()||!L.in){a.innerHTML=vPin();return;}
@@ -1543,7 +1563,10 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
    const args={p_sort:x.sort,p_display:x.display,p_raw:raw.trim(),p_rx:rx};if(curParts().length>1||P.p!=='A')args.p_part=P.p;if(P.team&&!RD.d)args.p_team=tm;if(RD.d)args.p_d=RD.d;
    if(!rx)scGrab(P);
    if(await act('m_record',args,tm&&tm.length&&!RD.d?'팀 기록 저장 · 팀원에게도 들어갔어요':'기록 저장 · 코치 확인을 기다려요')){await scSave(P,rx);ui.draft={};ui.draftBy[P.p]={};ui.capOn=null;if(RD.d){await rdLoad(RD.d);rdDays().then(render);}mrLoad();render();}break;}
-  case 'scp':{keepDraft();const P=curPart();const st=scGrab(P);const [i,k]=v.split('|');st.c[+i]=k;render();break;}
+  case 'sce':{keepDraft();const P=curPart();const st=scGrab(P);ui.scLineV=null;st.at=+v;render();setTimeout(()=>{const e=document.getElementById('sc-line');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}},30);break;}
+  case 'sco':{keepDraft();const P=curPart();const st=scGrab(P);ui.scLineV=null;st.at=null;render();break;}
+  case 'scr':{keepDraft();const P=curPart();const st=scState(P);delete st.ed[+v];st.at=null;ui.scLineV=null;render();break;}
+  case 'scq':{keepDraft();const P=curPart();const st=scState(P);const e=document.getElementById('sc-line');if(e)e.value=v;scGrab(P);st.at=null;ui.scLineV=null;render();break;}
   case 'part':{keepDraft();const old=curPart();if(old)ui.draftBy[old.p]=ui.draft;ui.part=v;ui.draft=ui.draftBy[v]||{};ui.capOn=null;ui.err='';render();break;}
   case 'unit':{keepDraft();const P=curPart();ui.unit[P.p]=v;render();break;}
   case 'mate':{keepDraft();const P=curPart();const sel=ui.team[P.p]||(ui.team[P.p]=new Set());const id=+v;if(sel.has(id))sel.delete(id);else{if(sel.size>=P.team-1){toast(`${P.team}인 팀이라 ${P.team-1}명까지 고를 수 있어요`);break;}sel.add(id);}render();break;}
