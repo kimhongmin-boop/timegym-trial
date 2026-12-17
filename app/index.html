@@ -388,6 +388,11 @@ main{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
 @media (display-mode: standalone){.top{padding-top:calc(env(safe-area-inset-top) + 10px + min(20px, env(safe-area-inset-top) * 20))!important}} /* 예전에 추가한 앱(상태바 투명)만 20px 더 · 새로 추가한 앱(상태바 검정)은 그대로 */
 html,body{overscroll-behavior-y:none} /* 12/4: 맨 위 · 맨 아래에서 화면 전체가 튕기지 않게 */
 .bw{margin:12px 0}.wkpop .bw{margin:4px 0 12px}
+.msb.cnm{--mc:#9fe0f5;border-color:#2f7f99;background:#10303a}.msb.cnm .bb{background:#1e4f5f}.msb.cnm .bb i{background:#4fc3e8}
+.msb.ptm{--mc:#d9ccff;border-color:#6b55b8;background:#241d3d}.msb.ptm .bb{background:#3a3160}.msb.ptm .bb i{background:#a58bff}
+.msb .pr{display:flex;align-items:center;gap:8px;margin-top:6px}.msb .pr .bb{flex:1;margin:0}.s-hero .msb .pr .bb{margin:0}
+.msb .ptc{font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px;background:#2d2350;color:#d9ccff;border:1px solid #6b55b8;flex:none;white-space:nowrap;line-height:1.3}
+.card.nc .nl{font-size:20px;color:#1f7a99}.card.nc.pt .nl{color:#5b3fb8}.card.nc .bar i{background:#4fc3e8}.card.nc.pt .bar i{background:#7c5ce0}.card.nc.pt .chip:not(.bad){background:#efe9ff;color:#5b3fb8}.card.nc .warnl{color:#c46a00}.card.nc.count .chip:not(.bad){background:#e3f5fb;color:#13708f}
 .msb{display:block;margin:12px 0 2px;border-radius:14px;padding:11px 13px;border:1.5px solid #7fc08a;background:rgba(255,255,255,.07);color:#eef3ee;font-size:13px;cursor:pointer;--mc:#7fc08a}
 .msb.o{--mc:#EF9F27;border-color:#EF9F27}.msb.r{--mc:#F0605D;border-color:#F0605D}.msb.x{--mc:#b4b2a9;border-color:#b4b2a9;text-decoration:none}
 .msb .r{display:flex;align-items:center;gap:6px;min-width:0}.msb b{color:#fff}.msb .tk{font-size:15px}.msb .dd{font-size:22px;font-weight:800;letter-spacing:.5px;color:var(--mc);white-space:nowrap}
@@ -406,7 +411,7 @@ html,body{overscroll-behavior-y:none} /* 12/4: 맨 위 · 맨 아래에서 화�
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.57',VER_DATE='2026-12-14';const PROD='1'==='1';
+const VER='link-3.58',VER_DATE='2026-12-17';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -780,6 +785,7 @@ function msInfo(){const m=D.me;const C=msChain();const ms=C.ms;const end=C.fin;i
 /* 12/9 홈 머리: 다른 탭 숫자 칸과 같은 자리 · 같은 높이(64px) 한 줄 띠 → 탭을 바꿔도 흰 영역이 움직이지 않음 */
 function msBand(){const I=msInfo();if(!I)return `<a class="msb x" href="#me" data-a="go-ms"><div class="r"><b>회원권 정보가 아직 없어요</b><span class="sp"></span><span class="s">데스크 문의 ›</span></div></a>`;const {end,left,tot,used,ms,lv,name,renewed,cut}=I;const wd=ko(end);
  if(lv==='x')return `<a class="msb x" href="#me" data-a="go-ms"><div class="r"><b>회원권이 끝났어요</b><span class="sp"></span><span class="s">${esc(md(end))} 종료 · 데스크 문의 ›</span></div></a>`;
+ const ty=msTy(ms);if(ty!=='period'&&ms.total)return msBandN(I,ty);
  const cnt=!renewed&&ms.kind==='count'&&ms.total;const asked=(L.renew||'')===end;
  const RN=renewed&&lv==='g'?'<span class="rnw">재등록 완료 ✓</span>':'';
  const btn=lv==='r'?(asked?'<span class="s">문의 보냄</span>':`<button class="btn2" data-a="renew" data-v="${end}">갱신 문의</button>`):'';
@@ -787,7 +793,16 @@ function msBand(){const I=msInfo();if(!I)return `<a class="msb x" href="#me" dat
  const pct=cnt?Math.round((ms.left||0)/ms.total*100):tot?Math.round(used/tot*100):null;
  const sub=cnt?esc(md(end))+'까지 사용':lv==='r'?'곧 끝나요':lv==='o'?'재등록 시기예요'+(tot?' · '+tot+'일 중 '+used+'일째':''):tot?tot+'일 중 '+used+'일째':'';
  const act=lv==='r'?(asked?'<span class="s">갱신 문의 보냄</span>':`<button class="btn2" data-a="renew" data-v="${end}">데스크에 갱신 문의</button>`):'<span class="s">자세히 ›</span>';
- return `<div class="msb ${lv}" data-a="go-ms" role="button" aria-label="내 회원권 · ${cnt?'남은 횟수 '+(ms.left??'')+'회':'D-'+left} · ${esc(sub)}"><div class="r">${head}</div>${pct!=null?`<div class="bb"><i style="width:${Math.max(3,Math.min(100,pct))}%"></i>${cut!=null&&!cnt?`<span class="cut" style="left:${cut}%"></span>`:''}</div>`:''}</div>`;}
+ const bar=pct!=null?`<div class="bb"><i style="width:${Math.max(3,Math.min(100,pct))}%"></i>${cut!=null&&!cnt?`<span class="cut" style="left:${cut}%"></span>`:''}</div>`:'';
+ return `<div class="msb ${lv}" data-a="go-ms" role="button" aria-label="내 회원권 · ${cnt?'남은 횟수 '+(ms.left??'')+'회':'D-'+left} · ${esc(sub)}${ms.pt?' · PT '+ms.pt.left+'회 남음':''}"><div class="r">${head}</div>${ms.pt?`<div class="pr">${bar}${ptChip(ms.pt)}</div>`:bar}</div>`;}
+/* 12/17 횟수권(N회권) · PT: 남은 횟수 · 언제까지 (하늘색 · 보라색) · PT는 옆에 작은 칩 */
+function msTy(x){return x&&x.ty?x.ty:(x&&x.kind==='count'?'count':'period');}
+function nLabel(x,ty){return ty==='pt'?'PT':(x.total?x.total+'회권':'횟수권');}
+function ptChip(p){return p&&p.total?`<span class="ptc">PT ${p.left}/${p.total} · ${esc(md(p.e))}</span>`:'';}
+function msBandN(I,ty){const {end,left,ms}=I;const n=ms.left??0;const L0=nLabel(ms,ty);
+ if(left<0||n<=0)return `<a class="msb x" href="#me" data-a="go-ms"><div class="r"><b>${n<=0&&left>=0?esc(L0)+'을 다 썼어요':esc(L0)+'이 끝났어요'}</b><span class="sp"></span><span class="s">데스크 문의 ›</span></div></a>`;
+ const bar=`<div class="bb"><i style="width:${Math.max(3,Math.min(100,Math.round(n/ms.total*100)))}%"></i></div>`;const pt=ty==='count'&&ms.pt?ms.pt:null;
+ return `<div class="msb ${ty==='pt'?'ptm':'cnm'}" data-a="go-ms" role="button" aria-label="내 ${esc(L0)} · ${n}회 남음 · ${esc(md(end))}까지${pt?' · PT '+pt.left+'회 남음':''}"><div class="r"><span class="tk">${ty==='pt'?'🏋️':'🎟️'}</span><b class="nm">${esc(L0)} ${n}회 남음 · ${esc(ko(end))}까지</b><span class="sp"></span><span class="dd">${n}/${ms.total}</span></div>${pt?`<div class="pr">${bar}${ptChip(pt)}</div>`:bar}</div>`;}
 function vHomeS(){const t=D.now.slice(0,10);const m=D.me;const end=m.ms_end;const left=end?Math.round((new Date(end+'T00:00:00')-new Date(t+'T00:00:00'))/864e5):null;
  const nc0=nextClass();const pend=D.holds.find(h=>h.st==='wait');const today=allMine().filter(c=>c.d===t);const myT=today.find(c=>!c.off&&holdsDay(c))||today.find(c=>!c.off&&c.my&&c.my.st==='att');
  const attT=!!(myT&&myT.my.st==='att');const qrOk=today.some(c=>!c.off&&inWin(c))&&!attT;const waits=allMine().filter(c=>!c.started&&!c.off&&c.my&&c.my.st==='wait');const dk=IB.unread?IB.items.find(x=>x.desk&&x.new):null;
@@ -1201,7 +1216,18 @@ function tourSheet(){const i=Math.min(ui.tourI||0,TOUR.length-1);const [ic,h,b0]
 
 /* ---- 내 회원권 한눈에 (D-7) ---- */
 function sinceT(d,t){const a=d.split('-').map(Number),b=t.split('-').map(Number);let mo=(b[0]-a[0])*12+(b[1]-a[1])-(b[2]<a[2]?1:0);if(mo<1)return Math.max(1,Math.round((new Date(t)-new Date(d))/864e5)+1)+'일';const y=Math.floor(mo/12);mo%=12;return (y?y+'년'+(mo?' ':''):'')+(mo?mo+'개월':'');}
-function msCard(){const I=msInfo();if(!I)return '';const {end,left,tot,used,ms,renewed,nx,cut}=I;const t=D.now.slice(0,10);const s0=ms.s;
+/* 12/17 내 정보: 상품마다 카드 1장 (N회권 · PT) · 차감 방식 · 최근 사용 */
+function nCard(x,ty,main){if(!x||!x.total)return '';const t=D.now.slice(0,10);const n=x.left??0;const L0=nLabel(x,ty);const dl=x.e?Math.round((new Date(x.e+'T00:00:00')-new Date(t+'T00:00:00'))/864e5):null;
+ const st=dl!=null&&dl<0?['만료','bad']:n<=0?['다 씀','bad']:x.s&&x.s>t?['시작 예정','']:['이용 중',''];
+ const us=(x.uses||[]).map(u=>`<div class="li"><span>${esc(md(u.d))} (${esc(wdk(u.d))})${u.t?' '+esc(u.t):''}${u.c&&ty==='count'?' '+esc(u.c):''}</span><span>${ty==='pt'?esc(u.c||''):'출석'}</span></div>`).join('');
+ return `<section class="card nc ${ty}" id="${ty==='pt'?'ptcard':'ccard'}"><div class="row"><h2>내 ${esc(ty==='pt'?'PT':L0)}</h2><span class="sp"></span><span class="chip ${st[1]}">${st[0]}</span></div>
+  <div class="row"><div style="font-size:17px;font-weight:700">${esc(ty==="count"?L0:(x.name||L0))}</div><span class="sp"></span><b class="nl">${n}회 남음</b></div>
+  <div class="sub">${x.s?ko(x.s)+' ~ ':''}${x.e?ko(x.e):''}${dl!=null&&dl>=0?' · D-'+dl:''}</div><div class="bar"><i style="width:${Math.round(n/x.total*100)}%"></i></div>
+  <div class="sub">${ty==='pt'?'코치와 PT를 할 때 1회씩 차감':'수업에 출석할 때 1회씩 차감'} · ${x.total}회 중 ${x.total-n}회 사용</div>
+  ${dl!=null&&dl>=0&&dl<=14&&n>0?`<div class="sub warnl">${esc(md(x.e))}까지 ${n}회를 써야 해요</div>`:''}${us}</section>`;}
+function wdk(d){return '일월화수목금토'[new Date(d+'T00:00:00').getDay()];}
+function msCard(){const I=msInfo();if(!I)return '';const M=I.ms;const ty=msTy(M);if(ty!=='period'&&M.total)return nCard(Object.assign({},M,{e:I.end}),ty,1)+nCard(M.pt,'pt');return msCardP(I)+nCard(M.cnt,'count')+nCard(M.pt,'pt');}
+function msCardP(I){const {end,left,tot,used,ms,renewed,nx,cut}=I;const t=D.now.slice(0,10);const s0=ms.s;
  const hd=(ms.hold&&ms.hold.days)||0;const asked=(L.renew||'')===end;const days=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5)+1;
  const curLeft=ms.e?Math.round((new Date(ms.e+'T00:00:00')-new Date(t+'T00:00:00'))/864e5):null;
  /* 12/13 재등록: 이용 가능 기간 전체 + 지금 / 다음 회원권 줄 */
