@@ -906,7 +906,7 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.182';
+const APP_VERSION = '0.1.183';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -3190,7 +3190,7 @@ function rankHTML(w){
 }
 function recsHTML(w,edit){
   const list=recsOf(w).sort((a,b)=>a.at<b.at?1:-1);
-  return list.length?`<table class="t fixed"><colgroup><col style="width:28%"><col class="hide-m" style="width:16%"><col style="width:22%"><col style="width:16%"><col style="width:18%"></colgroup><thead><tr><th>회원</th><th class="hide-m">입력</th><th>기록</th><th>구분</th><th></th></tr></thead><tbody>${list.map(r=>{const m=member(r.memberId);return `<tr><td>${m?esc(m.name):'?'} <span class="sub">${esc(pubName(m))}</span></td><td class="hide-m sub">${esc(r.by||'')} ${r.at?r.at.slice(5,16).replace('T',' '):''}</td><td><b>${esc(r.display)}</b></td><td>${r.rx?'Rx':'Scaled'}</td><td class="num">${edit?`<button class="btn sm ghost" data-a="w-rdel" data-v="${r.id}">삭제</button>`:''}</td></tr>`;}).join('')}</tbody></table>`:'<div class="empty">기록이 없습니다.</div>';
+  return list.length?`<table class="t fixed"><colgroup><col style="width:28%"><col class="hide-m" style="width:16%"><col style="width:22%"><col style="width:16%"><col style="width:18%"></colgroup><thead><tr><th>회원</th><th class="hide-m">입력</th><th>기록</th><th>구분</th><th></th></tr></thead><tbody>${list.map(r=>{const m=member(r.memberId);return `<tr><td>${m?esc(m.name):'?'} <span class="sub">${esc(pubName(m))}</span></td><td class="hide-m sub">${esc(r.by||'')} ${r.at?r.at.slice(5,16).replace('T',' '):''}</td><td><b>${esc(r.display)}</b></td><td>${r.rx?'Rx':'Scaled'}${!r.rx&&r.sc?`<div class="sub" style="white-space:normal">${esc(r.sc)}</div>`:''}</td><td class="num">${edit?`<button class="btn sm ghost" data-a="w-rdel" data-v="${r.id}">삭제</button>`:''}</td></tr>`;}).join('')}</tbody></table>`:'<div class="empty">기록이 없습니다.</div>';
 }
 
 /* 한 날의 파트 전부를 다른 지점에 복사 (파트별 '공통 WOD'로 묶음) */
@@ -4292,7 +4292,7 @@ async function syPull(manual){
   if(!syOn()||sy.busy)return;sy.busy=true;
   try{const c=syCfg();const since=c.since?new Date(new Date(c.since).getTime()-60000).toISOString():null; // 1분 겹쳐 받아 빠짐 방지
     const r=await syRpc('a_sync_pull',{p_since:since});sy.devices=r.devices||{};if(r.apps){sy.apps=r.apps;try{localStorage.setItem('tg.apps.v1',JSON.stringify(r.apps));}catch(_){}}
-    const n=syApply(r);c.since=r.at;c.lastPull=new Date().toISOString();sy.err='';save();
+    const n=syApply(r);c.since=r.at;c.lastPull=new Date().toISOString();sy.err='';save();await syRecSc();
     if(n.bk||n.hold){commit('회원 앱 반영',n.msgs.slice(0,6).join(' · ')+(n.msgs.length>6?` 외 ${n.msgs.length-6}건`:''));
       const typing=document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&document.getElementById('root').contains(document.activeElement);
       if(!typing)render();toast(`회원 앱 변경 반영 · ${n.msgs.slice(0,2).join(' · ')}${n.msgs.length>2?' 외 '+(n.msgs.length-2)+'건':''}`,'ok');}
@@ -4424,6 +4424,7 @@ function syApplyRecs(list){let n=0;const msgs=[];
     if(!r){ensureWod();const bk=S.bookings.find(b=>b.memberId===m.id&&b.date===x.d&&b.status==='booked');
       r={id:uid('RC'),wodId:w.id,memberId:m.id,classId:bk?bk.classId:null,date:x.d,branchId:m.branchId,src:'app',srvId:x.id};S.records.push(r);
       msgs.push(`${m.name} ${x.display} 기록`);}
+    if(x.rx)delete r.sc;else(sy.scIds=sy.scIds||[]).push(x.id); /* 12/17 Scaled 바꾼 내용은 a_rec_sc 로 따로 받음 (서버 v14) */
     Object.assign(r,{wodId:w.id,team:x.team||null,sort:Number(x.sort),display:x.display,raw:x.raw,rx:!!x.rx,capped:/CAP/.test(x.display),by:'회원 앱',at:String(x.updated_at).slice(0,16).replace(' ','T'),appSt:x.st,srvAt:x.updated_at});n++;});
   return {n,msgs};}
 // 기존 동작에 붙이기
@@ -4441,7 +4442,7 @@ async function syRecMark(id,ok){const r=(S.records||[]).find(k=>k.id===id);if(!r
     render();}catch(e){toast(e.message,'bad');}}
 function syRecCard(w){if(!w)return '';const ids=partsOf(w.branchId,w.date).map(x=>x.id);const list=(S.records||[]).filter(r=>ids.includes(r.wodId)&&r.src==='app'&&r.appSt==='wait');if(!list.length)return '';
   return `<div class="card" style="margin-bottom:12px;border-color:#f0dfb2;background:#fffaf0"><b>회원 앱 기록 · 확인 대기 ${list.length}</b><div class="sub" style="margin:4px 0 8px">회원이 앱에서 입력한 기록입니다. 확인하면 회원 앱에 '코치 확인'으로 바뀌고 알림이 갑니다.</div>
-   <table class="t"><tbody>${list.map(r=>{const m=member(r.memberId);return `<tr><td>${esc(m?m.name:'?')}${ids.length>1?' <span class="sub">'+esc(partOf(S.wods.find(x=>x.id===r.wodId)))+'</span>':''}</td><td class="num"><b>${esc(r.display)}</b> ${r.rx?'Rx':'Sc'}</td><td class="num nowrap"><button class="btn sm blue" data-a="sy-rec-ok" data-v="${r.id}">확인</button> <button class="btn sm" data-a="sy-rec-no" data-v="${r.id}">반려</button></td></tr>`;}).join('')}</tbody></table></div>`;}
+   <table class="t"><tbody>${list.map(r=>{const m=member(r.memberId);return `<tr><td>${esc(m?m.name:'?')}${ids.length>1?' <span class="sub">'+esc(partOf(S.wods.find(x=>x.id===r.wodId)))+'</span>':''}</td><td class="num"><b>${esc(r.display)}</b> ${r.rx?'Rx':'Sc'}${!r.rx&&r.sc?`<div class="sub" style="white-space:normal;text-align:right">${esc(r.sc)}</div>`:''}</td><td class="num nowrap"><button class="btn sm blue" data-a="sy-rec-ok" data-v="${r.id}">확인</button> <button class="btn sm" data-a="sy-rec-no" data-v="${r.id}">반려</button></td></tr>`;}).join('')}</tbody></table></div>`;}
 const _syPageWod=pageWod;pageWod=function(){const h=_syPageWod();const w=wodOf(wodBranch(),ui.wod.date);return h.replace('data-sk="wod">','data-sk="wod">'+syRecCard(w));};
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a="sy-rec-ok"],[data-a="sy-rec-no"]');if(!el)return;e.preventDefault();syRecMark(el.dataset.v,el.dataset.a==='sy-rec-ok');});
 
@@ -4494,6 +4495,11 @@ const SY_GATED=new Set(['a_sync_push','a_sync_wods','a_sync_regulars','a_sync_ho
     if(m.includes('E_STALE')){sy.stale=Date.now();sy.pushWait=true;if(typeof lgOn==='function'&&lgOn()&&typeof lgSync==='function')setTimeout(()=>lgSync('stale'),0);
       throw new Error(typeof lgOn==='function'&&lgOn()?'장부를 최신으로 맞춘 뒤 자동으로 다시 보냅니다':'이 기기는 공용 장부와 연결되지 않아 회원 앱으로 보내지 않았습니다');}
     throw e;}};}
+
+/* 12/17 Scaled 바꾼 내용 받기: 이번에 받은 Scaled 앱 기록만 · 서버에 v14가 없으면 조용히 넘어감 */
+async function syRecSc(){const ids=[...new Set(sy.scIds||[])];sy.scIds=[];if(!ids.length)return;
+  try{const l=await syRpc('a_rec_sc',{p_ids:ids})||[];let ch=0;l.forEach(x=>{const r=(S.records||[]).find(k=>k.srvId===x.id);if(!r)return;let s=null;try{const o=JSON.parse(x.sc||'null');s=o&&o.s?String(o.s):null;}catch(_){s=x.sc||null;}
+    if((r.sc||null)!==s){if(s)r.sc=s;else delete r.sc;ch++;}});if(ch){commit('Scaled 내용 반영',ch+'건');if(ui.tab==='wod')render();}}catch(e){}}
 
 /* ===== QR 코드 만들기 =====
    QRCode for JavaScript · Copyright (c) 2009 Kazuhiko Arase · MIT license (http://www.opensource.org/licenses/mit-license.php)
