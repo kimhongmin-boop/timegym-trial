@@ -894,13 +894,19 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 .hc-f{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:11px;color:#666;border-top:1px solid #eee;padding-top:8px}
 .hc-f .lg{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-2px;margin-right:3px}.hc-f .lg.td{border:1.5px solid #1d4ed8}.hc-f .lg.on{background:#1d4ed8}.hc-f .lg.w{width:6px;height:6px;border-radius:50%;background:#16a34a;vertical-align:1px}
 .edl{color:var(--blue,#1d4ed8);text-decoration:underline;cursor:pointer;font-size:13px}
+/* 12/17 횟수권 · PT 배지 · PT 칸 */
+.tytag{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;white-space:nowrap;vertical-align:middle}
+.ptbox{border-left:3px solid #7c5ce0;padding-left:12px}
+.ptbox b{color:#3f2a8f}
+.btn.ptbtn{background:#5b3fb8;color:#fff;border-color:#5b3fb8}
+.btn.ptbtn:disabled{background:#c9bfe8;border-color:#c9bfe8;cursor:not-allowed}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.181';
+const APP_VERSION = '0.1.182';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -1194,8 +1200,9 @@ function memberState(m){
   const cur=currentMembership(S,m.id,d);
   const last=lastPeriodMembership(m.id);
   if(!cur){
-    const cnt=S.memberships.find(x=>x.memberId===m.id&&!x.voided&&x.kind==='count'&&x.start<=d&&x.end>=d&&x.used<x.sessions);
+    const cnt=grpCnt(m.id,d);
     if(cnt) return {k:'active',label:'횟수권',cls:'blue',ms:cnt};
+    const ptm=ptCur(m.id,d);if(ptm) return {k:'active',label:'PT',cls:'blue',ms:ptm};
     if(last&&last.start>d) return {k:'future',label:'시작 예정',cls:'blue',ms:last};
     return {k:'expired',label:'만료',cls:'gray',ms:last};
   }
@@ -1741,6 +1748,8 @@ function memberRows(){
     if(ui.tgNear&&s.k!=='near')return false;
     if(ui.tgHold&&s.k!=='hold')return false;
     if(ui.tgReview&&!(m.review&&m.review.length))return false;
+    if(ui.tgCnt&&!cntShow(m.id))return false;
+    if(ui.tgPt&&!ptShow(m.id))return false;
     if(ui.tgNoApp&&(appInfo(m.id)||!['active','near'].includes(s.k)))return false;
     if(ui.tgNoContact){const c=lastContact(m.id);if(!(s.left!=null&&s.left<=S.settings.expiryFar&&!s.renewed&&(!c||D.diff(c.date,t)>14)))return false;}
     return true;
@@ -1753,11 +1762,11 @@ function memberListHTML(){
   const rows=memberRows();const multi=scopeIds().length>1;
   if(!rows.length) return '<div class="empty">조건에 맞는 회원이 없습니다.</div>';
   if(memOld()){const fl=rows.map(r=>Object.assign(r,{fj:firstJoinOf(r.m)})).sort((a,b)=>((a.fj||'9999')<(b.fj||'9999')?-1:(a.fj||'9999')>(b.fj||'9999')?1:a.m.name.localeCompare(b.m.name,'ko')));
-    return `<table class="t mtable"><colgroup><col><col style="width:84px"><col style="width:60px"></colgroup><thead><tr><th>회원 · 최초 등록</th><th>상태</th><th class="num">D-day</th></tr></thead><tbody>${fl.map(({m,s:st,fj})=>`<tr class="row ${ui.memberId===m.id?'sel':''}" data-a="member" data-v="${m.id}"><td class="ind"><div class="who">${multi?brChip(m.branchId):''}<span class="nm">${esc(m.name)}</span>${m.test?TEST_TAG:''}</div><div class="sub">${fj?D.ko(fj)+(sinceTxt(fj)?' · '+sinceTxt(fj):''):'최초 등록일 없음'}</div></td><td>${dot(st.label,st.cls==='bad'?'bad':st.cls==='warn'?'warn':st.cls==='blue'?'blue':st.cls==='gray'?'gray':'ok')}</td><td class="num">${st.left!=null?dday(stLeft(st)):'—'}</td></tr>`).join('')}</tbody></table>`;}
+    return `<table class="t mtable"><colgroup><col><col style="width:84px"><col style="width:60px"></colgroup><thead><tr><th>회원 · 최초 등록</th><th>상태</th><th class="num">D-day</th></tr></thead><tbody>${fl.map(({m,s:st,fj})=>`<tr class="row ${ui.memberId===m.id?'sel':''}" data-a="member" data-v="${m.id}"><td class="ind"><div class="who">${multi?brChip(m.branchId):''}<span class="nm">${esc(m.name)}</span>${memTypeTags(m.id)}${m.test?TEST_TAG:''}</div><div class="sub">${fj?D.ko(fj)+(sinceTxt(fj)?' · '+sinceTxt(fj):''):'최초 등록일 없음'}</div></td><td>${dot(st.label,st.cls==='bad'?'bad':st.cls==='warn'?'warn':st.cls==='blue'?'blue':st.cls==='gray'?'gray':'ok')}</td><td class="num">${st.left!=null?dday(stLeft(st)):'—'}</td></tr>`).join('')}</tbody></table>`;}
   const by={};rows.forEach(r=>(by[r.m.slot]=by[r.m.slot]||[]).push(r));
   const ord={near:0,hold:1,active:2,future:3,expired:4};
-  const filtered=!!(ui.q.trim()||ui.tgNear||ui.tgHold||ui.tgNoContact||ui.tgReview||ui.tgNoApp);
-  const row=({m,s:st})=>`<tr class="row ${ui.memberId===m.id?'sel':''}" data-a="member" data-v="${m.id}"><td class="ind"><div class="who">${multi?brChip(m.branchId):''}<span class="nm">${esc(m.name)}</span>${m.test?TEST_TAG:''}${appIcon(m)}${m.group!=='일반'?badge(m.group):''}${m.review&&m.review.length?badge('확인','red'):''}</div></td><td>${dot(st.label,st.cls==='bad'?'bad':st.cls==='warn'?'warn':st.cls==='blue'?'blue':st.cls==='gray'?'gray':'ok')}</td><td class="num">${st.left!=null?dday(stLeft(st)):'—'}</td></tr>`;
+  const filtered=!!(ui.q.trim()||ui.tgNear||ui.tgHold||ui.tgNoContact||ui.tgReview||ui.tgNoApp||ui.tgCnt||ui.tgPt);
+  const row=({m,s:st})=>`<tr class="row ${ui.memberId===m.id?'sel':''}" data-a="member" data-v="${m.id}"><td class="ind"><div class="who">${multi?brChip(m.branchId):''}<span class="nm">${esc(m.name)}</span>${memTypeTags(m.id)}${m.test?TEST_TAG:''}${appIcon(m)}${m.group!=='일반'?badge(m.group):''}${m.review&&m.review.length?badge('확인','red'):''}</div></td><td>${dot(st.label,st.cls==='bad'?'bad':st.cls==='warn'?'warn':st.cls==='blue'?'blue':st.cls==='gray'?'gray':'ok')}</td><td class="num">${st.left!=null?dday(stLeft(st)):'—'}</td></tr>`;
   const body=SLOT_SECTIONS.map(([key,title,slots])=>{
     const ss=slots.filter(s=>by[s]);if(!ss.length)return '';
     const n=ss.reduce((a,s)=>a+by[s].length,0);const secCol=!filtered&&ui.collapsed['sec:'+key];
@@ -1775,7 +1784,7 @@ function pageMembers(){
   const m=ui.memberId?member(ui.memberId):null;
   return `<section class="pane left master"><div class="phead"><h3>회원</h3><span class="sp"></span><span class="meta" id="mcount">${shown} / ${total}</span>${appOn()?`<span class="meta" title="회원 앱을 연결한 회원 수 (이용 중 · 만료 임박 회원 기준)">· 앱 ${appYesCount()} / ${appBase().length}</span>`:''}<button class="icon" title="회원 등록" data-a="member-new">＋</button><button class="icon" title="새로 고침" data-a="refresh">⟳</button></div>
    <input class="f search" id="msearch" placeholder="검색: 이름 · 연락처 · 상품 · 수업 · 코치" value="${esc(ui.q)}" style="width:calc(100% - 32px)">
-   <div class="toggles"><span class="tg ${memOld()?'on':''}" data-a="tg-old" title="최초 등록일이 오래된 회원부터 (이 PC에 기억)"><i></i>오래된 회원순</span><span class="tg ${memNoExp()?'on':''}" data-a="tg-noexp" title="만료된 회원은 목록에서 빼기 (이 PC에 기억)"><i></i>만료 제외</span><span class="tg ${ui.tgNear?'on':''}" data-a="tg" data-v="tgNear"><i></i>만료 임박</span><span class="tg ${ui.tgHold?'on':''}" data-a="tg" data-v="tgHold"><i></i>휴회</span><span class="tg ${ui.tgNoContact?'on':''}" data-a="tg" data-v="tgNoContact"><i></i>미컨택</span>${appOn()?`<span class="tg ${ui.tgNoApp?'on':''}" data-a="tg" data-v="tgNoApp" title="앱을 아직 연결하지 않은 회원 (초대 코드 줄 대상)"><i></i>앱 미연결 <b>${appNoCount()}</b></span>`:''}${S.members.some(m=>inScope(m.branchId)&&m.review&&m.review.length)?`<span class="tg ${ui.tgReview?'on':''}" data-a="tg" data-v="tgReview"><i></i>확인 필요 <b style="color:var(--red)">${S.members.filter(m=>inScope(m.branchId)&&m.review&&m.review.length).length}</b></span>`:''}</div>
+   <div class="toggles"><span class="tg ${memOld()?'on':''}" data-a="tg-old" title="최초 등록일이 오래된 회원부터 (이 PC에 기억)"><i></i>오래된 회원순</span><span class="tg ${memNoExp()?'on':''}" data-a="tg-noexp" title="만료된 회원은 목록에서 빼기 (이 PC에 기억)"><i></i>만료 제외</span><span class="tg ${ui.tgNear?'on':''}" data-a="tg" data-v="tgNear"><i></i>만료 임박</span><span class="tg ${ui.tgHold?'on':''}" data-a="tg" data-v="tgHold"><i></i>휴회</span><span class="tg ${ui.tgNoContact?'on':''}" data-a="tg" data-v="tgNoContact"><i></i>미컨택</span><span class="tg ${ui.tgCnt?'on':''}" data-a="tg" data-v="tgCnt" title="쓰는 중이거나 시작 예정인 횟수권이 있는 회원"><i></i>횟수권</span><span class="tg ${ui.tgPt?'on':''}" data-a="tg" data-v="tgPt" title="쓰는 중이거나 시작 예정인 PT가 있는 회원"><i></i>PT</span>${appOn()?`<span class="tg ${ui.tgNoApp?'on':''}" data-a="tg" data-v="tgNoApp" title="앱을 아직 연결하지 않은 회원 (초대 코드 줄 대상)"><i></i>앱 미연결 <b>${appNoCount()}</b></span>`:''}${S.members.some(m=>inScope(m.branchId)&&m.review&&m.review.length)?`<span class="tg ${ui.tgReview?'on':''}" data-a="tg" data-v="tgReview"><i></i>확인 필요 <b style="color:var(--red)">${S.members.filter(m=>inScope(m.branchId)&&m.review&&m.review.length).length}</b></span>`:''}</div>
    <div id="mbar">${mlistBar()}</div><div class="pbody" id="mlist">${memberListHTML()}</div></section>
    <section class="pane fill detail">${m?memberDetail(m):'<div class="empty">왼쪽 목록에서 회원을 선택하세요.<br><br><button class="btn pri" data-a="member-new">회원 등록</button></div>'}</section>`;
 }
@@ -1785,12 +1794,12 @@ function memberDetail(m){
   const lc=lastContact(m.id);
   return `<div class="dtabs">${tabs.map(x=>`<button class="dtab ${ui.dtab===x[0]?'on':''}" data-a="dtab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
   <div class="crumb">${ui.from?`<a href="#" data-a="nav-back">${esc(ui.from.label)}</a> › `:`<a href="#" data-a="member-close">회원</a> › ${esc(slotLabel(m.slot,m.branchId))} › `}<b>${esc(m.name)}</b>${ui.from?`<button class="btn sm" data-a="nav-back" style="margin-left:auto">‹ ${esc(ui.from.short)}으로</button>`:''}</div>
-  <div class="dhead"><button class="btn sm mobile-back" data-a="${ui.from?'nav-back':'member-close'}">‹ ${ui.from?esc(ui.from.short):'목록'}</button><span class="nm">${esc(m.name)}</span>${appIcon(m,true)}${badge(st.label,st.cls)}${m.group!=='일반'?badge(m.group):''}
+  <div class="dhead"><button class="btn sm mobile-back" data-a="${ui.from?'nav-back':'member-close'}">‹ ${ui.from?esc(ui.from.short):'목록'}</button><span class="nm">${esc(m.name)}</span>${memTypeTags(m.id)}${appIcon(m,true)}${badge(st.label,st.cls)}${m.group!=='일반'?badge(m.group):''}
    <span class="sub">${m.gender} · ${age(m.birth)}세 · ${esc(m.phone)} · ${brName(m.branchId)} · <button class="btn sm slotpill" data-a="slot-move" data-v="${m.id}" title="주 이용 시간 바꾸기">주 이용 <b>${esc(slotLabel(m.slot,m.branchId))}</b> · 바꾸기</button>${m.slot&&m.regAuto===false?' · '+badge('앱 자동 예약 끔','warn'):m.slot&&m.regDows&&m.regDows.length?' · '+badge(regPrefText(m)+' 자동','blue'):''}</span><span class="sp" style="flex:1"></span>
    <button class="btn pri" data-a="pay" data-v="${m.id}">${st.ms?'재결제':'결제'}</button><button class="btn" data-a="hold-new" data-v="${m.id}">휴회 신청</button><button class="btn" data-a="contact-new" data-v="${m.id}">컨택 기록</button>${!syReady()?'':`<button class="btn" data-a="sy-invite" data-v="${m.id}" title="회원 앱 초대 코드 발급">앱 초대${sy.devices&&sy.devices[m.id]?' · 연결됨':''}</button>`}</div>
   <div class="pbody pad" data-sk="detail">
    ${reviewCardHTML(m)}
-   ${st.ms?`<div class="card" style="display:flex;gap:24px;flex-wrap:wrap;align-items:center"><div><div class="sub">${st.k==='expired'?'마지막 회원권':st.k==='future'?'시작 예정 회원권':'현재 회원권'}</div><b>${esc(st.ms.name)}</b></div><div><div class="sub">기간</div>${D.md(st.ms.start)} ~ ${D.md(st.ms.end)} ${st.ms.end.slice(0,4)!==t.slice(0,4)?'('+st.ms.end.slice(0,4)+')':''}</div><div><div class="sub">남은 기간</div>${progress(st.ms,t)} ${dday(st.left??D.diff(t,st.ms.end))}</div><div><div class="sub">최종 컨택</div>${lc?D.md(lc.date)+' '+esc(lc.channel)+' · '+esc(lc.result):'<span class="muted">없음</span>'}</div></div>`:''}
+   ${st.ms?`<div class="card" style="display:flex;gap:24px;flex-wrap:wrap;align-items:center"><div><div class="sub">${st.k==='expired'?'마지막 회원권':st.k==='future'?'시작 예정 회원권':'현재 회원권'}</div><b>${esc(st.ms.name)}</b></div><div><div class="sub">기간</div>${D.md(st.ms.start)} ~ ${D.md(st.ms.end)} ${st.ms.end.slice(0,4)!==t.slice(0,4)?'('+st.ms.end.slice(0,4)+')':''}</div><div><div class="sub">남은 기간</div>${progress(st.ms,t)} ${dday(st.left??D.diff(t,st.ms.end))}</div><div><div class="sub">최종 컨택</div>${lc?D.md(lc.date)+' '+esc(lc.channel)+' · '+esc(lc.result):'<span class="muted">없음</span>'}</div>${st.ms&&isPT(st.ms)?'':ptBox(m.id)}</div>`:''}${st.ms&&isPT(st.ms)?`<div class="card" style="display:flex;gap:24px;align-items:center">${ptBox(m.id)}</div>`:''}
    ${detailTab(m)}
   </div>`;
 }
@@ -1801,7 +1810,7 @@ function detailTab(m){
     if(!list.length) return '<div class="empty">회원권이 없습니다. 결제를 등록하면 회원권이 발급됩니다.</div>';
     const fj=firstJoinOf(m);const rc=renewCnt(m);
     return `${fj?`<div class="fj-line"><span>최초 등록 <b>${D.ko(fj)}</b></span>${sinceTxt(fj,t)?`<span>함께한 지 <b>${sinceTxt(fj,t)}</b></span>`:''}<span>재등록 <b>${rc}회</b></span><a href="#" class="sub" data-a="member-edit" data-v="${m.id}" title="회원 정보 수정에서 최초 등록일을 고칠 수 있어요">고치기</a></div>`:''}<table class="t"><thead><tr><th>상품</th><th>시작</th><th>종료</th><th>남은 기간</th><th>상태</th><th>비고</th></tr></thead><tbody>${list.map(x=>{const s=msStatus(x,t);const ext=S.holds.filter(h=>h.membershipId===x.id&&h.status==='approved').reduce((a,h)=>a+h.days,0);
-      return `<tr class="${x.voided?'void':''}"><td>${esc(x.name)}${x.kind==='count'?' '+badge('횟수형','blue'):''}</td><td>${x.start}</td><td>${x.end}</td><td>${s[0]==='이용 중'||s[0]==='휴회'?progress(x,t)+' '+dday(D.diff(t,x.end)):x.kind==='count'?x.used+'/'+x.sessions+'회':''}</td><td>${badge(s[0],s[1])}</td><td class="sub">${ext?'휴회 연장 +'+ext+'일':''}${x.voided?'결제 취소로 무효':''}${x.edits&&x.edits.length?` <a href="#" class="edl" data-a="ms-hist" data-v="${x.id}" title="눌러서 수정 기록 보기">수정됨 ${x.edits.length}</a>`:''}${!x.voided&&edCanEdit()?` <button class="btn sm ghost" data-a="ms-edit" data-v="${x.id}">${x.kind==='count'?'횟수 · 기간 수정':'기간 수정'}</button>`:''}</td></tr>`;}).join('')}</tbody></table>`;
+      return `<tr class="${x.voided?'void':''}"><td>${esc(x.name)}${msRowTag(x)}</td><td>${x.start}</td><td>${x.end}</td><td>${s[0]==='이용 중'||s[0]==='휴회'?progress(x,t)+' '+dday(D.diff(t,x.end)):x.kind==='count'?x.used+'/'+x.sessions+'회':''}</td><td>${badge(s[0],s[1])}</td><td class="sub">${ext?'휴회 연장 +'+ext+'일':''}${x.voided?'결제 취소로 무효':''}${x.edits&&x.edits.length?` <a href="#" class="edl" data-a="ms-hist" data-v="${x.id}" title="눌러서 수정 기록 보기">수정됨 ${x.edits.length}</a>`:''}${!x.voided&&edCanEdit()?` <button class="btn sm ghost" data-a="ms-edit" data-v="${x.id}">${x.kind==='count'?'횟수 · 기간 수정':'기간 수정'}</button>`:''}</td></tr>`;}).join('')}</tbody></table>${ptLogHTML(m.id)}`;
   }
   if(ui.dtab==='pay'){
     const list=S.payments.filter(p=>p.memberId===m.id).sort((a,b)=>a.date<b.date?1:-1);
@@ -1924,7 +1933,7 @@ function rosterHTML(){
   const slot=slotOfClass(c);
   const entryOf=mid=>bs.find(b=>b.memberId===mid&&b.status==='booked');
   const recent=mid=>S.bookings.filter(b=>b.memberId===mid&&b.att&&b.att!=='absent'&&b.att!=='noshow'&&b.date<=today()&&b.date>D.add(today(),-14)).length;
-  const regs=slot?S.members.filter(m=>m.branchId===c.branchId&&m.slot===slot).map(m=>{const st=memberState(m);const ok=(currentMembership(S,m.id,date)||S.memberships.some(x=>x.memberId===m.id&&!x.voided&&x.kind==='count'&&x.start<=date&&x.end>=date&&x.used<x.sessions))&&!approvedHoldOn(S,m.id,date);return {m,st,ok,e:entryOf(m.id)};}).sort((a,b)=>(b.ok-a.ok)||((b.e&&b.e.att?1:0)-(a.e&&a.e.att?1:0))||a.m.name.localeCompare(b.m.name,'ko')):[];
+  const regs=slot?S.members.filter(m=>m.branchId===c.branchId&&m.slot===slot).map(m=>{const st=memberState(m);const ok=(canClass(m.id,date))&&!approvedHoldOn(S,m.id,date);return {m,st,ok,e:entryOf(m.id)};}).sort((a,b)=>(b.ok-a.ok)||((b.e&&b.e.att?1:0)-(a.e&&a.e.att?1:0))||a.m.name.localeCompare(b.m.name,'ko')):[];
   const extras=bs.filter(b=>b.status==='booked'&&b.source==='extra');
   const attN=bs.filter(b=>b.att&&b.att!=='absent'&&b.att!=='noshow').length;
   const tab=ui.cls.rtab||(slot?'reg':'bk');
@@ -2423,12 +2432,12 @@ const DRAWERS={
     if(!coachCanSee(m.id))return {title:'회원 정보',body:'<div class="empty">담당 수업 참석자만 볼 수 있습니다.</div>',foot:'<button class="btn" data-a="drawer-x">닫기</button>'};
     const st=memberState(m);const t=today();const lc=lastContact(m.id);
     const att=S.bookings.filter(b=>b.memberId===m.id&&b.att&&b.att!=='absent'&&b.att!=='noshow'&&b.date<=t).sort((x,y)=>x.date<y.date?1:-1);
-    const r2=att.filter(b=>b.date>D.add(t,-14)).length;const cnt=S.memberships.find(x=>x.memberId===m.id&&!x.voided&&x.kind==='count'&&x.start<=t&&x.end>=t);
+    const r2=att.filter(b=>b.date>D.add(t,-14)).length;const cnt=cntShow(m.id);const ptm=ptShow(m.id);
     return {title:'회원 정보',body:`<div class="mcard"><div style="font-size:16px;font-weight:700">${esc(m.name)}${m.nick?' <span class="b amb">'+esc(m.nick)+'</span>':''} <span class="sub" style="font-weight:400">· ${m.gender} · ${age(m.birth)}세 · 주 이용 ${esc(slotLabel(m.slot,m.branchId))}</span></div>
       <div style="margin-top:4px">${badge(st.label,st.cls)} ${m.group!=='일반'?badge(m.group):''}</div>
       <div class="acts"><a class="btn pri" href="tel:${normPhone(m.phone)}">전화</a><a class="btn" href="sms:${normPhone(m.phone)}">문자</a><button class="btn" data-a="copy-phone" data-v="${esc(m.phone)}">번호 복사</button></div>
       <dl class="dl"><dt>연락처</dt><dd>${esc(m.phone)}</dd>
-       <dt>회원권</dt><dd>${st.ms?esc(st.ms.name)+' · ~'+D.md(st.ms.end)+' '+(st.left!=null?`<b style="color:${st.left<=7?'var(--red)':'inherit'}">${dday(st.left)}</b>`:''):'<span class="muted">없음</span>'}${cnt?`<div class="sub">${esc(cnt.name)} ${cnt.used}/${cnt.sessions}회</div>`:''}</dd>
+       <dt>회원권</dt><dd>${st.ms?esc(st.ms.name)+' · ~'+D.md(st.ms.end)+' '+(st.left!=null?`<b style="color:${st.left<=7?'var(--red)':'inherit'}">${dday(st.left)}</b>`:''):'<span class="muted">없음</span>'}${cnt&&cnt!==st.ms?`<div class="sub">횟수권 ${esc(cnt.name)} ${msLeft(cnt)}/${cnt.sessions}회 남음</div>`:''}${ptm&&ptm!==st.ms?`<div class="sub">PT ${esc(ptm.name)} ${msLeft(ptm)}/${ptm.sessions}회 남음 · ~${D.md(ptm.end)}</div>`:''}</dd>
        <dt>출석</dt><dd>최근 2주 ${r2}회${att[0]?' · 마지막 '+D.md(att[0].date):''}</dd>
        <dt>최근 운동</dt><dd>${memberWodBrief(m)}</dd>
        <dt>기초반</dt><dd>${esc(m.basicCoach)||'—'}</dd>
@@ -2676,7 +2685,7 @@ function canBook(m,c,date){
   if(nowStamp()>=classStartStamp(c,date)) return '이미 시작한 수업입니다';
   if(S.bookings.some(b=>b.classId===c.id&&b.date===date&&b.memberId===m.id&&(b.status==='booked'||b.status==='waiting'))) return '이미 예약(또는 대기)한 수업입니다';
   if(approvedHoldOn(S,m.id,date)) return '휴회 기간이라 예약할 수 없습니다';
-  const ok=currentMembership(S,m.id,date)||S.memberships.find(x=>x.memberId===m.id&&!x.voided&&x.kind==='count'&&x.start<=date&&x.end>=date&&x.used<x.sessions);
+  const ok=canClass(m.id,date);
   if(!ok) return '수업일에 유효한 회원권이 없습니다';
   return null;
 }
@@ -2714,18 +2723,15 @@ function setAttendance(id,k,noRender){
   const b=S.bookings.find(x=>x.id===id);const c=S.classes.find(x=>x.id===b.classId);
   if(me().role==='coach'&&clsCoach(c,b.date)!==me().id){toast('본인 담당 수업만 출석 처리할 수 있습니다','bad');return;}
   if(b.date>today()){toast('수업일 이후에 출석을 처리할 수 있습니다','bad');return;}
-  const deduct=x=>!b.noDeduct&&(x==='present'||x==='late'||(x==='noshow'&&S.settings.noshowDeduct)); // noDeduct: 횟수권 수정에서 '차감 안 함'으로 뺀 출석
-  // 횟수권만 있는 회원은 차감
-  const cnt=!currentMembership(S,b.memberId,b.date)?S.memberships.find(x=>x.memberId===b.memberId&&!x.voided&&x.kind==='count'&&x.start<=b.date&&x.end>=b.date):null;
-  const before=b.att;b.att=b.att===k?null:k;b.attBy=me().id;b.attAt=nowStamp();
-  if(cnt){if(deduct(before)&&!deduct(b.att))cnt.used=Math.max(0,cnt.used-1);if(!deduct(before)&&deduct(b.att))cnt.used++;}
+  /* 12/17 차감은 attDeduct 한 곳에서 (횟수권만 · PT 제외 · 먼저 끝나는 것부터) */
+  const before=b.att;b.att=b.att===k?null:k;b.attBy=me().id;b.attAt=nowStamp();attDeduct(b,before);
   commit('출석 처리',`${member(b.memberId).name} · ${D.md(b.date)} ${c.time} · ${b.att?ATT[b.att][0]:'해제'}`);
   if(me().role==='coach')mark('4b');
   if(!noRender)render();
 }
 function attendAll(classId,date){
   const c=S.classes.find(x=>x.id===classId);if(me().role==='coach'&&clsCoach(c,date)!==me().id)return;
-  const list=occBookings(classId,date).filter(b=>b.status==='booked'&&!b.att&&!isWalk(b));list.forEach(b=>{b.att='present';b.attBy=me().id;b.attAt=nowStamp();});
+  const list=occBookings(classId,date).filter(b=>b.status==='booked'&&!b.att&&!isWalk(b));list.forEach(b=>{const pa=b.att;b.att='present';b.attBy=me().id;b.attAt=nowStamp();attDeduct(b,pa);});
   commit('일괄 출석',`${D.md(date)} ${c.time} · ${list.length}명`);if(me().role==='coach'&&list.length)mark('4b');render();toast(list.length+'명 출석 처리했습니다');
 }
 function saveClass(id,force){
@@ -2772,7 +2778,7 @@ function markRegular(classId,date,mid,k,source){
   if(!e){
     const m=member(mid);
     if(approvedHoldOn(S,mid,date)){toast('휴회 기간인 회원입니다','bad');return;}
-    const ok=currentMembership(S,mid,date)||S.memberships.find(x=>x.memberId===mid&&!x.voided&&x.kind==='count'&&x.start<=date&&x.end>=date&&x.used<x.sessions);
+    const ok=canClass(mid,date);
     if(!ok){toast('수업일에 유효한 회원권이 없습니다','bad');return;}
     e={id:uid('BK'),classId,date,memberId:mid,status:'booked',source:source||(m.branchId===c.branchId&&slotOfClass(c)===m.slot?'regular':'extra'),createdAt:nowStamp(),att:null,attBy:null};S.bookings.push(e);
     if(k==='present')regYield(mid,date,classId);
@@ -4246,7 +4252,8 @@ async function syRpc(fn,args){
   return j;}
 
 /* --- 관리자 툴 → 서버 --- */
-function syEnd(mid){const ms=S.memberships.filter(x=>x.memberId===mid&&!x.voided);return ms.length?ms.map(x=>x.end).sort().pop():null;}
+/* 12/17 단체 수업 예약 기준: 기간권 + 남은 횟수권만 (PT · 다 쓴 횟수권은 빼서 앱 예약 막음) */
+function syEnd(mid){const ms=S.memberships.filter(x=>x.memberId===mid&&!x.voided&&(x.kind!=='count'||(!isPT(x)&&(x.used||0)<x.sessions)));return ms.length?ms.map(x=>x.end).sort().pop():null;}
 const syCounts=c=>!/오픈|\bPT\b/i.test((c.type||'')+' '+(c.name||''));
 function syPayload(){
   const t=D.realToday();const seen=new Set();let dup=0;
@@ -4304,14 +4311,14 @@ function syApply(r){
     const st=ST[x.st]||'booked';const att=x.st==='att'?'present':x.st==='absent'?'noshow':null;
     if(!b){if(x.st==='cancel')return;
       b={id:uid('BK'),classId:c.id,date:x.d,memberId:m.id,status:st,source:x.src==='app'?'app':x.src==='reg'?'auto':'extra',createdAt:String(x.created_at).slice(0,16).replace(' ','T'),att,attBy:null,srvId:x.id,srvAt:x.updated_at,srvSt:x.st,attAt:att==='present'?Date.now():undefined,attQR:/QR/.test(x.note||'')};
-      S.bookings.push(b);n.bk++;if(x.src==='reg'){n.auto=(n.auto||0)+1;return;}n.msgs.push(`${m.name} ${bid!==m.branchId?brName(bid).replace('점','')+' ':''}${D.md(x.d)} ${x.t} ${x.st==='wait'?'대기':'예약'}`);return;}
-    const before=sySt(b);b.srvId=x.id;b.srvAt=x.updated_at;b.srvSt=x.st;
+      attDeduct(b,null);S.bookings.push(b);n.bk++;if(x.src==='reg'){n.auto=(n.auto||0)+1;return;}n.msgs.push(`${m.name} ${bid!==m.branchId?brName(bid).replace('점','')+' ':''}${D.md(x.d)} ${x.t} ${x.st==='wait'?'대기':'예약'}`);return;}
+    const before=sySt(b);const pa=b.att;b.srvId=x.id;b.srvAt=x.updated_at;b.srvSt=x.st;
     if(before===x.st)return;
     if(x.st==='cancel'){b.status='cancelled';b.cancelReason=x.note&&x.note.includes('주 이용 빠짐')?x.note:x.note==='주 이용 변경'?'주 이용 자동 예약 정리 (휴회 · 시간 변경 · 회원권)':x.note&&x.note.startsWith('휴강')?x.note+' (회원 앱 · 서버)':x.note&&x.note.includes('승격')?'대기 승격으로 자동 취소 (회원 앱)':x.note&&x.note.includes('변경')?'회원 앱에서 '+x.note:'회원 앱 취소';b.cancelledAt=nowStamp();}
     else if(x.st==='att'){b.status='booked';if(!b.att||b.att==='noshow')b.att='present';b.attAt=Date.now();b.attQR=/QR/.test(x.note||'');}
     else if(x.st==='absent'){b.status='booked';b.att='noshow';}
     else{b.status=st;if(x.st==='bk'&&before==='wait')b.promotedAt=nowStamp();if(x.st==='bk')b.att=null;}
-    n.bk++;n.msgs.push(`${m.name} ${D.md(x.d)} ${x.t} ${({bk:before==='wait'?'대기 → 예약':'예약',wait:'대기',cancel:'취소',att:'출석',absent:'결석'})[x.st]}`);
+    attDeduct(b,pa);n.bk++;n.msgs.push(`${m.name} ${D.md(x.d)} ${x.t} ${({bk:before==='wait'?'대기 → 예약':'예약',wait:'대기',cancel:'취소',att:'출석',absent:'결석'})[x.st]}`);
   });
   (r.holds||[]).forEach(x=>{
     const m=member(x.ext);if(!m)return;let h=S.holds.find(k=>k.srvId===x.id);
@@ -6695,12 +6702,16 @@ function syHoldsPayload(){const list=[];const t=D.realToday();
     if(h.status==='approved'&&h.end>=D.add(t,-30))list.push({key:h.id,srv:h.srvId||null,ext:m.id,s:h.start,e:h.end,st:'ok'});
     else if(h.srvId&&h.status==='withdrawn'&&h.decidedAt)list.push({key:h.id,srv:h.srvId,ext:m.id,s:h.start,e:h.end,st:'cancel'});});
   return {branches:BRANCHES.map(b=>b.name),list};}
+/* 12/17 회원 앱 내 정보: 최근 사용 5개 · 옆에 함께 보일 횟수권 · PT */
+function msUsesP(x){if(msType(x)==='pt')return (x.ptLog||[]).slice().sort((a,b)=>a.d<b.d?1:-1).slice(0,5).map(u=>({d:u.d,c:u.coach||''}));
+  if(msType(x)==='count')return cntUses(x).filter(b=>!b.noDeduct).slice(-5).reverse().map(b=>{const c=S.classes.find(z=>z.id===b.classId)||{};return {d:b.date,t:c.time||'',c:c.type||''};});return null;}
+function msSideP(x){return x?{name:x.name,s:x.start,e:x.end,ty:msType(x),left:msLeft(x),total:x.sessions,uses:msUsesP(x)}:null;}
 function syMsPayload(){const t=D.realToday();const list=[];const ctc={};ctypes().forEach(x=>ctc[x.n]=x.c); /* 12/4 수업 종류 색 → 회원 앱 (Hybrid 등 새 종류도 색 띠) */
   S.members.forEach(m=>{const k=memberState(m).k;if(!['active','near','hold','expired'].includes(k))return;
     const all=S.memberships.filter(x=>x.memberId===m.id&&!x.voided).sort((a,b)=>a.start<b.start?-1:1);
-    const cur=currentMembership(S,m.id,t)||all.filter(x=>x.start<=t).pop();if(!cur)return;
-    const nxs=all.filter(x=>x.start>cur.end);const nx=nxs[0]; /* 12/13 재등록: 이어지는 회원권 모두(끝나는 날 포함) → 회원 앱이 마지막 날 기준 D-day */const hs=S.holds.filter(h=>h.memberId===m.id&&h.status==='approved'&&h.membershipId===cur.id);
-    list.push({ext:m.id,ms:{name:cur.name,s:cur.start,e:cur.end,kind:cur.kind,left:cur.kind==='count'?Math.max(0,(cur.sessions||0)-(cur.used||0)):null,total:cur.kind==='count'?cur.sessions:null,
+    const cur=currentMembership(S,m.id,t)||grpCnt(m.id,t)||ptCur(m.id,t)||all.filter(x=>x.start<=t).pop();if(!cur)return;const ty=msType(cur);
+    const nxs=all.filter(x=>x.start>cur.end&&msType(x)===ty); /* 12/17 같은 종류만 이어짐 (기간권 D-day에 PT가 섞이지 않게) */const nx=nxs[0]; /* 12/13 재등록: 이어지는 회원권 모두(끝나는 날 포함) → 회원 앱이 마지막 날 기준 D-day */const hs=S.holds.filter(h=>h.memberId===m.id&&h.status==='approved'&&h.membershipId===cur.id);
+    list.push({ext:m.id,ms:{name:cur.name,s:cur.start,e:cur.end,kind:cur.kind,ty,uses:msUsesP(cur),pt:ty!=='pt'?msSideP(ptShow(m.id)):null,cnt:ty==='period'?msSideP(cntShow(m.id)):null,left:cur.kind==='count'?Math.max(0,(cur.sessions||0)-(cur.used||0)):null,total:cur.kind==='count'?cur.sessions:null,
       hold:hs.length?{days:hs.reduce((a,h)=>a+h.days,0),n:hs.length}:null,next:nx?{name:nx.name,s:nx.start,e:nx.end}:null,nexts:nxs.length?nxs.map(x=>({name:x.name,s:x.start,e:x.end,kind:x.kind,total:x.kind==='count'?x.sessions:null})):null,since:firstJoinOf(m)||null,renew:renewCnt(m),ctc,motto:(S.meta.motto||'').trim()||null}});});
   return {list};}
 const _v59RegPush=syRegPush;syRegPush=async function(){await _v59RegPush();
@@ -6916,7 +6927,7 @@ function appNoCount(){return appBase().filter(m=>!appInfo(m.id)).length;}
 const ED_DEDUCT=b=>b.att==='present'||b.att==='late'||(b.att==='noshow'&&S.settings.noshowDeduct);
 function edCanEdit(){return isAdmin();}
 // 횟수권 사용 내역: 기간 안의 출석 중 기간권이 없는 날 (기간권이 있으면 횟수권에서 빠지지 않음)
-function cntUses(ms){return S.bookings.filter(b=>b.memberId===ms.memberId&&b.status==='booked'&&ED_DEDUCT(b)&&b.date>=ms.start&&b.date<=ms.end&&!currentMembership(S,ms.memberId,b.date))
+function cntUses(ms){if(isPT(ms))return [];return S.bookings.filter(b=>b.memberId===ms.memberId&&(!b.cntMs||b.cntMs===ms.id)&&b.status==='booked'&&ED_DEDUCT(b)&&b.date>=ms.start&&b.date<=ms.end&&!currentMembership(S,ms.memberId,b.date))
   .sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);}
 function edClsLabel(b){const c=S.classes.find(x=>x.id===b.classId);return c?c.time+' '+c.type+(c.branchId!==member(b.memberId).branchId?' ('+brName(c.branchId)+')':''):'';}
 function msEditOpen(id,revKey){const ms=S.memberships.find(x=>x.id===id);if(!ms)return;const m=member(ms.memberId);
@@ -6937,7 +6948,7 @@ function msEditOpen(id,revKey){const ms=S.memberships.find(x=>x.id===id);if(!ms)
       const o={s,e,why};if(cnt){o.tot=Math.max(0,+document.getElementById('mse-tot').value||0);o.base=Math.max(0,+document.getElementById('mse-base').value||0);o.on=[...document.querySelectorAll('.mse-u')].map(x=>[x.dataset.b,x.checked]);
         const used=o.base+o.on.filter(x=>x[1]).length;if(used>o.tot){er.textContent=`사용 ${used}회가 총 ${o.tot}회보다 많습니다.`;return null;}o.used=used;}return o;},
     onOk:o=>msEdGuard(ms,m,o,(o,shift)=>{const before=`${ms.start}~${ms.end}${cnt?` · ${ms.used||0}/${ms.sessions}회`:''}`;ms.start=o.s;ms.end=o.e;
-      if(cnt){ms.sessions=o.tot;ms.used=o.used;o.on.forEach(([bid,on])=>{const b=S.bookings.find(x=>x.id===bid);if(b){if(on)delete b.noDeduct;else b.noDeduct=true;}});}
+      if(cnt){ms.sessions=o.tot;ms.used=o.used;o.on.forEach(([bid,on])=>{const b=S.bookings.find(x=>x.id===bid);if(b){if(on){delete b.noDeduct;b.cntMs=ms.id;}else{b.noDeduct=true;delete b.cntMs;}}});}
       const after=`${ms.start}~${ms.end}${cnt?` · ${ms.used}/${ms.sessions}회`:''}`;(ms.edits=ms.edits||[]).push({at:nowStamp(),by:me().name,before,after,why:o.why});
       let sh='';if(shift&&shift.list.length){shift.list.forEach(x=>{const b0=x.start+'~'+x.end;x.start=D.add(x.start,shift.d);x.end=D.add(x.end,shift.d);(x.edits=x.edits||[]).push({at:nowStamp(),by:me().name,before:b0,after:x.start+'~'+x.end,why:'앞 회원권 기간 수정에 맞춰 함께 밀기'});});sh=` · 뒤 회원권 ${shift.list.length}개 ${shift.d>0?'+':''}${shift.d}일 함께 밀기`;}
       revMark(m,'date');if(cnt)revMark(m,'count');commit(cnt?'횟수권 수정':'회원권 기간 수정',`${m.name} · ${ms.name} · ${before} → ${after} (${o.why})${sh}`);toast('저장했습니다 · '+after+sh,'ok');render();})});
@@ -7111,7 +7122,7 @@ function moClassesToday(){const t=today();let l=S.classes.filter(c=>inScope(c.br
   if(moCoach())l=l.filter(c=>clsCoach(c,t)===me().id);return l.sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:a.branchId<b.branchId?-1:1);}
 function moAttN(c,d){return S.bookings.filter(b=>b.classId===c.id&&b.date===d&&(b.att==='present'||b.att==='late')).length;}
 function moRoster(c,d){const slot=slotOfClass(c);const bs=occBookings(c.id,d);const out=[];const seen=new Set();
-  const okOn=m=>(currentMembership(S,m.id,d)||S.memberships.some(x=>x.memberId===m.id&&!x.voided&&x.kind==='count'&&x.start<=d&&x.end>=d&&x.used<x.sessions))&&!approvedHoldOn(S,m.id,d);
+  const okOn=m=>(canClass(m.id,d))&&!approvedHoldOn(S,m.id,d);
   if(slot)S.members.filter(m=>m.branchId===c.branchId&&m.slot===slot&&okOn(m)).forEach(m=>{const bk=bs.some(b=>b.memberId===m.id&&b.status==='booked');if(m.regAuto===false&&!bk)return;if(!bk&&bs.some(b=>b.memberId===m.id&&b.status!=='booked'))return; /* 12/4: 그날 취소 · 대기한 주 이용 회원은 명단에서 빼기 */seen.add(m.id);out.push({m,reg:true,e:bs.find(b=>b.memberId===m.id&&b.status==='booked')});});
   bs.filter(b=>b.status==='booked'&&!seen.has(b.memberId)).forEach(b=>{const m=member(b.memberId);if(!m)return;seen.add(m.id);out.push({m,reg:false,e:b,extra:isWalk(b)});});
   return out.sort((a,b)=>((b.e&&b.e.att?1:0)-(a.e&&a.e.att?1:0))||a.m.name.localeCompare(b.m.name,'ko'));}
@@ -8414,7 +8425,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a="dov-fi
 /* 12/4 주 이용 자리 지금 잡기 — 시간표를 바꾼 날: 옛 시각(오늘로 끝나는 수업) 예약 · 한도 정리로 취소된 자리 때문에 서버 자동 예약이 안 채워질 때
    회원 앱에서 직접 취소한 회원은 건드리지 않음 · 옛 수업의 살아 있는 예약은 취소 · 이 수업에 예약을 만들어 서버로 보냄 */
 function rgFill(cid,date){const c=S.classes.find(x=>x.id===cid);if(!c)return;const slot=slotOfClass(c);const bs=occBookings(c.id,date);
-  const okOn=m=>(currentMembership(S,m.id,date)||S.memberships.some(x=>x.memberId===m.id&&!x.voided&&x.kind==='count'&&x.start<=date&&x.end>=date&&x.used<x.sessions))&&!approvedHoldOn(S,m.id,date);
+  const okOn=m=>(canClass(m.id,date))&&!approvedHoldOn(S,m.id,date);
   const list=S.members.filter(m=>m.branchId===c.branchId&&m.slot===slot&&okOn(m)&&m.regAuto!==false&&!bs.some(b=>b.memberId===m.id&&b.status==='booked')&&!bs.some(b=>b.memberId===m.id&&b.status!=='booked'&&/회원 앱/.test(b.cancelReason||'')));
   if(!list.length){toast('자리를 잡을 주 이용 회원이 없습니다');return;}
   const taken=bs.filter(b=>b.status==='booked'&&!isWalk(b)).length;const room=Math.max(0,c.capacity-taken);
@@ -8770,6 +8781,65 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a="rgm-fi
   modal({title:`${brName(bid)} · ${slotLabel(s,bid)} 주 이용 ${g.ms.length}명 옮기기`,body:`<div class="sub" style="line-height:1.7">${g.ms.map(m=>esc(m.name)).join(' · ')}</div><div class="sub" style="margin:10px 0 6px">옮길 시간 (오늘부터 자동 예약이 새 시간으로 잡혀요)</div><div class="chips mvgrid" id="rgm-to">${opts.map((x,i)=>`<span class="chip ${i===0?'on':''}" data-a="chip" data-v="${x}">${esc(slotLabel(x,bid))} <span class="sub">${regCount(x,bid)}/${(slotClass(x,bid)||{}).capacity||'-'}</span></span>`).join('')}</div>`,ok:`${g.ms.length}명 옮기기`,
     collect:()=>{const c=document.querySelector('#rgm-to .on');return c?c.dataset.v:null;},
     onOk:to=>{if(!to)return;g.ms.forEach(m=>applySlot(m,to));commit('주 이용 일괄 변경',`${brName(bid)} · ${slotLabel(s,bid)} → ${slotLabel(to,bid)} · ${g.ms.length}명`);if(typeof syRegPush==='function')syRegPush();render();toast(`${g.ms.length}명을 ${slotLabel(to,bid)}(으)로 옮겼습니다`,'ok');}});},true);
+
+/* ---------- 12/17 기간권 · 횟수권 · PT 구분 ----------
+   기간권: 기간 안 단체 수업 무제한 (차감 없음)
+   횟수권: 단체 수업 출석할 때 1회 차감 (기간권이 있는 날은 차감 없음)
+   PT    : [PT 1회 사용]으로 기록할 때만 1회 차감 · 단체 수업 이용 불가 */
+function isPT(ms){if(!ms||ms.kind!=='count')return false;const p=product(ms.productId);return !!((p&&p.cat==='PT')||/^\s*PT/i.test(ms.name||''));}
+function msType(ms){return !ms?null:ms.kind!=='count'?'period':isPT(ms)?'pt':'count';}
+function msLeft(ms){return Math.max(0,(ms.sessions||0)-(ms.used||0));}
+const ptSort=(a,b)=>a.end<b.end?-1:a.end>b.end?1:a.start<b.start?-1:a.start>b.start?1:0;
+/* 단체 수업에 쓰는 횟수권 (PT 제외) · 같은 종류가 여럿이면 먼저 끝나는 것부터 */
+function grpCnt(mid,d,all){return S.memberships.filter(x=>x.memberId===mid&&!x.voided&&x.kind==='count'&&!isPT(x)&&x.start<=d&&x.end>=d&&(all||(x.used||0)<x.sessions)).sort(ptSort)[0]||null;}
+function canClass(mid,d){return !!(currentMembership(S,mid,d)||grpCnt(mid,d));}
+function ptList(mid){return S.memberships.filter(x=>x.memberId===mid&&!x.voided&&isPT(x));}
+function ptCur(mid,d){d=d||today();return ptList(mid).filter(x=>x.start<=d&&x.end>=d&&(x.used||0)<x.sessions).sort(ptSort)[0]||null;}
+/* 화면 표시용: 지금 쓰는 것 → 없으면 시작 예정 */
+function ptShow(mid){const t=today();return ptCur(mid,t)||ptList(mid).filter(x=>x.start>t&&(x.used||0)<x.sessions).sort(ptSort)[0]||null;}
+function cntShow(mid){const t=today();return grpCnt(mid,t)||S.memberships.filter(x=>x.memberId===mid&&!x.voided&&x.kind==='count'&&!isPT(x)&&x.start>t&&(x.used||0)<x.sessions).sort(ptSort)[0]||null;}
+/* 출석 차감 — 한 예약에 한 번 · 어느 횟수권에서 뺐는지 b.cntMs 에 남김 (모두 출석 · QR · 한 명씩 모두 같은 규칙) */
+function attDeduct(b,before){
+  const ded=x=>!b.noDeduct&&(x==='present'||x==='late'||(x==='noshow'&&S.settings.noshowDeduct));
+  const was=ded(before),now=ded(b.att);if(was===now)return;
+  if(now){if(b.cntMs||currentMembership(S,b.memberId,b.date))return;const ms=grpCnt(b.memberId,b.date);if(!ms)return;ms.used=(ms.used||0)+1;b.cntMs=ms.id;return;}
+  const ms=b.cntMs?S.memberships.find(x=>x.id===b.cntMs):(!currentMembership(S,b.memberId,b.date)?grpCnt(b.memberId,b.date,true):null);
+  delete b.cntMs;if(ms)ms.used=Math.max(0,(ms.used||0)-1);}
+/* 배지 */
+const PT_C=['#efe9ff','#5b3fb8'],CNT_C=['#e3f5fb','#13708f'];
+function tyTag(t,c){return `<span class="tytag" style="background:${c[0]};color:${c[1]}">${esc(t)}</span>`;}
+function memTypeTags(mid){const c=cntShow(mid),p=ptShow(mid);const a=[];
+  if(c)a.push('횟수권 '+msLeft(c)+'/'+c.sessions);if(p)a.push('PT '+msLeft(p)+'/'+p.sessions);
+  return a.length?tyTag(a.join(' · '),p?PT_C:CNT_C):'';}
+function msRowTag(x){const k=msType(x);return k==='pt'?tyTag('PT',PT_C):k==='count'?tyTag('횟수권',CNT_C):'';}
+/* 회원 화면 PT 칸 */
+function ptBox(mid){const p=ptShow(mid);if(!p)return '';const lg=(p.ptLog||[]).slice().sort((a,b)=>a.d<b.d?1:-1)[0];
+  return `<div class="ptbox"><div class="sub">PT</div><b>${esc(p.name)} · ${msLeft(p)}회 남음</b><div class="sub">${D.md(p.start)} ~ ${D.md(p.end)}${lg?' · 최근 '+D.md(lg.d)+' '+esc(lg.coach||''):''}</div></div>
+   <button class="btn ptbtn" data-a="ptu-open" data-v="${mid}" ${ptCur(mid)?'':'disabled title="오늘 쓸 수 있는 PT가 없어요 (시작 전 · 기간 지남 · 다 씀)"'}>PT 1회 사용</button>`;}
+/* PT 1회 사용 — 코치 · 지점 관리자 · 본사 관리자 모두 */
+function ptUseOpen(mid){const m=member(mid);const t=today();if(!m)return;
+  const coaches=S.staff.filter(x=>x.active!==false&&teaches(x));const meId=me().id;
+  const p0=ptCur(mid,t);if(!p0){toast('오늘 쓸 수 있는 PT가 없어요','bad');return;}
+  modal({title:'PT 1회 사용 · '+m.name,body:`<div class="sub" id="ptu-sub" style="margin-bottom:10px">${esc(p0.name)} · ${msLeft(p0)}회 남음 → 저장하면 <b>${msLeft(p0)-1}회 남음</b></div>
+    <div class="fld"><label>날짜</label><input class="f" type="date" id="ptu-d" value="${t}" max="${t}"></div>
+    <div class="fld"><label>담당 코치</label><select class="f" id="ptu-c">${coaches.map(s=>`<option value="${s.id}" ${s.id===meId?'selected':''}>${esc(s.name)}</option>`).join('')}<option value="">(기록 안 함)</option></select></div>
+    <div class="fld"><label>메모 (선택)</label><input class="f" id="ptu-memo" maxlength="60" placeholder="예: 스쿼트 자세 · 하체"></div><div class="err" id="ptu-err"></div>`,
+   ok:'1회 사용 기록',
+   collect:()=>{const d=document.getElementById('ptu-d').value;const er=document.getElementById('ptu-err');
+     if(!d){er.textContent='날짜를 넣어 주세요';return null;}if(d>t){er.textContent='오늘 이후 날짜는 기록할 수 없어요';return null;}
+     const p=ptCur(mid,d);if(!p){er.textContent=D.md(d)+'에 쓸 수 있는 PT가 없어요 (기간 · 남은 횟수 확인)';return null;}
+     return {d,p,c:document.getElementById('ptu-c').value,memo:document.getElementById('ptu-memo').value.trim()};},
+   onOk:o=>{const s=staff(o.c);o.p.used=(o.p.used||0)+1;(o.p.ptLog=o.p.ptLog||[]).push({id:uid('PU'),d:o.d,coachId:o.c||null,coach:s?s.name:'',memo:o.memo,by:me().name,at:nowStamp()});
+     commit('PT 사용',`${m.name} · ${D.md(o.d)} · ${o.p.name} ${o.p.used}/${o.p.sessions}회`);toast(`PT 1회 사용 기록 · ${msLeft(o.p)}회 남음`);render();}});}
+function ptUndo(msId,uId){const p=S.memberships.find(x=>x.id===msId);if(!p||!p.ptLog)return;const u=p.ptLog.find(x=>x.id===uId);if(!u)return;
+  modal({title:'PT 사용 기록 취소',body:`<div>${D.md(u.d)} ${esc(u.coach||'')} 기록을 지우고 1회를 되돌릴까요?</div>`,ok:'기록 취소 · 1회 되돌리기',danger:true,
+   onOk:()=>{p.ptLog=p.ptLog.filter(x=>x.id!==uId);p.used=Math.max(0,(p.used||0)-1);commit('PT 사용 취소',`${(member(p.memberId)||{}).name} · ${D.md(u.d)} · ${p.name} ${p.used}/${p.sessions}회`);toast('1회 되돌렸어요');render();}});}
+/* 회원 화면 PT 사용 기록 목록 */
+function ptLogHTML(mid){const all=ptList(mid).flatMap(p=>(p.ptLog||[]).map(u=>({u,p}))).sort((a,b)=>a.u.d<b.u.d?1:a.u.d>b.u.d?-1:0);if(!all.length)return '';
+  return `<div class="sect">PT 사용 기록</div><table class="t"><thead><tr><th>날짜</th><th>PT</th><th>코치</th><th>메모</th><th>기록</th><th></th></tr></thead><tbody>${all.map(({u,p})=>`<tr><td>${u.d}</td><td>${esc(p.name)}</td><td>${esc(u.coach||'—')}</td><td class="sub">${esc(u.memo||'')}</td><td class="sub">${esc(u.by||'')}</td><td><button class="btn sm ghost" data-a="ptu-undo" data-v="${p.id}" data-u="${u.id}">취소</button></td></tr>`).join('')}</tbody></table>`;}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a^="ptu-"]');if(!t)return;const a=t.dataset.a;
+  if(!['ptu-open','ptu-undo'].includes(a))return;e.preventDefault();e.stopPropagation();
+  if(a==='ptu-open')ptUseOpen(t.dataset.v);else if(a==='ptu-undo')ptUndo(t.dataset.v,t.dataset.u);},true);
 
 boot();
 </script></body></html>
