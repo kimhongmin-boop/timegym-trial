@@ -906,9 +906,54 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
+/* ===== 12/20 저장소: 브라우저 큰 저장소(IndexedDB)로 =====
+   예전: 모든 데이터를 localStorage(사이트당 약 5MB) 한 칸에 저장 → iPad · iPhone에서 넘쳐 메모리 모드
+   지금: 큰 데이터(장부 사본 · 비교용 기준 · 장부 연결 전 사본)는 IndexedDB(보통 수백 MB 이상)에 저장
+   · 화면은 예전처럼 바로 읽고 쓰도록 메모리에 사본(KV.cache)을 두고, 쓰기는 뒤에서 차례로 IndexedDB에 기록
+   · 처음 열 때 localStorage에 있던 데이터는 IndexedDB로 옮기고 localStorage에서는 지움 (자리 확보)
+   · 다른 탭(TV 보드 등)에는 BroadcastChannel로 바뀐 내용 알림 (예전 storage 이벤트 대신)
+   · IndexedDB를 못 쓰는 브라우저는 예전처럼 localStorage */
+const KV={db:null,ok:false,cache:new Map(),q:Promise.resolve(),bc:null,subs:[],err:null,moved:0,pend:0};
+function kvMine(k){return typeof STORE_KEY!=='undefined'&&(k===STORE_KEY||String(k).startsWith(STORE_KEY+'.'));}
+function kvReq(r){return new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});}
+async function kvInit(){
+  try{if(!window.indexedDB)throw new Error('no idb');
+    KV.db=await new Promise((ok,no)=>{const r=indexedDB.open('timegym-studio',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(new Error('blocked'));setTimeout(()=>no(new Error('timeout')),4000);});
+    const st=KV.db.transaction('kv','readonly').objectStore('kv');const keys=await kvReq(st.getAllKeys());const vals=await kvReq(KV.db.transaction('kv','readonly').objectStore('kv').getAll());
+    keys.forEach((k,i)=>{if(kvMine(k))KV.cache.set(k,vals[i]);});
+    KV.ok=true;
+    /* localStorage → IndexedDB 옮기기 (IndexedDB에 없을 때만 · 옮긴 뒤 localStorage에서 지움) */
+    const ls=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(kvMine(k))ls.push(k);}}catch(_){}
+    for(const k of ls){let v=null;try{v=localStorage.getItem(k);}catch(_){}if(v==null)continue;
+      if(!KV.cache.has(k)){await kvPut(k,v);KV.cache.set(k,v);}
+      try{localStorage.removeItem(k);}catch(_){}KV.moved++;}
+    try{KV.bc=new BroadcastChannel('tg-studio-kv');KV.bc.onmessage=e=>{const m=e.data||{};if(!kvMine(m.k))return;if(m.v==null)KV.cache.delete(m.k);else KV.cache.set(m.k,m.v);KV.subs.forEach(f=>{try{f(m.k,m.v);}catch(_){}});};}catch(_){}
+    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{});}catch(_){}
+  }catch(e){KV.ok=false;KV.err=String(e&&e.message||e);}
+}
+function kvPut(k,v){return new Promise((ok,no)=>{try{const tx=KV.db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>ok();tx.onerror=()=>no(tx.error);tx.onabort=()=>no(tx.error||new Error('abort'));}catch(e){no(e);}});}
+function kvDelP(k){return new Promise((ok,no)=>{try{const tx=KV.db.transaction('kv','readwrite');tx.objectStore('kv').delete(k);tx.oncomplete=()=>ok();tx.onerror=()=>no(tx.error);}catch(e){no(e);}});}
+function kvGet(k){if(KV.ok&&kvMine(k))return KV.cache.has(k)?KV.cache.get(k):null;return localStorage.getItem(k);}
+/* 쓰기: 메모리 사본은 바로 · IndexedDB는 차례로 (실패하면 onErr) */
+function kvSet(k,v,onErr){if(!(KV.ok&&kvMine(k))){localStorage.setItem(k,v);return;}
+  KV.cache.set(k,v);KV.pend++;KV.q=KV.q.then(()=>kvPut(k,v)).then(()=>{KV.pend--;if(KV.bc&&k===STORE_KEY)try{KV.bc.postMessage({k,v});}catch(_){}}).catch(e=>{KV.pend--;KV.err=String(e&&e.message||e);if(onErr)onErr(e);});}
+function kvDel(k){if(!(KV.ok&&kvMine(k))){try{localStorage.removeItem(k);}catch(_){}return;}KV.cache.delete(k);KV.q=KV.q.then(()=>kvDelP(k)).catch(()=>{});}
+function kvClear(){[...KV.cache.keys()].forEach(kvDel);}
+function kvFlush(){return KV.q;}
+function kvOn(f){KV.subs.push(f);}
+/* 저장 공간 사용량 (도구 → 데이터 정보) */
+async function kvUsage(){const o={kind:KV.ok?'IndexedDB':'localStorage',data:0,usage:null,quota:null};
+  try{o.data=(kvGet(STORE_KEY)||'').length*2;}catch(_){}
+  try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();o.usage=e.usage;o.quota=e.quota;}}catch(_){}
+  return o;}
+function kvMB(b){return b==null?'—':b>=1024*1024*1024?(b/1024/1024/1024).toFixed(1)+'GB':(b/1024/1024).toFixed(1)+'MB';}
+async function kvUseFill(){const el=document.getElementById('kv-use');if(!el)return;const u=await kvUsage();
+  const pct=u.quota?Math.max(0.1,Math.round(u.usage/u.quota*1000)/10):null;const warn=!KV.ok&&u.data>3.5*1024*1024;
+  el.innerHTML=`데이터 ${kvMB(u.data)}${u.quota?` · 사이트 전체 ${kvMB(u.usage)} / 쓸 수 있는 ${kvMB(u.quota)} (<b style="color:${pct>=80?'var(--red)':pct>=50?'#a06a00':'inherit'}">${pct}%</b>)`:''}${warn?' · <b style="color:var(--red)">5MB 한도에 가까움</b>':''}`;}
+
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.184';
+const APP_VERSION = '0.1.185';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -1284,7 +1329,7 @@ function age(birth){if(!birth)return '';const t=today();let a=Number(t.slice(0,4
 /* ===== 저장소 ===== */
 function load(){
   let raw=null;
-  try{raw=localStorage.getItem(STORE_KEY);}catch(e){memoryMode=true;}
+  try{raw=kvGet(STORE_KEY);}catch(e){memoryMode=true;}
   if(raw){
     try{const st=JSON.parse(raw);
       if(!st.meta||!schemaOk(st.meta.schema)){S=freshState();pendingVersionNotice=(st.meta&&st.meta.schema)||'unknown';}
@@ -1298,20 +1343,22 @@ function save(now){
   S.meta.savedAt=new Date().toISOString();
   const write=()=>{
     if(memoryMode) return;
-    try{localStorage.setItem(STORE_KEY,JSON.stringify(S));}
-    catch(e){memoryMode=true;toast('브라우저 저장에 실패해 메모리 모드로 전환했습니다. 새로고침하면 변경 내용이 사라집니다.','bad');render();}
+    const fail=()=>{if(memoryMode)return;memoryMode=true;toast('브라우저 저장에 실패해 메모리 모드로 전환했습니다. 새로고침하면 변경 내용이 사라집니다.','bad');render();};
+    try{kvSet(STORE_KEY,JSON.stringify(S),fail);} /* 12/20 IndexedDB (kv.js) */
+    catch(e){fail();}
   };
-  if(now) write(); else {clearTimeout(saveTimer);saveTimer=setTimeout(write,60);}
+  if(now) write(); else {clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveTimer=null;write();},60);save.w=write;}
 }
 function commit(act,detail){
   S.log.unshift({ts:new Date().toISOString(),vdate:today(),who:me().name+' ('+ROLE_NAME[S.demo.role]+')',act,detail:detail||''});
   if(S.log.length>300) S.log.length=300;
   save();
 }
-window.addEventListener('storage',e=>{
+window.addEventListener('storage',e=>coreOnStore(e.key,e.newValue));kvOn((k,v)=>coreOnStore(k,v)); /* 12/20 IndexedDB 쓰는 탭끼리는 BroadcastChannel로 */
+function coreOnStore(key,newValue){const e={key,newValue};
   if(e.key!==STORE_KEY||memoryMode||!e.newValue||document.body.classList.contains('board-body')) return; // 회원용 화면은 따로 갱신
   try{const st=JSON.parse(e.newValue);if(st.meta&&schemaOk(st.meta.schema)){st.meta.schema=SCHEMA_VERSION;const keepDemo=S.demo;S=st;normalizeStaff(S);S.demo=Object.assign({},st.demo,{role:keepDemo.role,userId:keepDemo.userId,branch:keepDemo.branch});render();toast('다른 탭의 변경 내용을 반영했습니다');}}catch(_){}
-});
+}
 function me(){const s=staff(S.demo.userId)||S.staff[0];const role=S.demo.role||s.role;
   // 겸직자는 시연 띠에서 고른 역할로 동작. 본사 권한이 있으면 전 지점
   return Object.assign({},s,{role,branchId:role==='branch'?(s.manages.includes(S.demo.mb)?S.demo.mb:s.manages[0]):s.branchId});}
@@ -1394,6 +1441,10 @@ function bkDedupe(st){st=st||S;const live=b=>b.status==='booked'||b.status==='wa
     l.sort((a,b)=>(sc(b)-sc(a))||String(a.createdAt||'').localeCompare(String(b.createdAt||'')));const keep=l[0];
     l.slice(1).forEach(b=>{n++;if(b.srvId&&b.srvId!==keep.srvId){b.status='cancelled';b.cancelReason='중복 예약 정리';b.cancelledAt=typeof nowStamp==='function'?nowStamp():'';}else drop.add(b);});});
   if(drop.size)st.bookings=st.bookings.filter(b=>!drop.has(b));return n;}
+
+/* 12/20 창을 닫거나 다른 앱으로 갈 때 남은 저장을 바로 */
+window.addEventListener('pagehide',()=>{if(saveTimer&&save.w){clearTimeout(saveTimer);saveTimer=null;save.w();}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&saveTimer&&save.w){clearTimeout(saveTimer);saveTimer=null;save.w();}});
 
 /* ===== 화면 상태 (저장 안 함) ===== */
 const ui={tab:'home',memberId:null,dtab:'ms',q:'',tgNear:false,tgHold:false,tgNoContact:false,tgReview:false,scrollMem:{},collapsed:{},
@@ -2127,7 +2178,7 @@ function pageTools(){
    ${lkRecCard()}
    <div class="card"><b>운영 모드</b> ${isLive()?'<span class="b green">사용 중</span>':'<span class="b">꺼짐 · 시연 모드</span>'}<div class="sub" style="margin:8px 0">${isLive()?'시연 기능을 숨기고 실제 오늘 날짜로 운영 중입니다. 툴을 열면 잠금 화면에서 직원이 이름 + PIN으로 로그인합니다.':'시연 띠(역할 바꾸기 · 가상 날짜 · 초기화)를 숨기고, 실제 오늘 날짜와 사용자 선택으로 운영합니다. 시범 운영 전에 집에서 먼저 써 보세요.'}</div>${isLive()?'<button class="btn" data-a="live-off">시연 모드로 돌아가기</button>':'<button class="btn pri" data-a="live-on">운영 모드로 전환</button>'}</div>
    <div class="card"><b>백업 · 복원</b><div class="sub" style="margin:8px 0;line-height:1.7">백업 1번 = <b>zip 파일 1개</b> (복원용 원본 JSON + 열람용 표준 명부 엑셀 + 백업정보·검증값). 데이터 버전 v${SCHEMA_VERSION}만 복원합니다.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="backup">전체 백업 (zip)</button><button class="btn" data-a="bkp-restore">백업에서 복원</button><button class="btn" data-a="bkp-cmp">백업 비교</button><button class="btn" data-a="json-out">JSON만 내보내기</button></div><div class="sub" style="margin-top:8px">${(a=>a==null?'아직 백업한 적이 없습니다':'마지막 백업 '+(a===0?'오늘':a+'일 전')+' · '+esc(bkWho()))(backupAge())} · 담당: 본사 관리자 · 매일 1번 + 큰 작업 전 · 내려받은 파일은 관리자 PC 백업 폴더로 옮겨 주세요</div><label class="sub" style="display:flex;align-items:center;gap:6px;margin-top:8px;cursor:pointer"><input type="checkbox" data-a="bkp-auto" ${bkAutoOn()?'checked':''}> 매일 자동 백업 — 이 PC에서 본사 관리자로 운영 모드를 열면 하루 1번 zip을 내려받습니다</label></div>${me().role==='hq'&&typeof exScan==='function'?(r=>r.del.length||r.staffDel.length?`<div class="card"><b>예시 데이터 정리</b><div class="sub" style="margin:8px 0">처음 만들 때 넣은 예시 시간표 ${r.del.length}개 · 예시 코치 ${r.staffDel.length}명이 남아 있습니다. 지난 주(11/30 이전) 시간표에 「종류 미지정」으로 보이는 수업입니다.</div><button class="btn" data-a="ex-clean">예시 데이터 정리</button></div>`:'')(exScan()):''}
-   <div class="card"><b>데이터 정보</b><div class="sub" style="margin-top:8px;line-height:1.8">앱 v${APP_VERSION} · 데이터 버전 v${S.meta.schema}<br>회원 ${S.members.length} · 회원권 ${S.memberships.length} · 결제 ${S.payments.length} · 예약 ${S.bookings.length}<br>저장: ${memoryMode?'메모리 모드':'브라우저 저장소 (자동)'} · 마지막 저장 ${S.meta.savedAt?new Date(S.meta.savedAt).toLocaleString('ko-KR'):'—'}</div><div style="margin-top:8px"><button class="btn danger" data-a="reset">데이터 초기화</button></div></div>
+   <div class="card"><b>데이터 정보</b><div class="sub" style="margin-top:8px;line-height:1.8">앱 v${APP_VERSION} · 데이터 버전 v${S.meta.schema}<br>회원 ${S.members.length} · 회원권 ${S.memberships.length} · 결제 ${S.payments.length} · 예약 ${S.bookings.length}<br>저장: ${memoryMode?'메모리 모드':(KV.ok?'브라우저 큰 저장소 (IndexedDB · 자동)':'브라우저 저장소 (자동)')} · 마지막 저장 ${S.meta.savedAt?new Date(S.meta.savedAt).toLocaleString('ko-KR'):'—'}<br>저장 공간 <span id="kv-use">확인 중…</span>${(setTimeout(kvUseFill,0),'')}</div><div style="margin-top:8px"><button class="btn danger" data-a="reset">데이터 초기화</button></div></div>
   </div>
   <div class="sect">운영 설정 ${demoTag()}</div>
   <div class="pad" style="padding-top:0"><div class="card">
@@ -3502,8 +3553,9 @@ function peekColor(id){const s=staff(id);if(!s)return '#6b737c';if(s.color)retur
 function bootBoard(bid){
   BOARD.bid=bid;document.title='TIME GYM '+brName(bid)+' · TV 보드';document.body.classList.add('board-body');
   ensureWod();(S.records||[]).forEach(r=>BOARD.seen.add(r.id));renderBoard();
-  window.addEventListener('storage',e=>{if(e.key!==STORE_KEY||!e.newValue)return;try{S=JSON.parse(e.newValue);normalizeStaff(S);ensureWod();}catch(_){return;}
-    S.records.forEach(r=>{if(!BOARD.seen.has(r.id)){BOARD.seen.add(r.id);BOARD.flash.add(r.id);setTimeout(()=>{BOARD.flash.delete(r.id);},6000);}});renderBoard();});
+  const bdOn=(k,v)=>{if(k!==STORE_KEY||!v)return;try{S=JSON.parse(v);normalizeStaff(S);ensureWod();}catch(_){return;}
+    S.records.forEach(r=>{if(!BOARD.seen.has(r.id)){BOARD.seen.add(r.id);BOARD.flash.add(r.id);setTimeout(()=>{BOARD.flash.delete(r.id);},6000);}});renderBoard();};
+  window.addEventListener('storage',e=>bdOn(e.key,e.newValue));kvOn(bdOn); /* 12/20 IndexedDB → BroadcastChannel */
   BOARD.rot0=Date.now();
   setInterval(()=>{const tm=timerOf(bid);tmSoundTick(bid,'board');if(tm.state&&tm.state!=='idle'){renderBoard();return;}
     boardQrTick();const kq=qrKeyGet(bid);const qb=document.getElementById('bd-qbar'),ql=document.getElementById('bd-qleft');if(qb&&kq){const left=30-Math.floor((Date.now()+(kq.off||0))/1000)%30;qb.style.width=(left/30*100)+'%';if(ql)ql.textContent=left+'초 뒤 새 코드';}
@@ -5862,8 +5914,8 @@ function lgMerge(L,R,B,opt){const out={};const rep={conf:0,res:[],blocked:[],rem
   // 같은 서버 예약 · 기록 · 휴회가 두 PC에서 따로 생겼으면 하나만 남김 (먼저 올라간 쪽)
   ['bookings','records','holds'].forEach(k=>{if(!out[k])return;const seen=new Set();out[k]=out[k].filter(x=>{if(!x.srvId)return true;if(seen.has(x.srvId)){rep.dup=(rep.dup||0)+1;return false;}seen.add(x.srvId);return true;});});
   return {st:out,rep};}
-function lgBaseGet(){try{return JSON.parse(localStorage.getItem(lgBaseName())||'null');}catch(_){return null;}}
-function lgBaseSet(ix){try{ix?localStorage.setItem(lgBaseName(),JSON.stringify(ix)):localStorage.removeItem(lgBaseName());}catch(_){}}
+function lgBaseGet(){try{return JSON.parse(kvGet(lgBaseName())||'null');}catch(_){return null;}}
+function lgBaseSet(ix){try{ix?kvSet(lgBaseName(),JSON.stringify(ix)):kvDel(lgBaseName());}catch(_){}}
 function lgApply(sh){const keep={};LG_LOCAL_TOP.forEach(k=>{if(S[k]!==undefined)keep[k]=S[k];});const ml={};LG_META_LOCAL.forEach(k=>{if(S.meta[k]!==undefined)ml[k]=S.meta[k];});
   const n=JSON.parse(JSON.stringify(sh));Object.assign(n,keep);n.meta=Object.assign({},n.meta||{},ml);n.meta.schema=SCHEMA_VERSION;S=n;normalizeStaff(S);save(true);}
 const lgTyping=()=>{const a=document.activeElement;return !!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&a.id!=='lk-rec');};
@@ -5884,8 +5936,9 @@ async function lgSync(why){if(typeof web!=='undefined'&&web.stale)return; /* 12/
         /* 12/11 받는 동안(통신 · 복호화) 이 PC에서 고친 내용이 받기 전 사본으로 덮여 사라지던 문제 → 받은 직후의 현재 상태로 다시 합침 */
         L=lgShared(S);if(base){const d1=lgDiff(L,base);if(d1.classes&&d1.classes.r.length){lgTombAdd(d1);L=lgShared(S);}}
         if(R.meta&&R.meta.schema&&R.meta.schema>SCHEMA_VERSION)throw new Error('다른 버전의 장부입니다. 관리자 툴을 최신 파일로 바꿔 주세요.');
-        const stale=lgStale(c,g);const r=base?lgMerge(L,R,base,{remote:stale}):{st:R,rep:{conf:0}};if(stale)lgChgStale(c,g);lg.conf+=r.rep.conf;M=r.st;
-        lgNoteRemote(R,base,g);const before=lgH(L);lgApply(M);if(r.rep&&((r.rep.res||[]).length||(r.rep.blocked||[]).length))lgChgAdd('res',null,r.rep);c.ver=g.ver;lgCfg().ver=g.ver;base=lgIndex(R);lgBaseSet(base);lg.lastBy=g.by||'';
+        const stale=lgStale(c,g);const memFirst=memoryMode&&!lg.memFresh;lg.memFresh=true; /* 12/20 메모리 모드 기기: 처음 맞출 때는 이 기기 자료를 섞지 않고 서버 장부를 그대로 받음 (옛 자료가 올라가지 않게) */
+        const r=base&&!memFirst?lgMerge(L,R,base,{remote:stale}):{st:R,rep:{conf:0}};const c0={ver:c.ver,syncAt:c.syncAt};lg.conf+=r.rep.conf;M=r.st;
+        lgNoteRemote(R,base,g);const before=lgH(L);lgApply(M);if(stale&&!memFirst&&base)lgChgStale(c0,g);if(memFirst&&base)lgChgMem(c0,g);if(r.rep&&((r.rep.res||[]).length||(r.rep.blocked||[]).length))lgChgAdd('res',null,r.rep);c.ver=g.ver;lgCfg().ver=g.ver;base=lgIndex(R);lgBaseSet(base);lg.lastBy=g.by||'';
         if(lgH(lgShared(S))!==before){lgGotNotice(g);if(typeof lk!=='undefined'&&lk.on&&typeof lkRender==='function')lkRender();else if(!lgTyping())render();}
         M=lgShared(S);
       }
@@ -5953,7 +6006,7 @@ async function lgJoin(){const pw=(document.getElementById('lg-pw')||{}).value||'
   try{const cfg=await syRpc('a_ledger_cfg',{});if(!cfg){er.textContent='서버에 장부가 없습니다. 본사 관리자가 먼저 [장부 만들기]를 해야 합니다.';return false;}
     const key=await lgDerive(pw,cfg.salt);try{const t=new TextDecoder().decode(await lgDec(key,cfg.chk));if(t!==LG_CHK)throw 0;}catch(_){er.textContent='장부 비밀번호가 맞지 않습니다';return false;}
     const g=await syRpc('a_ledger_get',{});
-    try{localStorage.setItem(STORE_KEY+'.before-ledger',JSON.stringify(S));}catch(_){}
+    try{kvSet(STORE_KEY+'.before-ledger',JSON.stringify(S));}catch(_){}
     await lgKeySave(key);const c=lgCfg();c.on=true;
     try{localStorage.setItem(lgKeepName(),JSON.stringify({rt:SYS.rt,email:SYS.email}));}catch(_){}
     const jm=(document.querySelector('input[name="lg-jm"]:checked')||{}).value||'take';let added=0;
@@ -6066,7 +6119,7 @@ function lgLockReason(){if(SY_BOARD||!S||!S.meta)return '';const c=S.meta.ledger
 // 잠겨 있어도 되는 일: 장부 연결 · 되돌리기 · 기기 이름 · 운영 서버 설정 · 전체 백업
 function lgLockOk(act,detail){return /^(장부|기기|전체 백업)/.test(act||'')||(act==='설정 변경'&&/운영 서버/.test(detail||''));}
 function lgBlocked(act){
-  if(!memoryMode){try{const raw=localStorage.getItem(STORE_KEY);if(raw){const st=JSON.parse(raw);if(st&&st.meta){S=st;normalizeStaff(S);}}}catch(_){}} // 방금 바뀐 내용 되돌림
+  if(!memoryMode){try{const raw=kvGet(STORE_KEY);if(raw){const st=JSON.parse(raw);if(st&&st.meta){S=st;normalizeStaff(S);}}}catch(_){}} // 방금 바뀐 내용 되돌림
   if(drawerState)closeDrawer();render();
   const why=lgLockReason();
   if(Date.now()-(lg.lastAct||0)>3000)return; // 자동 처리(앱 동기화 등)는 조용히 막기
@@ -6190,6 +6243,8 @@ function lgStale(c,g){const gap=(+g.ver||0)-(+c.ver||0);const at=c.syncAt?Date.p
 function lgChgStale(c,g){S.chg=Array.isArray(S.chg)?S.chg:[];S.chg.push({id:uid('CH'),at:new Date().toISOString(),kind:'res',dev:lgDevName(),devId:lgDevId(),who:(staff(S.demo.userId)||{}).name||'',act:'오래 쉬었던 기기',sum:{},
   items:[{k:'settings',id:'stale',op:'m',l:`판 ${c.ver||0} → ${g.ver} · 마지막 맞춤 ${c.syncAt?lgChgTime(c.syncAt):'기록 없음'} · 겹치는 값은 서버 쪽을 남김`}]});}
 function lgSetLab(x){if(x==='classTypes')return '수업 종류: '+ctNames().join(' · ');const L={noshowDeduct:'노쇼 차감',holdMax:'휴회 최대'};return L[x]||x;}
+function lgChgMem(c,g){S.chg=Array.isArray(S.chg)?S.chg:[];S.chg.push({id:uid('CH'),at:new Date().toISOString(),kind:'res',dev:lgDevName(),devId:lgDevId(),who:(staff(S.demo.userId)||{}).name||'',act:'메모리 모드 기기',sum:{},
+  items:[{k:'settings',id:'mem',op:'m',l:`저장이 안 되는 기기라 이 기기 자료는 섞지 않고 서버 판 ${g.ver}을 그대로 받음`}]});}
 
 /* ===== 앱 운영 (회원 앱으로 나가는 것들) =====
    ① 공지 ② 휴강 ③ 알림 시간 ④ WOD 스케일 가이드 · 전날 공개 ⑤ QR 출석 데스크 화면
@@ -7360,7 +7415,7 @@ async function syRpcStaff(fn,args){if(!syReady())throw new Error(syServerErr());
   return j;}
 // 앱 끊김: 이 기기 장부 사본 · 열쇠 · 연결 지움
 function stOff(){if(stOff.done)return;stOff.done=true;try{navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r&&r.pushManager&&r.pushManager.getSubscription()).then(sb=>sb&&sb.unsubscribe()).catch(()=>{});}catch(_){}
-  try{const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith(STORE_KEY)||k.startsWith('tg.ledger.key|')||k.startsWith('tg.sync.keep|')||k.startsWith('tg.lk')))keys.push(k);}keys.forEach(k=>localStorage.removeItem(k));sessionStorage.clear();}catch(_){}
+  try{const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith(STORE_KEY)||k.startsWith('tg.ledger.key|')||k.startsWith('tg.sync.keep|')||k.startsWith('tg.lk')))keys.push(k);}keys.forEach(k=>localStorage.removeItem(k));try{kvClear();}catch(_){}sessionStorage.clear();}catch(_){}
   SYS=null;memoryMode=true;try{lockClose();}catch(_){}
   /* 12/3: 메모리의 회원 정보도 비우고, 이후 어떤 화면 갱신(render)이 와도 끊김 화면만 */
   ['members','memberships','payments','holds','bookings','contacts','log'].forEach(k=>{try{S[k]=[];}catch(_){}});
@@ -7948,7 +8003,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
 const WEB=!!window.__TG_WEB__;
 const WEB_SRV={url:'https://vhdevyprwnsekkpmmvoq.supabase.co',key:'sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK'};
 const web={step:'code',err:'',busy:false,newVer:null};
-function webFresh(){try{return !localStorage.getItem(STORE_KEY);}catch(_){return true;}}
+function webFresh(){try{return !kvGet(STORE_KEY);}catch(_){return true;}}
 function webNeedsSetup(){return WEB&&(!S.meta||!S.meta.webReady);}
 
 /* --- 처음 설정 화면 --- */
@@ -8034,7 +8089,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!document.querySelec
 /* --- 부팅: 처음 여는 PC면 연결 화면만 --- */
 if(WEB){const _webBoot=boot;boot=function(){const fresh=webFresh();load();
   if(new URLSearchParams(location.search).get('board')){_webBoot();return;}
-  if(fresh||webNeedsSetup()){try{localStorage.removeItem(STORE_KEY);}catch(_){}web.setup=true;memoryMode=true;web.step=SYS&&SYS.url===WEB_SRV.url&&!SYS.staff?'ledger':'code';webRenderSetup();return;}
+  if(fresh||webNeedsSetup()){try{kvDel(STORE_KEY);}catch(_){}web.setup=true;memoryMode=true;web.step=SYS&&SYS.url===WEB_SRV.url&&!SYS.staff?'ledger':'code';webRenderSetup();return;}
   _webBoot();};
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 
@@ -8073,7 +8128,7 @@ if(WEB){setInterval(webVerCheck,2*60*1000);window.addEventListener('focus',webVe
 function webWipe(){const dirty=typeof lg!=='undefined'&&(lg.dirty||lg.busy);
   modal({title:'이 PC 데이터 지우기',body:`<div style="line-height:1.8">이 PC에 남은 <b>장부 사본 · 장부 열쇠 · 서버 로그인 정보</b>를 지웁니다.<br>· 서버의 암호화 장부는 그대로입니다. 다른 PC는 영향이 없습니다.<br>· 이 PC에서 다시 쓰려면 데스크 계정과 장부 비밀번호가 필요합니다.${dirty?'<br><b style="color:var(--bad)">아직 서버에 올라가지 않은 변경이 있습니다. 먼저 올린 뒤 지웁니다.</b>':''}${lgOn&&!lgOn()?'<br><b style="color:var(--bad)">이 PC는 장부에 연결돼 있지 않습니다. 지우면 이 PC의 데이터가 사라집니다. 먼저 백업하세요.</b>':''}</div>`,
     ok:'지우기',danger:true,onOk:async()=>{try{if(lgOn())await lgSync('force');}catch(_){}
-      const keys=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith(STORE_KEY)||k.startsWith('tg.ledger.key|')||k.startsWith('tg.sync.keep|')||k.startsWith('tg.lk')))keys.push(k);}keys.forEach(k=>localStorage.removeItem(k));sessionStorage.clear();}catch(_){}
+      const keys=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith(STORE_KEY)||k.startsWith('tg.ledger.key|')||k.startsWith('tg.sync.keep|')||k.startsWith('tg.lk')))keys.push(k);}keys.forEach(k=>localStorage.removeItem(k));try{kvClear();}catch(_){}sessionStorage.clear();}catch(_){}
       try{const cs=await caches.keys();for(const c of cs)await caches.delete(c);}catch(_){}
       document.getElementById('root').innerHTML='<div class="websetup"><div class="wsbox"><h2>이 PC 데이터를 지웠습니다</h2><div class="sub">창을 닫아도 됩니다. 다시 쓰려면 주소를 열고 로그인하세요.</div></div></div>';memoryMode=true;}});}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a="web-wipe"]');if(!el)return;e.preventDefault();webWipe();});
@@ -8888,5 +8943,5 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a^="ptu-"]
   if(!['ptu-open','ptu-undo'].includes(a))return;e.preventDefault();e.stopPropagation();
   if(a==='ptu-open')ptUseOpen(t.dataset.v);else if(a==='ptu-undo')ptUndo(t.dataset.v,t.dataset.u);},true);
 
-boot();
+kvInit().then(()=>boot());
 </script></body></html>
