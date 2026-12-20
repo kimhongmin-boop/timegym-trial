@@ -900,13 +900,15 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 .ptbox b{color:#3f2a8f}
 .btn.ptbtn{background:#5b3fb8;color:#fff;border-color:#5b3fb8}
 .btn.ptbtn:disabled{background:#c9bfe8;border-color:#c9bfe8;cursor:not-allowed}
+/* 12/20 수업 종류 되살리기 */
+.ctrev{border:1px solid #f0c674;background:#fff8e6;border-radius:10px;padding:10px 12px;margin-bottom:12px}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
 <script>
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.183';
+const APP_VERSION = '0.1.184';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -2074,19 +2076,40 @@ function ctNewRow(){const n=document.querySelectorAll?document.querySelectorAll(
   return `<div class="ctm-r" data-i="new" style="display:flex;gap:8px;align-items:center"><input type="color" class="ctm-c" value="${c}" style="width:40px;height:34px;border:0;background:none;padding:0"><input class="f ctm-n" placeholder="＋ 새 종류 이름 (예: Gymnastics)" maxlength="20" style="flex:1;margin:0"><span class="sub" style="width:120px"></span><button type="button" class="btn sm ghost ctm-del" data-a="ctm-del" data-n="">삭제</button></div>`;}
 function ctManage(){if(me().role!=='hq')return;const l=ctypes();const t0=today();const usedL=n=>S.classes.filter(c=>!c.deleted&&!c.event&&c.type===n&&(!c.to||c.to>=t0));const used=n=>usedL(n).length; /* 12/4: 끝난 수업(오늘까지만 운영)은 빼고 · 지점별로 */
   const usedT=n=>{const g={};usedL(n).forEach(c=>g[c.branchId]=(g[c.branchId]||0)+1);return Object.entries(g).map(([b,k])=>brName(b).replace('점','')+' '+k).join(' · ');};
-  modal({title:'수업 종류 관리',body:`<div class="sub" style="margin-bottom:10px">시간표 색 · WOD(종류별) · 회원 앱에 쓰여요. 전 지점 공통이에요.</div><div id="ctm-l" style="display:flex;flex-direction:column;gap:8px">${l.map((x,i)=>`<div class="ctm-r" data-i="${i}" style="display:flex;gap:8px;align-items:center"><input type="color" class="ctm-c" value="${x.c}" style="width:40px;height:34px;border:0;background:none;padding:0"><input class="f ctm-n" value="${esc(x.n)}" maxlength="20" style="flex:1;margin:0" ${used(x.n)?'readonly title="수업에 쓰는 중이라 이름은 그대로 (색만 바꿀 수 있어요)"':''}><span class="sub" style="width:120px;text-align:right" title="운영 중인 수업 (끝난 수업 제외)">${used(x.n)?usedT(x.n):'수업 0개'}</span><button type="button" class="btn sm ghost ctm-del" data-a="ctm-del" data-n="${esc(x.n)}" title="${used(x.n)?'수업에 쓰는 중이라 지울 수 없어요 · 수업 종류를 먼저 바꿔 주세요':'이 종류 지우기'}" ${used(x.n)?'disabled':''}>삭제</button></div>`).join('')}
+  modal({title:'수업 종류 관리',body:`${ctReviveHTML()}<div class="sub" style="margin-bottom:10px">시간표 색 · WOD(종류별) · 회원 앱에 쓰여요. 전 지점 공통이에요.</div><div id="ctm-l" style="display:flex;flex-direction:column;gap:8px">${l.map((x,i)=>`<div class="ctm-r" data-i="${i}" style="display:flex;gap:8px;align-items:center"><input type="color" class="ctm-c" value="${x.c}" style="width:40px;height:34px;border:0;background:none;padding:0"><input class="f ctm-n" value="${esc(x.n)}" maxlength="20" style="flex:1;margin:0" ${used(x.n)?'readonly title="수업에 쓰는 중이라 이름은 그대로 (색만 바꿀 수 있어요)"':''}><span class="sub" style="width:120px;text-align:right" title="운영 중인 수업 (끝난 수업 제외)">${used(x.n)?usedT(x.n):'수업 0개'}</span><button type="button" class="btn sm ghost ctm-del" data-a="ctm-del" data-n="${esc(x.n)}" title="${used(x.n)?'수업에 쓰는 중이라 지울 수 없어요 · 수업 종류를 먼저 바꿔 주세요':'이 종류 지우기'}" ${used(x.n)?'disabled':''}>삭제</button></div>`).join('')}
    ${ctNewRow()}</div>
    <button type="button" class="btn sm" data-a="ctm-more" style="margin-top:8px">＋ 종류 하나 더</button>
    <div class="sub" style="margin-top:10px">새 종류는 이름을 적고 색을 고르세요 · 여러 개 한 번에 추가할 수 있어요 · [삭제]는 수업에 쓰지 않는 종류만 · [저장]을 눌러야 반영돼요</div>`,ok:'저장',
    collect:()=>[...document.querySelectorAll('#ctm-l .ctm-r')].map(r=>({i:r.dataset.i,n:r.querySelector('.ctm-n').value.trim(),c:r.querySelector('.ctm-c').value})),
    onOk:rows=>{const out=[];const seen=new Set();for(const r of rows){if(!r.n){if(r.i!=='new'&&used(l[+r.i].n)){toast('수업에 쓰는 종류는 지울 수 없어요: '+l[+r.i].n,'bad');return;}continue;}if(seen.has(r.n)){toast('같은 이름이 두 번 있어요: '+r.n,'bad');return;}seen.add(r.n);out.push({n:r.n,c:r.c});}
      if(!out.length){toast('종류가 하나는 있어야 해요','bad');return;}S.settings.classTypes=out;commit('설정 변경','수업 종류: '+out.map(x=>x.n).join(' · '));render();toast('수업 종류를 저장했습니다','ok');}});}
-document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(!['ctchip','cls-cby','ct-manage','ctm-more','ctm-del'].includes(a))return;e.preventDefault();e.stopPropagation();
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(!['ctchip','cls-cby','ct-manage','ctm-more','ctm-del','ctm-revive'].includes(a))return;e.preventDefault();e.stopPropagation();
+  if(a==='ctm-revive'){ctRevive();return;}
   if(a==='ctm-del'){const r=el.closest('.ctm-r');if(!r)return;const n=el.dataset.n||'';const wn=n?S.wods.filter(w=>w.ct===n&&w.date>=today()).length:0;
     if(wn&&!el.dataset.ok){el.dataset.ok='1';el.textContent='정말 삭제';toast(`「${n}」 오늘 이후 WOD ${wn}개가 있어요 · 지우면 그 WOD는 공통 WOD로 보여요 · 한 번 더 누르면 삭제`,'bad');return;}
     r.remove();if(ui.cls&&ui.cls.ctype===n)ui.cls.ctype=null;return;}
   if(a==='ctm-more'){const l=document.getElementById('ctm-l');if(l){l.insertAdjacentHTML('beforeend',ctNewRow());const ns=l.querySelectorAll('.ctm-r[data-i=new] .ctm-n');ns[ns.length-1].focus();}return;}
   if(a==='ctchip'){ui.cls.ctype=ui.cls.ctype===el.dataset.v?null:el.dataset.v;render();}else if(a==='cls-cby'){clsColorBy(el.dataset.v);render();}else ctManage();},true);
+
+/* ===== 12/20 수업 종류 자동 되살리기 =====
+   수업에 쓰는데 목록에 없는 종류(예: 옛 기기가 목록을 덮어써 사라진 Hybrid)를 찾아 다시 추가.
+   이름은 수업 데이터에서, 색은 장부 이전 판에서 그 종류가 있던 가장 최근 판의 색 (없으면 기본 색) */
+const CT_OLD=['크로스핏','새벽반','퍼블릭','PT'];
+function ctMissing(){const t0=today();const g={};S.classes.forEach(c=>{if(c.deleted||c.event||!c.type||(c.to&&c.to<t0)||ctNames().includes(c.type))return;
+  const x=g[c.type]=g[c.type]||{n:c.type,cnt:0,br:{}};x.cnt++;x.br[c.branchId]=(x.br[c.branchId]||0)+1;});return Object.values(g).sort((a,b)=>b.cnt-a.cnt);}
+function ctReviveHTML(){const L=ctMissing();if(!L.length)return '';
+  return `<div class="ctrev"><b>⚠ 수업에 쓰는데 목록에 없는 종류 ${L.length}개</b><div class="sub" style="margin:4px 0 8px">이 수업들은 시간표에서 「종류 미지정」으로 보여요. 체크한 종류를 목록에 다시 넣어요 · 색은 장부 이전 판에서 찾아 그대로 가져와요.</div>
+   ${L.map(x=>`<label style="display:flex;gap:8px;align-items:center;margin:3px 0"><input type="checkbox" class="ctrev-c" value="${esc(x.n)}" ${CT_OLD.includes(x.n)?'':'checked'}> <b>${esc(x.n)}</b> <span class="sub">${Object.entries(x.br).map(([b,k])=>brName(b).replace('점','')+' '+k).join(' · ')}개${CT_OLD.includes(x.n)?' · 예전 이름 (보통은 되살리지 않음)':''}</span></label>`).join('')}
+   <button type="button" class="btn sm pri" data-a="ctm-revive" style="margin-top:6px">체크한 종류 다시 추가</button></div>`;}
+async function ctColorFromHist(names){const out={};try{const list=await syRpc('a_ledger_list',{});const vs=(list||[]).map(x=>+x.ver).filter(Boolean).sort((a,b)=>b-a).slice(0,40);
+  for(const v of vs){if(names.every(n=>out[n]))break;let R;try{R=await lgvGet(v);}catch(_){continue;}const ct=R&&R.settings&&R.settings.classTypes;if(!Array.isArray(ct))continue;ct.forEach(x=>{if(names.includes(x.n)&&!out[x.n])out[x.n]=x.c;});}}catch(_){}
+  return out;}
+async function ctRevive(){const names=[...document.querySelectorAll('.ctrev-c:checked')].map(e=>e.value);if(!names.length){toast('다시 추가할 종류를 체크해 주세요','bad');return;}
+  const b=document.querySelector('[data-a="ctm-revive"]');if(b){b.disabled=true;b.textContent='이전 판에서 색 찾는 중…';}
+  const col=lgOn()?await ctColorFromHist(names):{};const l=ctypes().map(x=>Object.assign({},x));let i=0;const found=[],dflt=[];
+  names.forEach(n=>{if(l.some(x=>x.n===n))return;const c=col[n]||CT_PAL[(l.length+i++)%CT_PAL.length];(col[n]?found:dflt).push(n);l.push({n,c});});
+  S.settings.classTypes=l;commit('설정 변경','수업 종류 되살림: '+names.join(' · '));closeModal();render();
+  toast(`${names.join(' · ')} 다시 추가했어요`+(dflt.length?` · ${dflt.join(' · ')}은 이전 색을 못 찾아 기본 색 (종류 관리에서 바꿀 수 있어요)`:' · 색도 이전 판에서 가져왔어요'),'ok');}
 
 /* ===== 도구 ===== */
 function pageTools(){
@@ -5814,8 +5837,9 @@ function lgIndex(sh){const ix={c:{},o:{},t:{}};Object.keys(sh).forEach(k=>{const
   else ix.t[k]=lgH(v);});return ix;}
 function lgPick(a,c,hb,rep){const ha=a===undefined?null:lgH(a),hc=c===undefined?null:lgH(c);
   if(ha===hc)return a;if(hb!==undefined&&ha===(hb??null))return c;if(hb!==undefined&&hc===(hb??null))return a;
-  rep.conf++;if(a===undefined)return c;if(c===undefined)return a;return a;} // 둘 다 바뀜: 이 PC 우선 · 지움보다 고침 우선
-function lgMerge(L,R,B){const out={};const rep={conf:0,res:[],blocked:[]};const keys=[...new Set([...Object.keys(R),...Object.keys(L)])];
+  rep.conf++;if(rep.remote){rep.rw=(rep.rw||0)+1;return c;} /* 12/20 오래 쉬었던 기기: 겹치면 서버 쪽 (옛 자료 · 자동 기본값이 덮어쓰지 않게) */
+  if(a===undefined)return c;if(c===undefined)return a;return a;} // 둘 다 바뀜: 이 PC 우선 · 지움보다 고침 우선
+function lgMerge(L,R,B,opt){const out={};const rep={conf:0,res:[],blocked:[],remote:!!(opt&&opt.remote)};const keys=[...new Set([...Object.keys(R),...Object.keys(L)])];
   keys.forEach(k=>{let l=L[k],r=R[k];
     if(k==='log'){const seen=new Set();out.log=[...(l||[]),...(r||[])].filter(x=>{const kk=lgLogKey(x);if(seen.has(kk))return false;seen.add(kk);return true;}).sort((a,b)=>a.ts<b.ts?1:a.ts>b.ts?-1:0).slice(0,300);return;}
     if(lgIsColl(k,l)||lgIsColl(k,r)){const b=(B&&B.c[k])||{};const lm=new Map((l||[]).map(x=>[x.id,x])),rm=new Map((r||[]).map(x=>[x.id,x]));const res=[];const done=new Set();
@@ -5826,7 +5850,10 @@ function lgMerge(L,R,B){const out={};const rep={conf:0,res:[],blocked:[]};const 
         if(B&&(x.id in b)&&v!==undefined&&(a0===undefined)!==(c0===undefined)&&LG_TRK.includes(k))rep.res.push({k,id:x.id,o:v,side:c0===undefined?'here':'there'});});
       out[k]=res;return;}
     if((l&&typeof l==='object'&&!Array.isArray(l))||(r&&typeof r==='object'&&!Array.isArray(r))){const b=(B&&B.o[k])||{};const o={};l=l||{};r=r||{};
-      [...new Set([...Object.keys(r),...Object.keys(l)])].forEach(x=>{const v=lgPick(l[x],r[x],B?(x in b?b[x]:null):undefined,rep);if(v!==undefined)o[x]=v;});out[k]=o;return;}
+      [...new Set([...Object.keys(r),...Object.keys(l)])].forEach(x=>{
+        /* 12/20 기준 판에 없던 설정 항목: 이 기기가 스스로 채운 기본값일 수 있음 → 서버에 값이 있으면 서버 쪽 (예: 옛 iPhone의 기본 수업 종류가 Hybrid를 지움) */
+        if(B&&!(x in b)&&l[x]!==undefined&&r[x]!==undefined&&lgH(l[x])!==lgH(r[x])){rep.conf++;rep.rw=(rep.rw||0)+1;o[x]=r[x];return;}
+        const v=lgPick(l[x],r[x],B?(x in b?b[x]:null):undefined,rep);if(v!==undefined)o[x]=v;});out[k]=o;return;}
     const v=lgPick(l,r,B?(k in B.t?B.t[k]:null):undefined,rep);if(v!==undefined)out[k]=v;});
   // 12/4 완전 삭제한 수업은 어느 PC에 남아 있어도 되살리지 않음 (삭제 표식 tomb)
   const rv={};[...(L.revive||[]),...(R.revive||[])].forEach(x=>{if(x&&x.cid&&(!rv[x.cid]||x.at>rv[x.cid]))rv[x.cid]=x.at;}); // 12/4 백업 복원으로 되살린 수업은 그 뒤 삭제 표식만 유효
@@ -5857,7 +5884,7 @@ async function lgSync(why){if(typeof web!=='undefined'&&web.stale)return; /* 12/
         /* 12/11 받는 동안(통신 · 복호화) 이 PC에서 고친 내용이 받기 전 사본으로 덮여 사라지던 문제 → 받은 직후의 현재 상태로 다시 합침 */
         L=lgShared(S);if(base){const d1=lgDiff(L,base);if(d1.classes&&d1.classes.r.length){lgTombAdd(d1);L=lgShared(S);}}
         if(R.meta&&R.meta.schema&&R.meta.schema>SCHEMA_VERSION)throw new Error('다른 버전의 장부입니다. 관리자 툴을 최신 파일로 바꿔 주세요.');
-        const r=base?lgMerge(L,R,base):{st:R,rep:{conf:0}};lg.conf+=r.rep.conf;M=r.st;
+        const stale=lgStale(c,g);const r=base?lgMerge(L,R,base,{remote:stale}):{st:R,rep:{conf:0}};if(stale)lgChgStale(c,g);lg.conf+=r.rep.conf;M=r.st;
         lgNoteRemote(R,base,g);const before=lgH(L);lgApply(M);if(r.rep&&((r.rep.res||[]).length||(r.rep.blocked||[]).length))lgChgAdd('res',null,r.rep);c.ver=g.ver;lgCfg().ver=g.ver;base=lgIndex(R);lgBaseSet(base);lg.lastBy=g.by||'';
         if(lgH(lgShared(S))!==before){lgGotNotice(g);if(typeof lk!=='undefined'&&lk.on&&typeof lkRender==='function')lkRender();else if(!lgTyping())render();}
         M=lgShared(S);
@@ -5872,7 +5899,7 @@ async function lgSync(why){if(typeof web!=='undefined'&&web.stale)return; /* 12/
       if(p.ok){lgCfg().ver=p.ver;lgCfg().putAt=new Date().toISOString();lgBaseSet(lgIndex(M));lg.dirty=false;lg.lastBy=who;lg.lastPut=new Date();save(true);break;}
       // 그 사이 다른 PC가 먼저 올림 → 다시 받아서 합치기
     }
-    lg.lastSync=new Date();lg.err='';lg.errNet=false;lgExistsMark();
+    lg.lastSync=new Date();lgCfg().syncAt=lg.lastSync.toISOString();lg.err='';lg.errNet=false;lgExistsMark();
   }catch(e){lg.errNet=/연결할 수 없습니다/.test(e.message||'');lg.err=e.message==='E_PW'?'장부 비밀번호가 바뀌었습니다. 도구 → 지점 PC 장부에서 새 비밀번호로 다시 연결해 주세요.':e.message;if(e.message==='E_PW'){lgKeyForget();}}
   finally{lg.busy=false;if((lg.gen||0)!==g0){lg.dirty=true;lg.again=true;}lgBadgeUpd();if(ui.tab==='tools'&&!lgTyping())render();if(lg.again){lg.again=false;setTimeout(()=>lgSync(),3000);}}}
 function lgSoon(){if(!lgOn())return;lg.dirty=true;lg.gen=(lg.gen||0)+1;clearTimeout(lg.t);lg.t=setTimeout(()=>lgSync(),1500);lgBadgeUpd();}
@@ -6065,7 +6092,7 @@ setInterval(()=>{try{if(typeof syOn!=='function'||!syOn()||SY_BOARD)return;const
 
 /* ===== 12/4 장부 변경 추적: 올림 · 되살림 기록 · 항목 이력 · 수업 삭제 표식(tomb) ===== */
 const LG_TRK=['classes','members','memberships','payments','holds','products','staff','bookings','records','wods','contacts'];
-const LG_TRK_L={classes:'수업',members:'회원',memberships:'회원권',payments:'결제',holds:'휴회',products:'상품',staff:'직원',bookings:'예약',records:'기록',wods:'WOD',contacts:'컨택'};
+const LG_TRK_L={settings:'설정',classes:'수업',members:'회원',memberships:'회원권',payments:'결제',holds:'휴회',products:'상품',staff:'직원',bookings:'예약',records:'기록',wods:'WOD',contacts:'컨택'};
 const LG_ITEMK=['classes','members','memberships','payments','products','staff','holds'];
 function lmHas(st,id){return (st.classes||[]).some(c=>c.id===id);}
 function lgLab(k,o){try{if(!o)return '';const DW=['일','월','화','수','목','금','토'];
@@ -6080,12 +6107,17 @@ function lgLabCache(){let c={};try{c=JSON.parse(localStorage.getItem('tg.lg.lab'
   const ks=Object.keys(c);if(ks.length>4000)ks.slice(0,ks.length-4000).forEach(x=>delete c[x]);try{localStorage.setItem('tg.lg.lab',JSON.stringify(c));}catch(_){}return c;}
 function lgDiff(M,base){const df={};if(!base||!base.c)return df;LG_TRK.forEach(k=>{const b=base.c[k]||{};const now=new Map((M[k]||[]).map(o=>[o.id,o]));const a=[],r=[],m=[];
   now.forEach((o,id)=>{if(!(id in b))a.push(id);else if(b[id]!==lgH(o))m.push(id);});Object.keys(b).forEach(id=>{if(!now.has(id))r.push(id);});
-  if(a.length||r.length||m.length)df[k]={a,r,m};});return df;}
+  if(a.length||r.length||m.length)df[k]={a,r,m};});
+  /* 12/20 설정(수업 종류 등)도 변경 기록에 남김 */
+  const so=(base.o&&base.o.settings)||null;if(so&&M.settings){const m=Object.keys(M.settings).filter(x=>(x in so)?so[x]!==lgH(M.settings[x]):true);const r=Object.keys(so).filter(x=>!(x in M.settings));if(m.length||r.length)df.settings={a:[],r,m};}
+  return df;}
 function lgTombAdd(df){const r=(df.classes&&df.classes.r)||[];if(!r.length)return;const lab=lgLabCache();S.tomb=Array.isArray(S.tomb)?S.tomb:[];const now=new Date().toISOString();
   r.forEach(cid=>{const o=S.tomb.find(t=>t.cid===cid);if(o){if((S.revive||[]).some(x=>x.cid===cid&&x.at>=o.at)){o.at=now;o.dev=lgDevName();}}else S.tomb.push({id:'T_'+cid,k:'classes',cid,at:now,dev:lgDevName(),who:(staff(S.demo.userId)||{}).name||'',l:lab['classes|'+cid]||''});});
   const lo=new Date(Date.now()-60*864e5).toISOString();S.tomb=S.tomb.filter(t=>t.at>=lo);}
 function lgChgAdd(kind,df,rep){const lab=lgLabCache();const items=[];const sum={};const now=new Date().toISOString();
-  if(df)Object.keys(df).forEach(k=>{const d=df[k];sum[k]={a:d.a.length,r:d.r.length,m:d.m.length};if(LG_ITEMK.includes(k)){const cur=new Map((S[k]||[]).map(o=>[o.id,o]));
+  if(df)Object.keys(df).forEach(k=>{const d=df[k];sum[k]={a:d.a.length,r:d.r.length,m:d.m.length};
+    if(k==='settings'){d.m.concat(d.r).forEach(x=>{if(items.length<60)items.push({k,id:x,op:d.r.includes(x)?'r':'m',l:lgSetLab(x)});});return;}
+    if(LG_ITEMK.includes(k)){const cur=new Map((S[k]||[]).map(o=>[o.id,o]));
     [['a',d.a],['r',d.r],['m',d.m]].forEach(([op,ids])=>ids.forEach(id=>{if(items.length<60)items.push({k,id,op,l:op==='r'?(lab[k+'|'+id]||''):lgLab(k,cur.get(id))});}));}});
   if(rep){(rep.res||[]).forEach(x=>{if(items.length<60)items.push({k:x.k,id:x.id,op:'res',side:x.side,l:lgLab(x.k,x.o)});});(rep.blocked||[]).forEach(x=>{if(items.length<60)items.push({k:x.k,id:x.id,op:'block',l:lgLab(x.k,x.o)});});}
   if(!items.length&&!Object.keys(sum).length)return;
@@ -6098,7 +6130,7 @@ function lgChgList(){const f=ui.lgchgF||'all';const all=(S.chg||[]).slice().reve
   const ok=x=>f==='all'?true:f==='res'?x.kind==='res':((x.sum&&x.sum[f])||(x.items||[]).some(i=>i.k===f));
   const L=all.filter(ok).slice(0,150);
   const sumTxt=x=>Object.keys(x.sum||{}).map(k=>{const s=x.sum[k];return `${LG_TRK_L[k]||k} ${[s.a?'+'+s.a:'',s.r?'−'+s.r:'',s.m?'수정 '+s.m:''].filter(Boolean).join(' ')}`;}).join(' · ');
-  return `<div class="lgc-f">${[['all','전체'],['classes','수업'],['members','회원'],['payments','결제'],['res','⚠ 되살림']].map(([k,l])=>`<button class="btn sm ${f===k?'pri':''}" data-a="lg-chgf" data-v="${k}">${l}</button>`).join('')}</div>
+  return `<div class="lgc-f">${[['all','전체'],['classes','수업'],['members','회원'],['payments','결제'],['settings','설정'],['res','⚠ 되살림']].map(([k,l])=>`<button class="btn sm ${f===k?'pri':''}" data-a="lg-chgf" data-v="${k}">${l}</button>`).join('')}</div>
    <div class="lgc-l">${L.map(x=>`<div class="lgc ${x.kind==='res'?'res':''}"><div class="lgc-h"><b>${lgChgTime(x.at)}</b> · ${esc(x.dev||'')}${x.who?' · '+esc(x.who):''} <span class="sub">${x.kind==='res'?'다른 PC 변경과 합침':esc(x.act||'')}</span></div>
      ${sumTxt(x)?`<div class="sub">${esc(sumTxt(x))}</div>`:''}${(x.items||[]).filter(i=>f==='all'||f==='res'||i.k===f).slice(0,12).map(i=>`<div class="lgc-i"><span class="b ${LG_OP[i.op][1]}">${LG_OP[i.op][0]}</span> ${LG_TRK_L[i.k]||i.k} <b>${esc(i.l||i.id)}</b>${i.op==='res'?` <span class="sub">${i.side==='here'?'다른 PC가 지웠지만 이 PC에서 고친 기록이 있어 남김':'이 PC가 지웠지만 다른 PC가 고쳐 다시 생김'}</span>`:i.op==='block'?' <span class="sub">완전 삭제된 수업이라 다시 생기지 않게 막음</span>':''}</div>`).join('')}</div>`).join('')||'<div class="sub" style="padding:12px 0">기록이 없습니다. 장부에 올릴 때부터 쌓입니다.</div>'}</div>`;}
 function lgChgModal(){modal({title:'장부 변경 기록 (최근 30일)',body:`<div id="lgc-body">${lgChgList()}</div>`});const m=document.querySelector('.modal');if(m)m.classList.add('wide');}
@@ -6149,6 +6181,15 @@ function lgResUndoBanner(){try{if(SY_BOARD||!lgOn()||!isAdmin())return '';const 
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;
   if(a==='lg-ru'){e.preventDefault();closeModal();lgResUndoModal();}
   else if(a==='lg-ru-all'||a==='lg-ru-none'){e.preventDefault();document.querySelectorAll('.lgru').forEach(x=>x.checked=a==='lg-ru-all');}});
+
+/* ===== 12/20 재발 방지: 오래 쉬었던 기기 · 설정 변경 기록 =====
+   · 오래 쉬었던 기기(마지막 맞춤 2일 넘음 · 판 차이 30 이상): 합칠 때 겹치는 값은 서버 쪽을 남김
+     (그 기기의 옛 자료나 새 버전이 자동으로 채운 기본값이 다른 PC의 최신 내용을 덮어쓰지 않게)
+   · 설정이 바뀌면 변경 기록에 [설정]으로 남김 (어느 기기 · 누가) */
+function lgStale(c,g){const gap=(+g.ver||0)-(+c.ver||0);const at=c.syncAt?Date.parse(c.syncAt):0;const old=at?Date.now()-at>2*864e5:false;return gap>=30||old;}
+function lgChgStale(c,g){S.chg=Array.isArray(S.chg)?S.chg:[];S.chg.push({id:uid('CH'),at:new Date().toISOString(),kind:'res',dev:lgDevName(),devId:lgDevId(),who:(staff(S.demo.userId)||{}).name||'',act:'오래 쉬었던 기기',sum:{},
+  items:[{k:'settings',id:'stale',op:'m',l:`판 ${c.ver||0} → ${g.ver} · 마지막 맞춤 ${c.syncAt?lgChgTime(c.syncAt):'기록 없음'} · 겹치는 값은 서버 쪽을 남김`}]});}
+function lgSetLab(x){if(x==='classTypes')return '수업 종류: '+ctNames().join(' · ');const L={noshowDeduct:'노쇼 차감',holdMax:'휴회 최대'};return L[x]||x;}
 
 /* ===== 앱 운영 (회원 앱으로 나가는 것들) =====
    ① 공지 ② 휴강 ③ 알림 시간 ④ WOD 스케일 가이드 · 전날 공개 ⑤ QR 출석 데스크 화면
