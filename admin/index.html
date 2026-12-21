@@ -925,10 +925,10 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 .mfh .sub{color:var(--tx2)}.mfh .sp{flex:1}
 .mfh .lnk{white-space:nowrap;border:0;background:none;color:var(--blue);cursor:pointer;font-size:12px;padding:0}
 .mfe{padding:28px 16px;text-align:center;color:var(--tx2);line-height:2}
-.mfbar.mo{padding:0 0 6px}
-.mfbar.mo .mft button{font-size:14px;padding:8px 10px}
-.mfbar.mo .mfc{font-size:13px;padding:5px 12px}
-.mfbar.mo .mfv{flex-wrap:nowrap;overflow-x:auto}
+.mfbar.mfmo{padding:0 0 6px}
+.mfbar.mfmo .mft button{font-size:14px;padding:8px 10px}
+.mfbar.mfmo .mfc{font-size:13px;padding:5px 12px}
+.mfbar.mfmo .mfv{flex-wrap:nowrap;overflow-x:auto}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1005,7 +1005,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.190';
+const APP_VERSION = '0.1.191';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -9073,7 +9073,7 @@ function mfBarHTML(mobile){mfLoad();const c=mfCfg();const base=mfBase();const cn
     <select class="f mfso" data-a="mf-sort" aria-label="정렬">${MF_SORT.map(([k,l])=>`<option value="${k}" ${c.sort===k?'selected':''}>${l}</option>`).join('')}</select></div>`;
   const v=ui.mView?vs.find(x=>x.id===ui.mView):null;
   const vh=v?`<div class="mfh"><b>★ ${esc(v.name)}</b><span class="sub">${esc(mfLab(v))}${v.shared?' · 모든 지점':' · 이 PC'}</span><span class="sp"></span>${!v.shared||me().role==='hq'?`<button type="button" class="lnk" data-a="mf-vdel" data-v="${v.id}">보기 지우기</button>`:''}<button type="button" class="lnk" data-a="mf-reset">닫기</button></div>`:'';
-  return `<div class="mfbar ${mobile?'mo':''}">${tabs}${views}${row}${vh}</div>`;}
+  return `<div class="mfbar ${mobile?'mfmo':''}">${tabs}${views}${row}${vh}</div>`;}
 function mfEmptyHTML(){return `<div class="mfe">조건에 맞는 회원이 없어요<br><button type="button" class="btn sm" data-a="mf-reset">필터 초기화</button></div>`;}
 /* [필터] 창: 고를 때마다 [적용 · n명] 숫자가 바뀜 */
 function mfOpen(){const c=mfCfg();ui.mfD={ty:c.ty,g:c.g,mg:c.mg};
