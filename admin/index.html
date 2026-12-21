@@ -947,13 +947,36 @@ async function kvUsage(){const o={kind:KV.ok?'IndexedDB':'localStorage',data:0,u
   try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();o.usage=e.usage;o.quota=e.quota;}}catch(_){}
   return o;}
 function kvMB(b){return b==null?'—':b>=1024*1024*1024?(b/1024/1024/1024).toFixed(1)+'GB':(b/1024/1024).toFixed(1)+'MB';}
-async function kvUseFill(){const el=document.getElementById('kv-use');if(!el)return;const u=await kvUsage();
+async function kvUseFill(){const el=document.getElementById('kv-use');if(!el)return;const u=await kvUsage();const sv=await dbUse(true);
   const pct=u.quota?Math.max(0.1,Math.round(u.usage/u.quota*1000)/10):null;const warn=!KV.ok&&u.data>3.5*1024*1024;
-  el.innerHTML=`데이터 ${kvMB(u.data)}${u.quota?` · 사이트 전체 ${kvMB(u.usage)} / 쓸 수 있는 ${kvMB(u.quota)} (<b style="color:${pct>=80?'var(--red)':pct>=50?'#a06a00':'inherit'}">${pct}%</b>)`:''}${warn?' · <b style="color:var(--red)">5MB 한도에 가까움</b>':''}`;}
+  el.innerHTML=`데이터 ${kvMB(u.data)}${u.quota?` · 사이트 전체 ${kvMB(u.usage)} / 쓸 수 있는 ${kvMB(u.quota)} (<b style="color:${pct>=80?'var(--red)':pct>=50?'#a06a00':'inherit'}">${pct}%</b>)`:''}${warn?' · <b style="color:var(--red)">5MB 한도에 가까움</b>':''}${sv?dbUseHTML(sv):''}`;}
+
+/* ===== 12/21 서버 사용량 (서버 v16 a_db_usage) · 본사 홈 경고 =====
+   한도: 도구 → 데이터 정보에서 고름 (기본 500MB = Supabase 무료). 60% 넘으면 노란색 · 80% 넘으면 본사 홈에 경고 */
+const DBU={v:null,at:0,busy:null};
+function dbQuota(){return ((S.settings&&+S.settings.dbQuotaMB)||500)*1024*1024;}
+function dbPct(b,q){return q?Math.round(b/q*1000)/10:0;}
+function dbCol(p){return p>=80?'var(--red)':p>=60?'#a06a00':'inherit';}
+async function dbUse(force){if(typeof SYS==='undefined'||!SYS||SYS.staff||typeof syReady!=='function'||!syReady())return null;
+  if(!force&&DBU.v&&Date.now()-DBU.at<6*3600e3)return DBU.v;if(DBU.busy)return DBU.busy;
+  DBU.busy=syRpc('a_db_usage',{}).then(v=>{DBU.v=v;DBU.at=Date.now();return v;}).catch(()=>null).finally(()=>{DBU.busy=null;});return DBU.busy;}
+function dbUseHTML(v){const q=dbQuota();const p=dbPct(v.db,q);const hq=me().role==='hq';
+  return `<br>서버 DB <b style="color:${dbCol(p)}">${kvMB(v.db)} / ${kvMB(q)} (${p}%)</b> · 장부 사본 ${kvMB(v.ledger)} · ${v.vers}판 보관 (판 하나 약 ${Math.round((v.last||0)/1024)}kB · 하루 ${v.perday}판 · 가장 오래된 판 ${v.oldest||'—'})
+   ${hq?`<br><span class="sub">서버 한도</span> <select class="f" data-a="db-quota" style="width:auto;display:inline-block;padding:2px 6px">${[[500,'500MB (무료)'],[8192,'8GB (Pro)']].map(([k,l])=>`<option value="${k}" ${(+S.settings.dbQuotaMB||500)===k?'selected':''}>${l}</option>`).join('')}</select>`:''}`;}
+document.addEventListener('change',e=>{const t=e.target.closest('[data-a="db-quota"]');if(!t)return;S.settings.dbQuotaMB=+t.value;commit('설정 변경','서버 한도 '+t.options[t.selectedIndex].text);kvUseFill();});
+/* 본사 홈 경고 카드: 서버 DB 80% 이상 · 또는 이 기기 저장 공간 80% 이상 */
+const KVH={dev:null};
+function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse().then(v=>{if(v&&ui.tab==='home')render();});}
+  if(KVH.dev===null){KVH.dev=0;kvUsage().then(u=>{KVH.dev=u.quota?dbPct(u.usage,u.quota):0;if(KVH.dev>=80&&ui.tab==='home')render();});}
+  const v=DBU.v;const p=v?dbPct(v.db,dbQuota()):0;const out=[];
+  if(p>=80)out.push(`서버 DB가 한도의 <b>${p}%</b>예요 (${kvMB(v.db)} / ${kvMB(dbQuota())})`);
+  if(KVH.dev>=80)out.push(`이 기기 저장 공간이 <b>${KVH.dev}%</b> 찼어요`);
+  if(!out.length)return '';
+  return `<div class="card" style="border-left:4px solid var(--red)"><div class="sect" style="margin-top:0">⚠ 저장 공간 경고</div>${out.map(x=>`<div>${x}</div>`).join('')}<div class="sub" style="margin-top:6px">도구 → 데이터 정보에서 자세히 볼 수 있어요. 한도에 닿으면 저장이 멈출 수 있으니 미리 정리 · 요금제를 검토해 주세요.</div></div>`;}
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.186';
+const APP_VERSION = '0.1.187';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -4546,7 +4569,7 @@ async function rwMark(id,ok){const x=rwVis().find(y=>String(y.id)===String(id));
     rw.list=rw.list.filter(y=>y!==x);render();toast(ok?'기록을 확인했습니다 · 회원에게 알림':'기록을 반려했습니다 · 회원에게 알림',ok?'ok':'');}catch(e){toast(e.message,'bad');}}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(!a.startsWith('rw-'))return;e.preventDefault();
   if(a==='rw-load')rwLoad(true);else if(a==='rw-ok')rwMark(el.dataset.v,true);else if(a==='rw-no')rwMark(el.dataset.v,false);});
-const _rwHome=pageHome;pageHome=function(){return _rwHome().replace('<div class="pbody home-left">','<div class="pbody home-left">'+rwCard()+regMissCard()+regOverCard());};
+const _rwHome=pageHome;pageHome=function(){return _rwHome().replace('<div class="pbody home-left">','<div class="pbody home-left">'+dbWarnCard()+rwCard()+regMissCard()+regOverCard());};
 const _rwCoachHome=pageCoachHome;pageCoachHome=function(){return _rwCoachHome().replace('<div class="pbody home-left">','<div class="pbody home-left">'+rwCard());};
 // WOD 탭의 확인 카드에서 처리해도 홈 목록이 맞게
 const _rwMark=syRecMark;syRecMark=async function(id,ok){await _rwMark(id,ok);rw.at=0;};
@@ -8777,7 +8800,7 @@ function lgvParse(x){const s=String(x.note||'');const m=s.match(/^(.*?)\s*⟨(.*
 function lgvDay(d){const x=new Date(d+'T00:00:00');return isNaN(x)?d:`${x.getMonth()+1}월 ${x.getDate()}일 (${'일월화수목금토'[x.getDay()]})`;}
 function lgvHTML(){const cur=lgCfg().ver;const L=lgv.list.map(x=>Object.assign({},x,lgvParse(x)));const groups={};
   L.forEach(x=>{const d=String(x.at||'').slice(0,10);(groups[d]=groups[d]||[]).push(x);});
-  let h=`<div class="lgv-f"><button class="btn sm ${lgv.f==='imp'?'blue':''}" data-a="lgv-f" data-v="imp">중요한 변경만</button><button class="btn sm ${lgv.f==='all'?'blue':''}" data-a="lgv-f" data-v="all">전체 (로그인 · 앱 반영 포함)</button><span class="sp" style="flex:1"></span><span class="sub">최근 ${L.length}판</span></div>
+  let h=`<div class="lgv-f"><button class="btn sm ${lgv.f==='imp'?'blue':''}" data-a="lgv-f" data-v="imp">중요한 변경만</button><button class="btn sm ${lgv.f==='all'?'blue':''}" data-a="lgv-f" data-v="all">전체 (로그인 · 앱 반영 포함)</button><span class="sp" style="flex:1"></span><span class="sub" title="최근 50판 + 하루 마지막 판 60일 + 달 마지막 판 1년 (서버 v16)">보관 ${L.length}판 · 최근 · 하루 1판 60일 · 달 1판 1년</span></div>
    <div class="sub" style="margin:6px 0 2px;line-height:1.6">[차이 보기]로 지금과 비교한 뒤 <b>시간표만</b> 가져오거나 <b>장부 전체</b>를 되돌릴 수 있습니다. 되돌려도 그 뒤 판은 이력에 남습니다.</div>`;
   Object.keys(groups).sort().reverse().forEach(d=>{const g=groups[d];const vis=g.filter(x=>lgv.f==='all'||!x.minor||x.ver===cur||x.ver===lgv.open);const hid=g.length-vis.length;
     h+=`<div class="lgv-d">${lgvDay(d)}${hid?` · <span class="sub">숨긴 판 ${hid}개</span>`:''}</div>`;
