@@ -388,6 +388,7 @@ main{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
 @media (display-mode: standalone){.top{padding-top:calc(env(safe-area-inset-top) + 10px + min(20px, env(safe-area-inset-top) * 20))!important}} /* 예전에 추가한 앱(상태바 투명)만 20px 더 · 새로 추가한 앱(상태바 검정)은 그대로 */
 html,body{overscroll-behavior-y:none} /* 12/4: 맨 위 · 맨 아래에서 화면 전체가 튕기지 않게 */
 .bw{margin:12px 0}.wkpop .bw{margin:4px 0 12px}
+.fl.gdf{align-items:center}.fl.gdf .sp{flex:1}.fl.gdf .myr{white-space:nowrap;font-size:13px}.fl.gdf .myr b{color:var(--ink)}
 .scx .scls{display:flex;flex-direction:column;gap:6px;margin-top:4px}.scx .scl{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;font:inherit;font-size:15px;color:var(--ink);cursor:pointer}
 .scx .scl span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.scx .scl em{font-style:normal;font-size:12px;color:var(--sub);white-space:nowrap}.scx .scl s{font-size:12.5px;color:var(--sub)}
 .scx .scl.chg{background:#fff6e0;border-color:#f0c674}.scx .scl.chg em{color:#a06a00;font-weight:700}.scx .scl.ed{flex-direction:column;align-items:stretch;border:2px solid #2e7d4f;background:#f4fbf6;cursor:default}
@@ -420,7 +421,7 @@ html[data-theme=dark] .scx .scl.chg,html[data-theme=dark] .scx .scl.ed{color:#1d
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.60',VER_DATE='2026-12-17';const PROD='1'==='1';
+const VER='link-3.61',VER_DATE='2026-12-21';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -1028,7 +1029,11 @@ function vWod(){if(RD.d&&RD.data)return vWodPast();if(RD.busy)return rdBar()+'<d
   <div class="seg" role="group" aria-label="강도"><button class="${rx?'on':''}" data-a="scale" data-v="Rx" ${locked?'disabled':''}>Rx</button><button class="${!rx?'on':''}" data-a="scale" data-v="Scaled" ${locked?'disabled':''}>Scaled</button></div>${scPick(P,locked,rx)}
   ${locked?'<div class="sub">코치가 확인한 기록이에요. 고치려면 코치에게 말해 주세요.</div>':!r&&!recOpen()?`<div class="note">${recWhy()}</div>`:`<button class="btn pri" data-a="save-rec" ${ui.busy?'disabled':''}>${multi?pLab(P.p)+' ':''}${P.team&&(ui.team[P.p]||new Set()).size?'팀 ':''}${r?'기록 수정':'기록 저장'}</button>${r?`<button class="btn line sm" data-a="del-rec" style="align-self:flex-start">내 기록 지우기</button>`:''}<div class="sub">저장하면 코치가 확인하기 전까지 '확인 대기'로 보여요. 확인 전 기록은 우리 지점 순위에만 보이고, 전 지점 순위에는 코치가 확인한 뒤 올라가요.</div>`}</section>
  ${rankHTML(P)}`}${nx}`;}
-function rankHTML(P){ui.rx='rx';const base=(ui.rk==='all'?P.rank_all:P.rank_br)||[];const list=base.filter(x=>x.rx);let n=0; /* 12/3: 순위는 RX만 */
+function rankHTML(P){ui.rx='rx';const base=(ui.rk==='all'?P.rank_all:P.rank_br)||[];const rxAll=base.filter(x=>x.rx);let n=0; /* 12/3: 순위는 RX만 */
+ /* 12/21 [전체 · 남자 · 여자] (기본 전체 · 서버 v17이 성별을 줄 때만 보임) */
+ const hasG=base.some(x=>x.g);ui.gd=hasG?(ui.gd||'all'):'all';const list=ui.gd==='all'?rxAll:rxAll.filter(x=>x.g===ui.gd);
+ const meA=rxAll.findIndex(x=>x.me);const meX=meA>=0?rxAll[meA]:null;const gN=g=>g==='남'?'남자':'여자';
+ const myR=meX?(()=>{const all=meA+1;const gi=meX.g?rxAll.filter(x=>x.g===meX.g).findIndex(x=>x.me)+1:0;return ui.gd==='all'?`전체 <b>${all}위</b>${gi?` · ${gN(meX.g)} ${gi}위`:''}`:(meX.g===ui.gd?`${gN(ui.gd)} <b>${gi}위</b> · 전체 ${all}위`:`전체 <b>${all}위</b>`);})():'';
  const rows=list.map(x=>Object.assign({},x,{n:ui.rx==='all'&&!x.rx?null:++n}));const pod=rows.filter(x=>x.n&&x.n<=3);const usePod=pod.length===3;
  const rest=usePod?rows.filter(x=>!(x.n&&x.n<=3)):rows;const all=ui.rk==='all';const me=rows.find(x=>x.me);
  const cheer=x=>x.id==null?'':x.me?(x.ch?`<span class="cheer mine" aria-label="받은 응원 ${x.ch}">👏 ${x.ch}</span>`:''):`<button class="cheer ${x.mc?'on':''}" data-a="cheer" data-v="${x.id}" aria-pressed="${x.mc}" aria-label="${esc(x.nm)} 응원${x.mc?' 취소':''}">👏 ${x.ch||'응원'}</button>`;
@@ -1036,6 +1041,7 @@ function rankHTML(P){ui.rx='rx';const base=(ui.rk==='all'?P.rank_all:P.rank_br)|
  return `<div class="row"><h2>${curParts().length>1?pLab(P.p)+' · ':''}${ctOfP(P.p)?esc(ctOfP(P.p))+' ':''}오늘 순위${P.team?' <span class="sub" style="font-size:13px">팀</span>':''}</h2><span class="sp"></span>${me&&rows.length>5?'<button class="btn line sm" data-a="myrank">내 순위로</button>':''}</div>
  ${me&&me.ch?`<div class="cheerme">👏 내 기록에 응원 <b>${me.ch}</b>개를 받았어요</div>`:''}${rows.some(x=>!x.me&&x.id!=null)?'<div class="sub" style="margin:-4px 0 2px">다른 회원 기록의 <b style="color:var(--ink)">👏</b>를 누르면 응원 알림이 가요 · 한 번 더 누르면 취소</div>':''}
  <div class="fl" role="group" aria-label="순위 필터">${fl('rk','all','전 지점')}${fl('rk','br',esc(D.me.branch))}<span class="sub" style="align-self:center;margin-left:4px">RX 기록만</span></div>
+ ${hasG?`<div class="fl gdf" role="group" aria-label="성별">${fl('gd','all','전체')}${fl('gd','남','남자')}${fl('gd','여','여자')}${myR?`<span class="sp"></span><span class="sub myr">내 순위 ${myR}</span>`:''}</div>`:''}
  ${usePod?`<div class="pod">${[pod[1],pod[0],pod[2]].map(x=>`<div class="${x.me?'me':''}" ${x.me?'id="myrank"':''}><span class="nm">${x.me?'나 · ':''}${esc(x.nm)}</span><span class="rv">${esc(x.display)}</span><div class="p p${x.n}">${x.n}</div>${cheer(x)}</div>`).join('')}</div>`:''}
  ${rest.length?`<div style="display:flex;flex-direction:column;gap:6px">${rest.map(x=>`<div class="rk ${x.me?'me':''}" ${x.me?'id="myrank"':''}><span class="n ${x.n===1?'g1':x.n===2?'g2':x.n===3?'g3':''}">${x.n??'–'}</span><span style="flex:1;min-width:0">${x.me?'나 · ':''}${esc(x.nm)} ${all?`<span class="sub">${esc(x.b)}</span>`:''}${x.st==='wait'?' <span class="chip warn">확인 대기</span>':''}</span><span class="sub">${x.rx?'Rx':'Sc'}</span><span class="r">${esc(x.display)}</span>${cheer(x)}</div>`).join('')}</div>`:usePod?'':'<div class="card"><div class="sub">아직 기록이 없어요. 첫 기록을 남겨 보세요.</div></div>'}
  <div class="tline">순위에는 별명(없으면 이름 일부)으로 보여요 · 명단 비공개 회원은 '회원'으로 보여요</div>`;}
