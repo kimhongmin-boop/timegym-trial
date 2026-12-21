@@ -947,9 +947,11 @@ async function kvUsage(){const o={kind:KV.ok?'IndexedDB':'localStorage',data:0,u
   try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();o.usage=e.usage;o.quota=e.quota;}}catch(_){}
   return o;}
 function kvMB(b){return b==null?'—':b>=1024*1024*1024?(b/1024/1024/1024).toFixed(1)+'GB':(b/1024/1024).toFixed(1)+'MB';}
-async function kvUseFill(){const el=document.getElementById('kv-use');if(!el)return;const u=await kvUsage();const sv=await dbUse(true);
+/* 12/21 화면이 다시 그려질 때마다 「확인 중…」→ 값으로 바뀌며 높이가 출렁이던 문제: 마지막 값을 그대로 보여 주고, 바뀐 경우에만 교체 · 서버는 1분에 한 번만 묻기 */
+const KVU={html:''};
+async function kvUseFill(){if(!document.getElementById('kv-use'))return;const u=await kvUsage();const sv=await dbUse(!DBU.at||Date.now()-DBU.at>60e3);const el=document.getElementById('kv-use');if(!el)return;
   const pct=u.quota?Math.max(0.1,Math.round(u.usage/u.quota*1000)/10):null;const warn=!KV.ok&&u.data>3.5*1024*1024;
-  el.innerHTML=`데이터 ${kvMB(u.data)}${u.quota?` · 사이트 전체 ${kvMB(u.usage)} / 쓸 수 있는 ${kvMB(u.quota)} (<b style="color:${pct>=80?'var(--red)':pct>=50?'#a06a00':'inherit'}">${pct}%</b>)`:''}${warn?' · <b style="color:var(--red)">5MB 한도에 가까움</b>':''}${sv?dbUseHTML(sv):''}`;}
+  const h=`데이터 ${kvMB(u.data)}${u.quota?` · 사이트 전체 ${kvMB(u.usage)} / 쓸 수 있는 ${kvMB(u.quota)} (<b style="color:${pct>=80?'var(--red)':pct>=50?'#a06a00':'inherit'}">${pct}%</b>)`:''}${warn?' · <b style="color:var(--red)">5MB 한도에 가까움</b>':''}${sv?dbUseHTML(sv):''}`;KVU.html=h;if(el.innerHTML!==h)el.innerHTML=h;}
 
 /* ===== 12/21 서버 사용량 (서버 v16 a_db_usage) · 본사 홈 경고 =====
    한도: 도구 → 데이터 정보에서 고름 (기본 500MB = Supabase 무료). 60% 넘으면 노란색 · 80% 넘으면 본사 홈에 경고 */
@@ -976,7 +978,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.187';
+const APP_VERSION = '0.1.188';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -2201,7 +2203,7 @@ function pageTools(){
    ${lkRecCard()}
    <div class="card"><b>운영 모드</b> ${isLive()?'<span class="b green">사용 중</span>':'<span class="b">꺼짐 · 시연 모드</span>'}<div class="sub" style="margin:8px 0">${isLive()?'시연 기능을 숨기고 실제 오늘 날짜로 운영 중입니다. 툴을 열면 잠금 화면에서 직원이 이름 + PIN으로 로그인합니다.':'시연 띠(역할 바꾸기 · 가상 날짜 · 초기화)를 숨기고, 실제 오늘 날짜와 사용자 선택으로 운영합니다. 시범 운영 전에 집에서 먼저 써 보세요.'}</div>${isLive()?'<button class="btn" data-a="live-off">시연 모드로 돌아가기</button>':'<button class="btn pri" data-a="live-on">운영 모드로 전환</button>'}</div>
    <div class="card"><b>백업 · 복원</b><div class="sub" style="margin:8px 0;line-height:1.7">백업 1번 = <b>zip 파일 1개</b> (복원용 원본 JSON + 열람용 표준 명부 엑셀 + 백업정보·검증값). 데이터 버전 v${SCHEMA_VERSION}만 복원합니다.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="backup">전체 백업 (zip)</button><button class="btn" data-a="bkp-restore">백업에서 복원</button><button class="btn" data-a="bkp-cmp">백업 비교</button><button class="btn" data-a="json-out">JSON만 내보내기</button></div><div class="sub" style="margin-top:8px">${(a=>a==null?'아직 백업한 적이 없습니다':'마지막 백업 '+(a===0?'오늘':a+'일 전')+' · '+esc(bkWho()))(backupAge())} · 담당: 본사 관리자 · 매일 1번 + 큰 작업 전 · 내려받은 파일은 관리자 PC 백업 폴더로 옮겨 주세요</div><label class="sub" style="display:flex;align-items:center;gap:6px;margin-top:8px;cursor:pointer"><input type="checkbox" data-a="bkp-auto" ${bkAutoOn()?'checked':''}> 매일 자동 백업 — 이 PC에서 본사 관리자로 운영 모드를 열면 하루 1번 zip을 내려받습니다</label></div>${me().role==='hq'&&typeof exScan==='function'?(r=>r.del.length||r.staffDel.length?`<div class="card"><b>예시 데이터 정리</b><div class="sub" style="margin:8px 0">처음 만들 때 넣은 예시 시간표 ${r.del.length}개 · 예시 코치 ${r.staffDel.length}명이 남아 있습니다. 지난 주(11/30 이전) 시간표에 「종류 미지정」으로 보이는 수업입니다.</div><button class="btn" data-a="ex-clean">예시 데이터 정리</button></div>`:'')(exScan()):''}
-   <div class="card"><b>데이터 정보</b><div class="sub" style="margin-top:8px;line-height:1.8">앱 v${APP_VERSION} · 데이터 버전 v${S.meta.schema}<br>회원 ${S.members.length} · 회원권 ${S.memberships.length} · 결제 ${S.payments.length} · 예약 ${S.bookings.length}<br>저장: ${memoryMode?'메모리 모드':(KV.ok?'브라우저 큰 저장소 (IndexedDB · 자동)':'브라우저 저장소 (자동)')} · 마지막 저장 ${S.meta.savedAt?new Date(S.meta.savedAt).toLocaleString('ko-KR'):'—'}<br>저장 공간 <span id="kv-use">확인 중…</span>${(setTimeout(kvUseFill,0),'')}</div><div style="margin-top:8px"><button class="btn danger" data-a="reset">데이터 초기화</button></div></div>
+   <div class="card"><b>데이터 정보</b><div class="sub" style="margin-top:8px;line-height:1.8">앱 v${APP_VERSION} · 데이터 버전 v${S.meta.schema}<br>회원 ${S.members.length} · 회원권 ${S.memberships.length} · 결제 ${S.payments.length} · 예약 ${S.bookings.length}<br>저장: ${memoryMode?'메모리 모드':(KV.ok?'브라우저 큰 저장소 (IndexedDB · 자동)':'브라우저 저장소 (자동)')} · 마지막 저장 ${S.meta.savedAt?new Date(S.meta.savedAt).toLocaleString('ko-KR'):'—'}<br>저장 공간 <span id="kv-use">${KVU.html||'확인 중…<br>&nbsp;<br>&nbsp;'}</span>${(setTimeout(kvUseFill,0),'')}</div><div style="margin-top:8px"><button class="btn danger" data-a="reset">데이터 초기화</button></div></div>
   </div>
   <div class="sect">운영 설정 ${demoTag()}</div>
   <div class="pad" style="padding-top:0"><div class="card">
