@@ -903,6 +903,32 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 /* 12/20 수업 종류 되살리기 */
 .ctrev{border:1px solid #f0c674;background:#fff8e6;border-radius:10px;padding:10px 12px;margin-bottom:12px}
 .tg.warnt:not(.on){color:var(--bad)}
+/* 12/21 회원 목록: 상태 탭 · 저장된 보기 · [필터] · 정렬 */
+.mfbar{padding:0 16px 6px}
+.mft{display:flex;border-bottom:1px solid var(--line);margin-bottom:6px;overflow-x:auto;scrollbar-width:none}
+.mft::-webkit-scrollbar{display:none}
+.mft button{border:0;background:none;padding:6px 8px 7px;font-size:12px;color:var(--tx2);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
+.mft button b{font-weight:600;color:var(--tx3);margin-left:2px}
+.mft button.on{color:var(--tx);font-weight:700;border-bottom-color:var(--red)}
+.mft button.on b{color:var(--red)}
+.mfv,.mfr,.mfw{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.mfv>.sub{font-size:11px;color:var(--tx3);margin-right:2px}
+.mfc{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer;white-space:nowrap}
+.mfc b{color:var(--tx3);font-weight:600}
+.mfc.on{background:var(--blue-bg);border-color:#9dbfec;color:#174f96;font-weight:600}
+.mfc.on b{color:#174f96}
+.mfb{font-weight:600}
+.mfs{border:0;background:none;color:var(--blue);font-size:12px;cursor:pointer;padding:2px 4px}
+.mfr .sp{flex:1}
+.mfso,select.f.mfso{width:auto;flex:0 0 auto;padding:3px 6px;font-size:12px}
+.mfh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff8d6;border:1px solid #efd77a;border-radius:var(--r);padding:5px 8px;font-size:12px;margin-bottom:6px}
+.mfh .sub{color:var(--tx2)}.mfh .sp{flex:1}
+.mfh .lnk{white-space:nowrap;border:0;background:none;color:var(--blue);cursor:pointer;font-size:12px;padding:0}
+.mfe{padding:28px 16px;text-align:center;color:var(--tx2);line-height:2}
+.mfbar.mo{padding:0 0 6px}
+.mfbar.mo .mft button{font-size:14px;padding:8px 10px}
+.mfbar.mo .mfc{font-size:13px;padding:5px 12px}
+.mfbar.mo .mfv{flex-wrap:nowrap;overflow-x:auto}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -979,7 +1005,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.189';
+const APP_VERSION = '0.1.190';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -1823,16 +1849,7 @@ function memberRows(){
   return S.members.filter(m=>ids.includes(m.branchId)).map(m=>({m,s:memberState(m)})).filter(({m,s})=>{
     if(m.withdrawn&&!q.includes('탈퇴'))return false; /* 12/3 탈퇴 회원은 '탈퇴'로 찾을 때만 */
     if(q){const hay=(m.name+' '+m.slot+' '+slotLabel(m.slot,m.branchId)+' '+(m.group||'')+' '+(s.ms?s.ms.name:'')+' '+(m.basicCoach||'')+' '+(m.referrer||'')).toLowerCase();if(!(hay.includes(q)||nmHit(m.name,q)||(qd.length>=3&&normPhone(m.phone).includes(qd))))return false;}
-    if(memNoExp()&&s.k==='expired'&&!q)return false;
-    if(ui.tgNear&&s.k!=='near')return false;
-    if(ui.tgHold&&s.k!=='hold')return false;
-    if(ui.tgReview&&!(m.review&&m.review.length))return false;
-    if(ui.tgCnt&&!cntShow(m.id))return false;
-    if(ui.tgPt&&!ptShow(m.id))return false;
-    if(ui.tgG&&(m.gender||'')!==(ui.tgG==='none'?'':ui.tgG))return false;
-    if(ui.tgNoApp&&(appInfo(m.id)||!['active','near'].includes(s.k)))return false;
-    if(ui.tgNoContact){const c=lastContact(m.id);if(!(s.left!=null&&s.left<=S.settings.expiryFar&&!s.renewed&&(!c||D.diff(c.date,t)>14)))return false;}
-    return true;
+    return mfMatch(m,s,mfCfg(),q); /* 12/21 조건은 mf.js 한 곳에서 */
   });
 }
 // 시간대 묶음 제목: 지점의 실제 수업 시간으로 (장기 06:40 새벽반 등) · 지점마다 다르면 함께 · 그 지점에 수업이 없으면 표시 (12/2)
@@ -1840,13 +1857,16 @@ function grpLabel(s,list){const by={};list.forEach(({m})=>{const c=slotClass(s,m
   const ks=Object.keys(by);if(ks.length===1)return ks[0];return ks.map(l=>l+' ('+[...by[l]].map(b=>brName(b).replace('점','')).join('·')+')').join(' / ');}
 function memberListHTML(){
   const rows=memberRows();const multi=scopeIds().length>1;
-  if(!rows.length) return '<div class="empty">조건에 맞는 회원이 없습니다.</div>';
-  if(memOld()){const fl=rows.map(r=>Object.assign(r,{fj:firstJoinOf(r.m)})).sort((a,b)=>((a.fj||'9999')<(b.fj||'9999')?-1:(a.fj||'9999')>(b.fj||'9999')?1:a.m.name.localeCompare(b.m.name,'ko')));
+  const row=({m,s:st})=>`<tr class="row ${ui.memberId===m.id?'sel':''}" data-a="member" data-v="${m.id}"><td class="ind"><div class="who">${multi?brChip(m.branchId):''}<span class="nm">${esc(m.name)}</span>${memTypeTags(m.id)}${m.test?TEST_TAG:''}${appIcon(m)}${m.group!=='일반'?badge(m.group):''}${m.review&&m.review.length?badge('확인','red'):''}</div></td><td>${dot(st.label,st.cls==='bad'?'bad':st.cls==='warn'?'warn':st.cls==='blue'?'blue':st.cls==='gray'?'gray':'ok')}</td><td class="num">${st.left!=null?dday(stLeft(st)):'—'}</td></tr>`;
+  if(!rows.length) return mfEmptyHTML();
+  const so=mfSort();
+  if(so==='end'||so==='name'){const fl=rows.slice().sort((a,b)=>so==='name'?a.m.name.localeCompare(b.m.name,'ko'):((a.s.left??99999)-(b.s.left??99999))||a.m.name.localeCompare(b.m.name,'ko'));
+    return `<table class="t mtable"><colgroup><col><col style="width:84px"><col style="width:60px"></colgroup><thead><tr><th>회원</th><th>상태</th><th class="num">D-day</th></tr></thead><tbody>${fl.map(row).join('')}</tbody></table>`;}
+  if(so==='old'){const fl=rows.map(r=>Object.assign(r,{fj:firstJoinOf(r.m)})).sort((a,b)=>((a.fj||'9999')<(b.fj||'9999')?-1:(a.fj||'9999')>(b.fj||'9999')?1:a.m.name.localeCompare(b.m.name,'ko')));
     return `<table class="t mtable"><colgroup><col><col style="width:84px"><col style="width:60px"></colgroup><thead><tr><th>회원 · 최초 등록</th><th>상태</th><th class="num">D-day</th></tr></thead><tbody>${fl.map(({m,s:st,fj})=>`<tr class="row ${ui.memberId===m.id?'sel':''}" data-a="member" data-v="${m.id}"><td class="ind"><div class="who">${multi?brChip(m.branchId):''}<span class="nm">${esc(m.name)}</span>${memTypeTags(m.id)}${m.test?TEST_TAG:''}</div><div class="sub">${fj?D.ko(fj)+(sinceTxt(fj)?' · '+sinceTxt(fj):''):'최초 등록일 없음'}</div></td><td>${dot(st.label,st.cls==='bad'?'bad':st.cls==='warn'?'warn':st.cls==='blue'?'blue':st.cls==='gray'?'gray':'ok')}</td><td class="num">${st.left!=null?dday(stLeft(st)):'—'}</td></tr>`).join('')}</tbody></table>`;}
   const by={};rows.forEach(r=>(by[r.m.slot]=by[r.m.slot]||[]).push(r));
   const ord={near:0,hold:1,active:2,future:3,expired:4};
-  const filtered=!!(ui.q.trim()||ui.tgNear||ui.tgHold||ui.tgNoContact||ui.tgReview||ui.tgNoApp||ui.tgCnt||ui.tgPt||ui.tgG);
-  const row=({m,s:st})=>`<tr class="row ${ui.memberId===m.id?'sel':''}" data-a="member" data-v="${m.id}"><td class="ind"><div class="who">${multi?brChip(m.branchId):''}<span class="nm">${esc(m.name)}</span>${memTypeTags(m.id)}${m.test?TEST_TAG:''}${appIcon(m)}${m.group!=='일반'?badge(m.group):''}${m.review&&m.review.length?badge('확인','red'):''}</div></td><td>${dot(st.label,st.cls==='bad'?'bad':st.cls==='warn'?'warn':st.cls==='blue'?'blue':st.cls==='gray'?'gray':'ok')}</td><td class="num">${st.left!=null?dday(stLeft(st)):'—'}</td></tr>`;
+  const filtered=mfFiltered();
   const body=SLOT_SECTIONS.map(([key,title,slots])=>{
     const ss=slots.filter(s=>by[s]);if(!ss.length)return '';
     const n=ss.reduce((a,s)=>a+by[s].length,0);const secCol=!filtered&&ui.collapsed['sec:'+key];
@@ -1858,13 +1878,13 @@ function memberListHTML(){
   return `<table class="t mtable"><colgroup><col><col style="width:84px"><col style="width:60px"></colgroup><thead><tr><th>회원</th><th>상태</th><th class="num">D-day</th></tr></thead><tbody>${body}</tbody></table>`;
 }
 function mlistBar(){
-  return `<div class="mbar"><span class="muted">${ui.q.trim()||ui.tgNear||ui.tgHold||ui.tgNoContact||ui.tgReview?'검색·필터 중에는 모두 펼쳐 보여 줍니다':'시간대별로 묶어 보여 줍니다'}</span><span class="sp" style="flex:1"></span><button class="btn sm ghost" data-a="mfold" data-v="open">모두 펼치기</button><button class="btn sm ghost" data-a="mfold" data-v="close">모두 접기</button></div>`;}
+  return `<div class="mbar"><span class="muted">${mfSort()!=='slot'?'목록으로 보여 줍니다 ('+MF_SORT.find(x=>x[0]===mfSort())[1]+')':mfFiltered()?'검색·필터 중에는 모두 펼쳐 보여 줍니다':'시간대별로 묶어 보여 줍니다'}</span><span class="sp" style="flex:1"></span><button class="btn sm ghost" data-a="mfold" data-v="open">모두 펼치기</button><button class="btn sm ghost" data-a="mfold" data-v="close">모두 접기</button></div>`;}
 function pageMembers(){
   const total=S.members.filter(m=>inScope(m.branchId)).length;const shown=memberRows().length;
   const m=ui.memberId?member(ui.memberId):null;
   return `<section class="pane left master"><div class="phead"><h3>회원</h3><span class="sp"></span><span class="meta" id="mcount">${shown} / ${total}</span>${appOn()?`<span class="meta" title="회원 앱을 연결한 회원 수 (이용 중 · 만료 임박 회원 기준)">· 앱 ${appYesCount()} / ${appBase().length}</span>`:''}<button class="icon" title="회원 등록" data-a="member-new">＋</button><button class="icon" title="새로 고침" data-a="refresh">⟳</button></div>
    <input class="f search" id="msearch" placeholder="검색: 이름 · 연락처 · 상품 · 수업 · 코치" value="${esc(ui.q)}" style="width:calc(100% - 32px)">
-   <div class="toggles"><span class="tg ${memOld()?'on':''}" data-a="tg-old" title="최초 등록일이 오래된 회원부터 (이 PC에 기억)"><i></i>오래된 회원순</span><span class="tg ${memNoExp()?'on':''}" data-a="tg-noexp" title="만료된 회원은 목록에서 빼기 (이 PC에 기억)"><i></i>만료 제외</span><span class="tg ${ui.tgNear?'on':''}" data-a="tg" data-v="tgNear"><i></i>만료 임박</span><span class="tg ${ui.tgHold?'on':''}" data-a="tg" data-v="tgHold"><i></i>휴회</span><span class="tg ${ui.tgNoContact?'on':''}" data-a="tg" data-v="tgNoContact"><i></i>미컨택</span><span class="tg ${ui.tgCnt?'on':''}" data-a="tg" data-v="tgCnt" title="쓰는 중이거나 시작 예정인 횟수권이 있는 회원"><i></i>횟수권</span><span class="tg ${ui.tgPt?'on':''}" data-a="tg" data-v="tgPt" title="쓰는 중이거나 시작 예정인 PT가 있는 회원"><i></i>PT</span>${genderTogs()}${appOn()?`<span class="tg ${ui.tgNoApp?'on':''}" data-a="tg" data-v="tgNoApp" title="앱을 아직 연결하지 않은 회원 (초대 코드 줄 대상)"><i></i>앱 미연결 <b>${appNoCount()}</b></span>`:''}${S.members.some(m=>inScope(m.branchId)&&m.review&&m.review.length)?`<span class="tg ${ui.tgReview?'on':''}" data-a="tg" data-v="tgReview"><i></i>확인 필요 <b style="color:var(--red)">${S.members.filter(m=>inScope(m.branchId)&&m.review&&m.review.length).length}</b></span>`:''}</div>
+   <div id="mfbar">${mfBarHTML()}</div>
    <div id="mbar">${mlistBar()}</div><div class="pbody" id="mlist">${memberListHTML()}</div></section>
    <section class="pane fill detail">${m?memberDetail(m):'<div class="empty">왼쪽 목록에서 회원을 선택하세요.<br><br><button class="btn pri" data-a="member-new">회원 등록</button></div>'}</section>`;
 }
@@ -2969,7 +2989,7 @@ function mergeStaff(){
 /* ===== 이벤트 ===== */
 function go(v){
   if(v==='pay'){drawer('pay',{});return;}
-  if(v==='members-nc'){ui.tab='members';ui.tgNoContact=true;ui.tgNear=false;ui.tgHold=false;render();return;}
+  if(v==='members-nc'){ui.tab='members';mfApply({tab:'active',mg:'nc'});render();return;}
   ui.tab=v;render();
 }
 document.addEventListener('click',e=>{
@@ -2995,14 +3015,14 @@ document.addEventListener('click',e=>{
     case 'issue-close':ui.issueSel=null;render();break;
     case 'issue-review':case 'issue-done':case 'issue-reopen':case 'issue-note':issueAct(a,v);break;
     case 'issue-new':issueNew();break;
-    case 'issue-link':if(v==='review'){ui.tab='members';ui.tgReview=true;ui.tgNear=ui.tgHold=ui.tgNoContact=false;render();}else go(v);break;
+    case 'issue-link':if(v==='review'){ui.tab='members';mfApply({tab:'all',mg:'review'});mark('11b');render();}else go(v);break;
     case 'pick-branch':if(me().role==='hq'){S.demo.branch=v;save();mark('5a');render();}break;
     case 'member':{ // 목록은 그대로 두고 선택 표시와 오른쪽 상세만 바꿈
       saveScroll();ui.memberId=v;ui.from=null;pushRecent(v);forgetScroll('detail');delete ui.scrollMem[ui.tab+'|d|main'];
       const pane=document.querySelector('.pane.detail'),main=document.getElementById('main');
       if(ui.tab==='members'&&pane&&main){document.querySelectorAll('#mlist tr.sel').forEach(r=>r.classList.remove('sel'));el.classList.add('sel');pane.innerHTML=memberDetail(member(v));main.classList.add('has-detail');restoreScroll();navRecord();refreshNavButtons();const rc=document.querySelector('.recent');if(rc)rc.outerHTML=recentHTML();}
       else render();break;}
-    case 'member-go':if(!isAdmin()){drawer('mcard',{memberId:v});mark('7a');break;}ui.from=ui.tab!=='members'?fromLabel():null;pushRecent(v);forgetScroll('detail');ui.tab='members';ui.memberId=v;ui.q='';ui.tgNear=ui.tgHold=ui.tgNoContact=ui.tgNoApp=false;if(ui.dtab==='info')ui.dtab='ms';closeDrawer();render();break;
+    case 'member-go':if(!isAdmin()){drawer('mcard',{memberId:v});mark('7a');break;}ui.from=ui.tab!=='members'?fromLabel():null;pushRecent(v);forgetScroll('detail');ui.tab='members';ui.memberId=v;ui.q='';mfApply({tab:mfCfg().tab==='all'?'all':'active'});if(ui.dtab==='info')ui.dtab='ms';closeDrawer();render();break;
     case 'member-close':ui.memberId=null;ui.from=null;render();break;
     case 'nav-back':if(navIdx>0)history.back();else toast('첫 화면입니다');break;
     case 'nav-fwd':if(navIdx<navStack.length-1)history.forward();break;
@@ -3013,8 +3033,6 @@ document.addEventListener('click',e=>{
     case 'dtab':ui.dtab=v;if(v==='info'&&(member(ui.memberId)?.slotHistory||[]).length)mark('6d');if(v==='ms'&&S.demo.guide['2b'])mark('2c');if(v==='bk'&&S.demo.guide['4b']&&isAdmin())mark('4c');render();break;
     case 'collapse':ui.collapsed[v]=!ui.collapsed[v];refreshMlist();break;
     case 'mfold':[...SLOTS,...SLOT_SECTIONS.map(x=>'sec:'+x[0])].forEach(k=>ui.collapsed[k]=v==='close');if(v==='close')SLOT_SECTIONS.forEach(x=>ui.collapsed['sec:'+x[0]]=false);refreshMlist();break;
-    case 'tg-old':memOld(!memOld());render();toast(memOld()?'최초 등록일이 오래된 회원부터 보여 줍니다':'시간대별 묶음으로 돌아왔습니다','ok');break;
-    case 'tg-noexp':memNoExp(!memNoExp());render();toast(memNoExp()?'만료된 회원을 목록에서 뺐습니다 · 검색하면 만료 회원도 나와요':'만료된 회원도 다시 보입니다');break;
     case 'tg':ui[v]=!ui[v];if(v==='tgReview'&&ui[v])mark('11b');render();break;
     case 'review-done':{mark('11c');const m=member(v);commit('가져오기 확인 완료',m.name+' · '+m.review.join(' · '));m.review=null;render();toast('확인 완료로 표시했습니다');break;}
     case 'refresh':render();toast('목록을 새로 고쳤습니다');break;
@@ -3932,7 +3950,7 @@ function applyImport(){
   // 시연 시나리오가 실데이터 지점에 있으면 가상 데이터 지점으로 옮김
   if(scen().branch===b){const alt=BRANCHES.map(x=>x.id).find(x=>!S.demo.realBranches.includes(x));if(alt){setupScenario(S,today(),alt);}else{S.demo.scenarioClass=null;S.demo.scen={branch:b,coach:S.staff.find(s=>s.role==='coach'&&s.branchId===b).id,manager:S.staff.find(s=>s.role==='branch'&&s.branchId===b).id,real:true};}S.demo.guide={};}
   commit('엑셀 가져오기',`${brName(b)} · ${P.replace?'기존 '+removed+'명 교체 · ':''}회원 ${n}명 · 컨택 ${ct}건 · 휴회 이력 ${h}건 · 확인 필요 ${P.soft.length}명 · 제외 ${P.issues.length}행`);
-  importPreview=null;save(true);ui.tab='members';ui.memberId=null;ui.q='';ui.tgReview=P.soft.length>0;
+  importPreview=null;save(true);ui.tab='members';ui.memberId=null;ui.q='';mfApply({tab:'all',mg:P.soft.length>0?'review':null});
   if(me().role==='hq')S.demo.branch=b;
   render();toast(`${brName(b)}에 ${n}명을 가져왔습니다 · 확인 필요 ${P.soft.length}명`);
 }
@@ -7347,15 +7365,16 @@ function moWalkRes(c){const q=(ui.mo.wq||'').trim();if(!q||(/^\d+$/.test(q)&&q.l
   return l.length?l.map(m=>`<div class="mo-row"><div class="mo-grow">${esc(m.name)} <span class="mo-sub2">${esc(slotLabel(m.slot,m.branchId))}${m.branchId!==c.branchId?' · '+esc(brName(m.branchId)):''}</span></div><button class="mo-btn pri" data-a="mo-walk-add" data-c="${c.id}" data-m="${m.id}">출석</button></div>`).join(''):'<div class="mo-sub2" style="padding:6px 0">찾는 회원이 없습니다.</div>';}
 // 12/3: 만료 임박 — 지점 순서가 아니라 남은 날짜가 짧은 순 (전 지점 섞어서)
 function moNear(){return S.members.filter(m=>inScope(m.branchId)&&!m.test).map(m=>({m,s:memberState(m)})).filter(x=>x.s.k==='near').sort((a,b)=>(a.s.left??99)-(b.s.left??99)||a.m.name.localeCompare(b.m.name,'ko')).map(x=>x.m);}
+function moMfRows(){const so=mfSort();return memberRows().filter(x=>!x.m.test).sort((a,b)=>so==='name'?a.m.name.localeCompare(b.m.name,'ko'):so==='old'?((firstJoinOf(a.m)||'9999')<(firstJoinOf(b.m)||'9999')?-1:1):((a.s.left??99999)-(b.s.left??99999))||a.m.name.localeCompare(b.m.name,'ko')).map(x=>x.m);}
 function moMem(){if(ui.mo.mem){const m=member(ui.mo.mem);if(m)return moMemDetail(m);}
   if(ui.mo.churn&&typeof chBody==='function')return `${moHead('이탈 위험 회원',true)}<main class="mo-main">${chBody()}</main>`;
   const q=(ui.mo.q||'').trim();const qd=normPhone(q);
   const l=q?S.members.filter(m=>inScope(m.branchId)&&(nmHit(m.name,q)||(qd.length>=3&&normPhone(m.phone).includes(qd)))&&true).slice(0,30):[];
-  const near=!q?moNear():[];
+  const near=!q?moMfRows().slice(0,80):[]; /* 12/21 상태 탭 · 필터 적용 목록 */
   return `${moHead('회원')}<main class="mo-main"><input class="mo-in" id="mo-q" type="search" placeholder="이름 · 연락처 뒤 4자리" value="${esc(q)}" autocomplete="off">
-   ${!q&&typeof chCard==='function'?chCard():''}<section class="mo-card" style="padding:4px 12px" id="mo-qres">${moMemList(q?l:near,q?'찾는 회원이 없습니다.':'')}</section>${!q&&near.length?'':''}</main>`;}
+   ${!q&&typeof chCard==='function'?chCard():''}${!q?mfBarHTML(true):''}<section class="mo-card" style="padding:4px 12px" id="mo-qres">${(!q&&!near.length?mfEmptyHTML():moMemList(q?l:near,q?'찾는 회원이 없습니다.':''))}</section>${!q&&near.length?'':''}</main>`;}
 function moMemList(l,empty){if(!l.length)return empty?`<div class="mo-sub2" style="padding:10px 0">${empty}</div>`:'<div class="mo-sub2" style="padding:10px 0">이름이나 연락처로 찾아 주세요.</div>';
-  const t=today();const head=!(ui.mo.q||'').trim()?'<div class="mo-sub2" style="padding:8px 0 2px">만료 임박 회원 '+moNear().length+'명 · 남은 날짜 짧은 순</div>':'';
+  const t=today();const head=!(ui.mo.q||'').trim()?'<div class="mo-sub2" style="padding:8px 0 2px">'+(()=>{const n=moMfRows().length;return n+'명'+(n>l.length?' 중 '+l.length+'명 표시':'');})()+' · '+MF_SORT.find(x=>x[0]===mfSort())[1].replace('시간대별','남은 날짜 짧은 순')+'</div>':'';
   return head+l.map(m=>{const s=memberState(m);return `<button class="mo-row" data-a="mo-mem" data-v="${m.id}"><div class="mo-grow"><b>${esc(m.name)}</b>${m.test?TEST_TAG:''}${appIcon(m)} ${scopeIds().length>1?`<span class="b b-${m.branchId}">${esc(brName(m.branchId).replace('점',''))}</span>`:''}<div class="mo-sub2">${esc(slotLabel(m.slot,m.branchId))}</div></div><span class="mo-tag ${s.cls==='bad'?'bad':''}">${esc(s.label)}${s.left!=null&&(s.k==='near'||s.k==='active')?' '+dday(stLeft(s)):''}</span></button>`;}).join('');}
 function moMemDetail(m){const s=memberState(m);const t=today();const coach=moCoach();
   const ms=S.memberships.filter(x=>x.memberId===m.id&&!x.voided).sort((a,b)=>a.end<b.end?1:-1)[0];
@@ -9001,6 +9020,93 @@ function ptLogHTML(mid){const all=ptList(mid).flatMap(p=>(p.ptLog||[]).map(u=>({
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a^="ptu-"]');if(!t)return;const a=t.dataset.a;
   if(!['ptu-open','ptu-undo'].includes(a))return;e.preventDefault();e.stopPropagation();
   if(a==='ptu-open')ptUseOpen(t.dataset.v);else if(a==='ptu-undo')ptUndo(t.dataset.v,t.dataset.u);},true);
+
+/* ===== 12/21 회원 목록: 상태 탭 + [필터] + 정렬 + 저장된 보기 =====
+   다른 관리 툴 방식(상태 탭 · 필터 버튼 · 저장된 보기)을 합침 · 예전 스위치 11개를 대신함
+   · 상태 탭(하나만): 이용 중(만료 제외) · 만료 임박 · 휴회 · 만료 · 전체
+   · [필터]: 회원권(기간권 · 횟수권 · PT) · 성별(남 · 여 · 미입력) · 관리(미컨택 · 앱 미연결 · 확인 필요) — 줄마다 하나
+   · 정렬: 시간대별 묶음(기본) · 만료일 순 · 오래된 회원순 · 이름순
+   · 저장된 보기: 본사가 만든 것은 모든 지점 PC에 함께(설정) · 그 밖의 직원이 만든 것은 이 PC에만
+   · 마지막 탭 · 필터 · 정렬은 PC마다 기억 (예전 화면 이동 코드는 ui.tgNear 등 기존 값을 그대로 씀) */
+const MF_TABS=[['active','이용 중'],['near','만료 임박'],['hold','휴회'],['expired','만료'],['all','전체']];
+const MF_TY=[['period','기간권'],['count','횟수권'],['pt','PT']],MF_G=[['남','남'],['여','여'],['none','미입력']],MF_MG=[['nc','미컨택'],['noapp','앱 미연결'],['review','확인 필요']];
+const MF_SORT=[['slot','시간대별'],['end','만료일 순'],['old','오래된 회원순'],['name','이름순']];
+const MF_DEF_VIEWS=[{id:'V_NC',name:'오늘 연락할 회원',tab:'active',mg:'nc',sort:'end'},{id:'V_APP',name:'앱 연결 안내',tab:'active',mg:'noapp',sort:'name'}];
+/* 지금 화면의 조건 (기존 값에서 읽음) */
+function mfCfg(){const tab=ui.tgExp?'expired':ui.tgNear?'near':ui.tgHold?'hold':memNoExp()?'active':'all';
+  const ty=ui.tgPeriod?'period':ui.tgCnt?'count':ui.tgPt?'pt':null;const mg=ui.tgNoContact?'nc':ui.tgNoApp?'noapp':ui.tgReview?'review':null;
+  return {tab,ty,g:ui.tgG||null,mg,sort:mfSort()};}
+function mfApply(c,keep){ui.mfLoaded=true;ui.tgExp=c.tab==='expired';ui.tgNear=c.tab==='near';ui.tgHold=c.tab==='hold';memNoExp(c.tab!=='all');
+  ui.tgPeriod=c.ty==='period';ui.tgCnt=c.ty==='count';ui.tgPt=c.ty==='pt';ui.tgG=c.g||null;ui.tgNoContact=c.mg==='nc';ui.tgNoApp=c.mg==='noapp';ui.tgReview=c.mg==='review';
+  if(c.sort)mfSort(c.sort);if(!keep)ui.mView=null;mfSave();}
+function mfSort(v){if(v!==undefined){try{localStorage.setItem('tg.mem.sort',v);}catch(_){}memOld(v==='old');return v;}
+  let s=null;try{s=localStorage.getItem('tg.mem.sort');}catch(_){}if(!s)s=memOld()?'old':'slot';return MF_SORT.some(x=>x[0]===s)?s:'slot';}
+function mfSave(){try{const c=mfCfg();localStorage.setItem('tg.mem.ui',JSON.stringify({tab:c.tab,ty:c.ty,g:c.g,mg:c.mg,v:ui.mView||null}));}catch(_){}}
+function mfLoad(){if(ui.mfLoaded)return;ui.mfLoaded=true;try{const o=JSON.parse(localStorage.getItem('tg.mem.ui')||'null');if(o){mfApply(Object.assign({},o,{sort:null}),true);ui.mView=o.v||null;}}catch(_){}}
+/* 한 회원이 조건에 맞는지 (목록 · 탭 숫자 · 보기 숫자 모두 이 함수) */
+function mfMatch(m,s,c,q){const t=today();
+  if(c.tab==='active'&&s.k==='expired'&&!q)return false;if(c.tab==='near'&&s.k!=='near')return false;if(c.tab==='hold'&&s.k!=='hold')return false;if(c.tab==='expired'&&s.k!=='expired')return false;
+  if(c.ty==='period'&&!currentMembership(S,m.id,t))return false;if(c.ty==='count'&&!cntShow(m.id))return false;if(c.ty==='pt'&&!ptShow(m.id))return false;
+  if(c.g&&(m.gender==='남'||m.gender==='여'?m.gender:'none')!==c.g)return false;
+  if(c.mg==='review'&&!(m.review&&m.review.length))return false;
+  if(c.mg==='noapp'&&(appInfo(m.id)||!['active','near'].includes(s.k)))return false;
+  if(c.mg==='nc'){const ct=lastContact(m.id);if(!(s.left!=null&&s.left<=S.settings.expiryFar&&!s.renewed&&(!ct||D.diff(ct.date,t)>14)))return false;}
+  return true;}
+function mfBase(){const ids=scopeIds();return S.members.filter(m=>ids.includes(m.branchId)&&!m.withdrawn).map(m=>({m,s:memberState(m)}));}
+function mfCount(c){return mfBase().filter(({m,s})=>mfMatch(m,s,c,'')).length;}
+function mfFiltered(){const c=mfCfg();return !!(ui.q.trim()||c.tab!=='active'||c.ty||c.g||c.mg);}
+function mfNF(c){return (c.ty?1:0)+(c.g?1:0)+(c.mg?1:0);}
+/* 저장된 보기 */
+function mfViewsShared(){return Array.isArray(S.settings.memViews)?S.settings.memViews:MF_DEF_VIEWS;}
+function mfViewsLocal(){try{return JSON.parse(localStorage.getItem('tg.mem.views')||'[]');}catch(_){return [];}}
+function mfViews(){return mfViewsShared().map(v=>Object.assign({},v,{shared:true})).concat(mfViewsLocal());}
+function mfLab(c){const L=[];const tb=MF_TABS.find(x=>x[0]===c.tab);if(tb)L.push(tb[1]);[[MF_TY,c.ty],[MF_G,c.g],[MF_MG,c.mg]].forEach(([a,v])=>{const x=a.find(y=>y[0]===v);if(x)L.push(x[0]==='none'?'성별 미입력':x[1]);});
+  const so=MF_SORT.find(x=>x[0]===c.sort);if(so)L.push(so[1]);return L.join(' · ');}
+/* 화면 */
+function mfChip(lab,on,a,v,x){return `<button type="button" class="mfc ${on?'on':''}" data-a="${a}" data-v="${esc(v)}" aria-pressed="${!!on}">${lab}${x?' <span aria-hidden="true">×</span>':''}</button>`;}
+function mfBarHTML(mobile){mfLoad();const c=mfCfg();const base=mfBase();const cnt=k=>base.filter(({m,s})=>mfMatch(m,s,{tab:k},'')).length;
+  const tabs=`<div class="mft" role="tablist">${MF_TABS.map(([k,l])=>`<button type="button" role="tab" class="${c.tab===k?'on':''}" aria-selected="${c.tab===k}" data-a="mf-tab" data-v="${k}">${l} <b>${cnt(k)}</b></button>`).join('')}</div>`;
+  const vs=mfViews();const views=vs.length?`<div class="mfv"><span class="sub">저장된 보기</span>${vs.map(v=>mfChip('★ '+esc(v.name)+' '+mfCount(v),ui.mView===v.id,'mf-view',v.id)).join('')}</div>`:'';
+  const chips=[];if(c.ty)chips.push(['ty',MF_TY.find(x=>x[0]===c.ty)[1]]);if(c.g)chips.push(['g',c.g==='none'?'성별 미입력':c.g]);if(c.mg)chips.push(['mg',MF_MG.find(x=>x[0]===c.mg)[1]]);
+  const nf=chips.length;const dflt=c.tab==='active'&&!nf;
+  const row=`<div class="mfr"><button type="button" class="btn sm mfb" data-a="mf-open">필터${nf?' · '+nf:''}</button>${chips.map(([k,l])=>mfChip(esc(l),true,'mf-x',k,true)).join('')}${!dflt&&!ui.mView?`<button type="button" class="mfs" data-a="mf-save">★ 보기로 저장</button>`:''}<span class="sp"></span>
+    <select class="f mfso" data-a="mf-sort" aria-label="정렬">${MF_SORT.map(([k,l])=>`<option value="${k}" ${c.sort===k?'selected':''}>${l}</option>`).join('')}</select></div>`;
+  const v=ui.mView?vs.find(x=>x.id===ui.mView):null;
+  const vh=v?`<div class="mfh"><b>★ ${esc(v.name)}</b><span class="sub">${esc(mfLab(v))}${v.shared?' · 모든 지점':' · 이 PC'}</span><span class="sp"></span>${!v.shared||me().role==='hq'?`<button type="button" class="lnk" data-a="mf-vdel" data-v="${v.id}">보기 지우기</button>`:''}<button type="button" class="lnk" data-a="mf-reset">닫기</button></div>`:'';
+  return `<div class="mfbar ${mobile?'mo':''}">${tabs}${views}${row}${vh}</div>`;}
+function mfEmptyHTML(){return `<div class="mfe">조건에 맞는 회원이 없어요<br><button type="button" class="btn sm" data-a="mf-reset">필터 초기화</button></div>`;}
+/* [필터] 창: 고를 때마다 [적용 · n명] 숫자가 바뀜 */
+function mfOpen(){const c=mfCfg();ui.mfD={ty:c.ty,g:c.g,mg:c.mg};
+  modal({title:'필터',body:`<div id="mf-body">${mfBody()}</div>`,ok:'적용',onOk:()=>{const d=ui.mfD;mfApply(Object.assign(mfCfg(),d));render();}});mfOkLab();}
+function mfBody(){const d=ui.mfD;const g=(lab,arr,k)=>`<div class="sub" style="margin:8px 0 4px">${lab}</div><div class="mfw">${arr.map(([v,l])=>mfChip(l+' <b>'+mfCount(Object.assign(mfCfg(),d,{[k]:v}))+'</b>',d[k]===v,'mf-pick',k+'|'+v)).join('')}</div>`;
+  return g('회원권',MF_TY,'ty')+g('성별',MF_G,'g')+g('관리',MF_MG,'mg')+`<div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn sm" data-a="mf-dclr">초기화</button><span style="flex:1"></span><button type="button" class="btn sm" data-a="mf-save" data-v="draft">★ 보기로 저장</button></div>`;}
+function mfOkLab(){const b=document.querySelector('#modal [data-a="modal-ok"]');if(!b||!ui.mfD)return;const n=mfCount(Object.assign(mfCfg(),ui.mfD));b.textContent='적용 · '+n+'명';}
+function mfSaveOpen(draft){const c=draft&&ui.mfD?Object.assign(mfCfg(),ui.mfD):mfCfg();const hq=me().role==='hq';
+  modal({title:'보기로 저장',body:`<div class="sub" style="margin-bottom:8px">조건: ${esc(mfLab(c))}</div><div class="fld"><label>이름</label><input class="f" id="mf-vn" maxlength="20" placeholder="예: 여성 PT 회원"></div>
+    ${hq?'<label style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="mf-vs" checked> 모든 지점 PC에 함께 보이기</label>':'<div class="sub" style="margin-top:8px">이 PC에만 저장돼요 (모든 지점에 보이게 하려면 본사 관리자가 저장)</div>'}<div class="err" id="mf-ve"></div>`,ok:'저장',
+   collect:()=>{const n=(document.getElementById('mf-vn').value||'').trim();if(!n){document.getElementById('mf-ve').textContent='이름을 넣어 주세요';return null;}return {n,sh:hq&&document.getElementById('mf-vs').checked};},
+   onOk:o=>{const v={id:uid('V'),name:o.n,tab:c.tab,ty:c.ty||null,g:c.g||null,mg:c.mg||null,sort:c.sort};
+     if(o.sh){const l=mfViewsShared().map(x=>Object.assign({},x));l.push(v);S.settings.memViews=l.slice(0,8);commit('설정 변경','저장된 보기 추가: '+o.n);}
+     else{const l=mfViewsLocal();l.push(v);try{localStorage.setItem('tg.mem.views',JSON.stringify(l.slice(0,8)));}catch(_){}}
+     mfApply(v,true);ui.mView=v.id;mfSave();toast('「'+o.n+'」 보기를 저장했어요'+(o.sh?' · 모든 지점':''),'ok');render();}});
+  setTimeout(()=>{const e=document.getElementById('mf-vn');if(e)e.focus();},30);}
+function mfDel(id){const v=mfViews().find(x=>x.id===id);if(!v)return;
+  if(v.shared){if(me().role!=='hq'){toast('모든 지점 보기는 본사 관리자만 지울 수 있어요','bad');return;}S.settings.memViews=mfViewsShared().filter(x=>x.id!==id);commit('설정 변경','저장된 보기 삭제: '+v.name);}
+  else{try{localStorage.setItem('tg.mem.views',JSON.stringify(mfViewsLocal().filter(x=>x.id!==id)));}catch(_){}}
+  ui.mView=null;mfSave();toast('「'+v.name+'」 보기를 지웠어요');render();}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a^="mf-"]');if(!t)return;const a=t.dataset.a,v=t.dataset.v;
+  if(!['mf-tab','mf-view','mf-x','mf-open','mf-pick','mf-dclr','mf-save','mf-vdel','mf-reset'].includes(a))return;e.preventDefault();e.stopPropagation();
+  if(a==='mf-tab'){const c=mfCfg();if(c.tab===v){/* 지금 탭을 한 번 더 누르면 필터 · 보기를 풀고 그 탭 전체 */const had=!!(mfNF(c)||ui.mView||ui.q.trim());mfApply({tab:v,sort:null});ui.q='';render();toast(had?'「'+MF_TABS.find(x=>x[0]===v)[1]+'」 회원 전체를 보여 줘요 · 필터를 풀었어요':'「'+MF_TABS.find(x=>x[0]===v)[1]+'」 회원 '+memberRows().length+'명');return;}
+    c.tab=v;c.sort=null;mfApply(c);render();}
+  else if(a==='mf-view'){if(ui.mView===v){mfApply({tab:'active',sort:null});render();return;}const x=mfViews().find(y=>y.id===v);if(x){mfApply(x,true);ui.mView=x.id;mfSave();render();}}
+  else if(a==='mf-x'){const c=mfCfg();c[v]=null;c.sort=null;mfApply(c);render();}
+  else if(a==='mf-open')mfOpen();
+  else if(a==='mf-pick'){const [k,x]=v.split('|');ui.mfD[k]=ui.mfD[k]===x?null:x;const b=document.getElementById('mf-body');if(b)b.innerHTML=mfBody();mfOkLab();}
+  else if(a==='mf-dclr'){ui.mfD={ty:null,g:null,mg:null};const b=document.getElementById('mf-body');if(b)b.innerHTML=mfBody();mfOkLab();}
+  else if(a==='mf-save')mfSaveOpen(v==='draft');
+  else if(a==='mf-vdel')mfDel(v);
+  else if(a==='mf-reset'){mfApply({tab:'active',sort:null});ui.q='';render();}},true);
+document.addEventListener('change',e=>{const t=e.target.closest('[data-a="mf-sort"]');if(!t)return;mfSort(t.value);ui.mView=null;mfSave();render();});
 
 kvInit().then(()=>boot());
 </script></body></html>
