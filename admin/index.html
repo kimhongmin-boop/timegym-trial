@@ -1024,7 +1024,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.198';
+const APP_VERSION = '0.1.199';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -1373,7 +1373,9 @@ function classStartStamp(c,date){return date+'T'+c.time;}
 function isTestM(x){const m=typeof x==='string'?S.members.find(k=>k.id===x):x;return !!(m&&m.test);}
 const TEST_TAG='<span class="b b-test">테스트</span>';
 function clsCoach(c,d){return (c&&c.subs&&d&&c.subs[d])||(c&&c.coachId);}
-function classOn(c,date){return c.dow===D.dow(date)&&(!c.from||c.from<=date)&&(!c.to||c.to>=date)&&!c.deleted;}
+function classOnRaw(c,date){return c.dow===D.dow(date)&&(!c.from||c.from<=date)&&(!c.to||c.to>=date)&&!c.deleted;}
+/* 12/22 날짜 휴무일(국가 공휴일 · 지점 휴무일)에는 정규 수업이 없음 · 이벤트는 그대로 */
+function classOn(c,date){return classOnRaw(c,date)&&(c.event||!holOf(c.branchId,date));}
 function occBookings(classId,date){return S.bookings.filter(b=>b.classId===classId&&b.date===date);}
 const SLOT_TIME={'오전6시':'06:00','오전9시':'09:00','오전10시':'10:00','오후2시':'14:00','오후5시':'17:00','소방경찰':'15:00','7시':'19:00','8시':'20:00','9시':'21:00','10시':'22:00'};
 const SLOT_SECTIONS=[['fixed','주 이용 시간',['오전6시','오전9시','오전10시','오후2시','오후5시','7시','8시','9시','10시']],['special','별도반',['소방경찰']],['free','주 이용 시간 없음',['퍼블릭','PT','미지정']]];
@@ -1482,7 +1484,15 @@ function memOld(v){try{if(v!==undefined)localStorage.setItem('tg.mem.old',v?'1':
 /* 12/3 운영 달력: 정기 휴무(지점별 요일 · 기본 일요일) · 이벤트 수업(하루짜리 · 출석 집계 제외) */
 const EV_COL='#e0a100';
 function closedDows(bid){const m=(S.settings||{}).closedDow||{};return Array.isArray(m[bid])?m[bid]:[0];}
-function isClosed(bid,date){return closedDows(bid).includes(D.dow(date));}
+/* 12/22 날짜 휴무일: 국가 공휴일(전 지점 공통 · 날짜별로 끌 수 있음) + 지점 휴무일 · 회원권 기간은 그대로 */
+const HOL_KR={'2026-12-25':'성탄절','2027-01-01':'신정','2027-02-06':'설날 연휴','2027-02-07':'설날','2027-02-08':'설날 연휴','2027-02-09':'대체공휴일 (설날)','2027-03-01':'삼일절','2027-05-01':'노동절','2027-05-03':'대체공휴일 (노동절)','2027-05-05':'어린이날','2027-05-13':'부처님오신날','2027-06-06':'현충일','2027-07-17':'제헌절','2027-07-19':'대체공휴일 (제헌절)','2027-08-15':'광복절','2027-08-16':'대체공휴일 (광복절)','2027-09-14':'추석 연휴','2027-09-15':'추석','2027-09-16':'추석 연휴','2027-10-03':'개천절','2027-10-04':'대체공휴일 (개천절)','2027-10-09':'한글날','2027-10-11':'대체공휴일 (한글날)','2027-12-25':'성탄절','2027-12-27':'대체공휴일 (성탄절)'};
+/* 올해 남은 성탄절(12/25)은 배포 직후라 기본은 정상 운영 · 운영 달력에서 체크하면 쉼 */
+function holOffList(){const st=S.settings||{};return Array.isArray(st.holOff)?st.holOff:['2026-12-25'];}
+function holNat(){const st=S.settings||{};const off=holOffList();const add=st.holAdd||{};const o={};Object.keys(HOL_KR).forEach(d=>{if(!off.includes(d))o[d]=HOL_KR[d];});Object.keys(add).forEach(d=>{if(!off.includes(d))o[d]=add[d];});return o;}
+function holBr(){const l=(S.settings||{}).brHol;return Array.isArray(l)?l:[];}
+function holOf(bid,date){const n=holNat()[date];if(n)return n;const b=holBr().find(x=>x.d===date&&x.b===bid);return b?(b.why||'지점 휴무'):'';}
+function isClosed(bid,date){return closedDows(bid).includes(D.dow(date))||!!holOf(bid,date);}
+function closedLabel(bid,date){const h=holOf(bid,date);return h?'휴무 · '+h:(closedDows(bid).includes(D.dow(date))?'휴무':'');}
 function upcomingEvents(bid,days){const t=today(),e=D.add(t,days||30);return S.classes.filter(c=>c.event&&!c.deleted&&(!bid||c.branchId===bid)&&c.from>=t&&c.from<=e).sort((a,b)=>(a.from+a.time)<(b.from+b.time)?-1:1);}
 
 /* 12/4 날짜 칸 검사: 연도 5~6자리(20266-12-31) · 없는 날짜(2/31) · 범위(2000~2099) 막기 */
@@ -2019,6 +2029,12 @@ function pageSales(){
 }
 
 /* ===== 수업 ===== */
+/* 12/22 휴무 표시: 코치 「내 수업」도 (맡은 지점이 모두 쉬면 휴무 · 일부만 쉬면 그 지점 이름) */
+function clsDayClosed(coach,bid,d){if(!coach)return isClosed(bid,d);const ids=(me().teachAt&&me().teachAt.length?me().teachAt:scopeIds());return ids.length>0&&ids.every(b=>isClosed(b,d));}
+function clsDayLabel(coach,bid,d){if(!coach){const l=closedLabel(bid,d);return l?` <span class="b off-b">${esc(l)}</span>`:'';}
+  const ids=(me().teachAt&&me().teachAt.length?me().teachAt:scopeIds());const cl=ids.filter(b=>isClosed(b,d));if(!cl.length)return '';
+  if(cl.length===ids.length){const h=holOf(cl[0],d);return ` <span class="b off-b">${esc(h?'휴무 · '+h:'휴무')}</span>`;}
+  return ` <span class="b off-b">${esc(cl.map(b=>brName(b).replace('점','')).join('·'))} 휴무</span>`;}
 function pageClasses(){
   const coach=me().role==='coach';const bid=coach?null:classBranch();
   if(!ui.cls.week) ui.cls.week=D.weekStart(today());
@@ -2038,8 +2054,8 @@ function pageClasses(){
    ${!coach?`<button class="btn" data-a="ev-cal" title="정기 휴무 · 다가오는 이벤트">📅 운영 달력</button><button class="btn ev-btn" data-a="ev-new">★ 이벤트 등록</button>`:''}${!coach?'<button class="btn pri" data-a="class-new">수업 등록</button>':''}</div>
    ${!coach?ctChipsHTML(bid,days):''}
    ${!coach?`<div class="cchips">${coaches.map(c=>{const n=S.classes.filter(x=>x.coachId===c.id&&!x.deleted&&days.some(d=>classOn(x,d))).length;return `<button class="cchip ${ui.cls.coach===c.id?'on':''} ${ui.cls.coach&&ui.cls.coach!==c.id?'dim':''}" data-a="cchip" data-v="${c.id}" style="--cc:${coachColor(c.id)}"><i></i>${esc(c.name)}${c.home&&c.home!==bid?' <span class="sub">'+brName(c.home).replace('점','')+' 지원</span>':''} <span class="muted">${n}</span></button>`;}).join('')}<span class="sub">${ui.cls.coach?'다시 누르면 전체 보기':'칩을 누르면 그 코치만 보기'}</span></div>`:''}
-   <div class="pbody"><div class="week"><div class="h"></div>${days.map(d=>`<div class="h ${d===t?'today':''} ${!coach&&isClosed(bid,d)?'closed':''}">${'일월화수목금토'[D.dow(d)]} ${D.md(d)}${!coach&&isClosed(bid,d)?' <span class="b off-b">휴무</span>':''}</div>`).join('')}
-   ${times.length?times.map(tm=>`<div class="tm">${tm}</div>`+days.map(d=>{const here=cls.filter(c=>c.time===tm&&classOn(c,d)&&(!coach||clsCoach(c,d)===me().id));const cz=!coach&&isClosed(bid,d);const blank=!here.length&&!coach&&isAdmin()&&d>=t&&!cz;return `<div class="c ${d===t?'today':''} ${blank?'blank':''} ${cz?'closed':''}" ${blank?`data-a="cell-new" data-d="${d}" data-t="${tm}" title="${D.md(d)} ${tm} 수업 등록"`:''}>${here.map(c=>{const s=occStats(c,d);const si=seatInfo(c,d,regN[slotOfClass(c)]||0);const full=si.total>=c.capacity;return `<div class="cls ${sel&&sel.id===c.id&&sel.date===d?'sel':''} ${c.event?'ev':ctNames().includes(c.type)?'':'ct-old'}" style="--cc:${cby==='coach'?coachColor(clsCoach(c,d)):ctColor(c.type)};--tc:${ctColor(c.type)}" data-a="open-class" data-v="${c.id}" data-d="${d}"><div class="ct"><span class="ctn">${c.event?'★ 이벤트':ctNames().includes(c.type)?esc(c.type):'종류 미지정'}</span><span class="sp"></span>${full?badge('마감','red'):''}${clsCoach(c,d)!==c.coachId?' <span class="b sub-b">대타</span>':''}</div><div class="cnm">${coach&&me().teachAt.length>1?brName(c.branchId).replace('점','')+' · ':''}${esc(clsName(c))}</div><div class="cm">${esc((staff(clsCoach(c,d))||{}).name||'')}${clsCoach(c,d)!==c.coachId?' (← '+esc((staff(c.coachId)||{}).name||'')+')':''}${(staff(c.coachId)||{}).home&&staff(c.coachId).home!==c.branchId?' (지원)':''} · <b>${si.total}/${c.capacity}</b>${s.att&&!c.event?' · <b style="color:var(--ok)">출석 '+s.att+'</b>':''}${s.waiting?' · 대기 '+s.waiting:''}</div></div>`;}).join('')}${blank?'<span class="addc">+ 수업 등록</span>':''}</div>`;}).join('')).join(''):`<div style="grid-column:1/-1" class="empty">등록된 수업이 없습니다.</div>`}
+   <div class="pbody"><div class="week"><div class="h"></div>${days.map(d=>`<div class="h ${d===t?'today':''} ${clsDayClosed(coach,bid,d)?'closed':''}">${'일월화수목금토'[D.dow(d)]} ${D.md(d)}${clsDayLabel(coach,bid,d)}</div>`).join('')}
+   ${times.length?times.map(tm=>`<div class="tm">${tm}</div>`+days.map(d=>{const here=cls.filter(c=>c.time===tm&&classOn(c,d)&&(!coach||clsCoach(c,d)===me().id));const cz=clsDayClosed(coach,bid,d);const blank=!here.length&&!coach&&isAdmin()&&d>=t&&!cz;return `<div class="c ${d===t?'today':''} ${blank?'blank':''} ${cz?'closed':''}" ${blank?`data-a="cell-new" data-d="${d}" data-t="${tm}" title="${D.md(d)} ${tm} 수업 등록"`:''}>${here.map(c=>{const s=occStats(c,d);const si=seatInfo(c,d,regN[slotOfClass(c)]||0);const full=si.total>=c.capacity;return `<div class="cls ${sel&&sel.id===c.id&&sel.date===d?'sel':''} ${c.event?'ev':ctNames().includes(c.type)?'':'ct-old'}" style="--cc:${cby==='coach'?coachColor(clsCoach(c,d)):ctColor(c.type)};--tc:${ctColor(c.type)}" data-a="open-class" data-v="${c.id}" data-d="${d}"><div class="ct"><span class="ctn">${c.event?'★ 이벤트':ctNames().includes(c.type)?esc(c.type):'종류 미지정'}</span><span class="sp"></span>${full?badge('마감','red'):''}${clsCoach(c,d)!==c.coachId?' <span class="b sub-b">대타</span>':''}</div><div class="cnm">${coach&&me().teachAt.length>1?brName(c.branchId).replace('점','')+' · ':''}${esc(clsName(c))}</div><div class="cm">${esc((staff(clsCoach(c,d))||{}).name||'')}${clsCoach(c,d)!==c.coachId?' (← '+esc((staff(c.coachId)||{}).name||'')+')':''}${(staff(c.coachId)||{}).home&&staff(c.coachId).home!==c.branchId?' (지원)':''} · <b>${si.total}/${c.capacity}</b>${s.att&&!c.event?' · <b style="color:var(--ok)">출석 '+s.att+'</b>':''}${s.waiting?' · 대기 '+s.waiting:''}</div></div>`;}).join('')}${blank?'<span class="addc">+ 수업 등록</span>':''}</div>`;}).join('')).join(''):`<div style="grid-column:1/-1" class="empty">등록된 수업이 없습니다.</div>`}
    </div></div></section>
    <section class="pane detail" style="width:400px;flex:none">${sel?rosterHTML():'<div class="empty">시간표에서 수업을 선택하면 예약 명단과 출석을 볼 수 있습니다.</div>'}</section>`;
 }
@@ -4411,7 +4427,7 @@ const syCounts=c=>!/오픈|\bPT\b/i.test((c.type||'')+' '+(c.name||''));
 function syPayload(){
   const t=D.realToday();const seen=new Set();let dup=0;
   /* 12/4: 회원 앱은 요일별 시간표라, 앞으로 7일 각 날짜에 실제로 열리는 수업만 보냄 (끝난 수업 · 다음 주부터 시작할 수업이 섞이지 않게) */
-  const days7=[0,1,2,3,4,5,6].map(i=>D.add(t,i));const act=c=>days7.some(d=>classOn(c,d))&&(!c.event||(c.book!==false));
+  const days7=[0,1,2,3,4,5,6].map(i=>D.add(t,i));const act=c=>days7.some(d=>classOnRaw(c,d))&&(!c.event||(c.book!==false));
   const slots=[];S.classes.filter(c=>!c.deleted&&act(c)).sort((a,b)=>(a.from||'')<(b.from||'')?-1:1).forEach(c=>{const k=c.branchId+'|'+c.dow+'|'+c.time;if(seen.has(k)){dup++;const x=slots.find(y=>y._k===k);if(x)x.cap+=c.capacity;return;}seen.add(k); // 같은 시간 수업은 정원을 합쳐 한 칸으로
     slots.push({_k:k,ext:c.id,branch:brName(c.branchId),dow:c.dow,t:c.time,name:c.event?'이벤트 · '+(c.name||'이벤트'):(ctNames().includes(c.type)?c.type+(clsName(c)&&clsName(c)!==c.type?' · '+clsName(c):''):clsName(c)),coach:(staff(c.coachId)||{}).name||'',cap:c.capacity,counts:c.event?false:syCounts(c)});});
   slots.forEach(x=>delete x._k);return {dup,p:{branches:BRANCHES.map(b=>b.name),members:S.members.filter(m=>!m.withdrawn).map(m=>({ext:m.id,name:syName(m),nick:m.nick||'',branch:brName(m.branchId),ms_end:syEnd(m.id)})),slots,day_limit:S.settings.appDayLimit??1}};}
@@ -4457,7 +4473,7 @@ function syApply(r){
   (r.bookings||[]).forEach(x=>{
     const m=member(x.ext);if(!m)return;
     const bb=x.br&&BRANCHES.find(k=>k.name===x.br);const bid=bb?bb.id:m.branchId; // 수업 지점 (다른 지점 방문 예약)
-    const c=S.classes.find(k=>k.branchId===bid&&k.time===x.t&&classOn(k,x.d));if(!c)return;
+    const c=S.classes.find(k=>k.branchId===bid&&k.time===x.t&&classOnRaw(k,x.d));if(!c)return;
     let b=S.bookings.find(k=>k.srvId===x.id);
     if(!b)b=S.bookings.find(k=>!k.srvId&&k.memberId===m.id&&k.date===x.d&&(k.classId===c.id||((S.classes.find(z=>z.id===k.classId)||{}).time===x.t&&(S.classes.find(z=>z.id===k.classId)||{}).branchId===bid))&&(k.status==='booked'||k.status==='waiting'));if(b&&b.classId!==c.id)b.classId=c.id; // 12/4: 지운 수업에 남은 예약도 같은 시각이면 같은 예약으로
     if(b&&b.srvAt&&x.updated_at<=b.srvAt)return; // 이미 반영 · 내가 보낸 것
@@ -6367,13 +6383,13 @@ function apOffClasses(bid,d){return S.classes.filter(c=>c.branchId===bid&&classO
 function apOffCard(){const ids=scopeIds();if(!ids.includes(ap.ob))ap.ob=ids[0];if(!ap.od||ap.od<today())ap.od=today();
   const cs=apOffClasses(ap.ob,ap.od);const times=[...new Set(cs.map(c=>c.time))];if(!times.includes(ap.ot))ap.ot=times[0]||null;
   const bks=ap.ot?S.bookings.filter(b=>b.date===ap.od&&(b.status==='booked'||b.status==='waiting')&&!isWalk(b)&&cs.some(c=>c.id===b.classId&&c.time===ap.ot)):[];
-  const noApp=bks.filter(b=>!(sy.devices||{})[b.memberId]);const offs=ap.offs.filter(o=>ids.some(b=>brName(b)===o.branch));
+  const noApp=bks.filter(b=>!(sy.devices||{})[b.memberId]);const offsAll=ap.offs.filter(o=>ids.some(b=>brName(b)===o.branch));const offs=offsAll.filter(o=>!/^휴무 · /.test(o.why||''));const holN=offsAll.length-offs.length; /* 12/22 휴무일로 쉬는 수업은 운영 달력에서 관리 */
   return `<div class="card" style="border-color:#f0dfb2"><b>2 · 휴강 처리</b><div class="sub" style="margin:4px 0 8px">예약 · 대기를 자동으로 취소하고 회원 앱에 휴강 알림을 보냅니다. 횟수권은 차감하지 않습니다.</div>
    <div class="row2"><select class="f" id="ap-ob" data-c="ap-off">${apOpt(ids.map(b=>[b,brName(b)]),ap.ob)}</select><input class="f" type="date" id="ap-od" data-c="ap-off" min="${today()}" value="${ap.od}"></div>
    <div class="row2" style="margin-top:8px"><select class="f" id="ap-ot" data-c="ap-off">${times.length?apOpt(times.map(t=>[t,t+' '+cs.filter(c=>c.time===t).map(c=>c.type).join('·')]),ap.ot):'<option value="">이 날은 수업이 없습니다</option>'}</select><input class="f" id="ap-ow" maxlength="40" placeholder="사유 (예: 코치 사정)"></div>
    ${ap.ot?`<div class="sub" style="margin:8px 0">${D.md(ap.od)} ${ap.ot} · 예약 ${bks.filter(b=>b.status==='booked').length}명 · 대기 ${bks.filter(b=>b.status==='waiting').length}명${noApp.length?` · <b style="color:var(--red)">앱 안 쓰는 회원 ${noApp.length}명은 따로 연락</b> (${noApp.slice(0,6).map(b=>esc((member(b.memberId)||{}).name||'?')).join(', ')}${noApp.length>6?' 외':''})`:''}</div>`:''}
    <button class="btn" style="background:#b5462f;color:#fff;border-color:#b5462f;${ap.ot?'':'opacity:.4;cursor:not-allowed'}" data-a="ap-off" ${ap.ot?'':'disabled'}>휴강 확정</button>
-   ${offs.length?`<table class="t" style="margin-top:10px"><tbody>${offs.map(o=>`<tr><td class="nowrap">${D.md(o.d)} ${esc(o.t)}</td><td>${esc(o.branch)} · ${esc(o.why)}<div class="sub">${esc(o.by)}</div></td><td class="num"><button class="btn sm" data-a="ap-on" data-v="${esc(o.branch)}|${o.d}|${esc(o.t)}">휴강 풀기</button></td></tr>`).join('')}</tbody></table>`:''}</div>`;}
+   ${holN?`<div class="sub" style="margin-top:8px">휴무일로 쉬는 수업 ${holN}개는 수업 › 📅 운영 달력에서 관리해요</div>`:''}   ${offs.length?`<table class="t" style="margin-top:10px"><tbody>${offs.map(o=>`<tr><td class="nowrap">${D.md(o.d)} ${esc(o.t)}</td><td>${esc(o.branch)} · ${esc(o.why)}<div class="sub">${esc(o.by)}</div></td><td class="num"><button class="btn sm" data-a="ap-on" data-v="${esc(o.branch)}|${o.d}|${esc(o.t)}">휴강 풀기</button></td></tr>`).join('')}</tbody></table>`:''}</div>`;}
 
 /* ③ 알림 시간 */
 function apNotifyCard(){const n=ap.notify;const hq=me().role==='hq';
@@ -8586,10 +8602,10 @@ function evCal(){const bs=evBranches().length?evBranches():scopeIds();const ev=u
   const evs=ev.filter(c=>{const k=c.evGroup||c.id;if(seen.has(k))return false;seen.add(k);return true;});
   modal({title:'📅 운영 달력',body:`<div class="sub" style="margin-bottom:10px">정기 휴무 요일 · 지점별 (켜진 요일은 시간표에서 회색 · 정규 수업을 넣을 수 없어요)</div>
    <table class="t evc"><thead><tr><th>지점</th>${'일월화수목금토'.split('').map(x=>`<th class="num">${x}</th>`).join('')}</tr></thead><tbody>${bs.map(b=>`<tr><td>${brName(b)}</td>${[0,1,2,3,4,5,6].map(d=>{const on=closedDows(b).includes(d);const n=S.classes.filter(c=>!c.deleted&&!c.event&&c.branchId===b&&c.dow===d&&(!c.to||c.to>=today())).length;return `<td class="num"><label title="${n?'이 요일에 정규 수업 '+n+'개':''}"><input type="checkbox" class="evc-x" data-b="${b}" data-d="${d}" ${on?'checked':''} ${!on&&n?'disabled':''}></label></td>`;}).join('')}</tr>`).join('')}</tbody></table>
-   <div class="sub" style="margin:6px 0 14px">수업이 있는 요일은 휴무로 바꿀 수 없어요 (회색) · 명절 연휴 같은 임시 휴무는 추후</div>
+   <div class="sub" style="margin:6px 0 14px">수업이 있는 요일은 휴무로 바꿀 수 없어요 (회색)</div>${typeof hlSection==='function'?hlSection(bs):''}
    <b>다가오는 이벤트</b>${evs.length?`<table class="t" style="margin-top:6px"><tbody>${evs.map(c=>`<tr><td class="nowrap">${D.ko(c.from)} ${c.time}</td><td><a href="#" data-a="ev-open" data-v="${c.id}">★ ${esc(c.name)}</a><div class="sub">${evGroupOf(c).map(x=>brName(x.branchId)).join(' · ')}</div></td></tr>`).join('')}</tbody></table>`:'<div class="sub" style="margin-top:6px">등록된 이벤트가 없어요</div>'}`,
-   ok:'저장',collect:()=>{const m={};bs.forEach(b=>m[b]=[]);document.querySelectorAll('.evc-x').forEach(x=>{if(x.checked)m[x.dataset.b].push(+x.dataset.d);});return m;},
-   onOk:m=>{S.settings.closedDow=Object.assign({},S.settings.closedDow||{},m);commit('운영 달력',bs.map(b=>brName(b)+' '+(m[b].length?m[b].map(d=>'일월화수목금토'[d]).join('')+' 휴무':'휴무 없음')).join(' · '));render();toast('정기 휴무를 저장했습니다','ok');}});}
+   ok:'저장',collect:()=>{const m={};bs.forEach(b=>m[b]=[]);document.querySelectorAll('.evc-x').forEach(x=>{if(x.checked)m[x.dataset.b].push(+x.dataset.d);});if(typeof hlCollect==='function')m.__hol=hlCollect();return m;},
+   onOk:m=>{const hol=m.__hol;delete m.__hol;if(hol&&typeof hlApply==='function')hlApply(hol);S.settings.closedDow=Object.assign({},S.settings.closedDow||{},m);commit('운영 달력',bs.map(b=>brName(b)+' '+(m[b].length?m[b].map(d=>'일월화수목금토'[d]).join('')+' 휴무':'휴무 없음')).join(' · '));render();toast('정기 휴무를 저장했습니다','ok');}});}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(!['ev-new','ev-cal','ev-bt','ev-edit','ev-del','ev-open'].includes(a))return;e.preventDefault();e.stopPropagation();const v=el.dataset.v;
   if(a==='ev-new')evNew();else if(a==='ev-cal')evCal();else if(a==='ev-bt')el.classList.toggle('on');
   else if(a==='ev-open'){const c=S.classes.find(x=>x.id===v);closeModal();if(c){ui.tab='classes';ui.cls.branch=c.branchId;ui.cls.week=D.weekStart(c.from);ui.cls.sel={id:c.id,date:c.from};render();}}
@@ -8604,9 +8620,9 @@ function evNextClass(bid){const now=new Date();const nowS=String(now.getHours())
 {const _rb=renderBoard;renderBoard=function(){_rb.apply(this,arguments);try{const bid=BOARD.bid,t=today();if(!isClosed(bid,t)||S.classes.some(c=>c.branchId===bid&&classOn(c,t)&&!c.event))return;
   const evT=S.classes.filter(c=>c.event&&!c.deleted&&c.branchId===bid&&c.from===t);if(evT.length&&partsOf(bid,t).length)return; // 이벤트 날 WOD가 있으면 평소 화면
   const nx=evNextClass(bid);const left=document.querySelector('.bd-wod');const ev=upcomingEvents(bid,21);
-  if(left){left.className='bd-wod bd-off';left.innerHTML=`<div class="bd-tag" style="color:#9aa3ad"><i style="background:#6b737c"></i>${['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'][D.dow(t)]}</div><div class="bd-title">오늘은 휴무</div><div class="bd-wait">편히 쉬고 다음 수업에서 만나요</div>${nx?`<div class="bd-offnx"><b class="bd-next">NEXT</b> <b style="color:#f4f5f6">${'일월화수목금토'[D.dow(nx.d)]} ${nx.c.time}</b> ${esc(clsTitle(nx.c))}</div>`:''}`;}
+  if(left){left.className='bd-wod bd-off';left.innerHTML=`<div class="bd-tag" style="color:#9aa3ad"><i style="background:#6b737c"></i>${['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'][D.dow(t)]}</div><div class="bd-title">오늘은 휴무</div><div class="bd-wait">${holOf(bid,t)?esc(holOf(bid,t))+' · ':''}편히 쉬고 다음 수업에서 만나요</div>${nx?`<div class="bd-offnx"><b class="bd-next">NEXT</b> <b style="color:#f4f5f6">${'일월화수목금토'[D.dow(nx.d)]} ${nx.c.time}</b> ${esc(clsTitle(nx.c))}</div>`:''}`;}
   const pn=document.querySelector('.bd-panel');if(pn&&!pn.querySelector('.bd-row')){pn.innerHTML=`<div class="bd-lh"><span class="bd-label">COMING UP</span></div>${ev.length?ev.slice(0,2).map(c=>`<div class="bd-ev"><span class="bd-evt">★ EVENT</span><div class="bd-evn">${esc(c.name)}</div><div class="bd-evd">${D.md(c.from)} (${'일월화수목금토'[D.dow(c.from)]}) ${c.time}${evGroupOf(c).length>1?' · 합동':''}</div>${c.note?`<div class="bd-evs">${esc(c.note)}</div>`:''}</div>`).join(''):'<div class="bd-empty">다가오는 이벤트가 없어요</div>'}`;}
-  const bt=document.querySelector('.bd-bottom');if(bt)bt.innerHTML=`<span>${closedDows(bid).map(d=>'일월화수목금토'[d]+'요일').join(' · ')} 정기 휴무</span><span style="flex:1"></span>${nx?`<b class="bd-next">NEXT</b><span><b>${D.md(nx.d)} ${nx.c.time}</b> ${esc(clsTitle(nx.c))}</span>`:''}`;}catch(e){}};}
+  const bt=document.querySelector('.bd-bottom');if(bt)bt.innerHTML=`<span>${holOf(bid,t)?esc(holOf(bid,t))+' 휴무 · ':''}${closedDows(bid).map(d=>'일월화수목금토'[d]+'요일').join(' · ')} 정기 휴무</span><span style="flex:1"></span>${nx?`<b class="bd-next">NEXT</b><span><b>${D.md(nx.d)} ${nx.c.time}</b> ${esc(clsTitle(nx.c))}</span>`:''}`;}catch(e){}};}
 
 /* 12/4 하루 예약 한도 초과 찾기 · 정리 — 같은 회원이 같은 날 (이벤트 · 오픈박스 · PT 제외) 수업을 한도보다 많이 예약한 경우
    (시간표를 다시 짜는 사이 옛 예약이 남거나, 데스크 · 동기화로 한도를 넘어 들어온 예약) */
@@ -9417,6 +9433,60 @@ function czAdminCard(){const l=czWait();if(!l.length)return '';
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="cz-"]');if(!el)return;const a=el.dataset.a;if(!['cz-new','cz-pay','cz-ok','cz-no'].includes(a))return;e.preventDefault();e.stopPropagation();
   const v=el.dataset.v,k=String(el.dataset.k||'').replace(/^cz/,'');
   if(a==='cz-new')drawer('member',{});else if(a==='cz-pay')drawer('pay',{memberId:v});else if(a==='cz-ok')czDecide(k,v,true);else czNo(k,v);},true);
+
+/* ===== 12/22 날짜 휴무일 (국가 공휴일 · 지점 휴무일) =====
+   · 국가 공휴일: core.js HOL_KR (명절 연휴 · 대체공휴일 포함) · 전 지점 공통 · 날짜별로 끌 수 있음 (S.settings.holOff)
+   · 지점 휴무일: S.settings.brHol [{id,d,b,why}] · 특별한 경우 지점마다
+   · 휴무일에는 정규 수업이 없음 (classOn) · 이벤트는 따로 열 수 있음 · 회원권 기간은 그대로
+   · 서버: 앞으로 35일 안의 휴무일 정규 수업을 「휴강」으로 올림 → 회원 앱 예약 · 자동 예약 막힘 · 이미 잡힌 예약은 취소 + 알림
+     휴무일을 끄면 다시 열림 (S.settings.holApplied 로 올린 것 기억) */
+const HL_DAYS=35;
+function hlUpcoming(){const t=today();const nat=Object.assign({},HOL_KR,(S.settings||{}).holAdd||{});return Object.keys(nat).filter(d=>d>=t).sort().map(d=>({d,n:nat[d],on:!holOffList().includes(d)}));}
+function hlRow(x){return `<tr class="hl-br" data-d="${x.d}" data-b="${x.b}" data-w="${esc(x.why||'')}" data-id="${x.id||''}"><td class="nowrap">${D.md(x.d)} (${'일월화수목금토'[D.dow(x.d)]})</td><td>${brName(x.b)}</td><td>${esc(x.why||'지점 휴무')}</td><td style="text-align:right"><button class="btn sm ghost" data-a="hl-del">지우기</button></td></tr>`;}
+function hlSection(bs){const l=hlUpcoming();const t=today();const br=holBr().filter(x=>x.d>=t&&bs.includes(x.b)).sort((a,b)=>a.d<b.d?-1:1);
+  return `<div class="hl-sec" style="margin:0 0 14px;padding:10px;border:1px solid var(--line,#e3e6ea);border-radius:8px"><b>날짜 휴무일</b><div class="sub" style="margin:2px 0 8px">정규 수업만 쉬고 이벤트는 따로 열 수 있어요 · 회원권 기간은 그대로 · 이미 잡힌 예약은 자동 취소 + 회원 알림</div>
+   <div style="display:flex;align-items:center;gap:8px"><b style="font-size:13px">국가 공휴일 · 전 지점 공통</b><span class="sub">${l.length}일 (명절 연휴 · 대체공휴일 포함) · 체크를 끄면 그날은 정상 운영</span></div>
+   <table class="t hl-nat" style="margin:6px 0"><tbody>${l.map((x,i)=>`<tr class="${i>=6?'hl-more-r':''}" ${i>=6?'style="display:none"':''}><td class="nowrap">${D.md(x.d)} (${'일월화수목금토'[D.dow(x.d)]})</td><td>${esc(x.n)}</td><td class="sub">전 지점</td><td style="text-align:right"><label class="sub"><input type="checkbox" class="hl-n" data-d="${x.d}" ${x.on?'checked':''}> 쉼</label></td></tr>`).join('')}
+    ${l.length>6?`<tr><td colspan="4"><a href="#" data-a="hl-more" class="sub">… ${l.length-6}일 더 보기</a></td></tr>`:''}</tbody></table>
+   <div style="display:flex;align-items:center;gap:8px;margin-top:10px"><b style="font-size:13px">지점 휴무일</b><span class="sub">특별한 경우 지점마다 따로</span></div>
+   <table class="t" style="margin-top:6px"><tbody id="hl-brt">${br.map(hlRow).join('')}</tbody></table>
+   <div class="row3" style="display:flex;gap:6px;align-items:flex-end;margin-top:6px"><input class="f" type="date" id="hl-d" min="${t}" style="width:150px"><select class="f" id="hl-b" style="width:110px">${bs.map(b=>`<option value="${b}">${brName(b)}</option>`).join('')}</select><input class="f" id="hl-w" placeholder="사유 (예: 바닥 공사)" style="flex:1"><button class="btn sm" data-a="hl-add">＋ 추가</button></div><div class="err" id="hl-err"></div></div>`;}
+function hlCollect(){const off=[...document.querySelectorAll('.hl-n')].filter(x=>!x.checked).map(x=>x.dataset.d);const on=[...document.querySelectorAll('.hl-n')].filter(x=>x.checked).map(x=>x.dataset.d);
+  const br=[...document.querySelectorAll('#hl-brt .hl-br')].map(r=>({id:r.dataset.id||uid('HL'),d:r.dataset.d,b:r.dataset.b,why:r.dataset.w||''}));const bs=[...document.querySelectorAll('#hl-b option')].map(o=>o.value);return {off,on,br,bs};}
+function hlApply(h){const st=S.settings;const t=today();const prevOff=holOffList();
+  st.holOff=[...new Set(prevOff.filter(d=>!h.on.includes(d)).concat(h.off))].sort();
+  const keep=holBr().filter(x=>x.d<t||!(h.bs||[]).includes(x.b));
+  const before=JSON.stringify(holBr().filter(x=>x.d>=t&&(h.bs||[]).includes(x.b)));st.brHol=keep.concat(h.br);
+  const ch=[];if(JSON.stringify(prevOff)!==JSON.stringify(st.holOff))ch.push('국가 공휴일 중 정상 운영: '+(st.holOff.filter(d=>d>=t).map(D.md).join(' · ')||'없음'));
+  if(before!==JSON.stringify(h.br))ch.push('지점 휴무일: '+(h.br.map(x=>D.md(x.d)+' '+brName(x.b)).join(' · ')||'없음'));
+  if(ch.length)commit('휴무일',ch.join(' / '));setTimeout(()=>hlSync(true),50);}
+/* 서버로 올리기 (관리자 기기 · 서버 연결 시) */
+const hl={busy:false,at:0};
+function hlWant(){const out={};const t=today();const ids=scopeIds();
+  for(let i=0;i<=HL_DAYS;i++){const d=D.add(t,i);ids.forEach(b=>{const why=holOf(b,d);if(!why)return;
+    const evT=new Set(S.classes.filter(c=>c.event&&!c.deleted&&c.branchId===b&&c.from===d).map(c=>c.time));
+    S.classes.filter(c=>c.branchId===b&&!c.event&&classOnRaw(c,d)&&!evT.has(c.time)).forEach(c=>{out[b+'|'+d+'|'+c.time]=why;});});}
+  return out;}
+async function hlSync(loud){if(hl.busy||typeof syOn!=='function'||!syOn()||!isAdmin())return;hl.busy=true;hl.at=Date.now();let n=0,cancelled=0,opened=0,err='';
+  try{const st=S.settings;const ap=Object.assign({},st.holApplied||{});const want=hlWant();const t=today();const ids=scopeIds();
+    for(const k of Object.keys(want)){if(ap[k])continue;const [b,d,tm]=k.split('|');
+      try{const r=await syRpc('a_class_off',{p_branch:brName(b),p_d:d,p_t:tm,p_why:'휴무 · '+want[k]});cancelled+=(r&&r.cancelled)||0;ap[k]=want[k];n++;}
+      catch(e){if(/E_NOCLASS/.test(e.message||'')){ap[k]=want[k];}else{err=e.message;break;}}}
+    for(const k of Object.keys(ap)){const [b,d,tm]=k.split('|');if(d<t){delete ap[k];continue;}if(want[k]||!ids.includes(b))continue;
+      try{await syRpc('a_class_on',{p_branch:brName(b),p_d:d,p_t:tm});delete ap[k];opened++;}catch(e){err=e.message;break;}}
+    if(JSON.stringify(ap)!==JSON.stringify(st.holApplied||{})){st.holApplied=ap;save();}
+    if((n||opened)&&loud){commit('휴무일 서버 반영',`휴강 ${n}개${cancelled?' · 예약 '+cancelled+'명 취소':''}${opened?' · 다시 연 수업 '+opened+'개':''}`);toast(`휴무일 반영 · 수업 ${n}개 휴강${cancelled?' · 예약 '+cancelled+'명 취소 · 알림':''}${opened?' · '+opened+'개 다시 열림':''}`,'ok');}
+    if(err&&loud)toast('휴무일 서버 반영 실패: '+err,'bad');}
+  finally{hl.busy=false;}}
+/* 서버로 보낼 때마다 (10분에 한 번) 앞으로 35일 휴무일을 맞춤 */
+{const _hlPush=syPush;syPush=async function(){const r=await _hlPush.apply(this,arguments);if(Date.now()-hl.at>600000)hlSync(false);return r;};}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="hl-"]');if(!el)return;const a=el.dataset.a;if(!['hl-more','hl-add','hl-del'].includes(a))return;e.preventDefault();e.stopPropagation();
+  if(a==='hl-more'){document.querySelectorAll('.hl-more-r').forEach(r=>r.style.display='');el.closest('tr').remove();}
+  else if(a==='hl-del')el.closest('tr').remove();
+  else{const d=val('hl-d'),b=val('hl-b'),w=val('hl-w').trim();const er=document.getElementById('hl-err');
+    if(!d||d<today()){er.textContent='오늘 이후 날짜를 골라 주세요.';return;}
+    if([...document.querySelectorAll('#hl-brt .hl-br')].some(r=>r.dataset.d===d&&r.dataset.b===b)){er.textContent='이미 넣은 날짜예요.';return;}
+    er.textContent='';document.getElementById('hl-brt').insertAdjacentHTML('beforeend',hlRow({d,b,why:w||'지점 휴무',id:uid('HL')}));document.getElementById('hl-w').value='';}},true);
 
 kvInit().then(()=>boot());
 </script></body></html>
