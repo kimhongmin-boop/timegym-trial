@@ -929,6 +929,10 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 .mfbar.mfmo .mft button{font-size:14px;padding:8px 10px}
 .mfbar.mfmo .mfc{font-size:13px;padding:5px 12px}
 .mfbar.mfmo .mfv{flex-wrap:nowrap;overflow-x:auto}
+/* 12/22 챌린지 패치 (도구) */
+.xpi{width:40px;height:40px;border-radius:7px;display:block;object-fit:cover;background:var(--line)}
+.xpt td{vertical-align:middle}
+.xpt tr.row{cursor:pointer}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1005,7 +1009,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.192';
+const APP_VERSION = '0.1.193';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -9106,6 +9110,77 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a^="mf-"]'
   else if(a==='mf-vdel')mfDel(v);
   else if(a==='mf-reset'){mfApply({tab:'active',sort:null});ui.q='';render();}},true);
 document.addEventListener('change',e=>{const t=e.target.closest('[data-a="mf-sort"]');if(!t)return;mfSort(t.value);ui.mView=null;mfSave();render();});
+
+/* ===== 12/22 챌린지 패치 (1단계) · 도구 › 챌린지 패치 =====
+   관리자 툴이 원본: S.settings.patches (없으면 기본 12개) → 저장하면 서버 a_sync_patches
+   틀 5가지 고정 (누적 개수 · 누적 시간 · 최고 무게 · 합계 무게 · 해냈다) · 숫자와 인정 동작은 본사가 바꿈
+   진행도는 서버가 기록에서 매번 다시 계산 → 규칙을 바꾸면 바로 새 기준 · 이미 받은 패치는 유지 */
+const XP_TY={count:'누적 개수',time:'누적 시간',max:'최고 무게',sum:'합계 무게',done:'해냈다'};
+const XP_UNIT={count:'개',time:'분',max:'lb',sum:'lb',done:'회'};
+const XP_IMG='https://kimhongmin-boop.github.io/timegym-trial/app/patches/';
+const XP_DEF=[
+ {code:'cj',name:'Clean&Jerk 225/135',ty:'max',gm:225,gf:135,moves:['Clean & Jerk','Clean and Jerk','C&J'],ex:['DB','Dumbbell']},
+ {code:'sn',name:'Snatch 185/105',ty:'max',gm:185,gf:105,moves:['Snatch'],ex:['DB','Dumbbell','KB','Deadlift','Balance','Pull']},
+ {code:'rmu',name:'Ring Muscle-up',ty:'done',gm:1,gf:1,moves:['Ring Muscle-up','Muscle-up'],ex:['Bar']},
+ {code:'t1000',name:'1000/500 lbs',ty:'sum',gm:1000,gf:500,moves:['Back Squat','Deadlift','Strict Press'],ex:['DB','Sumo','Romanian']},
+ {code:'du',name:'5000 Double Under',ty:'count',gm:5000,gf:5000,moves:['Double Under'],ex:[]},
+ {code:'spu',name:'1000 Strict Pull-up',ty:'count',gm:1000,gf:1000,moves:['Strict Pull-up'],ex:[]},
+ {code:'kbs',name:'1000 KettleBell Swing',ty:'count',gm:1000,gf:1000,moves:['KB Swing','Kettlebell Swing'],ex:[]},
+ {code:'wb',name:'1000 WallBall Shot',ty:'count',gm:1000,gf:1000,moves:['Wall Ball'],ex:[]},
+ {code:'bur',name:'1000 Burpees',ty:'count',gm:1000,gf:1000,moves:['Burpee'],ex:['Box Jump','Pull-up']},
+ {code:'wl',name:'x1000 Weight Lifting',ty:'count',gm:1000,gf:1000,moves:['Snatch','Clean','Jerk','Deadlift','Back Squat','Front Squat','Overhead Squat','Strict Press','Push Press','Thruster'],ex:['DB','Dumbbell','KB','Wall','Air Squat']},
+ {code:'thr',name:'1000 Thruster',ty:'count',gm:1000,gf:1000,moves:['Thruster','Cluster'],ex:['DB','Dumbbell']},
+ {code:'plk',name:'Plank 200min',ty:'time',gm:200,gf:200,moves:['Plank'],ex:[]}];
+const xp={stats:null,at:0,busy:false,img:null};
+function xpList(){const l=Array.isArray(S.settings.patches)?S.settings.patches:XP_DEF;
+  return l.map((p,i)=>Object.assign({cls:true,self:true,from:'2026-12-01',on:true,sort:i+1},p));}
+function xpImg(p){return p.img||(XP_IMG+p.code+'.jpg');}
+function xpCanEdit(){return me().role==='hq';}
+function xpGoal(p){return p.gm===p.gf?`${p.gm.toLocaleString()}${XP_UNIT[p.ty]}`:`남 ${p.gm.toLocaleString()} · 여 ${p.gf.toLocaleString()} ${XP_UNIT[p.ty]}`;}
+async function xpLoadStats(force){if(!syOn()||xp.busy||!isAdmin())return;if(!force&&Date.now()-xp.at<60000)return;xp.busy=true;
+  try{xp.stats=await syRpc('a_patch_stats',{});}catch(e){xp.stats=null;}xp.busy=false;xp.at=Date.now();if(ui.tab==='tools')render();}
+function xpPayload(){return {list:xpList().map(p=>({code:p.code,name:p.name,ty:p.ty,gm:p.gm,gf:p.gf,moves:p.moves,ex:p.ex,cls:p.cls,self:p.self,from:p.from,img:p.img||'',on:p.on,sort:p.sort}))};}
+async function xpSync(){if(!syOn())return false;try{await syRpc('a_sync_patches',{p:xpPayload()});return true;}catch(e){toast('패치 규칙을 서버에 올리지 못했어요 · '+e.message,'bad');return false;}}
+function xpCardHTML(){xpLoadStats(false);const l=xpList();const got=(xp.stats&&xp.stats.got)||{};const ed=xpCanEdit();
+  return `<div class="card xpc" style="grid-column:1/-1"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>챌린지 패치</b><span class="sub">${l.length}개 · 모든 지점 공통 · 회원 앱 PR · 배지에 보여요${ed?'':' · 수정은 본사만'}</span><span style="flex:1"></span>${ed?'<button class="btn sm" data-a="xp-new">+ 패치 추가</button>':''}</div>
+  <table class="t xpt" style="margin-top:8px"><thead><tr><th style="width:52px"></th><th>패치 · 인정 동작</th><th>틀</th><th>목표</th><th class="num">달성</th><th>보이기</th></tr></thead><tbody>
+  ${l.map(p=>`<tr class="${ed?'row':''}" ${ed?`data-a="xp-edit" data-v="${esc(p.code)}" tabindex="0"`:''}><td><img src="${esc(xpImg(p))}" alt="" class="xpi" onerror="this.style.visibility='hidden'"></td><td><b>${esc(p.name)}</b><div class="sub">${esc(p.moves.join(' · '))}${p.ex.length?' <span style="color:var(--tx3)">(제외: '+esc(p.ex.join(', '))+')</span>':''}</div></td><td>${XP_TY[p.ty]}</td><td>${xpGoal(p)}</td><td class="num">${xp.stats?(got[p.code]||0)+'명':'-'}</td><td>${p.on?'<span class="b green">켬</span>':'<span class="b">끔</span>'}</td></tr>`).join('')}
+  </tbody></table><div class="sub" style="margin-top:6px">진행도는 회원 기록(직접 기록 · 내 PR · 수업 무게 기록)에서 매번 다시 계산돼요 · 기준을 바꾸면 바로 반영 · 이미 받은 패치는 그대로</div></div>`;}
+function xpChips(id,arr){return `<input class="f" id="${id}" value="${esc(arr.join(', '))}" placeholder="쉼표로 나눠 입력">`;}
+function xpEdit(code){if(!xpCanEdit())return toast('챌린지 패치는 본사 관리자만 바꿀 수 있어요','bad');
+  const isNew=!code;const p=isNew?{code:'p'+Date.now().toString(36),name:'',ty:'count',gm:1000,gf:1000,moves:[],ex:[],cls:true,self:true,from:'2026-12-01',on:true}:xpList().find(x=>x.code===code);if(!p)return;xp.img=p.img||null;xp.code=p.code;
+  modal({title:isNew?'챌린지 패치 추가':'챌린지 패치 수정',body:`<div style="display:flex;gap:12px;align-items:center"><img id="xp-im" src="${esc(xp.img||XP_IMG+p.code+'.jpg')}" class="xpi" style="width:72px;height:72px" onerror="this.style.visibility='hidden'"><div><button class="btn sm" data-a="xp-img">그림 바꾸기</button> ${p.img?'<button class="btn sm ghost" data-a="xp-imgdef">기본 그림</button>':''}<div class="sub" style="margin-top:4px">정사각형 그림 · 자동으로 240px로 줄여요</div></div></div>
+   <div class="fld"><label>이름 *</label><input class="f" id="xp-nm" maxlength="40" value="${esc(p.name)}"></div>
+   <div class="row2"><div class="fld"><label>틀</label><select class="f" id="xp-ty">${Object.entries(XP_TY).map(([k,v])=>`<option value="${k}" ${p.ty===k?'selected':''}>${v}</option>`).join('')}</select></div>
+    <div class="fld"><label>인정 시작일</label><input class="f" type="date" id="xp-from" value="${esc(p.from)}"></div></div>
+   <div class="row2"><div class="fld"><label>목표 · 남 <span class="sub" id="xp-u1">${XP_UNIT[p.ty]}</span></label><input class="f" type="number" min="1" id="xp-gm" value="${p.gm}"></div><div class="fld"><label>목표 · 여 <span class="sub">${XP_UNIT[p.ty]}</span></label><input class="f" type="number" min="1" id="xp-gf" value="${p.gf}"></div></div>
+   <div class="fld"><label>인정 동작 (이름에 들어 있으면 인정)</label>${xpChips('xp-mv',p.moves)}<div class="hint">예: Burpee → Burpee over Bar · Bar-facing Burpee도 함께 인정 · 합계 무게는 종목마다 최고 무게를 더함</div></div>
+   <div class="fld"><label>제외 (이름에 들어 있으면 빼기)</label>${xpChips('xp-ex',p.ex)}<div class="hint">예: DB → DB Snatch는 Snatch 패치에서 빠짐</div></div>
+   <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:6px"><label><input type="checkbox" id="xp-self" ${p.self?'checked':''}> 직접 기록 인정</label><label><input type="checkbox" id="xp-cls" ${p.cls?'checked':''}> 수업 기록 인정</label><label><input type="checkbox" id="xp-on" ${p.on?'checked':''}> 회원 앱에 보이기</label></div>
+   <div class="hint" style="margin-top:8px;padding:6px 8px;border-radius:6px;background:var(--warn-bg,#FAEEDA)">저장하면 모든 회원 진행도를 새 기준으로 다시 계산해요 · 이미 받은 패치는 그대로 · 변경 기록에 남아요</div>
+   ${isNew?'':`<div style="margin-top:10px"><button class="btn sm ghost" data-a="xp-del" data-v="${esc(p.code)}" style="color:var(--bad)">이 패치 지우기</button></div>`}
+   <div class="err" id="xp-err"></div>`,ok:'저장',
+   collect:()=>{const g=id=>document.getElementById(id);const nm=g('xp-nm').value.trim();const split=v=>v.split(',').map(x=>x.trim()).filter(Boolean).slice(0,20);
+     const o={code:p.code,name:nm,ty:g('xp-ty').value,gm:Math.round(+g('xp-gm').value),gf:Math.round(+g('xp-gf').value||+g('xp-gm').value),moves:split(g('xp-mv').value),ex:split(g('xp-ex').value),self:g('xp-self').checked,cls:g('xp-cls').checked,on:g('xp-on').checked,from:g('xp-from').value||'2026-12-01'};
+     const e=!nm?'이름을 넣어 주세요':!(o.gm>0)?'목표를 1 이상으로 넣어 주세요':!o.moves.length?'인정 동작을 하나 이상 넣어 주세요':'';if(e){g('xp-err').textContent=e;return null;}
+     if(xp.img)o.img=xp.img;return o;},
+   onOk:o=>{const l=xpList().map(x=>Object.assign({},x));const i=l.findIndex(x=>x.code===o.code);
+     if(i>=0){o.sort=l[i].sort;l[i]=o;}else{o.sort=l.length+1;l.push(o);}S.settings.patches=l;
+     commit('설정 변경',`챌린지 패치 ${isNew?'추가':'수정'}: ${o.name} · ${XP_TY[o.ty]} ${xpGoal(o)} · 인정 ${o.moves.join(', ')}`);render();
+     xpSync().then(ok=>{if(ok){toast('저장했어요 · 회원 진행도가 새 기준으로 다시 계산돼요','ok');xpLoadStats(true);}else if(!syOn())toast('저장했어요 · 서버 연결 후 회원 앱에 반영돼요');});}});}
+function xpPickImg(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=240;const x=c.getContext('2d');const s=Math.min(im.width,im.height);
+    x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,240,240);xp.img=c.toDataURL('image/jpeg',0.85);const e=document.getElementById('xp-im');if(e){e.src=xp.img;e.style.visibility='visible';}};im.src=r.result;};r.readAsDataURL(f);};inp.click();}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a^="xp-"]');if(!t)return;const a=t.dataset.a,v=t.dataset.v;
+  if(!['xp-new','xp-edit','xp-img','xp-imgdef','xp-del'].includes(a))return;e.preventDefault();e.stopPropagation();
+  if(a==='xp-new')xpEdit(null);else if(a==='xp-edit')xpEdit(v);else if(a==='xp-img')xpPickImg();
+  else if(a==='xp-imgdef'){xp.img=null;const im=document.getElementById('xp-im');if(im){im.src=XP_IMG+xp.code+'.jpg';}toast('저장하면 기본 그림으로 돌아가요');}
+  else if(a==='xp-del'){const p=xpList().find(x=>x.code===v);if(!p)return;closeModal();
+    modal({title:'패치 지우기',body:`「${esc(p.name)}」를 지울까요? 회원 앱에서 사라지고, 받은 기록도 함께 지워져요. 잠시 숨기려면 「회원 앱에 보이기」를 끄세요.`,ok:'지우기',onOk:()=>{S.settings.patches=xpList().filter(x=>x.code!==v);commit('설정 변경','챌린지 패치 삭제: '+p.name);render();xpSync().then(ok=>ok&&toast('지웠어요','ok'));}});}},true);
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('tr[data-a="xp-edit"]')){e.preventDefault();xpEdit(e.target.dataset.v);}});
+const _xpTools=pageTools;pageTools=function(){const h=_xpTools();const k='<div class="grid2 pad">';return h.includes(k)?h.replace(k,k+xpCardHTML()):h;};
+/* 서버 연결 PC가 장부를 올릴 때 패치 규칙도 함께 (본사가 바꾼 규칙이 다른 PC에서도 서버에 맞춰지게) */
+if(typeof syRegPush==='function'){const _xpReg=syRegPush;syRegPush=async function(){await _xpReg();if(Array.isArray(S.settings.patches)&&xpCanEdit())await xpSync();};}
 
 kvInit().then(()=>boot());
 </script></body></html>
