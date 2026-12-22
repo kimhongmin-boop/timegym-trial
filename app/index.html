@@ -188,6 +188,7 @@ html[data-theme=light] .vf.bc-JG{background:#e1ebfb;color:#1d4f9c}html[data-them
 .cpt img,.cpbig{width:100%;aspect-ratio:1;border-radius:12px;display:block;object-fit:cover;background:#e6e6e6}.cpt:not(.got) img,.cpbig.off{filter:grayscale(1);opacity:.5}
 .cpt img.noimg,.cpbig.noimg{visibility:hidden}.cpb{display:block;height:5px;background:#e4e4e4;border-radius:3px;margin:6px 2px 3px;overflow:hidden}.cpb i{display:block;height:100%;background:var(--red,#c8102e)}
 .cpb.big{height:8px;margin:12px 0 4px}.cpl{display:block;font-size:11px;line-height:1.3;color:var(--sub,#666);margin-top:3px}.cpl.ok{color:#1f8a4c;font-weight:600;margin-top:6px}
+.mvsb{display:grid;grid-template-columns:110px 1fr 74px;gap:8px;align-items:center;font-size:13px;padding:4px 0}.mvsb i{display:block;height:8px;border-radius:4px;background:var(--red,#c8102e)}.mvsb span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .cpbig{width:170px;margin:0 auto;border-radius:16px}.cpd summary{cursor:pointer;margin-top:10px}.cli{gap:6px;margin-bottom:6px;align-items:center}
 .prl b.v{font-size:18px;font-variant-numeric:tabular-nums}
 .qrv{position:relative;background:#000;border-radius:18px;overflow:hidden;aspect-ratio:1/1;display:grid;place-items:center}
@@ -427,7 +428,7 @@ html[data-theme=dark] .scx .scl.chg,html[data-theme=dark] .scx .scl.ed{color:#1d
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.63',VER_DATE='2026-12-22';const PROD='1'==='1';
+const VER='link-3.64',VER_DATE='2026-12-22';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -1088,7 +1089,7 @@ function shrSheet(){return `<div class="sheet" data-a="sheet-x"><div data-stop="
 function vPR(){const prs=D.prs||[];const b=badges();const hs=new Set(MP.hidden||[]);const lc=t=>String(t||'').trim().toLowerCase();const shown=prs.filter(p=>!hs.has(lc(p.title))),hid=prs.filter(p=>hs.has(lc(p.title)));if(MP.ok===null&&!MP.busy){MP.busy=true;mpLoad().then(()=>{MP.busy=false;render();});}
  const mine=MP.ok?`<section class="card"><div class="row"><h2>내 PR (직접 입력)</h2><span class="sp"></span><button class="btn sm" data-a="mp-new">+ 추가</button></div>
   ${MP.items.length?MP.items.map(p=>`<div class="prl"><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="sub">${MP_KIND[p.kind]||''}${p.d?' · '+md(p.d):''}</div></div><b class="v">${esc(p.display)}</b><button class="btn line sm shi" data-a="pr-share" data-v="mp|${p.id}" aria-label="${esc(p.name)} 공유" title="공유"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button><button class="btn line sm" data-a="mp-edit" data-v="${p.id}" aria-label="${esc(p.name)} 고치기">고치기</button><button class="btn line sm" data-a="mp-del" data-v="${p.id}" aria-label="${esc(p.name)} 지우기">지우기</button></div>`).join(''):'<div class="sub">1RM, Fran처럼 예전에 세운 기록을 직접 적어 두세요. 내 화면에만 보이고 순위에는 쓰지 않아요.</div>'}</section>`:'';
- return `<h1>내 PR · 배지</h1>${prBanner()}${cpCard()}${mine}
+ return `<h1>내 PR · 배지</h1>${prBanner()}${cpCard()}${mvStatCard()}${mine}
  <section class="card"><div class="row"><h2>WOD 기록에서 모은 PR</h2><span class="sp"></span><span class="sub">${prs.length}종목</span></div>
   ${shown.length?shown.map(p=>{const fix=mpFix(p.title);return `<div class="prl"><div style="flex:1;min-width:0"><b>${esc(p.title)}</b><div class="sub">${p.n}회 기록 · 최고 ${md(p.best_d)}${p.rx?'':' · Scaled'} · ${WK[p.kind]||''}${fix?' · WOD 기록 '+esc(p.best):''}</div></div><b class="v">${esc(fix?fix.display:p.best)}</b>${fix?'<span class="chip gray" style="flex:none">직접 고침</span>':''}<button class="btn line sm shi" data-a="pr-share" data-v="wod|${esc(p.title)}" aria-label="${esc(p.title)} 공유" title="공유"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>${MP.ok?`<button class="btn line sm" data-a="pr-fix" data-v="${esc(p.title)}" aria-label="${esc(p.title)} 고치기">고치기</button><button class="btn line sm" data-a="pr-hide" data-v="${esc(p.title)}" aria-label="${esc(p.title)} 지우기">지우기</button>`:''}</div>`;}).join(''):`<div class="sub">${prs.length?'모두 숨겼어요.':'아직 기록이 없어요. WOD 기록을 남기면 종목별 최고 기록이 여기 모여요.'}</div>`}
   <div class="sub">같은 이름의 WOD(예: Fran)끼리 모아 최고 기록을 보여요. 고치거나 지워도 지점 순위에 올라간 원래 기록은 그대로예요.</div>
@@ -1380,7 +1381,7 @@ function mpSheet(){const e=ui.mp||{};const k=e.kind||'weight';const o={};const r
   <div class="btns">${e.id?'<button class="btn line" data-a="mp-del">지우기</button>':'<button class="btn line" data-a="sheet-x">닫기</button>'}<button class="btn pri" data-a="mp-save" ${MP.busy?'disabled':''}>저장</button></div></div></div>`;}
 /* 12/22 챌린지 패치 (1단계) · 서버 v19 m_patches · 직접 기록(개인 WOD · 개수 · 시간) — 순위에는 안 들어감 */
 const CP_IMG='patches/';
-let CP={d:null,busy:false,err:null,at:0};window.tgCP=()=>CP;/* 테스트 · 점검용 */
+let CP={d:null,busy:false,err:null,at:0};window.tgCP=()=>CP;window.tgMS=()=>MVS;/* 테스트 · 점검용 */
 async function cpLoad(force){if(!L.token||CP.busy)return;if(!force&&CP.d&&Date.now()-CP.at<60000)return;CP.busy=true;try{CP.d=await rpc('m_patches',{p_token:L.token});CP.err=null;CP.at=Date.now();}catch(e){CP.err=errText(e);}CP.busy=false;render();}
 const CP_U={count:'개',time:'분',max:'lb',sum:'lb',done:''};
 const CP_MOVES=['Burpee','Burpee over Bar','Wall Ball','KB Swing','Double Under','Strict Pull-up','Thruster','Plank','Ring Muscle-up','Clean & Jerk','Snatch','Clean','Deadlift','Back Squat','Front Squat','Strict Press','Push Press','Pull-up','Toes to Bar','Push-up','Air Squat','Box Jump','Row','Run'];
@@ -1394,13 +1395,13 @@ function cpCard(){if(!CP.d||Date.now()-CP.at>60000){if(!CP.busy&&!(CP.err&&!CP.d
  return `<section class="card cpc"><div class="row"><h2>챌린지 패치</h2><span class="sp"></span><span class="sub">${l.filter(p=>p.got).length}/${l.length} 달성</span></div>
  <div class="cpf" role="group" aria-label="패치 종류">${[['all','전체'],['cnt','누적'],['w','무게'],['done','해냈다']].map(([k,t])=>`<button class="${f===k?'on':''}" data-a="cp-f" data-v="${k}" aria-pressed="${f===k}">${t}</button>`).join('')}</div>
  <div class="cpg">${sh.map(p=>`<button class="cpt ${p.got?'got':''}" data-a="cp-open" data-v="${esc(p.code)}" aria-label="${esc(p.name)} · ${esc(cpProg(p))}"><img src="${esc(cpImg(p))}" alt="" loading="lazy" onerror="this.classList.add('noimg')">${p.got?'':`<span class="cpb"><i style="width:${cpPct(p)}%"></i></span>`}<span class="cpl ${p.got?'ok':''}">${esc(cpProg(p))}</span></button>`).join('')||'<div class="sub">보이는 패치가 없어요</div>'}</div>
- <div class="row" style="margin-top:10px;gap:8px"><span class="sub" style="flex:1">직접 기록 · 내 PR · 수업 무게 기록에서 자동으로 쌓여요</span><button class="btn sm" data-a="cp-new">+ 직접 기록</button></div>
+ <div class="row" style="margin-top:10px;gap:8px"><span class="sub" style="flex:1">수업 WOD 기록 · 직접 기록 · 내 PR에서 자동으로 쌓여요</span><button class="btn sm" data-a="cp-new">+ 직접 기록</button></div>
  ${(CP.d.logs||[]).length?`<details class="cpd"><summary class="sub">내 직접 기록 ${CP.d.logs.length}개</summary>${CP.d.logs.map(x=>`<div class="prl"><div style="flex:1;min-width:0"><b>${esc(x.title||'개수 · 시간')}</b><div class="sub">${md(x.d)}${x.result?' · '+esc(x.result):''}${(x.items||[]).length?' · '+esc(x.items.map(i=>i.m+' '+cpNum(i.n)+(i.u==='min'?'분':'')).join(', ')):''}</div></div><button class="btn line sm" data-a="cp-edit" data-v="${x.id}">고치기</button><button class="btn line sm" data-a="cp-del" data-v="${x.id}">지우기</button></div>`).join('')}</details>`:''}
  </section>`;}
 function cpRule(p){const ex=p.ex&&p.ex.length?' (제외: '+p.ex.join(', ')+')':'';
  if(p.ty==='max')return p.moves.join(' · ')+ex+' 최고 무게 · 내 PR · 수업 무게 기록';
  if(p.ty==='sum')return p.moves.join(' + ')+' 각 최고 무게의 합 · 내 PR · 수업 무게 기록';
- return p.moves.join(' · ')+ex+' · '+[p.self?'직접 기록':'',p.ty==='done'&&p.cls?'수업 기록(Rx)':''].filter(Boolean).join(' + ');}
+ return p.moves.join(' · ')+ex+' · '+[p.cls?'수업 기록':'',p.self?'직접 기록':''].filter(Boolean).join(' + ')+(p.cls?' (Scaled로 바꾼 줄 · 팀 WOD는 1인 몫)':'');}
 function cpSheet(){const p=((CP.d&&CP.d.list)||[]).find(x=>x.code===ui.cpc);if(!p)return '';
  const left=p.ty==='done'?(p.got?'':'아직 기록이 없어요 · 해냈으면 직접 기록에 1회 이상 적어 주세요'):p.ty==='max'||p.ty==='sum'?`지금 ${cpNum(p.v)} lb · 목표 ${cpNum(p.goal)} lb${p.v<p.goal?' · '+cpNum(p.goal-p.v)+' lb 남음':''}`:`누적 ${cpNum(p.v)} / ${cpNum(p.goal)}${CP_U[p.ty]}${p.v<p.goal?' · '+cpNum(p.goal-p.v)+CP_U[p.ty]+' 남음':''}`;
  const w=p.ty==='max'||p.ty==='sum';
@@ -1425,9 +1426,30 @@ function cplSheet(){const e=ui.cpl;if(!e)return '';const mv=[...new Set([].conca
  <div class="sub" style="margin-top:10px">직접 기록은 지점 순위에 안 들어가요 · 내 기록 · 챌린지 패치에만 반영</div>
  <div class="err" role="alert">${esc(ui.err||'')}</div>
  <div class="btns"><button class="btn line" data-a="sheet-x">취소</button><button class="btn pri" data-a="cp-save" ${CP.busy?'disabled':''}>저장</button></div></div></div>`;}
+/* 12/22 3단계: 방금 기록으로 쌓인 운동 (m_rec_moves) · 내 운동 통계 (m_move_stats) */
+let RM=null;let MVS={d:null,busy:false,at:0,err:null};
+const MV_U={reps:'개',min:'분',cal:' cal',m:'m'};
+function cpNorm(t){return String(t||'').toLowerCase().replace(/ and /g,'&').replace(/[^a-z0-9]/g,'');}
+function cpFor(m,u){return ((CP.d&&CP.d.list)||[]).find(p=>['count','time','done'].includes(p.ty)&&(u===(p.ty==='time'?'min':'reps'))&&(p.moves||[]).some(x=>cpNorm(m).includes(cpNorm(x)))&&!(p.ex||[]).some(x=>cpNorm(m).includes(cpNorm(x))));}
+async function rmShow(P,d){if(!L.token)return;try{const r=await rpc('m_rec_moves',{p_token:L.token,p_d:d,p_part:P.p||'A'});const it=(r.items||[]).filter(x=>x.n>0);if(r.pt){CP.d=r.pt;CP.at=Date.now();}MVS.at=0;if(!it.length)return;RM={title:P.title||'',items:it};ui.sheet='rm';render();}catch(e){}}
+function rmSheet(){if(!RM)return '';const fm=n=>Number(n).toLocaleString(undefined,{maximumFractionDigits:1});
+ return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="이번 WOD로 쌓인 운동"><h2>이번 WOD로 쌓인 운동</h2><div class="sub">${esc(RM.title)} · 코치가 등록한 동작과 내 기록으로 자동 계산</div>
+ <div style="margin-top:8px">${RM.items.map(x=>{const p=cpFor(x.m,x.u);return `<div class="prl"><span style="flex:1"><b>${esc(x.m)}</b>${p?' <span class="chip" style="background:#EAF3DE;color:#3B6D11">패치</span>':''}</span><span>+${fm(x.n)}${MV_U[x.u]||''}${p&&!p.got&&p.ty!=='done'?` <span class="sub">→ ${fm(p.v)}/${fm(p.goal)}</span>`:p&&p.got?' <span class="sub">✓ 달성</span>':''}</span></div>`;}).join('')}</div>
+ <div class="sub" style="margin-top:8px">Scaled로 바꾼 줄은 빠지고 · 팀 WOD는 팀원 수로 나눠요 · 숫자가 다르면 PR · 배지 › 직접 기록으로 더할 수 있어요</div>
+ <div class="btns"><button class="btn pri" data-a="sheet-x">확인</button></div></div></div>`;}
+async function mvStatLoad(){if(!L.token||MVS.busy)return;MVS.busy=true;try{MVS.d=await rpc('m_move_stats',{p_token:L.token});MVS.err=null;MVS.at=Date.now();}catch(e){MVS.err=errText(e);}MVS.busy=false;render();}
+function mvStatCard(){if(!MVS.d||Date.now()-MVS.at>60000){if(!MVS.busy&&!(MVS.err&&!MVS.d))mvStatLoad();}
+ if(!MVS.d)return `<section class="card"><h2>내 운동 통계</h2><div class="sub">${MVS.err?esc(MVS.err):'불러오는 중…'}</div></section>`;
+ const k=ui.msr||'year';const l=(MVS.d[k]||[]);const reps=l.filter(x=>x.u==='reps'||x.u==='min').slice(0,8);const oth=l.filter(x=>x.u==='cal'||x.u==='m');const mx=Math.max(1,...reps.filter(x=>x.u==='reps').map(x=>+x.n));
+ const w=MVS.d.wods||{},r=MVS.d.reps||{};const pv=+r.prev_year||0;const diff=k==='year'&&pv>0?Math.round(100*((+r.year||0)-pv)/pv):null;
+ return `<section class="card msc"><div class="row"><h2>내 운동 통계</h2><span class="sp"></span><span class="sub">WOD 기록 · 직접 기록에서 자동 집계</span></div>
+ <div class="cpf" role="group" aria-label="기간">${[['month','이번 달'],['year','올해'],['all','전체']].map(([v,t])=>`<button class="${k===v?'on':''}" data-a="ms-r" data-v="${v}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>
+ ${reps.length?reps.map(x=>`<div class="mvsb"><span>${esc(x.m)}</span><i style="width:${x.u==='reps'?Math.max(2,Math.round(100*x.n/mx)):0}%"></i><span>${Number(x.n).toLocaleString()}${MV_U[x.u]}</span></div>`).join(''):'<div class="sub">아직 쌓인 동작이 없어요 · WOD 기록을 남기면 동작별로 모여요</div>'}
+ ${oth.length?`<div class="sub" style="margin-top:6px">${oth.map(x=>esc(x.m)+' '+Number(x.n).toLocaleString()+MV_U[x.u]).join(' · ')}</div>`:''}
+ <div class="sub" style="margin-top:8px">WOD ${Number(w[k]||0).toLocaleString()}회 · 총 반복 ${Number(r[k]||0).toLocaleString()}개${diff!=null?` · 지난해 같은 기간보다 ${diff>=0?'+':''}${diff}%`:''}</div></section>`;}
 function sheetHTML(){if(ui.sheet&&ui.sheet.startsWith('ntc|'))return ntcSheet(ui.sheet.slice(4));if(ui.sheet&&ui.sheet.startsWith('wk|')){const [,d,t]=ui.sheet.split('|');const c=CLS().find(x=>x.d===d&&x.t===t);if(!c||!BK_CARD)return '';const xb=curBr();
   return `<div class="sheet wkpop" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="수업 예약"><div class="grab"></div><div class="row" style="align-items:center"><span class="sub">${ko(d)} · ${esc(xb||D.me.branch)}${xb?' 방문':''}</span><span class="sp"></span><button class="wkx" data-a="sheet-x" aria-label="닫기">✕</button></div>${bwCard(xb||D.me.branch,d,c.n)}${BK_CARD(c)}</div></div>`;}
- if(ui.sheet==='tour')return tourSheet();if(ui.sheet==='priv')return privSheet();if(ui.sheet==='mp')return mpSheet();if(ui.sheet==='cp')return cpSheet();if(ui.sheet==='cpl')return cplSheet();if(ui.sheet==='inbox')return inboxSheet();if(ui.sheet==='install')return installSheet();if(ui.sheet==='qr')return qrSheet();if(ui.sheet==='notice')return noticeSheet();if(ui.sheet==='fb')return fbSheet();if(ui.sheet==='share')return shrSheet();if(ui.sheet==='rq')return rqSheet();if(ui.sheet&&ui.sheet.startsWith('ros|')){const [,d,t]=ui.sheet.split('|');const c=CLS().find(x=>x.d===d&&x.t===t);if(!c)return '';const r=c.roster||[];const vis=r.filter(x=>x.nm);const hid=r.length-vis.length;
+ if(ui.sheet==='tour')return tourSheet();if(ui.sheet==='priv')return privSheet();if(ui.sheet==='mp')return mpSheet();if(ui.sheet==='cp')return cpSheet();if(ui.sheet==='cpl')return cplSheet();if(ui.sheet==='rm')return rmSheet();if(ui.sheet==='inbox')return inboxSheet();if(ui.sheet==='install')return installSheet();if(ui.sheet==='qr')return qrSheet();if(ui.sheet==='notice')return noticeSheet();if(ui.sheet==='fb')return fbSheet();if(ui.sheet==='share')return shrSheet();if(ui.sheet==='rq')return rqSheet();if(ui.sheet&&ui.sheet.startsWith('ros|')){const [,d,t]=ui.sheet.split('|');const c=CLS().find(x=>x.d===d&&x.t===t);if(!c)return '';const r=c.roster||[];const vis=r.filter(x=>x.nm);const hid=r.length-vis.length;
   return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="수업 명단"><h2>${ko(d)} ${t} ${esc(c.n)}</h2><div class="sub">${esc(c.c)} 코치 · 참여 ${c.taken}/${c.cap}${c.taken>=c.cap?' · 마감':''}</div>
   ${(()=>{const pg=(l,reg)=>l.map(x=>`<span class="pp ${x.me?'me':''} ${reg?'reg':''}" style="font-size:14px;padding:4px 10px" ${reg?'aria-label="'+ppName(x)+' 주 이용"':''}>${ppName(x)}</span>`).join('');const rg=vis.filter(x=>x.reg),bk=vis.filter(x=>!x.reg);
      if(!vis.length)return `<span class="sub">${r.length?'이름을 공개한 회원이 없어요':'예약 없음'}</span>`;
@@ -1600,6 +1622,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
   case 'msout':{const I=msInfo();ui.cf={h:'회원권 기간 밖',b:`회원권이 <b>${esc(I?ko(I.end):'')}</b>에 끝나요.`,n:'재등록하면 이 날도 예약할 수 있어요. 데스크에 문의해 주세요.'};ui.sheet='cf';render();break;}
   case 'go-ms':ui.tab='me';try{history.pushState(null,'','#me');}catch(_){}render();setTimeout(()=>{const e=document.getElementById('ms');if(e)e.scrollIntoView({block:'start'});},30);break;
   case 'go-hist':ui.tab='record';ui.rt='hist';try{history.pushState(null,'','#record');}catch(_){}render();appTop();break;
+  case 'ms-r':ui.msr=v;render();break;
   case 'cp-f':ui.cpf=v;render();break;
   case 'cp-open':ui.cpc=v;ui.sheet='cp';render();break;
   case 'cp-new':{const p=ui.sheet==='cp'&&((CP.d&&CP.d.list)||[]).find(x=>x.code===v);const pre=p&&(p.ty==='count'||p.ty==='time'||p.ty==='done');
@@ -1640,7 +1663,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
    const rx=P.rec&&P.rec.st!=='ok'?P.rec.rx!==false:ui.scale==='Rx';const tm=P.team?[...(ui.team[P.p]||[])]:null;
    const args={p_sort:x.sort,p_display:x.display,p_raw:raw.trim(),p_rx:rx};if(curParts().length>1||P.p!=='A')args.p_part=P.p;if(P.team&&!RD.d)args.p_team=tm;if(RD.d)args.p_d=RD.d;
    if(!rx)scGrab(P);
-   if(await act('m_record',args,tm&&tm.length&&!RD.d?'팀 기록 저장 · 팀원에게도 들어갔어요':'기록 저장 · 순위에 올라갔어요')){await scSave(P,rx);ui.draft={};ui.draftBy[P.p]={};ui.capOn=null;if(RD.d){await rdLoad(RD.d);rdDays().then(render);}mrLoad();render();}break;}
+   if(await act('m_record',args,tm&&tm.length&&!RD.d?'팀 기록 저장 · 팀원에게도 들어갔어요':'기록 저장 · 순위에 올라갔어요')){await scSave(P,rx);ui.draft={};ui.draftBy[P.p]={};ui.capOn=null;if(RD.d){await rdLoad(RD.d);rdDays().then(render);}mrLoad();render();rmShow(P,RD.d||D.now.slice(0,10));}break;}
   case 'sce':{keepDraft();const P=curPart();const st=scGrab(P);ui.scLineV=null;st.at=+v;render();setTimeout(()=>{const e=document.getElementById('sc-line');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}},30);break;}
   case 'sco':{keepDraft();const P=curPart();const st=scGrab(P);ui.scLineV=null;st.at=null;render();break;}
   case 'scr':{keepDraft();const P=curPart();const st=scState(P);delete st.ed[+v];st.at=null;ui.scLineV=null;render();break;}
