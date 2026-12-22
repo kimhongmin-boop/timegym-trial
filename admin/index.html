@@ -243,7 +243,7 @@ body.bd-mouse .bd-fs{opacity:.9}
 .row2>*,.row3>*{min-width:0}
 /* 12/22 아이폰: 날짜 칸이 기본 폭 때문에 옆 칸을 침범하던 문제 */
 input[type=date]{min-width:0;max-width:100%;box-sizing:border-box}
-@supports (-webkit-touch-callout:none){input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-height:40px}input[type=date]::-webkit-date-and-time-value{text-align:left}}
+@supports (-webkit-touch-callout:none){input[type=date]{-webkit-appearance:none;appearance:none;display:block}input[type=date].f{height:32px;line-height:30px;padding-top:0;padding-bottom:0}input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;line-height:30px;min-height:30px}}
 .row3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid #c9ccd1;border-radius:14px;padding:3px 12px;cursor:pointer;background:#fff;font-size:12px}
@@ -1028,7 +1028,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.200';
+const APP_VERSION = '0.1.201';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
