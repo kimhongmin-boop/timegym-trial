@@ -1024,7 +1024,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.197';
+const APP_VERSION = '0.1.198';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -7351,7 +7351,7 @@ function moHome(){const t=today();const ap=moApprovals();if(typeof hrLoad==='fun
   const attN=S.bookings.filter(b=>b.date===t&&(b.att==='present'||b.att==='late')&&inScope((S.classes.find(c=>c.id===b.classId)||{}).branchId)).length;
   const now=nowStamp();const cls=moClassesToday();const cur=cls.filter(c=>classStartStamp(c,t)<=now&&now<D.add(t,0)+'T'+moEnd(c)).concat(cls.filter(c=>classStartStamp(c,t)>now)).slice(0,3);
   return `${moHead(moCoach()?'오늘 할 일':'TIME 스튜디오')}<main class="mo-main">${moSyncCard()}${moInstallCard()}${typeof cmpCard==='function'?cmpCard():''}${typeof cmHomeCard==='function'?cmHomeCard():''}
-   ${ap.length?`<section class="mo-card mo-alert"><h3>승인할 일 ${ap.length}</h3>${ap.slice(0,ui.mo.apAll?99:3).map(a=>`<div class="mo-row"><div class="mo-grow"><b>${esc(a.name)}</b> · ${esc(a.t)}<div class="mo-sub2">${esc(a.d)}</div></div><button class="mo-btn pri" data-a="${a.ok||'mo-ok'}" data-k="${a.k}" data-v="${a.id}">승인</button><button class="mo-btn" data-a="${a.no||'mo-no'}" data-k="${a.k}" data-v="${a.id}">반려</button></div>`).join('')}
+   ${ap.length?`<section class="mo-card mo-alert"><h3>승인할 일 ${ap.length}</h3>${ap.slice(0,ui.mo.apAll?99:3).map(a=>`<div class="mo-row"><div class="mo-grow"><b>${esc(a.name)}</b> · ${esc(a.t)}<div class="mo-sub2">${esc(a.d)}</div></div><button class="mo-btn pri" data-a="${a.ok||'mo-ok'}" data-k="${a.k}" data-v="${a.id}">${a.okL||'승인'}</button><button class="mo-btn" data-a="${a.no||'mo-no'}" data-k="${a.k}" data-v="${a.id}">${a.noL||'반려'}</button></div>`).join('')}
      ${ap.length>3&&!ui.mo.apAll?`<button class="mo-link" data-a="mo-apall">+ ${ap.length-3}건 더 보기</button>`:''}</section>`:moCoach()||!moSyncOk()?'':`<section class="mo-card"><div class="mo-sub2">승인할 일이 없습니다.</div></section>`}
    ${moCoach()?'':moRegMiss()}
    ${moCoach()?'':`<div class="mo-metrics"><div><span>오늘 출석</span><b>${attN}</b></div><div><span>이용 중</span><b>${st.filter(k=>k==='active'||k==='near').length}</b></div><div><span>만료 임박 (7일)</span><b class="${st.filter(k=>k==='near').length?'bad':''}">${st.filter(k=>k==='near').length}</b></div><div><span>휴회 중</span><b>${st.filter(k=>k==='hold').length}</b></div></div>`}
@@ -8066,11 +8066,13 @@ function shLinkMsg(kind){return kind==='member'?`[TIME GYM 회원 앱]\n수업 �
   :`[TIME 스튜디오 · 직원용]\n열기: ${APP_URL.studio}\n처음에는 본사에서 받은 초대 코드를 넣어 주세요.`;}
 // ① 회원 초대 (기존 syInvite 대신)
 syInvite=async function(mid){if(!syOn()){toast('서버 연동이 켜져 있어야 합니다 (도구 → 서버 연동)','bad');return;}
-  if(!isAdmin()){toast('회원 초대는 본사 · 지점 관리자만 할 수 있습니다 (코치는 회원 연락처를 쓰지 않음)','bad');return;}
-  const m=member(mid);try{await syPush(true);const r=await syRpc('a_invite_ext',{p_ext:mid});const msg=shMemberMsg(m,r.code);const on=typeof appInfo==='function'&&appInfo(m.id);
+  const m=member(mid);if(!m)return;const coach=!isAdmin();
+  /* 12/22 코치도 회원 앱 초대: 내 지점 회원 · 연락처 없이 공유 · 복사 · QR */
+  if(coach&&!scopeIds().includes(m.branchId)){toast('내 지점 회원만 초대할 수 있습니다','bad');return;}
+  try{await syPush(true);let r;try{r=await syRpc('a_invite_ext',{p_ext:mid});}catch(e){if(/E_NOMEMBER/.test(e.message||''))throw new Error('아직 서버에 올라가지 않은 회원입니다 · 잠시 뒤 다시 눌러 주세요 (서버 연결 확인)');throw e;}const msg=shMemberMsg(m,r.code);const on=typeof appInfo==='function'&&appInfo(m.id);
     modal({title:'회원 앱 초대 · '+m.name,body:`${on?'<div class="sub" style="color:var(--warn);margin-bottom:6px">이미 앱을 쓰는 회원입니다. 새 휴대폰 등으로 다시 연결할 때만 보내세요.</div>':''}<div class="sub">초대 코드 (7일 안에 1회 · 다시 만들면 이전 코드는 못 씀)</div><div class="st-code" style="color:#2D613A">${r.code}</div>
-      <textarea class="f" rows="6" readonly style="font-size:12px;margin-top:6px">${esc(msg)}</textarea>${shButtons(msg,{phone:m.phone,title:'TIME GYM 회원 앱'})}`,ok:''});
-    commit('회원 앱 초대 코드',m.name);}
+      <textarea class="f" rows="6" readonly style="font-size:12px;margin-top:6px">${esc(msg)}</textarea>${coach?shButtons(msg,{qr:APP_URL.member,title:'TIME GYM 회원 앱'})+'<div class="sub" style="margin-top:6px">QR로 앱을 열게 한 뒤 위 초대 코드를 입력하게 하세요 · 코치 화면에는 문자 보내기가 없어요 (연락처 가림)</div>':shButtons(msg,{phone:m.phone,title:'TIME GYM 회원 앱'})}`,ok:''});
+    commit('회원 앱 초대 코드',m.name+(coach?' · 코치 '+czWho():''));}
   catch(e){toast(e.message,'bad');}};
 // ② 앱 링크 공유 시트
 function shLinksOpen(){const coach=me().role==='coach';
@@ -9347,6 +9349,74 @@ function mvCheckCard0(){const ym=today().slice(0,7);const ids=scopeIds();const b
    <div style="margin-top:8px">${fam.filter(f=>c[f]).sort((a,b)=>(c[b]||0)-(c[a]||0)).slice(0,8).map(f=>`<div class="mvbar"><span>${esc(f)}</span><i style="width:${Math.round(100*(c[f]||0)/mx)}%"></i><span class="num">${c[f]}회</span></div>`).join('')}</div>
    ${warn.length?`<div class="sub" style="margin-top:6px;color:var(--warn,#854F0B)">⚠ 이번 달 0회: ${warn.map(f=>esc(f)+' (다른 지점 '+others.filter(o=>o.c[f]).map(o=>esc(brName(o.b.id))+' '+o.c[f]+'회').join(' · ')+')').join(' / ')}</div>`:''}</div>`;}
 if(typeof pageHome==='function'){const _mvHome=pageHome;pageHome=function(){const h=_mvHome();if(!isAdmin())return h;const k='<div class="pbody home-left">';return h.includes(k)?h.replace(k,k+mvCheckCard()):h;};}
+
+/* ===== 12/22 코치 방문 접수 · 결제 · 회원 앱 초대 =====
+   · 코치(휴대폰 회원 탭 · PC 오늘 할 일)에서 [＋ 방문 접수 · 신규 등록] → 관리자와 같은 「회원 등록 + 첫 결제」 창
+   · 회원 상세: [결제/재결제] · [앱 초대 보내기] (내 지점 회원 · 연락처는 계속 가림 · 문자 보내기 없음)
+   · 할인 입력 허용 (정가와 다르면 사유 필수 = 기존 규칙) · 결제 취소 · 환불 · 수정은 관리자만 (기존 그대로)
+   · 코치가 만든 회원 · 결제에는 coachChk='wait' 표시 → 지점 관리자 「승인할 일 · 코치 등록 · 결제 확인」 [확인] / [수정 요청]
+   · 코치 홈: 「내가 등록 · 결제한 건」 (대기 · 확인됨 · 수정 요청) */
+function czIsCoach(){return me().role==='coach';}
+function czWho(){const s=staff(S.demo.userId)||me();return s.name||'';}
+/* 코치가 저장한 뒤 새로 생긴 회원 · 결제에 표시 */
+function czMark(before){if(!czIsCoach())return null;const now=nowStamp();const who=czWho();let newM=null;czMark.pN=0;
+  S.members.forEach(m=>{if(!before.m.has(m.id)){m.coachChk='wait';m.coachBy=who;m.coachAt=now;newM=m;}});
+  S.payments.forEach(p=>{if(!before.p.has(p.id)){p.coachChk='wait';p.coachBy=who;p.coachAt=now;czMark.pN++;}});
+  save();return newM;}
+function czSnap(){return {m:new Set(S.members.map(x=>x.id)),p:new Set(S.payments.map(x=>x.id))};}
+{const _czSaveMember=saveMember;saveMember=function(id,next){const b=czSnap();const r=_czSaveMember.apply(this,arguments);const nm=czMark(b);
+   if(nm&&S.payments.some(p=>p.memberId===nm.id&&!b.p.has(p.id))&&typeof syInvite==='function'&&typeof syOn==='function'&&syOn())setTimeout(()=>syInvite(nm.id),300);
+   if(czIsCoach()&&nm){ui.tab='home';render();}
+   return r;};}
+{const _czSavePayment=savePayment;savePayment=function(){const b=czSnap();const r=_czSavePayment.apply(this,arguments);czMark(b);if(czIsCoach()&&czMark.pN){ui.tab='home';render();}return r;};}
+/* 확인 대기 목록 (지점 관리자 · 본사) */
+function czWait(){if(czIsCoach())return [];const ids=scopeIds();const out=[];
+  S.payments.filter(p=>p.coachChk==='wait'&&ids.includes(p.branchId)).forEach(p=>out.push({k:'p',id:p.id,p,m:member(p.memberId)}));
+  S.members.filter(m=>m.coachChk==='wait'&&ids.includes(m.branchId)&&!S.payments.some(p=>p.memberId===m.id&&p.coachChk)).forEach(m=>out.push({k:'m',id:m.id,m}));
+  return out.sort((a,b)=>String((b.p||b.m).coachAt||'').localeCompare(String((a.p||a.m).coachAt||'')));}
+function czDesc(x){const m=x.m;const p=x.p;const isNew=m&&m.coachChk&&p&&S.payments.filter(y=>y.memberId===m.id&&y.status==='ok').length<=1;
+  if(!p)return `방문 접수 (결제 전) · ${brName(m.branchId)} ${slotLabel(m.slot,m.branchId)}`;
+  return `${isNew?'신규':'재결제'} · ${p.item} · 정가 ${won(p.list)} → ${won(p.paid)}원${p.discount?` (할인 ${won(p.discount)} · ${p.reason||'사유 없음'})`:''} · ${methodLabel(p)}`;}
+function czBy(o){return `처리: ${o.coachBy||'코치'} · ${String(o.coachAt||'').slice(5,16).replace('T',' ')}`;}
+function czDecide(k,id,ok,why){const o=k==='p'?S.payments.find(x=>x.id===id):member(id);if(!o)return;
+  o.coachChk=ok?'ok':'fix';o.coachChkBy=me().name;o.coachChkAt=nowStamp();if(!ok)o.coachFix=why||'';
+  if(k==='p'&&o.memberId){const m=member(o.memberId);if(m&&m.coachChk==='wait')m.coachChk=o.coachChk;}
+  const m=k==='p'?member(o.memberId):o;commit(ok?'코치 등록 · 결제 확인':'코치 등록 · 결제 수정 요청',`${m?m.name:''}${ok?'':' · '+(why||'')}`);render();toast(ok?'확인했습니다':'코치에게 수정 요청을 남겼습니다',ok?'ok':'');}
+function czNo(k,id){modal({title:'수정 요청',body:'<div class="sub">코치 홈의 「내가 등록 · 결제한 건」에 이 내용이 보여요.</div>',input:{label:'무엇을 고쳐야 하나요?',required:true,ph:'예: 할인 사유 확인 · 상품 다시 선택'},ok:'요청',onOk:v=>czDecide(k,id,false,v)});}
+/* 코치 홈 카드: 내가 등록 · 결제한 건 (최근 14일) */
+function czMine(){if(!czIsCoach())return [];const who=czWho();const from=D.add(today(),-14);
+  const ps=S.payments.filter(p=>p.coachBy===who&&String(p.coachAt||'').slice(0,10)>=from).map(p=>({k:'p',id:p.id,p,m:member(p.memberId),o:p}));
+  const ms=S.members.filter(m=>m.coachBy===who&&String(m.coachAt||'').slice(0,10)>=from&&!ps.some(x=>x.p.memberId===m.id)).map(m=>({k:'m',id:m.id,m,o:m}));
+  return ps.concat(ms).sort((a,b)=>String(b.o.coachAt).localeCompare(String(a.o.coachAt)));}
+const CZ_ST={wait:['대기',''],ok:['확인됨','ok'],fix:['수정 요청','bad']};
+function czMineCard(mo){const l=czMine();const nw=l.filter(x=>x.o.coachChk==='wait').length;const t=today();
+  const todayPaid=l.filter(x=>x.p&&x.p.status==='ok'&&x.p.date===t);
+  const rows=l.slice(0,6).map(x=>{const st=CZ_ST[x.o.coachChk]||CZ_ST.wait;return mo
+     ?`<div class="mo-row"><span class="mo-grow">${esc(x.m?x.m.name:'?')} · ${esc(x.p?x.p.item:'방문 접수')}<div class="mo-sub2">${esc(String(x.o.coachAt||'').slice(5,16).replace('T',' '))} · ${esc(czDesc(x).split(' · ')[0])}${x.p&&x.p.discount?` · 할인 ${won(x.p.discount)}`:''}${x.o.coachChk==='fix'&&x.o.coachFix?` · <b style="color:var(--bad)">${esc(x.o.coachFix)}</b>`:''}</div></span><span class="mo-tag ${st[1]}">${st[0]}</span></div>`
+     :`<tr><td>${esc(x.m?x.m.name:'?')}</td><td>${esc(x.p?x.p.item:'방문 접수')}</td><td class="num">${x.p?won(x.p.paid):''}</td><td>${badge(st[0],st[1]||'warn')}${x.o.coachChk==='fix'&&x.o.coachFix?` <span class="sub" style="color:var(--bad)">${esc(x.o.coachFix)}</span>`:''}</td></tr>`;}).join('');
+  const sum=todayPaid.length?`오늘 내가 받은 결제 ${todayPaid.length}건 · ${won(todayPaid.reduce((a,x)=>a+x.p.paid,0))}원`:'';
+  if(mo)return `<section class="mo-card cz-mine"><h3>내가 등록 · 결제한 건 ${nw?`<span class="mo-tag">확인 대기 ${nw}</span>`:''}</h3>${l.length?rows:'<div class="mo-sub2">최근 2주 동안 등록 · 결제한 건이 없어요.</div>'}${sum?`<div class="mo-sub2" style="margin-top:6px">${sum}</div>`:''}<div class="mo-sub2" style="margin-top:4px">지점 관리자가 확인하면 「확인됨」으로 바뀌어요</div></section>`;
+  return `<div class="card cz-mine" style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:8px"><b>내가 등록 · 결제한 건</b>${nw?badge('확인 대기 '+nw,'warn'):''}<span style="flex:1"></span><button class="btn pri sm" data-a="cz-new">＋ 방문 접수 · 신규 등록</button></div>
+   ${l.length?`<table class="t" style="margin-top:8px"><thead><tr><th>회원</th><th>항목</th><th class="num">결제</th><th>상태</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="sub" style="margin-top:6px">최근 2주 동안 등록 · 결제한 건이 없어요.</div>'}${sum?`<div class="sub" style="margin-top:6px">${sum}</div>`:''}</div>`;}
+/* 관리자 PC 홈 카드 */
+function czAdminCard(){const l=czWait();if(!l.length)return '';
+  return `<div class="card cz-card" style="margin-bottom:12px;border-color:#e6c76a;background:#fffaf0"><div style="display:flex;align-items:center;gap:8px"><b>코치 등록 · 결제 확인 ${l.length}</b></div>
+   <div class="sub" style="margin:4px 0 8px">코치가 받은 방문 접수 · 결제입니다. 내용을 보고 [확인]하거나, 고칠 점이 있으면 [수정 요청]을 남기세요. (결제 수정 · 취소는 회원 화면에서)</div>
+   <div class="aprl">${l.map(x=>`<div class="apr"><div class="apr-m"><div>${x.m?`<a href="#" data-a="member-go" data-v="${x.m.id}"><b>${esc(x.m.name)}</b></a>`:'?'} ${x.m&&scopeIds().length>1?brChip(x.m.branchId):''}</div><div class="sub">${esc(czDesc(x))}</div><div class="sub">${esc(czBy(x.p||x.m))}</div></div><div class="apr-b"><button class="btn sm pri" data-a="cz-ok" data-k="${x.k}" data-v="${x.id}">확인</button><button class="btn sm" data-a="cz-no" data-k="${x.k}" data-v="${x.id}">수정 요청</button></div></div>`).join('')}</div></div>`;}
+{const _czHome=pageHome;pageHome=function(){const h=_czHome.apply(this,arguments);const k='<div class="pbody home-left">';if(!h.includes(k))return h;return h.replace(k,k+(czIsCoach()?czMineCard(false):czAdminCard()));};}
+{const _czCHome=pageCoachHome;pageCoachHome=function(){const h=_czCHome.apply(this,arguments);const k='<div class="pbody home-left">';return h.includes(k)?h.replace(k,k+czMineCard(false)):h;};}
+/* 휴대폰: 승인할 일에 코치 등록 · 결제 확인 · 코치 홈 카드 · 회원 탭 버튼 · 회원 상세 버튼 */
+{const _czAp=moApprovals;moApprovals=function(){const out=_czAp.apply(this,arguments);czWait().forEach(x=>out.unshift({k:'cz'+x.k,id:x.id,ok:'cz-ok',no:'cz-no',okL:'확인',noL:'수정 요청',name:x.m?x.m.name:'?',t:'코치 등록 · 결제 확인',d:czDesc(x)+' · '+czBy(x.p||x.m)}));return out;};}
+{const _czMoHome=moHome;moHome=function(){const h=_czMoHome.apply(this,arguments);if(!czIsCoach())return h;const k='<main class="mo-main">';const i=h.indexOf(k);if(i<0)return h;
+   const j=h.indexOf('</section>',i);return j<0?h:h.slice(0,j+10)+czMineCard(true)+h.slice(j+10);};}
+{const _czMoMem=moMem;moMem=function(){const h=_czMoMem.apply(this,arguments);if(!czIsCoach()||ui.mo.mem||ui.mo.churn)return h;const k='<main class="mo-main">';const i=h.indexOf(k);
+   return i<0?h:h.slice(0,i+k.length)+'<button class="mo-btn pri cz-newb" data-a="cz-new" style="width:100%;margin:4px 0 8px">＋ 방문 접수 · 신규 등록</button>'+h.slice(i+k.length);};}
+{const _czMoDet=moMemDetail;moMemDetail=function(m){const h=_czMoDet.apply(this,arguments);if(!czIsCoach()||!scopeIds().includes(m.branchId))return h;const k='<div class="mo-grid">';
+   const st=memberState(m);const inv=typeof syReady==='function'&&syReady()?`<button class="mo-btn" data-a="sy-invite" data-v="${m.id}">${typeof appInfo==='function'&&appInfo(m.id)?'앱 다시 초대':'앱 초대 보내기'}</button>`:'';
+   return h.replace(k,k+`<button class="mo-btn pri" data-a="cz-pay" data-v="${m.id}">${st.ms?'재결제':'결제'}</button>`+inv);};}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="cz-"]');if(!el)return;const a=el.dataset.a;if(!['cz-new','cz-pay','cz-ok','cz-no'].includes(a))return;e.preventDefault();e.stopPropagation();
+  const v=el.dataset.v,k=String(el.dataset.k||'').replace(/^cz/,'');
+  if(a==='cz-new')drawer('member',{});else if(a==='cz-pay')drawer('pay',{memberId:v});else if(a==='cz-ok')czDecide(k,v,true);else czNo(k,v);},true);
 
 kvInit().then(()=>boot());
 </script></body></html>
