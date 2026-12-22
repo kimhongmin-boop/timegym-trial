@@ -183,6 +183,12 @@ html[data-theme=light] .vf.bc-JG{background:#e1ebfb;color:#1d4f9c}html[data-them
 .bdg .c{width:56px;height:56px;border-radius:28px;display:grid;place-items:center;font-weight:900;font-size:15px;background:#232b26;color:var(--mut);border:2px dashed #33413a}
 .bdg .got .c{background:#2D613A;color:#fff;border:2px solid #7cc98f}.bdg .got{color:var(--ink)}
 .prl{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.prl:first-of-type{border-top:0}
+.cpf{display:flex;gap:6px;margin:6px 0 10px;flex-wrap:wrap}.cpf button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:13px;color:var(--ink)}.cpf button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.cpg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.cpt{border:0;background:none;padding:0;text-align:center;font:inherit;color:var(--ink);cursor:pointer}
+.cpt img,.cpbig{width:100%;aspect-ratio:1;border-radius:12px;display:block;object-fit:cover;background:#e6e6e6}.cpt:not(.got) img,.cpbig.off{filter:grayscale(1);opacity:.5}
+.cpt img.noimg,.cpbig.noimg{visibility:hidden}.cpb{display:block;height:5px;background:#e4e4e4;border-radius:3px;margin:6px 2px 3px;overflow:hidden}.cpb i{display:block;height:100%;background:var(--red,#c8102e)}
+.cpb.big{height:8px;margin:12px 0 4px}.cpl{display:block;font-size:11px;line-height:1.3;color:var(--sub,#666);margin-top:3px}.cpl.ok{color:#1f8a4c;font-weight:600;margin-top:6px}
+.cpbig{width:170px;margin:0 auto;border-radius:16px}.cpd summary{cursor:pointer;margin-top:10px}.cli{gap:6px;margin-bottom:6px;align-items:center}
 .prl b.v{font-size:18px;font-variant-numeric:tabular-nums}
 .qrv{position:relative;background:#000;border-radius:18px;overflow:hidden;aspect-ratio:1/1;display:grid;place-items:center}
 .qrv video{width:100%;height:100%;object-fit:cover}.qrv .fr{position:absolute;inset:18%;border:3px solid var(--brand2);border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.4)}
@@ -421,7 +427,7 @@ html[data-theme=dark] .scx .scl.chg,html[data-theme=dark] .scx .scl.ed{color:#1d
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.62',VER_DATE='2026-12-22';const PROD='1'==='1';
+const VER='link-3.63',VER_DATE='2026-12-22';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -1082,10 +1088,10 @@ function shrSheet(){return `<div class="sheet" data-a="sheet-x"><div data-stop="
 function vPR(){const prs=D.prs||[];const b=badges();const hs=new Set(MP.hidden||[]);const lc=t=>String(t||'').trim().toLowerCase();const shown=prs.filter(p=>!hs.has(lc(p.title))),hid=prs.filter(p=>hs.has(lc(p.title)));if(MP.ok===null&&!MP.busy){MP.busy=true;mpLoad().then(()=>{MP.busy=false;render();});}
  const mine=MP.ok?`<section class="card"><div class="row"><h2>내 PR (직접 입력)</h2><span class="sp"></span><button class="btn sm" data-a="mp-new">+ 추가</button></div>
   ${MP.items.length?MP.items.map(p=>`<div class="prl"><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="sub">${MP_KIND[p.kind]||''}${p.d?' · '+md(p.d):''}</div></div><b class="v">${esc(p.display)}</b><button class="btn line sm shi" data-a="pr-share" data-v="mp|${p.id}" aria-label="${esc(p.name)} 공유" title="공유"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button><button class="btn line sm" data-a="mp-edit" data-v="${p.id}" aria-label="${esc(p.name)} 고치기">고치기</button><button class="btn line sm" data-a="mp-del" data-v="${p.id}" aria-label="${esc(p.name)} 지우기">지우기</button></div>`).join(''):'<div class="sub">1RM, Fran처럼 예전에 세운 기록을 직접 적어 두세요. 내 화면에만 보이고 순위에는 쓰지 않아요.</div>'}</section>`:'';
- return `<h1>내 PR · 배지</h1>${prBanner()}${mine}
+ return `<h1>내 PR · 배지</h1>${prBanner()}${cpCard()}${mine}
  <section class="card"><div class="row"><h2>WOD 기록에서 모은 PR</h2><span class="sp"></span><span class="sub">${prs.length}종목</span></div>
   ${shown.length?shown.map(p=>{const fix=mpFix(p.title);return `<div class="prl"><div style="flex:1;min-width:0"><b>${esc(p.title)}</b><div class="sub">${p.n}회 기록 · 최고 ${md(p.best_d)}${p.rx?'':' · Scaled'} · ${WK[p.kind]||''}${fix?' · WOD 기록 '+esc(p.best):''}</div></div><b class="v">${esc(fix?fix.display:p.best)}</b>${fix?'<span class="chip gray" style="flex:none">직접 고침</span>':''}<button class="btn line sm shi" data-a="pr-share" data-v="wod|${esc(p.title)}" aria-label="${esc(p.title)} 공유" title="공유"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>${MP.ok?`<button class="btn line sm" data-a="pr-fix" data-v="${esc(p.title)}" aria-label="${esc(p.title)} 고치기">고치기</button><button class="btn line sm" data-a="pr-hide" data-v="${esc(p.title)}" aria-label="${esc(p.title)} 지우기">지우기</button>`:''}</div>`;}).join(''):`<div class="sub">${prs.length?'모두 숨겼어요.':'아직 기록이 없어요. WOD 기록을 남기면 종목별 최고 기록이 여기 모여요.'}</div>`}
-  <div class="sub">같은 이름의 WOD(예: Fran)끼리 모아 최고 기록을 보여요. 고치거나 지워도 지점 순위 · 코치가 확인한 기록은 그대로예요.</div>
+  <div class="sub">같은 이름의 WOD(예: Fran)끼리 모아 최고 기록을 보여요. 고치거나 지워도 지점 순위에 올라간 원래 기록은 그대로예요.</div>
   ${hid.length?`<details><summary class="sub" style="cursor:pointer">숨긴 종목 ${hid.length}개</summary>${hid.map(p=>`<div class="prl"><span style="flex:1">${esc(p.title)}</span><button class="btn line sm" data-a="pr-unhide" data-v="${esc(p.title)}">다시 보이기</button></div>`).join('')}</details>`:''}</section>
  <section class="card"><div class="row"><h2>배지</h2><span class="sp"></span><span class="sub">${b.filter(x=>x.got).length}/${b.length}</span></div><div class="bdg">${b.map(x=>`<button class="${x.got?'got':''} ${(ui.bnew||[]).includes(x.code)?'pop':''}" data-a="bdg" data-v="${x.code}" aria-label="${esc(x.hidden&&!x.got?'숨은 배지':x.name)} ${x.got?'받음':x.v+'/'+x.goal}">${medal(x)}<span>${esc(x.hidden&&!x.got?'숨은 배지':x.name)}</span><span class="sub" style="font-size:10px">${x.got?(x.at?md(x.at)+' 받음':'받음'):x.hidden?'관리자가 줘요':x.v+'/'+x.goal}</span></button>`).join('')}</div></section>`;}
 
@@ -1372,9 +1378,56 @@ function mpSheet(){const e=ui.mp||{};const k=e.kind||'weight';const o={};const r
   <div class="fld"><label for="mp-d">날짜 (몰라도 돼요)</label><input class="f" type="date" id="mp-d" max="${D.now.slice(0,10)}" value="${esc(e.d||'')}"></div>
   <div class="err" role="alert">${esc(ui.err)}</div>
   <div class="btns">${e.id?'<button class="btn line" data-a="mp-del">지우기</button>':'<button class="btn line" data-a="sheet-x">닫기</button>'}<button class="btn pri" data-a="mp-save" ${MP.busy?'disabled':''}>저장</button></div></div></div>`;}
+/* 12/22 챌린지 패치 (1단계) · 서버 v19 m_patches · 직접 기록(개인 WOD · 개수 · 시간) — 순위에는 안 들어감 */
+const CP_IMG='patches/';
+let CP={d:null,busy:false,err:null,at:0};window.tgCP=()=>CP;/* 테스트 · 점검용 */
+async function cpLoad(force){if(!L.token||CP.busy)return;if(!force&&CP.d&&Date.now()-CP.at<60000)return;CP.busy=true;try{CP.d=await rpc('m_patches',{p_token:L.token});CP.err=null;CP.at=Date.now();}catch(e){CP.err=errText(e);}CP.busy=false;render();}
+const CP_U={count:'개',time:'분',max:'lb',sum:'lb',done:''};
+const CP_MOVES=['Burpee','Burpee over Bar','Wall Ball','KB Swing','Double Under','Strict Pull-up','Thruster','Plank','Ring Muscle-up','Clean & Jerk','Snatch','Clean','Deadlift','Back Squat','Front Squat','Strict Press','Push Press','Pull-up','Toes to Bar','Push-up','Air Squat','Box Jump','Row','Run'];
+function cpImg(p){return p.img||(CP_IMG+p.code+'.jpg');}
+function cpNum(n){return Number(n||0).toLocaleString();}
+function cpPct(p){return p.ty==='done'?(p.got?100:0):Math.min(100,Math.round(100*(p.v||0)/(p.goal||1)));}
+function cpProg(p){if(p.got)return '✓ '+md(p.got)+' 달성';if(p.ty==='done')return '아직 · 1회 하면 달성';return cpNum(p.v)+' / '+cpNum(p.goal)+(CP_U[p.ty]==='개'?'개':' '+CP_U[p.ty]);}
+function cpCard(){if(!CP.d||Date.now()-CP.at>60000){if(!CP.busy&&!(CP.err&&!CP.d))cpLoad();}
+ if(!CP.d)return `<section class="card"><h2>챌린지 패치</h2><div class="sub">${CP.err?esc(CP.err):'불러오는 중…'}</div></section>`;
+ const l=CP.d.list||[];const f=ui.cpf||'all';const sh=l.filter(p=>f==='all'||(f==='cnt'&&(p.ty==='count'||p.ty==='time'))||(f==='w'&&(p.ty==='max'||p.ty==='sum'))||(f==='done'&&p.ty==='done'));
+ return `<section class="card cpc"><div class="row"><h2>챌린지 패치</h2><span class="sp"></span><span class="sub">${l.filter(p=>p.got).length}/${l.length} 달성</span></div>
+ <div class="cpf" role="group" aria-label="패치 종류">${[['all','전체'],['cnt','누적'],['w','무게'],['done','해냈다']].map(([k,t])=>`<button class="${f===k?'on':''}" data-a="cp-f" data-v="${k}" aria-pressed="${f===k}">${t}</button>`).join('')}</div>
+ <div class="cpg">${sh.map(p=>`<button class="cpt ${p.got?'got':''}" data-a="cp-open" data-v="${esc(p.code)}" aria-label="${esc(p.name)} · ${esc(cpProg(p))}"><img src="${esc(cpImg(p))}" alt="" loading="lazy" onerror="this.classList.add('noimg')">${p.got?'':`<span class="cpb"><i style="width:${cpPct(p)}%"></i></span>`}<span class="cpl ${p.got?'ok':''}">${esc(cpProg(p))}</span></button>`).join('')||'<div class="sub">보이는 패치가 없어요</div>'}</div>
+ <div class="row" style="margin-top:10px;gap:8px"><span class="sub" style="flex:1">직접 기록 · 내 PR · 수업 무게 기록에서 자동으로 쌓여요</span><button class="btn sm" data-a="cp-new">+ 직접 기록</button></div>
+ ${(CP.d.logs||[]).length?`<details class="cpd"><summary class="sub">내 직접 기록 ${CP.d.logs.length}개</summary>${CP.d.logs.map(x=>`<div class="prl"><div style="flex:1;min-width:0"><b>${esc(x.title||'개수 · 시간')}</b><div class="sub">${md(x.d)}${x.result?' · '+esc(x.result):''}${(x.items||[]).length?' · '+esc(x.items.map(i=>i.m+' '+cpNum(i.n)+(i.u==='min'?'분':'')).join(', ')):''}</div></div><button class="btn line sm" data-a="cp-edit" data-v="${x.id}">고치기</button><button class="btn line sm" data-a="cp-del" data-v="${x.id}">지우기</button></div>`).join('')}</details>`:''}
+ </section>`;}
+function cpRule(p){const ex=p.ex&&p.ex.length?' (제외: '+p.ex.join(', ')+')':'';
+ if(p.ty==='max')return p.moves.join(' · ')+ex+' 최고 무게 · 내 PR · 수업 무게 기록';
+ if(p.ty==='sum')return p.moves.join(' + ')+' 각 최고 무게의 합 · 내 PR · 수업 무게 기록';
+ return p.moves.join(' · ')+ex+' · '+[p.self?'직접 기록':'',p.ty==='done'&&p.cls?'수업 기록(Rx)':''].filter(Boolean).join(' + ');}
+function cpSheet(){const p=((CP.d&&CP.d.list)||[]).find(x=>x.code===ui.cpc);if(!p)return '';
+ const left=p.ty==='done'?(p.got?'':'아직 기록이 없어요 · 해냈으면 직접 기록에 1회 이상 적어 주세요'):p.ty==='max'||p.ty==='sum'?`지금 ${cpNum(p.v)} lb · 목표 ${cpNum(p.goal)} lb${p.v<p.goal?' · '+cpNum(p.goal-p.v)+' lb 남음':''}`:`누적 ${cpNum(p.v)} / ${cpNum(p.goal)}${CP_U[p.ty]}${p.v<p.goal?' · '+cpNum(p.goal-p.v)+CP_U[p.ty]+' 남음':''}`;
+ const w=p.ty==='max'||p.ty==='sum';
+ return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="${esc(p.name)}"><div style="text-align:center"><img src="${esc(cpImg(p))}" alt="" class="cpbig ${p.got?'':'off'}" onerror="this.classList.add('noimg')"></div>
+ <h2 style="text-align:center;margin-top:10px">${esc(p.name)}</h2>${p.got?`<div class="sub" style="text-align:center;color:var(--ok,#1f8a4c)">✓ ${md(p.got)} 달성</div>`:''}${left?`<div class="sub" style="text-align:center">${esc(left)}</div>`:''}
+ ${p.got||p.ty==='done'?'':`<div class="cpb big"><i style="width:${cpPct(p)}%"></i></div>`}
+ <div class="sub" style="margin-top:10px;line-height:1.7"><b style="color:var(--ink)">인정 기준</b> ${esc(cpRule(p))} · ${md(p.from)}부터</div>
+ ${(p.recent||[]).length?`<div class="sub" style="margin-top:8px;line-height:1.8"><b style="color:var(--ink)">최근에 쌓인 기록</b><br>${p.recent.map(r=>`${md(r.d)} ${esc(r.t)} · +${cpNum(r.n)}${p.ty==='time'?'분':''}`).join('<br>')}</div>`:''}
+ <div class="btns" style="margin-top:14px"><button class="btn line" data-a="${w?'mp-new':'cp-new'}" data-v="${esc(p.code)}">${w?'+ 내 PR 추가':'+ 직접 기록'}</button><button class="btn pri" data-a="sheet-x">닫기</button></div></div></div>`;}
+function cplRead(){const e=ui.cpl;if(!e)return;const g=id=>{const x=document.getElementById(id);return x?x.value:null;};
+ if(g('cl-d')!=null)e.d=g('cl-d');if(g('cl-t')!=null)e.title=g('cl-t');if(g('cl-r')!=null)e.result=g('cl-r');
+ e.items.forEach((it,i)=>{const m=g('cl-m'+i),n=g('cl-n'+i),u=g('cl-u'+i);if(m!=null)it.m=m;if(n!=null)it.n=n;if(u!=null)it.u=u;});}
+function cplSheet(){const e=ui.cpl;if(!e)return '';const mv=[...new Set([].concat(...((CP.d&&CP.d.list)||[]).map(p=>p.moves||[]),CP_MOVES))];
+ return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="직접 기록"><h2>${e.id?'직접 기록 고치기':'직접 기록'}</h2>
+ <div class="seg" role="group" aria-label="기록 종류"><button class="${e.kind==='wod'?'on':''}" data-a="cp-kind" data-v="wod">개인 WOD</button><button class="${e.kind==='count'?'on':''}" data-a="cp-kind" data-v="count">개수 · 시간</button>${e.id?'':'<button data-a="cp-kind" data-v="pr">무게 (PR)</button>'}</div>
+ <div class="row"><div class="fld" style="width:140px"><label for="cl-d">날짜</label><input class="f" type="date" id="cl-d" max="${D.now.slice(0,10)}" value="${esc(e.d||'')}"></div>${e.kind==='wod'?`<div class="fld" style="flex:1"><label for="cl-t">제목</label><input class="f" id="cl-t" maxlength="40" placeholder="예: 오픈짐 Murph" value="${esc(e.title||'')}" autocomplete="off"></div>`:''}</div>
+ ${e.kind==='wod'?`<div class="fld"><label for="cl-r">결과 (선택)</label><input class="f" id="cl-r" maxlength="40" placeholder="예: 42:10 · 5라운드+3" value="${esc(e.result||'')}" autocomplete="off"></div>`:''}
+ <div class="sub" style="margin:8px 0 4px">동작 · 개수 ${e.kind==='wod'?'(패치에 쌓을 동작만 적어도 돼요)':''}</div>
+ <datalist id="cl-mv">${mv.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+ ${e.items.map((it,i)=>`<div class="row cli"><input class="f" id="cl-m${i}" list="cl-mv" maxlength="40" placeholder="동작 (예: KB Swing)" value="${esc(it.m||'')}" autocomplete="off" aria-label="동작 ${i+1}" style="flex:1"><input class="f" id="cl-n${i}" inputmode="decimal" maxlength="6" placeholder="0" value="${esc(String(it.n||''))}" aria-label="개수 ${i+1}" style="width:72px"><select class="f" id="cl-u${i}" aria-label="단위 ${i+1}" style="width:64px"><option value="reps" ${it.u!=='min'?'selected':''}>개</option><option value="min" ${it.u==='min'?'selected':''}>분</option></select>${e.items.length>1?`<button class="btn line sm" data-a="cp-rm" data-v="${i}" aria-label="${i+1}번째 동작 빼기">×</button>`:''}</div>`).join('')}
+ ${e.items.length<12?'<button class="btn line sm" data-a="cp-add" style="margin-top:4px">+ 동작 추가</button>':''}
+ <div class="sub" style="margin-top:10px">직접 기록은 지점 순위에 안 들어가요 · 내 기록 · 챌린지 패치에만 반영</div>
+ <div class="err" role="alert">${esc(ui.err||'')}</div>
+ <div class="btns"><button class="btn line" data-a="sheet-x">취소</button><button class="btn pri" data-a="cp-save" ${CP.busy?'disabled':''}>저장</button></div></div></div>`;}
 function sheetHTML(){if(ui.sheet&&ui.sheet.startsWith('ntc|'))return ntcSheet(ui.sheet.slice(4));if(ui.sheet&&ui.sheet.startsWith('wk|')){const [,d,t]=ui.sheet.split('|');const c=CLS().find(x=>x.d===d&&x.t===t);if(!c||!BK_CARD)return '';const xb=curBr();
   return `<div class="sheet wkpop" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="수업 예약"><div class="grab"></div><div class="row" style="align-items:center"><span class="sub">${ko(d)} · ${esc(xb||D.me.branch)}${xb?' 방문':''}</span><span class="sp"></span><button class="wkx" data-a="sheet-x" aria-label="닫기">✕</button></div>${bwCard(xb||D.me.branch,d,c.n)}${BK_CARD(c)}</div></div>`;}
- if(ui.sheet==='tour')return tourSheet();if(ui.sheet==='priv')return privSheet();if(ui.sheet==='mp')return mpSheet();if(ui.sheet==='inbox')return inboxSheet();if(ui.sheet==='install')return installSheet();if(ui.sheet==='qr')return qrSheet();if(ui.sheet==='notice')return noticeSheet();if(ui.sheet==='fb')return fbSheet();if(ui.sheet==='share')return shrSheet();if(ui.sheet==='rq')return rqSheet();if(ui.sheet&&ui.sheet.startsWith('ros|')){const [,d,t]=ui.sheet.split('|');const c=CLS().find(x=>x.d===d&&x.t===t);if(!c)return '';const r=c.roster||[];const vis=r.filter(x=>x.nm);const hid=r.length-vis.length;
+ if(ui.sheet==='tour')return tourSheet();if(ui.sheet==='priv')return privSheet();if(ui.sheet==='mp')return mpSheet();if(ui.sheet==='cp')return cpSheet();if(ui.sheet==='cpl')return cplSheet();if(ui.sheet==='inbox')return inboxSheet();if(ui.sheet==='install')return installSheet();if(ui.sheet==='qr')return qrSheet();if(ui.sheet==='notice')return noticeSheet();if(ui.sheet==='fb')return fbSheet();if(ui.sheet==='share')return shrSheet();if(ui.sheet==='rq')return rqSheet();if(ui.sheet&&ui.sheet.startsWith('ros|')){const [,d,t]=ui.sheet.split('|');const c=CLS().find(x=>x.d===d&&x.t===t);if(!c)return '';const r=c.roster||[];const vis=r.filter(x=>x.nm);const hid=r.length-vis.length;
   return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="수업 명단"><h2>${ko(d)} ${t} ${esc(c.n)}</h2><div class="sub">${esc(c.c)} 코치 · 참여 ${c.taken}/${c.cap}${c.taken>=c.cap?' · 마감':''}</div>
   ${(()=>{const pg=(l,reg)=>l.map(x=>`<span class="pp ${x.me?'me':''} ${reg?'reg':''}" style="font-size:14px;padding:4px 10px" ${reg?'aria-label="'+ppName(x)+' 주 이용"':''}>${ppName(x)}</span>`).join('');const rg=vis.filter(x=>x.reg),bk=vis.filter(x=>!x.reg);
      if(!vis.length)return `<span class="sub">${r.length?'이름을 공개한 회원이 없어요':'예약 없음'}</span>`;
@@ -1547,6 +1600,25 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
   case 'msout':{const I=msInfo();ui.cf={h:'회원권 기간 밖',b:`회원권이 <b>${esc(I?ko(I.end):'')}</b>에 끝나요.`,n:'재등록하면 이 날도 예약할 수 있어요. 데스크에 문의해 주세요.'};ui.sheet='cf';render();break;}
   case 'go-ms':ui.tab='me';try{history.pushState(null,'','#me');}catch(_){}render();setTimeout(()=>{const e=document.getElementById('ms');if(e)e.scrollIntoView({block:'start'});},30);break;
   case 'go-hist':ui.tab='record';ui.rt='hist';try{history.pushState(null,'','#record');}catch(_){}render();appTop();break;
+  case 'cp-f':ui.cpf=v;render();break;
+  case 'cp-open':ui.cpc=v;ui.sheet='cp';render();break;
+  case 'cp-new':{const p=ui.sheet==='cp'&&((CP.d&&CP.d.list)||[]).find(x=>x.code===v);const pre=p&&(p.ty==='count'||p.ty==='time'||p.ty==='done');
+   ui.cpl={kind:pre?'count':'wod',d:D.now.slice(0,10),title:'',result:'',items:[{m:pre?p.moves[0]:'',n:'',u:p&&p.ty==='time'?'min':'reps'}]};ui.err='';ui.sheet='cpl';render();break;}
+  case 'cp-edit':{const x=((CP.d&&CP.d.logs)||[]).find(y=>String(y.id)===v);if(!x)break;ui.cpl={id:x.id,kind:x.kind,d:x.d,title:x.title,result:x.result,items:(x.items||[]).map(i=>Object.assign({},i))};if(!ui.cpl.items.length)ui.cpl.items=[{m:'',n:'',u:'reps'}];ui.err='';ui.sheet='cpl';render();break;}
+  case 'cp-kind':cplRead();if(v==='pr'){ui.mp={kind:'weight'};ui.mpU=null;ui.err='';ui.sheet='mp';}else{ui.cpl.kind=v;ui.err='';}render();break;
+  case 'cp-add':cplRead();if(ui.cpl.items.length<12)ui.cpl.items.push({m:'',n:'',u:'reps'});render();break;
+  case 'cp-rm':cplRead();ui.cpl.items.splice(+v,1);render();break;
+  case 'cp-save':{cplRead();const e=ui.cpl;const its=e.items.filter(i=>String(i.m||'').trim()||String(i.n||'').trim());
+   let er='';if(!e.d)er='날짜를 골라 주세요';else if(e.kind==='wod'&&!String(e.title||'').trim())er='제목을 적어 주세요 (예: 오픈짐 Murph)';
+   else if(e.kind==='count'&&!its.length)er='동작과 개수를 하나 이상 적어 주세요';
+   else for(const i of its){if(!String(i.m||'').trim()){er='동작 이름을 적어 주세요';break;}if(!/^\d{1,5}(\.\d{1,2})?$/.test(String(i.n).trim())||!+i.n||+i.n>10000){er='개수는 1~10000 숫자로 적어 주세요 ('+i.m+')';break;}}
+   if(er){ui.err=er;render();break;}
+   const before=new Set(((CP.d&&CP.d.list)||[]).filter(p=>p.got).map(p=>p.code));
+   CP.busy=true;render();try{CP.d=await rpc('m_self_save',{p_token:L.token,p_id:e.id||null,p_d:e.d,p_kind:e.kind,p_title:e.title||'',p_result:e.result||'',p_items:its.map(i=>({m:String(i.m).trim(),n:String(i.n).trim(),u:i.u==='min'?'min':'reps'}))});CP.at=Date.now();
+    ui.sheet=null;ui.err='';ui.cpl=null;const nw=(CP.d.list||[]).filter(p=>p.got&&!before.has(p.code));toast(nw.length?'챌린지 패치 달성! '+nw[0].name:(e.id?'직접 기록을 고쳤어요':'직접 기록을 저장했어요'));}
+   catch(err){ui.err=errText(err);}CP.busy=false;render();break;}
+  case 'cp-del':{const x=((CP.d&&CP.d.logs)||[]).find(y=>String(y.id)===v);if(!x)break;ui.cf={h:'직접 기록 지우기',b:`<b>${esc(md(x.d))} ${esc(x.title||'개수 · 시간')}</b> 기록을 지울까요? 패치 진행도에서도 빠져요 (이미 받은 패치는 그대로).`,n:'',ok:'cp-del-ok',v:String(x.id),l:'지우기'};ui.sheet='cf';render();break;}
+  case 'cp-del-ok':try{CP.d=await rpc('m_self_del',{p_token:L.token,p_id:+v});CP.at=Date.now();ui.sheet=null;ui.cf=null;render();toast('지웠어요');}catch(err){toast(errText(err));}break;
   case 'mp-new':ui.mp={kind:'weight'};ui.mpU=null;ui.err='';ui.sheet='mp';render();break;
   case 'mp-edit':{const p=MP.items.find(x=>String(x.id)===v);if(!p)break;ui.mp=Object.assign({},p);ui.mpU=null;ui.err='';ui.sheet='mp';render();break;}
   case 'mp-kind':{const n=document.getElementById('mp-n');ui.mp=Object.assign(ui.mp||{},{kind:v,raw:'',name:n?n.value:''});render();break;}
@@ -1558,7 +1630,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
    else if(k==='fortime'){const mm=g('mp-mm')||'0',ss=g('mp-ss')||'0';if(!/^\d{1,3}$/.test(mm)||!/^\d{1,2}$/.test(ss)||+ss>59||(!+mm&&!+ss)){ui.err='분 · 초를 숫자로 적어 주세요 (초는 0~59)';render();break;}raw=(+mm)+':'+pad2(+ss);}
    else if(k==='amrap'){const rr=g('mp-r')||'0',pp=g('mp-p')||'0';if(!/^\d{1,3}$/.test(rr)||!/^\d{1,3}$/.test(pp)||(!+rr&&!+pp)){ui.err='라운드 · 횟수는 0~999 숫자로 적어 주세요';render();break;}raw=(+rr)+'+'+(+pp);}
    else{const v=g('mp-v');if(!/^\d{1,5}$/.test(v)||!+v){ui.err='횟수는 1 이상 숫자만 적어 주세요';render();break;}raw=v;}
-   MP.busy=true;render();try{MP.items=await rpc('m_mypr_save',{p_token:L.token,p_id:e.id||null,p_name:name,p_kind:k,p_raw:raw,p_d:g('mp-d')||null});ui.sheet=null;ui.err='';toast(e.id?'PR을 고쳤어요':'PR을 추가했어요');}
+   MP.busy=true;render();try{MP.items=await rpc('m_mypr_save',{p_token:L.token,p_id:e.id||null,p_name:name,p_kind:k,p_raw:raw,p_d:g('mp-d')||null});ui.sheet=null;ui.err='';CP.at=0;cpLoad(true);toast(e.id?'PR을 고쳤어요':'PR을 추가했어요');}
    catch(err){ui.err=errText(err);}MP.busy=false;render();break;}
   case 'mp-del':{const e=v?MP.items.find(x=>String(x.id)===v)||ui.mp:ui.mp;if(!e)break;ui.cf={h:'내 PR 지우기',b:`<b>${esc(e.name)}</b> ${esc(e.display||'')} 기록을 지울까요?`,n:'',ok:'mp-del-ok',v:String(e.id),l:'지우기'};ui.sheet='cf';render();break;}
   case 'mp-del-ok':try{MP.items=await rpc('m_mypr_del',{p_token:L.token,p_id:+v});ui.sheet=null;ui.cf=null;render();toast('지웠어요');}catch(err){toast(errText(err));}break;
