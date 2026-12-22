@@ -1024,7 +1024,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.195';
+const APP_VERSION = '0.1.196';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -1126,10 +1126,9 @@ function staffSeed(){
 const ROLE_NAME={hq:'본사 관리자',branch:'지점 관리자',coach:'코치'};
 
 /* ===== 기간 계산 (설정에서 전환) ===== */
-function calcEnd(start,months){
-  if(S.settings.periodMode==='30day') return D.add(start,months*30-1); // 1개월=30일, 시작·종료일 포함
-  return D.addMonths(start,months); // 엑셀 방식: 11/02 + 3개월 = 02/02
-}
+/* 12/22 기본 = 달력 기준 · 전날까지 (12/25 + 1개월 → 1/24 · 1/31 + 1개월 → 2/28 · 1일 시작 → 그달 말일) */
+function endPrevDay(start,months){const t=D.addMonths(start,months);return Number(t.slice(8))!==Number(start.slice(8))?t:D.add(t,-1);}
+function calcEnd(start,months){return calcEndWith(S,start,months);}
 
 /* ===== 상태 ===== */
 let S=null;              // 저장 데이터
@@ -1150,7 +1149,7 @@ function buildSeed(today){
   const ph=()=>{let p;do{p='010'+ri(2000,9999)+String(ri(0,9999)).padStart(4,'0');}while(usedPh.has(p));usedPh.add(p);return fmtPhone(p);};
   const st={
     meta:{schema:SCHEMA_VERSION,app:APP_VERSION,createdAt:new Date().toISOString(),seededFor:today},
-    settings:{periodMode:'calendar',expiryNear:7,expiryFar:30,noshowDeduct:true},
+    settings:{periodMode:'calendarPrev',expiryNear:7,expiryFar:30,noshowDeduct:true},
     demo:{today,role:'hq',userId:'U_HQ',branch:'ALL',guide:{}},
     branches:BRANCHES, staff:staffSeed(), products:productCatalog(),
     members:[],memberships:[],payments:[],holds:[],classes:[],bookings:[],contacts:[],log:[]
@@ -1294,7 +1293,10 @@ function setupScenario(st,today,bid){
   st.demo.scen={branch:bid,coach:coach.id,manager:mgr.id};
 }
 function occBookingsOf(st,classId,date){return st.bookings.filter(b=>b.classId===classId&&b.date===date);}
-function calcEndWith(st,start,months){return st.settings.periodMode==='30day'?D.add(start,months*30-1):D.addMonths(start,months);}
+function calcEndWith(st,start,months){const m=st.settings.periodMode;
+  if(m==='30day')return D.add(start,months*30-1); /* 1개월=30일, 시작·종료일 포함 */
+  if(m==='calendar')return D.addMonths(start,months); /* 같은 날까지: 11/02 + 3개월 = 02/02 */
+  return endPrevDay(start,months);}
 
 /* ===== 계산 헬퍼 ===== */
 function approvedHoldOn(st,memberId,d){return st.holds.find(h=>h.memberId===memberId&&h.status==='approved'&&h.start<=d&&h.end>=d);}
@@ -1349,7 +1351,7 @@ function fixPrices(st){if(!st||!st.products||!st.meta)return;try{if(st.bookings)
   /* 12/3: 수업 = 종류(Blue · Red …) + 이름(크로스핏 · 기초반 …) — 예전 수업은 지금 이름을 그대로 이름으로 */
   (st.classes||[]).forEach(c=>{if(c.name==null)c.name=(st.settings.classTypes.some(x=>x.n===c.type)?'크로스핏':c.type)||'크로스핏';});
   if(!st.etcItems){st.etcItems=[];BRANCHES.forEach(b=>ETC_ITEMS.forEach((x,i)=>st.etcItems.push({id:'E_'+b.id+'_'+i,branchId:b.id,name:x[0],price:x[1],active:true})));}}
-function normalizeStaff(st){fixPrices(st);st.staff.forEach(s=>{
+function normalizeStaff(st){fixPrices(st);if(st.settings&&!st.settings.periodMig1222){if(st.settings.periodMode==='calendar')st.settings.periodMode='calendarPrev';st.settings.periodMig1222=1;} /* 12/22 기간 계산 기본을 「달력 기준 · 전날까지」로 (한 번만 · 새 회원권부터) */st.staff.forEach(s=>{
   if(!Array.isArray(s.manages)){ // 예전 형식(역할 1개) → 겸직 형식
     s.hq=s.role==='hq';s.manages=s.role==='branch'&&s.branchId?[s.branchId]:[];
     s.teachAt=s.role==='coach'?[s.branchId]:(s.teaches?(s.role==='hq'?BRANCHES.map(b=>b.id):[s.branchId]):[]);
@@ -2253,8 +2255,8 @@ function pageTools(){
   </div>
   <div class="sect">운영 설정 ${demoTag()}</div>
   <div class="pad" style="padding-top:0"><div class="card">
-   <div class="fld"><label>회원권 기간 계산</label><span class="seg"><button class="${st.periodMode==='calendar'?'on':''}" data-a="set-period" data-v="calendar">달력 기준 (엑셀 방식)</button><button class="${st.periodMode==='30day'?'on':''}" data-a="set-period" data-v="30day">1개월 = 30일</button></span>
-    <div class="hint">${st.periodMode==='calendar'?'예: 11/02 시작 3개월 → 02/02 종료 (지금 엑셀과 같음)':'예: 11/02 시작 3개월 → 01/30 종료 (90일, 시작·종료일 포함)'} · 새로 발급하는 회원권부터 적용</div></div>
+   <div class="fld"><label>회원권 기간 계산</label><span class="seg">${[['calendarPrev','달력 기준 · 전날까지 (기본)'],['calendar','달력 기준 · 같은 날까지'],['30day','1개월 = 30일']].map(([k,l])=>`<button class="${(st.periodMode||'calendarPrev')===k?'on':''}" data-a="set-period" data-v="${k}">${l}</button>`).join('')}</span>
+    <div class="hint">${st.periodMode==='calendar'?'예: 12/25 시작 1개월 → 01/25 종료 · 11/02 시작 3개월 → 02/02 종료':st.periodMode==='30day'?'예: 11/02 시작 3개월 → 01/30 종료 (90일, 시작·종료일 포함)':'예: 12/25 시작 1개월 → 01/24 종료 · 01/01 → 01/31 · 01/31 → 02/28 (다음 달에 그날이 없으면 말일)'} · 새로 발급하는 회원권부터 적용</div></div>
    <div class="row2"><div class="fld"><label>만료 임박 기준 (일)</label><input class="f" type="number" min="1" max="60" value="${st.expiryNear}" data-c="set-near"></div><div class="fld"><label>만료 예정 기준 (일)</label><input class="f" type="number" min="7" max="90" value="${st.expiryFar}" data-c="set-far"></div></div>
    <div class="fld"><span class="tg ${st.noshowDeduct?'on':''}" data-a="set-noshow"><i></i>횟수권 노쇼도 1회 차감</span></div>
    ${dlHTML(st)}
@@ -2366,7 +2368,7 @@ function issueMembership(m,o){
 const POLICY_SEED=[
  ['코치의 회원 정보 열람 범위','담당 수업 참석자(고정·예약·출석)의 연락처·회원권·출석·운동 메모·컨택 열람, 결제 정보 숨김','코치가 회원 연락처를 그대로 보고 전화·문자를 할 수 있습니다. 퇴사 시 열람이 바로 막히는 것 외에 추가 제한(예: 번호 다운로드 금지)이 필요할까요?'],
  ['이용 지점','소속 지점만 이용, 상품 1개 = 지점 1곳','다른 지점 수업 예약은 막혀 있습니다. 지점 간 교차 이용(출장·이사)을 허용할까요? 허용한다면 매출은 어느 지점에 잡을까요?'],
- ['회원권 기간 계산',()=>S.settings.periodMode==='calendar'?'달력 기준 (엑셀 방식) 적용 중':'1개월 = 30일, 시작·종료일 포함 적용 중','엑셀은 11/02 + 3개월 = 02/02(달력 기준)이고 요청서는 30일 기준입니다. 어느 쪽으로 확정할까요? (도구 › 운영 설정에서 전환 가능)'],
+ ['회원권 기간 계산',()=>(S.settings.periodMode==='calendar'?'달력 기준 · 같은 날까지 적용 중':S.settings.periodMode==='30day'?'1개월 = 30일, 시작·종료일 포함 적용 중':'달력 기준 · 전날까지 적용 중 (12/25 → 01/24)'),'엑셀은 11/02 + 3개월 = 02/02(달력 기준)이고 요청서는 30일 기준입니다. 어느 쪽으로 확정할까요? (도구 › 운영 설정에서 전환 가능)'],
  ['휴회 승인과 조기 복귀','지점 관리자 승인, 조기 복귀 없음','엑셀 비고에는 "28일빠르게", "정지취소" 같은 조기 복귀 기록이 있습니다. 조기 복귀를 막으면 남은 휴회일은 어떻게 처리할까요?'],
  ['휴회 한도','한도 없음','1회 최대 일수, 회원권 기간별 최대 횟수(예: 3개월권 2회)를 둘까요? 출산·부상 같은 장기 정지는 별도 규칙이 필요할까요?'],
  ['예약 취소 마감','수업 시작 전까지 취소 가능','시작 몇 시간 전까지로 할까요? 마감 이후 취소·노쇼에 불이익(예약 제한 등)을 둘까요?'],
@@ -2380,7 +2382,7 @@ const POLICY_SEED=[
  ['나이 표기','만 나이로 표시','엑셀은 만 나이 + 2를 씁니다. 표기 기준을 정해 주세요.'],
  ['수업 시간 개념','주 이용 수업(고정반) + 자유 예약 병행','엑셀은 회원을 시간대 시트로 나눕니다. 고정반 정원을 따로 관리할까요, 매번 예약만 받을까요?']
 ];
-const POLICY_CUR={'회원권 기간 계산':()=>S.settings.periodMode==='calendar'?'달력 기준 (엑셀 방식) 적용 중':'1개월 = 30일, 시작·종료일 포함 적용 중','만료 알림 기준':()=>S.settings.expiryNear+'일 · '+S.settings.expiryFar+'일','횟수권 차감':()=>S.settings.noshowDeduct?'출석·지각·노쇼 차감':'출석·지각만 차감','엑셀 \'확인 필요\' 회원 정리':()=>'확인 필요 '+S.members.filter(m=>m.review&&m.review.length).length+'명 남음'};
+const POLICY_CUR={'회원권 기간 계산':()=>(S.settings.periodMode==='calendar'?'달력 기준 · 같은 날까지 적용 중':S.settings.periodMode==='30day'?'1개월 = 30일, 시작·종료일 포함 적용 중':'달력 기준 · 전날까지 적용 중 (12/25 → 01/24)'),'만료 알림 기준':()=>S.settings.expiryNear+'일 · '+S.settings.expiryFar+'일','횟수권 차감':()=>S.settings.noshowDeduct?'출석·지각·노쇼 차감':'출석·지각만 차감','엑셀 \'확인 필요\' 회원 정리':()=>'확인 필요 '+S.members.filter(m=>m.review&&m.review.length).length+'명 남음'};
 const POLICY_LINK={'회원권 기간 계산':'tools','만료 알림 기준':'tools','횟수권 차감':'tools','엑셀 \'확인 필요\' 회원 정리':'review','직원 실명 교체 · 기록 합치기':'staff','지점별 실제 주간 시간표':'classes','하루 WOD 여러 개 · 전광판 구성':'wod'};
 const ISSUE_CATS=[['policy','운영 정책'],['data','데이터 정비'],['feature','기능 결정'],['app','회원 앱']];
 const ISSUE_ST={open:['미해결','red'],review:['검토 중','amb'],done:['해결','green']};
@@ -2637,7 +2639,7 @@ const DRAWERS={
      ${methodField('f')}</div>
      <div class="fld freebox" id="f-freebox" hidden><label>무상 제공 사유 <b style="color:var(--bad)">*</b> <span class="sub">결제 수단: 무상 제공</span></label><div class="chips" id="f-fwk">${['대회 수상','이벤트'].map((k,i)=>`<span class="chip ${i?'':'on'}" data-a="chip" data-v="${k}">${k}</span>`).join('')}</div><input class="f" id="f-fwhy" maxlength="40" placeholder="예: 2026 대구 스로다운 1위" style="margin-top:8px"><div class="err" id="e-fwhy"></div></div>
      <div class="fld"><label>결제일</label><input class="f" type="date" id="f-date" value="${today()}"></div>
-     <div class="fld"><label>기간 계산 ${demoTag()}</label><div class="hint">${S.settings.periodMode==='calendar'?'달력 기준 (11/02 + 3개월 = 02/02)':'1개월 = 30일, 시작·종료일 포함'}</div></div>`,
+     <div class="fld"><label>기간 계산 ${demoTag()}</label><div class="hint">${S.settings.periodMode==='calendar'?'달력 기준 · 같은 날까지 (11/02 + 3개월 = 02/02)':S.settings.periodMode==='30day'?'1개월 = 30일, 시작·종료일 포함':'달력 기준 · 전날까지 (12/25 + 1개월 = 01/24)'}</div></div>`,
     foot:'<button class="btn" data-a="drawer-x">취소</button><button class="btn pri" data-a="pay-save">결제 완료</button>',
     after:()=>{payPrefill(true);}};
   },
@@ -3134,7 +3136,7 @@ document.addEventListener('click',e=>{
     case 'backup':fullBackup('수동');break;
     case 'bk-skip':{const g=bkPending;bkPending=null;closeModal();if(g)g();break;}
     case 'reset':confirmBackup('데이터 초기화',()=>modal({title:'데이터 초기화',body:INITIAL?'모든 변경 내용을 지우고 처음 받은 상태('+(INITIAL.meta.realSources||'실데이터')+')로 되돌립니다. 되돌릴 수 없습니다. 먼저 JSON으로 백업할 수 있습니다.':'모든 변경 내용을 지우고 가상 데이터를 새로 만듭니다. 되돌릴 수 없습니다. 먼저 JSON으로 백업할 수 있습니다.',ok:'초기화',danger:true,onOk:()=>{S=freshState();save(true);ui.tab='home';ui.memberId=null;ui.cls.sel=null;ui.cls.week=null;render();toast('데이터를 초기화했습니다');}}));break;
-    case 'set-period':S.settings.periodMode=v;commit('설정 변경','기간 계산: '+(v==='calendar'?'달력 기준':'30일 기준'));render();toast('새로 발급하는 회원권부터 적용됩니다');break;
+    case 'set-period':S.settings.periodMode=v;commit('설정 변경','기간 계산: '+(v==='calendar'?'달력 기준 · 같은 날까지':v==='30day'?'30일 기준':'달력 기준 · 전날까지'));render();toast('새로 발급하는 회원권부터 적용됩니다');break;
     case 'set-noshow':S.settings.noshowDeduct=!S.settings.noshowDeduct;commit('설정 변경','노쇼 차감 '+(S.settings.noshowDeduct?'켬':'끔'));render();break;
     case 'import-file':pickFile('.xlsx,.csv',f=>importExcel(f,document.getElementById('imp-branch').value));break;
     case 'import-apply':confirmBackup('엑셀 가져오기',applyImport);break;
