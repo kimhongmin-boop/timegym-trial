@@ -239,8 +239,12 @@ body.bd-mouse .bd-fs{opacity:.9}
 .fld .hint{font-size:12px;color:var(--tx3);margin-top:4px}
 .fld .err{font-size:12px;color:var(--bad);margin-top:4px}
 .fld .warnbox{font-size:12px;color:#8a5a0c;background:var(--warn-bg);border-radius:var(--r);padding:8px;margin-top:8px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.row2>*,.row3>*{min-width:0}
+/* 12/22 아이폰: 날짜 칸이 기본 폭 때문에 옆 칸을 침범하던 문제 */
+input[type=date]{min-width:0;max-width:100%;box-sizing:border-box}
+@supports (-webkit-touch-callout:none){input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-height:40px}input[type=date]::-webkit-date-and-time-value{text-align:left}}
+.row3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid #c9ccd1;border-radius:14px;padding:3px 12px;cursor:pointer;background:#fff;font-size:12px}
 .chip.on{background:var(--blue-bg);border-color:var(--blue);color:var(--blue);font-weight:600}
@@ -1024,7 +1028,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.199';
+const APP_VERSION = '0.1.200';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -9425,8 +9429,8 @@ function czAdminCard(){const l=czWait();if(!l.length)return '';
 {const _czAp=moApprovals;moApprovals=function(){const out=_czAp.apply(this,arguments);czWait().forEach(x=>out.unshift({k:'cz'+x.k,id:x.id,ok:'cz-ok',no:'cz-no',okL:'확인',noL:'수정 요청',name:x.m?x.m.name:'?',t:'코치 등록 · 결제 확인',d:czDesc(x)+' · '+czBy(x.p||x.m)}));return out;};}
 {const _czMoHome=moHome;moHome=function(){const h=_czMoHome.apply(this,arguments);if(!czIsCoach())return h;const k='<main class="mo-main">';const i=h.indexOf(k);if(i<0)return h;
    const j=h.indexOf('</section>',i);return j<0?h:h.slice(0,j+10)+czMineCard(true)+h.slice(j+10);};}
-{const _czMoMem=moMem;moMem=function(){const h=_czMoMem.apply(this,arguments);if(!czIsCoach()||ui.mo.mem||ui.mo.churn)return h;const k='<main class="mo-main">';const i=h.indexOf(k);
-   return i<0?h:h.slice(0,i+k.length)+'<button class="mo-btn pri cz-newb" data-a="cz-new" style="width:100%;margin:4px 0 8px">＋ 방문 접수 · 신규 등록</button>'+h.slice(i+k.length);};}
+{const _czMoMem=moMem;moMem=function(){const h=_czMoMem.apply(this,arguments);if(ui.mo.mem||ui.mo.churn)return h;const k='<main class="mo-main">';const i=h.indexOf(k); /* 12/22 관리자 휴대폰에도 신규 등록 */
+   return i<0?h:h.slice(0,i+k.length)+`<button class="mo-btn pri cz-newb" data-a="cz-new" style="width:100%;margin:4px 0 8px">${czIsCoach()?'＋ 방문 접수 · 신규 등록':'＋ 신규 회원 등록'}</button>`+h.slice(i+k.length);};}
 {const _czMoDet=moMemDetail;moMemDetail=function(m){const h=_czMoDet.apply(this,arguments);if(!czIsCoach()||!scopeIds().includes(m.branchId))return h;const k='<div class="mo-grid">';
    const st=memberState(m);const inv=typeof syReady==='function'&&syReady()?`<button class="mo-btn" data-a="sy-invite" data-v="${m.id}">${typeof appInfo==='function'&&appInfo(m.id)?'앱 다시 초대':'앱 초대 보내기'}</button>`:'';
    return h.replace(k,k+`<button class="mo-btn pri" data-a="cz-pay" data-v="${m.id}">${st.ms?'재결제':'결제'}</button>`+inv);};}
