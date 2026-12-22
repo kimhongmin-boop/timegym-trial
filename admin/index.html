@@ -1024,7 +1024,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.196';
+const APP_VERSION = '0.1.197';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -9206,52 +9206,60 @@ if(typeof syRegPush==='function'){const _xpReg=syRegPush;syRegPush=async functio
    · 도구 › 동작 인식 점검 · 홈 › 이번 달 동작 점검 (본사 · 지점 관리자) */
 const MV_DICT=[
  ['Burpee Box Jump Over','burpee box jump ?overs?|\\bbbjo\\b'],['Burpee Pull-up','burpee pull.?ups?'],
- ['Burpee','burpees?|target to burpees?|\\bbfb\\b|bar.?facing burpees?'],
+ ['Burpee','burpees?|bupr?ees?|target to burpees?|\\bbfb\\b|bar.?facing burpees?'],
  ['Shoulder to Overhead','\\bs2o\\b|\\bs20\\b|shoulder ?to ?overhead|\\bstoh\\b'],['Ground to Overhead','ground ?to ?overhead|\\bg2o\\b'],
  ['Med Ball Clean','\\bmbc\\b|med ?ball clean'],['Man Maker','man ?makers?'],['Wall Ball','wall ?balls?( shots?)?|\\bwbs?\\b'],
  ['DB Snatch','d\\.?b\\.? ?snatch(es)?|dumbbell snatch'],['DB Clean & Jerk','d\\.?b\\.? ?clean ?(&|and) ?jerk'],['DB Clean','d\\.?b\\.? ?(hang )?(power )?cleans?'],
- ['DB Thruster','d\\.?b\\.? ?thrusters?'],['DB Push Press','d\\.?b\\.? ?(push|shoulder) pres+'],['DB Deadlift','d\\.?b\\.? ?dead ?lifts?'],
+ ['DB Thruster','d\\.?b\\.? ?thrusters?'],['DB Push Press','d\\.?b\\.? ?(push|shoulder) pres+|d\\.?b\\.? ?s\\.?t\\.?o\\b'],['DB Deadlift','d\\.?b\\.? ?dead ?lifts?'],
  ['DB Box Step-over','(s\\.)?d\\.?b\\.? ?box step.?(overs?|ups?)|single d\\.?b\\.? step.?ups?'],['DB Lunge','d\\.?b\\.? ?(walking |front rack )?lunges?'],['DB Row','d\\.?b\\.? ?rows?'],
  ['Thruster','thrusters?|cluster'],['KB Swing','(a\\.|american |russian )?(kbs|k\\.?b\\.?s|k\\.?b\\.? swings?|kettlebell swings?)'],
  ['Double Under','dou?ble?.?unders?|\\bd\\.?us?\\b'],['Single Under','single ?unders?|jump rope|\\bs\\.u\\b|\\d+s\\.u\\b'],
- ['Strict Pull-up','strict pull.?ups?'],['Chest to Bar','chest ?to ?bar|\\bc2b\\b|\\bctb\\b'],['Pull-up','(kipping |butterfly )?pull.?ups?'],
+ ['Strict Pull-up','strict pull.?ups?'],['Chest to Bar','chest[ -]?to[ -]?bar|\\bc2b\\b|\\bctb\\b'],['Pull-up','(kipping |butterfly )?pull.?ups?'],
  ['Toes to Bar','toes ?to ?bar|\\bt2b\\b|\\bttb\\b'],['Knees to Elbow','knees? ?to ?elbows?|\\bk2e\\b'],
  ['Bar Muscle-up','bar (muscle|musle|muslce).?ups?|bar m\\.?u\\b|\\bbmu\\b'],['Ring Muscle-up','(ring )?(muscle|muslce|musle).?ups?|\\brmu\\b|ring m\\.?u\\b|(^|\\d|\\s)m\\.u\\b'],
  ['HSPU','h\\.?s\\.?p\\.?u|handstand push.?ups?'],['Handstand Walk','handstand walk|\\bhsw\\b'],['Wall Walk','wall ?walks?'],
  ['Clean & Jerk','(squat |power )?clean ?(&|and|n) ?jerk|\\bc&j\\b'],['Snatch Deadlift','snatch dead ?lift'],['Clean Deadlift','clean dead ?lift'],
  ['Snatch','(squat |power |hang |muscle |unbroken |tng |full )*(snatch|santch)(es)?'],['Clean','(squat |power |hang |tng |unbroken |full |muscle )*cleans?'],
- ['Front Squat','front sq(ua|au)ts?'],['Back Squat','back sq(ua|au)ts?'],['Overhead Squat','overhead sq(ua|au)ts?|\\bohs\\b'],
+ ['Front Squat','front sq(ua|au)ts?'],['Back Squat','back sq(ua|au)ts?'],['Overhead Squat','over ?head sq(ua|au)ts?|\\bohs\\b'],
  ['Deadlift','(sumo |romanian |stiff )?dea?d? ?lifts?|dealift|\\brdl\\b'],['Sumo Deadlift High Pull','\\bsdhp\\b|sumo deadlift high pull'],
  ['Bench Press','bench press'],['Push Press','push pres+'],['Push Jerk','(push |split )?jerks?'],['Strict Press','sho?u?l?o?der press|strict press|\\bpress\\b'],
  ['Box Jump','box jumps?( overs?)?|\\bbjo?\\b'],['Box Step-up','box step.?(ups?|overs?)'],['Lunge','(walking |w\\.|overhead |front rack |reverse |jumping )?lunges?'],
  ['Push-up','(hand.?release |h\\.?r\\.? )?push.?ups?'],['Sit-up','(ghd |abmat |ab mat )?sit.?ups?'],['V-up','v.?ups?'],['V-sit','v.?sits?'],
- ['Plank','plank|flank'],['Hollow','hollow (rock|hold|swing)'],['Dips','(ring |bar )?dips?'],['Rope Climb','rope climbs?|legless'],['Pistol','pistols?'],
- ['Air Squat','air sq(au|ua)ts?|^sq(ua|au)ts?$'],['Goblet Squat','goblet'],['Single-leg Squat','single.?leg squats?'],
+ ['Plank','plank|flank'],['Flutter Kick','flutter ?kicks?'],['Russian Twist','russian ?twists?'],['Crunch','crunch(es)?'],['Scissor Kick','scissors?( kicks?)?'],['Bear Crawl','bear ?crawls?'],['Sandbag Over Shoulder','sand ?bag'],['Hollow','hollow (rock|hold|swing)'],['Dips','(ring |bar )?dips?'],['Rope Climb','rope climbs?|legless'],['Pistol','pistols?'],
+ ['Air Squat','air (sq(au|ua)ts?|suqats?)|^sq(ua|au)ts?$'],['Goblet Squat','goblet|\\bg\\.? ?sqauts?|(kb|db|d\\.b\\.?) (wide )?squats?|kb wide sq(au|ua)t|\\bg\\.? ?squats?'],['Good Morning','good ?mornings?'],['L-sit','l-?sit( hold)?'],['Jump Squat','jump(ing)? ?squats?'],['Jumping Jack','jumping ?jacks?'],['Handstand Hold','handstand hold'],['DB Jump Over','(db|dumbbell) lateral (jump )?over|(db|dumbbell) (over )?jumps?( over)?|jump over (db|dumbbell)'],['Single-leg Squat','single.?leg squats?'],
  ['Run','\\brun(ning)?\\b|sprints?'],['Row','\\brow(ing)?\\b|\\berg\\b|rower'],['Bike','\\bbike\\b|\\baab\\b|assault|echo|airbike|air bike'],['Ski','ski ?erg|\\bski\\b'],
  ['Sled','sled|prowler'],['Farmer Carry','farmers? (carry|walk)|carry'],['Turkish Get-up','turkish|\\btgu\\b'],['GHD','\\bghd\\b|back extension|hip extension'],
  ['Med Ball','med ?ball|slam ?balls?|ball slams?'],['Mountain Climber','mountain climb(ers?)?'],['Lateral Raise','lateral raises?'],['Leg Raise','leg raises?'],
  ['Lat Pull Down','lat pull ?downs?'],['Get Over','get ?overs?'],['Dead Hang','dead hang|hang hold'],['Hip Thrust','hip thrusts?|glute bridge']];
 const MV_RX=MV_DICT.map(([k,r])=>[k,new RegExp(r,'i')]);
 const MV_NAMES=MV_DICT.map(x=>x[0]);
-const MV_FAM={'Snatch 계열':['Snatch','Snatch Deadlift'],'Clean 계열':['Clean','Clean & Jerk','Clean Deadlift','Med Ball Clean'],'Squat':['Front Squat','Back Squat','Overhead Squat','Air Squat','Pistol','Goblet Squat','Thruster'],
- 'Press · Jerk':['Strict Press','Push Press','Push Jerk','Shoulder to Overhead','Bench Press'],'Deadlift':['Deadlift','Sumo Deadlift High Pull'],'Pull-up 계열':['Pull-up','Strict Pull-up','Chest to Bar','Bar Muscle-up','Ring Muscle-up','Rope Climb'],
- 'Core':['Toes to Bar','Knees to Elbow','Sit-up','V-up','GHD','Plank','Hollow'],'Burpee':['Burpee','Burpee Box Jump Over','Burpee Pull-up'],'Double Under':['Double Under','Single Under'],'Wall Ball':['Wall Ball'],
- 'KB · DB':['KB Swing','DB Snatch','DB Clean','DB Clean & Jerk','DB Thruster','DB Push Press','DB Deadlift','DB Box Step-over','DB Lunge','Turkish Get-up','Man Maker'],
- 'HSPU · 물구나무':['HSPU','Handstand Walk','Wall Walk'],'Box · Lunge':['Box Jump','Box Step-up','Lunge'],'Run':['Run'],'Row · Bike · Ski':['Row','Bike','Ski']};
-const MV_SEC=[/^time ?cap/,/^and the[nm]/,/^then\b/,/^directly into/,/^rest\b/,/^round ?\d*\b/,/^r\d+\b/,/^event/,/^for total load/,/^w\.?o\.?d\b/,/^(crossfit )?open\b/,/^\[/,/^on the minute/,/^\d* ?(super|giant) ?sets?/,/^barbell/,/^dumbbells?\b/,/^practice/,/^\d+ to \d+/,/^(red|blue|hybrid|close|make|cardio|unbroken|odd|even|lbs?|extra|fat burning|skill|strength|metcon|rx|scaled|or|and|with a partner|partner|team)\b/,/^for (time|quality|load)/,/^i go,? you go/,/^\d+ in \d+ team/,/^(teams? of|in teams)/,/^".*"$/,/^“.*”$/,/^build/,/^max\b/,/^find\b/,/^\d+\s*rm\b/,/^chipper/,/^ladder/,/^tabata/,/^death by/,/^(grace|isabel|cindy|mary|d\.?t|fran|murph|helen|karen|diane|elizabeth|jackie|annie|nancy|kelly|chelsea|barbara|amanda|angie|eva|lynne|nicole|kalsu|the standard)\b/];
+const MV_FAM={'Snatch 계열':['Snatch','Snatch Deadlift'],'Clean 계열':['Clean','Clean & Jerk','Clean Deadlift','Med Ball Clean'],'Squat':['Front Squat','Back Squat','Overhead Squat','Air Squat','Pistol','Goblet Squat','Thruster','Jump Squat'],
+ 'Press · Jerk':['Strict Press','Push Press','Push Jerk','Shoulder to Overhead','Bench Press'],'Deadlift':['Deadlift','Sumo Deadlift High Pull','Good Morning'],'Pull-up 계열':['Pull-up','Strict Pull-up','Chest to Bar','Bar Muscle-up','Ring Muscle-up','Rope Climb'],
+ 'Core':['Toes to Bar','Knees to Elbow','Sit-up','V-up','GHD','Plank','Hollow','L-sit','Flutter Kick','Russian Twist','Crunch','Scissor Kick','Bear Crawl'],'Burpee':['Burpee','Burpee Box Jump Over','Burpee Pull-up'],'Double Under':['Double Under','Single Under'],'Wall Ball':['Wall Ball'],
+ 'KB · DB':['KB Swing','DB Snatch','DB Clean','DB Clean & Jerk','DB Thruster','DB Push Press','DB Deadlift','DB Box Step-over','DB Lunge','Turkish Get-up','Man Maker','Sandbag Over Shoulder'],
+ 'HSPU · 물구나무':['HSPU','Handstand Walk','Wall Walk','Handstand Hold'],'Box · Lunge':['Box Jump','Box Step-up','Lunge','DB Jump Over','Jumping Jack'],'Run':['Run'],'Row · Bike · Ski':['Row','Bike','Ski']};
+const MV_SEC=[/^[sabc]\s*\.?\s*\d*\s*\.?$/,/^lv\s*\d*\.?$/,/^\d+:\d\d\s*(min\s*)?(rest|skill|on\s*\/?\s*off)/,/^\d+\s*min\s*on\s*\/\s*off/,/^\d+\s*(single|double)\s*(db|kb)$/,/^heavy set/,/^\d+\s*sets?\s*\[/,/^\d+\s*crossfit games/,/^\d+:\d\d\s*~\s*\d+:\d\d/,/^amrap$/,/^$/,/^[sabc]\d*\s*[.)]?\s*$/,/^[+&*]+$/,/^\d+:\d\d\s*(~\s*\d+:\d\d\s*)?(w\.?o\.?d|wod|red|blue|open|class)/,/^-?\s*rest\b/,/^\d+\s*(min|sec|s)\s*rest\b/,/^\d+\s*min$/,/^\d+\s*in\s*\d+\s*team/,/^[mw]\s*-/,/^into\b/,/^crossfit\b/,/^["'“]+the /,/^quarter ?final/,/event\s*\d*\.?$/,/^\d+\s*(unbroken)( sets)?\b/,/^\d+(-\d+)+-?\+?-?max$/,/^\d+\s*(cindy|mary|fran|grace|helen|annie)$/,/^\d*\s*sets?\s*:?$/,/where you left off/,/^directly in ?to/,/^record\b/,/zone ?\d* ?pace/,/^\d{2,4}[./-]\d{1,2}[./-]\d{1,2}/,/^[\d\s.,:~-]+$/,/^[mw]\s*:/,/^\([^)]*\)$/,/rest as needed/,/^\d+\s*min\s*amrap$/,/^time ?cap/,/^and the[nm]/,/^then\b/,/^directly into/,/^rest\b/,/^round ?\d*\b/,/^r\d+\b/,/^event/,/^for total load/,/^w\.?o\.?d\b/,/^(crossfit )?open\b/,/^\[/,/^on the minute/,/^\d* ?(super|giant) ?sets?/,/^barbell/,/^dumbbells?\b/,/^practice/,/^\d+ to \d+/,/^(red|blue|hybrid|close|make|cardio|unbroken|odd|even|lbs?|extra|fat burning|skill|strength|metcon|rx|scaled|or|and|with a partner|partner|team)\b/,/^for (time|quality|load)/,/^i go,? you go/,/^\d+ in \d+ team/,/^(teams? of|in teams)/,/^".*"$/,/^“.*”$/,/^build/,/^max\b/,/^find\b/,/^\d+\s*rm\b/,/^chipper/,/^ladder/,/^tabata/,/^death by/,/^(grace|isabel|cindy|mary|d\.?t|fran|murph|helen|karen|diane|elizabeth|jackie|annie|nancy|kelly|chelsea|barbara|amanda|angie|eva|lynne|nicole|kalsu|the standard)\b/];
 function mvAlias(){return S.settings.mvAlias||{};}
+function mvCustom(){return Array.isArray(S.settings.mvCustom)?S.settings.mvCustom:[];}
+function mvNames(){return MV_NAMES.concat(mvCustom().map(x=>x.n));}
 function mvKey(t){return String(t||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[\d/]+\s*(cal|m|km|lb|kg|k|reps?)?\b/g,'').replace(/[^a-z.&\- ]/g,'').replace(/\s+/g,' ').trim().replace(/^[.\- ]+|[.\- ]+$/g,'');}
-function mvFind(s){const al=mvAlias();const k=mvKey(s);if(k&&al[k])return al[k];for(const [n,r] of MV_RX)if(r.test(s))return n;return null;}
+function mvFind(s){const al=mvAlias();const k=mvKey(s);if(k&&al[k])return al[k];const nk=String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');for(const c of mvCustom()){const cn=String(c.n||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(cn&&nk.includes(cn))return c.n;}for(const [n,r] of MV_RX)if(r.test(s))return n;return null;}
 /* 한 파트 읽기 → {lines:[{i,t,c,chip,info}], it:[{i,m,n,nf,u,lp,t}], k, lad, mode} · i = 빈 줄 뺀 순번 (회원 앱 Scaled 줄 번호와 같음) */
 function mvParse(desc,type,team){const L=String(desc||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30);
-  const out={lines:[],it:[],k:null,lad:null,mode:type==='amrap'?'amrap':'fixed',scheme:null};let inLoop=false,seenHdr=false,pend=null;const hasHdr=L.some(t=>/^([sc]\d?\s*[.)]\s*)?(\d+\s*(rft|rounds?|r)\b|e\d+mom|emom|every|on the|amrap|\d+\s*min\s*on)/i.test(t));
+  const out={lines:[],it:[],k:null,lad:null,mode:type==='amrap'?'amrap':'fixed',scheme:null};let inLoop=false,seenHdr=false,pend=null;const hasHdr=L.some(t=>/^([sc]\d?\s*[.)]\s*)?(\d+\s*(rft|rounds?|r)\b|e\d*mom|every|on the|amrap|\d+\s*min(utes?)?\s*(on|amrap)|[\d:]+\s*(min|sec)?\s*on\s)/i.test(t));
   L.forEach((t,i)=>{const ln={i,t,c:'q',chip:'확인 필요',info:''};out.lines.push(ln);
-    const s=t.replace(/^([SCABscab]\d?|\d+)\s*[.)]\s*(?=\D)/,'').trim();const low=s.toLowerCase();
+    const s=t.replace(/^[\u200b\ufeff]+/,'').replace(/^[SCABscab]\d?\s*[.)]\s*(?=\S)|^\d+\s*[.)]\s*(?=\D)/,'').trim();const low=s.toLowerCase();
     const hg=(s.match(/[가-힣]/g)||[]).length,lt=(s.match(/[a-z]/gi)||[]).length;
     if(/^[@#*※]/.test(t)||hg>lt){Object.assign(ln,{c:'n',chip:'메모 · 안 셈',info:'강도 · 휴식 · 기록 방법 메모'});return;}
     let m;
+    if((m=low.match(/^e(\d*)mom\s*(\d+)\s*sets?\b/))||(m=low.match(/^(\d+)\s*sec\s*[x×]\s*(\d+)\s*sets?/))){out.k=+m[2];inLoop=true;seenHdr=true;Object.assign(ln,{c:'sec',chip:`× ${m[2]}세트`,info:'구간: 아래 줄 반복'});return;}
+    if((m=low.match(/^e(\d*)mom\s*(\d+)\s*(min|mins|minutes?|분)?\s*:?\s*$/))||(m=low.match(/^e(\d*)mom\s*[x×]\s*(\d+)\s*(min|mins|minutes?|분)\s*:?\s*$/))||(m=low.match(/^e()mom\s*[x×]\s*(\d+)\s*:?\s*$/))){const per=+(m[1]||1),N=+m[2];out.rot={n:Math.max(1,Math.floor(N/per)),N,per,hdr:i};inLoop=true;seenHdr=true;Object.assign(ln,{c:'sec',chip:`${N}분 · 돌아가며`,info:`${per>1?per+'분마다':'매분'} 한 칸씩 · 칸 수로 나눔`});return;}
+    if((m=low.match(/^(\d+)\s*min(?:utes?)?\s*amrap\b/))){out.mode='amrap';inLoop=true;seenHdr=true;Object.assign(ln,{c:'sec',chip:'AMRAP · 회원 결과로',info:`${m[1]}분`});return;}
+    if((m=low.match(/^[\d:]+\s*(?:min|sec)?\s*on\s*[\/,]?\s*[\d:]+\s*(?:min|sec)?\s*off\s*[x×]\s*(\d+)/))){out.k=+m[1];inLoop=true;seenHdr=true;Object.assign(ln,{c:'sec',chip:`× ${m[1]}세트`,info:'구간: 아래 줄 반복'});return;}
+    if(out.rot&&/^(\d+\s*(min|sec|s)?\s*)?rest\b/.test(low)){Object.assign(ln,{c:'n',chip:'휴식 · 한 칸',info:'돌아가는 칸으로 셈'});ln.rest=true;return;}
     if((m=low.match(/^(\d+)\s*(rft|rounds?|r)\b/))||(m=low.match(/^e\d+mom\s*[x×]\s*(\d+)/))||(m=low.match(/^(?:every|on the)\s*[\d:]+\s*(?:min)?\s*[x×]\s*(\d+)/))||(m=low.match(/^\d+\s*min\s*on.*?[x×]\s*(\d+)/))||(m=low.match(/^emom\s*(\d+)/))){
       out.k=+m[1];inLoop=true;seenHdr=true;Object.assign(ln,{c:'sec',chip:`× ${m[1]}`+(/set|e\d+mom|every|on the/.test(low)?'세트':/emom/.test(low)?'분':' 라운드'),info:'구간: 아래 줄 반복'});return;}
+    if(/^e\d*mom\b/.test(low)&&!/\d/.test(low.replace(/^e\d*mom/,'').replace(/\[.*$/,''))){inLoop=true;seenHdr=true;Object.assign(ln,{c:'sec',chip:'EMOM · 분 수 없음',info:'총 몇 분인지 안 적혀 1번으로 셈 (「EMOM 20」처럼 적으면 정확)'});return;}
     if((m=low.match(/^amrap\s*(\d+)/))){out.mode='amrap';inLoop=true;seenHdr=true;Object.assign(ln,{c:'sec',chip:'AMRAP · 회원 결과로',info:`${m[1]}분 · 라운드 + 개수로 계산`});return;}
     if(/^\d+(\s*-\s*\d+){2,}\s*[-.…]*$/.test(low)){const ns=low.match(/\d+/g).map(Number);const open=/[.…]\s*$/.test(low)||out.mode==='amrap';
       if(open){out.lad={s:ns[0],inc:ns[1]-ns[0]};Object.assign(ln,{c:'sec',chip:'사다리 · 회원 결과로',info:`${ns.join('-')}… 라운드마다 ${ns[1]-ns[0]}개씩`});}
@@ -9261,10 +9269,11 @@ function mvParse(desc,type,team){const L=String(desc||'').split('\n').map(x=>x.t
     const buy=/^(buy ?in|cash ?out)\s*:?\s*/i.exec(s);const body=buy?s.slice(buy[0].length):s;
     if(!buy){for(const r of MV_SEC)if(r.test(low)){Object.assign(ln,{c:'n',chip:'구간 · 표시',info:''});return;}}
     const tm0=body.match(/^(\d+):(\d\d)\s+(.*)$/);if(tm0&&mvFind(tm0[3])){const it0={i,m:mvFind(tm0[3]),n:+tm0[1]+(+tm0[2])/60,nf:null,u:'min',lp:hasHdr?seenHdr&&inLoop:true,t:t.slice(0,60)};out.it.push(it0);ln.it=it0;ln.c='mv';return;}
-    m=body.match(/^(\d+(?:\.\d+)?)(?:\s*\/\s*(\d+(?:\.\d+)?))?\s*(cal|calories|m|meter|km|min|mins|sec|reps?|k)?\b\.?\s*(.*)$/i);
+    m=body.match(/^(\d+(?:\.\d+)?)(?:\s*\/\s*(\d+(?:\.\d+)?))?\s*(cal|calories|m(?!\.\s*u\b)|meter|km|min|mins|sec|reps?|k)?\b\.?\s*(.*)$/i);
     const mvName=mvFind(m?m[4]:body);const ak=mvAlias()[mvKey(m?m[4]:body)];
     if(ak==='-'){Object.assign(ln,{c:'n',chip:'메모 · 안 셈',info:'코치가 「세지 않음」으로 정함'});return;}
-    if(!mvName){if(buy)Object.assign(ln,{c:'sec',chip:'처음 1번',info:'Buy In'});return;}
+    if(!mvName){if(buy){Object.assign(ln,{c:'sec',chip:'처음 1번',info:'Buy In'});return;}
+      if(/%|\brm\b|\blbs?\b|\bkg\b|^\d+\s*[x×*]\s*\d+|^\d+\s*\/\s*\d+\s*$|\(heavy\)|\(speed\)/.test(low)){Object.assign(ln,{c:'n',chip:'무게 · 세트 메모',info:'무게 · 퍼센트 · 세트 표기 (세지 않음)'});}return;}
     let n=null,nf=null,u='reps';
     if(m){n=+m[1];nf=m[2]?+m[2]:null;const uu=(m[3]||'').toLowerCase();u=/^cal/.test(uu)?'cal':/^(m|meter|km)$/.test(uu)?'m':/^min/.test(uu)?'min':/^sec/.test(uu)?'sec':'reps';if(uu==='km')n*=1000,nf=nf&&nf*1000;}
     else{const tm=body.match(/(\d+):(\d\d)/);if(tm&&mvName==='Plank'){n=+tm[1]+(+tm[2])/60;u='min';}else if(out.scheme){n=out.scheme;}}
@@ -9273,6 +9282,7 @@ function mvParse(desc,type,team){const L=String(desc||'').split('\n').map(x=>x.t
     const it={i,m:mvName,n,nf,u,lp,t:t.slice(0,60)};
     if(n==null&&!out.lad){pend=it;Object.assign(ln,{c:'q',chip:mvName+' · 개수?',info:'개수가 안 적힘 (아래 줄 「10 x 5」 · 「12-9-6」을 기다림)'});out.it.push(it);ln.it=it;return;}
     out.it.push(it);ln.it=it;ln.c='mv';});
+  if(out.rot){const st=out.lines.filter(l=>l.i>out.rot.hdr&&(l.rest||(l.it&&l.it.lp&&l.it.n!=null)));const c=st.length||1;out.rot.c=c;const b=Math.floor(out.rot.n/c),rm=out.rot.n%c;st.forEach((l,j)=>{if(l.it){l.it.kk=b+(j<rm?1:0);l.it.rot=c;}});if(c===1&&st[0]&&st[0].it)st[0].it.kk=out.rot.n;}
   /* 줄마다 표시 마무리 */
   const tm=Number(team)||0;
   out.lines.forEach(ln=>{const it=ln.it;if(!it)return;
@@ -9283,7 +9293,7 @@ function mvParse(desc,type,team){const L=String(desc||'').split('\n').map(x=>x.t
     const tot=per?null:Math.round(it.n*kk*10)/10;
     ln.c=p&&it.u===(p.ty==='time'?'min':'reps')?'ok':'mv';
     ln.chip=`${it.m} · ${per?'결과로 계산':tot.toLocaleString()+unit}${ln.c==='ok'?' · 패치':''}`;
-    ln.info=per?(out.lad&&it.n==null?'사다리 개수 × 회원 결과':`${it.n}${unit} × 회원 결과 (라운드)`):`${it.n}${it.nf!=null?'/'+it.nf:''}${unit}${kk>1?' × '+kk+' = '+tot.toLocaleString()+unit:''}${tm>1?' · '+tm+'인 팀 → 1인 '+Math.round(tot/tm).toLocaleString()+unit:''}`;});
+    ln.info=(it.rot>1&&!per)?`${it.n}${it.nf!=null?'/'+it.nf:''}${unit} × ${kk}번 (${out.rot.N}분 · ${it.rot}칸 돌아가며) = ${tot.toLocaleString()}${unit}`:per?(out.lad&&it.n==null?'사다리 개수 × 회원 결과':`${it.n}${unit} × 회원 결과 (라운드)`):`${it.n}${it.nf!=null?'/'+it.nf:''}${unit}${kk>1?' × '+kk+' = '+tot.toLocaleString()+unit:''}${tm>1?' · '+tm+'인 팀 → 1인 '+Math.round(tot/tm).toLocaleString()+unit:''}`;});
   return out;}
 function mvPart(x){if(!x||x.type==='none')return undefined;const r=mvParse(x.desc,x.type,x.team);const it=r.it.filter(i=>i.n!=null||r.lad).map(i=>{const o={i:i.i,m:i.m,n:i.n,u:i.u,lp:!!i.lp,t:i.t};if(i.nf!=null)o.nf=i.nf;if(i.k!=null)o.k=i.k;return o;});
   return it.length?{v:1,k:r.k,lad:r.lad,mode:r.mode,it}:undefined;}
@@ -9297,28 +9307,34 @@ function mvPanel(desc,type,team){if(!String(desc||'').trim()||type==='none')retu
 function mvFixOpen(line){const s=line.replace(/^([SCABscab]\d?|\d+)\s*[.)]\s*(?=\D)/,'').replace(/^(buy ?in|cash ?out)\s*:?\s*/i,'');const m=s.match(/^(\d+(?:\.\d+)?)(?:\s*\/\s*\d+)?\s*(cal|m|km|min|sec|reps?|k)?\b\.?\s*(.*)$/i);const key=mvKey(m?m[3]:s);
   if(!key)return toast('이 줄은 동작 이름이 없어요');const cur=mvAlias()[key]||mvFind(m?m[3]:s)||'';
   modal({title:'동작 고르기',body:`<div class="sub" style="margin-bottom:8px">「${esc(line)}」 — <b>${esc(key)}</b>를 어떤 동작으로 볼까요? 고르면 다음부터 같은 표기는 자동으로 읽어요.</div>
-    <div class="fld"><label>동작</label><select class="f" id="mv-pick"><option value="">(사전 기본값으로 되돌리기)</option><option value="-" ${cur==='-'?'selected':''}>세지 않음 (메모 · 구간)</option>${MV_NAMES.slice().sort().map(n=>`<option ${cur===n?'selected':''}>${esc(n)}</option>`).join('')}</select></div>`,ok:'저장',
-   collect:()=>document.getElementById('mv-pick').value,
-   onOk:v=>{const al=Object.assign({},mvAlias());if(v)al[key]=v;else delete al[key];S.settings.mvAlias=al;commit('설정 변경',`동작 사전: 「${key}」 → ${v==='-'?'세지 않음':v||'기본값'}`);mvRefresh();if(ui.tab==='tools')render();toast('기억했어요 · 같은 표기는 다음부터 자동','ok');}});}
+    <div class="fld"><label>동작</label><select class="f" id="mv-pick"><option value="">(사전 기본값으로 되돌리기)</option><option value="-" ${cur==='-'?'selected':''}>세지 않음 (메모 · 구간)</option><option value="+">＋ 새 동작으로 추가…</option>${mvNames().slice().sort().map(n=>`<option ${cur===n?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
+    <div id="mv-new" style="display:none"><div class="fld"><label>새 동작 이름 (영문 권장)</label><input class="f" id="mv-nn" placeholder="예: Flutter Kick"></div><div class="fld"><label>계열 (홈 점검 · 통계 묶음)</label><select class="f" id="mv-nf"><option value="">(없음)</option>${Object.keys(MV_FAM).map(f=>`<option>${esc(f)}</option>`).join('')}</select></div></div><div class="err" id="mv-err"></div>`,ok:'저장',
+   collect:()=>{const v=document.getElementById('mv-pick').value;if(v!=='+')return v;const n=document.getElementById('mv-nn').value.trim().replace(/\s+/g,' ');if(!n){document.getElementById('mv-err').textContent='새 동작 이름을 적어 주세요.';return null;}if(mvNames().some(x=>x.toLowerCase()===n.toLowerCase())){document.getElementById('mv-err').textContent='이미 있는 동작이에요 · 목록에서 골라 주세요.';return null;}return {n,f:document.getElementById('mv-nf').value};},
+   onOk:v=>{const al=Object.assign({},mvAlias());if(v&&typeof v==='object'){S.settings.mvCustom=mvCustom().concat([{n:v.n,f:v.f||''}]);v=v.n;}if(v)al[key]=v;else delete al[key];S.settings.mvAlias=al;commit('설정 변경',`동작 사전: 「${key}」 → ${v==='-'?'세지 않음':v||'기본값'}`);mvRefresh();if(ui.tab==='tools')render();toast('기억했어요 · 같은 표기는 다음부터 자동','ok');}});}
+document.addEventListener('change',e=>{if(e.target.id==='mv-pick'){const b=document.getElementById('mv-new');if(b)b.style.display=e.target.value==='+'?'':'none';}});
 function mvRefresh(){document.querySelectorAll('textarea[id^="wp-desc-"]').forEach(ta=>{const i=ta.id.slice(8);const d=ui.wod&&ui.wod.draft&&ui.wod.draft.parts[i];const box=document.getElementById('mvp-'+i);if(box)box.innerHTML=mvPanel(ta.value,d?d.type:'fortime',Number((document.getElementById('wp-team-'+i)||{}).value)||0);});}
 document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('textarea[id^="wp-desc-"]'))mvRefresh();});
 document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('select[id^="wp-team-"]'))mvRefresh();});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-a^="mv-"]');if(!t)return;const a=t.dataset.a;if(!['mv-fix','mv-scan','mv-more'].includes(a))return;e.preventDefault();e.stopPropagation();
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a^="mv-"]');if(!t)return;const a=t.dataset.a;if(!['mv-fix','mv-scan','mv-more','mv-al','mv-undo','mv-open'].includes(a))return;e.preventDefault();e.stopPropagation();
+  if(a==='mv-al'){mvs.al=!mvs.al;render();return;}
+  if(a==='mv-undo'){const k=t.dataset.v;const al=Object.assign({},mvAlias());const was=al[k];delete al[k];S.settings.mvAlias=al;commit('설정 변경',`동작 사전: 「${k}」 기억 지움 (${was==='-'?'세지 않음':was})`);if(mvs.res)mvs.res=mvScan();render();toast('되돌렸어요 · 사전 기본값으로 읽어요','ok');return;}
+  if(a==='mv-open'){const w=S.wods.find(x=>x.id===t.dataset.v);if(!w)return toast('WOD를 찾지 못했어요');ui.tab='wod';ui.wod=ui.wod||{};ui.wod.branch=w.branchId;ui.wod.date=w.date;ui.wod.week=D.weekStart(w.date);ui.wod.tab='wod';render();return;}
   if(a==='mv-fix')mvFixOpen(t.dataset.v);else if(a==='mv-scan'){mvs.res=mvScan();render();}else if(a==='mv-more'){mvs.all=!mvs.all;render();}},true);
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-a="mv-fix"]')){e.preventDefault();mvFixOpen(e.target.dataset.v);}});
 const _mvPartCard=partCard;partCard=function(p,i,n,edit){const h=_mvPartCard(p,i,n,edit);const k='<div class="fld" style="margin:0"><label>Scaled 기준';
   return h.includes(k)?h.replace(k,`<div id="mvp-${i}">${mvPanel(p.desc,p.type,p.team)}</div>`+k):h;};
 /* ---- 도구 › 동작 인식 점검 (등록된 WOD 전체) ---- */
-const mvs={res:null,all:false};
-function mvScan(){let tot=0,q=0,mv=0,nc=0;const unk={};S.wods.forEach(w=>{const r=mvParse(w.desc,w.type,w.team);r.lines.forEach(l=>{tot++;if(l.c==='q'){q++;if(l.it){nc++;return;}const k=mvKey(l.t)||l.t.toLowerCase();(unk[k]=unk[k]||{n:0,ex:l.t}).n++;}if(l.c==='mv'||l.c==='ok')mv++;});});
+const mvs={res:null,all:false,al:false};
+function mvScan(){let tot=0,q=0,mv=0,nc=0;const unk={};S.wods.forEach(w=>{const r=mvParse(w.desc,w.type,w.team);r.lines.forEach(l=>{tot++;if(l.c==='q'){q++;if(l.it){nc++;return;}const k=mvKey(l.t)||l.t.toLowerCase();(unk[k]=unk[k]||{n:0,ex:l.t,w:w.id,d:w.date}).n++;}if(l.c==='mv'||l.c==='ok')mv++;});});
   return {wods:S.wods.length,tot,q,mv,nc,unk:Object.entries(unk).sort((a,b)=>b[1].n-a[1].n),at:Date.now()};}
 function mvToolCard(){const r=mvs.res;const rate=r&&r.tot?Math.round(1000*(r.tot-r.q)/r.tot)/10:null;const al=Object.keys(mvAlias()).length;
-  return `<div class="card mvtc" style="grid-column:1/-1"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>동작 인식 점검</b><span class="sub">등록된 WOD를 인식기로 읽어 모르는 표기를 찾아요 · 고른 표기 ${al}개 기억 중</span><span style="flex:1"></span><button class="btn sm" data-a="mv-scan">${r?'다시 점검':'지난 WOD 전체 점검'}</button></div>
+  return `<div class="card mvtc" style="grid-column:1/-1"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>동작 인식 점검</b><span class="sub">등록된 WOD를 인식기로 읽어 모르는 표기를 찾아요 · 고른 표기 ${al}개 기억 중${mvCustom().length?' · 새 동작 '+mvCustom().length+'개':''}</span>${al?`<button class="btn sm ghost" data-a="mv-al">${mvs.al?'기억 목록 접기':'기억한 표기 보기'}</button>`:''}<span style="flex:1"></span><button class="btn sm" data-a="mv-scan">${r?'다시 점검':'지난 WOD 전체 점검'}</button></div>
+   ${mvs.al&&al?`<table class="t" style="margin:8px 0"><thead><tr><th>표기</th><th>읽는 방식</th><th style="width:96px"></th></tr></thead><tbody>${Object.entries(mvAlias()).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>`<tr><td class="mono">${esc(k)}</td><td>${v==='-'?'<span class="sub">세지 않음</span>':esc(v)}</td><td><button class="btn sm ghost" data-a="mv-undo" data-v="${esc(k)}">되돌리기</button></td></tr>`).join('')}</tbody></table>`:''}
    ${r?`<div style="display:flex;gap:18px;margin:10px 0;flex-wrap:wrap"><div><span class="sub">WOD</span><div class="big">${r.wods.toLocaleString()}</div></div><div><span class="sub">줄</span><div class="big">${r.tot.toLocaleString()}</div></div><div><span class="sub">자동으로 읽음</span><div class="big">${rate}%</div></div><div><span class="sub">확인 필요한 줄</span><div class="big">${r.q.toLocaleString()}</div></div></div>${r.nc?`<div class="sub" style="margin-bottom:6px">그중 ${r.nc}줄은 동작은 알지만 개수가 안 적힌 줄이에요 (예: 「Deadlift」만 쓰고 「10 x 5」가 없음) · 세지 않고 넘어가요</div>`:''}
-   ${r.unk.length?`<table class="t"><thead><tr><th class="num" style="width:50px">횟수</th><th>모르는 표기</th><th>예</th><th style="width:96px"></th></tr></thead><tbody>${r.unk.slice(0,mvs.all?200:12).map(([k,o])=>`<tr><td class="num">${o.n}</td><td><b>${esc(k)}</b></td><td class="sub mono">${esc(o.ex)}</td><td><button class="btn sm" data-a="mv-fix" data-v="${esc(o.ex)}">동작 고르기</button></td></tr>`).join('')}</tbody></table>${r.unk.length>12?`<button class="btn sm ghost" data-a="mv-more" style="margin-top:6px">${mvs.all?'접기':'모두 보기 ('+r.unk.length+'개)'}</button>`:''}`:'<div class="sub">모르는 표기가 없어요</div>'}`:'<div class="sub" style="margin-top:6px">7년치 WOD(2020~2026)로 미리 다듬은 사전이 들어 있어요 · 점검하면 우리 체육관 표기 중 모르는 것만 골라 보여요</div>'}</div>`;}
+   ${r.unk.length?`<table class="t"><thead><tr><th class="num" style="width:50px">횟수</th><th>모르는 표기</th><th>예</th><th style="width:96px"></th></tr></thead><tbody>${r.unk.slice(0,mvs.all?200:12).map(([k,o])=>`<tr><td class="num">${o.n}</td><td><b>${esc(k)}</b></td><td class="sub mono">${o.w?`<a href="#" data-a="mv-open" data-v="${esc(o.w)}" title="이 WOD 열기">${esc(o.ex)} <span class="sub">· ${esc(String(o.d||'').slice(2))}</span></a>`:esc(o.ex)}</td><td><button class="btn sm" data-a="mv-fix" data-v="${esc(o.ex)}">동작 고르기</button></td></tr>`).join('')}</tbody></table>${r.unk.length>12?`<button class="btn sm ghost" data-a="mv-more" style="margin-top:6px">${mvs.all?'접기':'모두 보기 ('+r.unk.length+'개)'}</button>`:''}`:'<div class="sub">모르는 표기가 없어요</div>'}`:'<div class="sub" style="margin-top:6px">7년치 WOD(2020~2026)로 미리 다듬은 사전이 들어 있어요 · 점검하면 우리 체육관 표기 중 모르는 것만 골라 보여요</div>'}</div>`;}
 const _mvTools=pageTools;pageTools=function(){const h=_mvTools();const k='<div class="grid2 pad">';return h.includes(k)?h.replace(k,k+mvToolCard()):h;};
 /* ---- 3단계: 홈 › 이번 달 동작 점검 (본사 · 지점 관리자) ---- */
-function mvFamOf(m){for(const [f,l] of Object.entries(MV_FAM))if(l.includes(m))return f;return null;}
+function mvFamOf(m){for(const [f,l] of Object.entries(MV_FAM))if(l.includes(m))return f;const c=mvCustom().find(x=>x.n===m);return c&&c.f||null;}
 function mvMonth(bid,ym){const c={};S.wods.filter(w=>w.branchId===bid&&String(w.date).slice(0,7)===ym).forEach(w=>{const seen=new Set();mvParse(w.desc,w.type,w.team).it.forEach(it=>{const f=mvFamOf(it.m);if(f&&!seen.has(f)){seen.add(f);c[f]=(c[f]||0)+1;}});});return c;}
 const mvcc={k:null,h:''};
 function mvCheckCard(){if(!isAdmin()||!S.wods.length)return '';const ck=[S.wods.length,today(),scopeIds().join(','),me().branchId,(S.log[0]||{}).ts,Object.keys(mvAlias()).length].join('|');if(mvcc.k===ck)return mvcc.h;mvcc.k=ck;mvcc.h=mvCheckCard0();return mvcc.h;}
