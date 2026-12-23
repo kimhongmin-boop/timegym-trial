@@ -639,6 +639,7 @@ html.mo-on .webver{margin-top:env(safe-area-inset-top)}
 .cm-stat summary{cursor:pointer;list-style:none}.cm-stat summary::-webkit-details-marker{display:none}
 .cm-sub{background:#ece6fb;color:#5a3fb0}.sb-card{border:1px solid #cfc3f3}
 .ch-card{text-align:left;width:100%}
+.mo-card.ch-card{padding:14px 16px;background:#fff7f7;gap:12px;line-height:1.5;border-bottom:1px solid #f0c9c9}.ch-card .mo-sub2{margin-top:4px}
 .b-amb{background:#fbefd9;color:#7a4b06}
 
 /* 12/3 앱 버전 표시 */
@@ -1052,7 +1053,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.206';
+const APP_VERSION = '0.1.207';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
