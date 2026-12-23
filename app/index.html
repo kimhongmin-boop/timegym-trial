@@ -287,6 +287,7 @@ html[data-fs="1"] main,html[data-fs="1"] .sheet>*{zoom:1.1}html[data-fs="2"] mai
 .hrule{margin:8px 0 10px;padding:10px 12px;border-radius:10px;background:var(--bg2,rgba(127,127,127,.08));font-size:13px;line-height:1.6}.hrule ul{margin:4px 0 0;padding-left:18px}.hrule li b{color:var(--brand2)}
 .since{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 2px;padding:10px 12px;border-radius:10px;background:var(--bg2,rgba(127,127,127,.08));font-size:14px}.since b{color:var(--brand2)}
 .days button{position:relative}.evstar{position:absolute;top:-5px;right:-3px;background:#e0a100;color:#fff;border-radius:8px;font-size:9px;font-style:normal;padding:0 4px;line-height:15px}
+.evday{border:1.5px solid rgba(224,161,0,.6)!important;background:rgba(224,161,0,.09)!important}.evday .evh{color:#d99a00;font-size:16px}.evd-c{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(127,127,127,.08)}.evday .evd-bk{width:100%;margin-top:10px}
 .cls.ev{border:2px solid #e0a100!important;background:rgba(224,161,0,.07)}.evlab{display:inline-block;background:#e0a100;color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;margin-right:4px}
 /* 12/4 iOS 26: 문서 전체가 스크롤되면 상단(상태바 · 머리글)에 시스템 흐림 효과가 덮임 → 앱 안쪽(#app)만 스크롤 (관리자 앱과 같은 방식) */
 
@@ -455,7 +456,7 @@ html[data-theme=dark] .scx .scl.chg,html[data-theme=dark] .scx .scl.ed{color:#1d
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.69',VER_DATE='2026-12-22';const PROD='1'==='1';
+const VER='link-3.70',VER_DATE='2026-12-23';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -784,6 +785,12 @@ function scaleHTML(w,rx){const s=w.scale||[];if(!s.length)return '';const k=rx?'
 function wodCard(w,label){return `<section class="card wod"><div class="row"><span class="lbl">${label}</span><span class="sp"></span><span class="chip gray">${WK[w.kind]||'WOD'}</span></div><h2 style="font-size:20px">${esc(wTitle(w))}</h2>${w.descr?`<pre>${esc(w.descr)}</pre>`:''}${w.cap?`<div class="sub">타임캡 ${w.cap}분</div>`:''}${scaleHTML(w,true)}</section>`;}
 
 /* ---- 홈 ---- */
+/* 12/23 휴무일 이벤트: 그날 정규 수업이 모두 「휴무」로 쉬고 이벤트 수업만 열리면 (오늘부터 3일 안) 홈 위에 안내 + 예약 카드 */
+function evDay(){const t=D.now.slice(0,10);const ds=[...new Set((D.classes||[]).map(c=>c.d))].filter(d=>d>=t).sort().slice(0,3);
+ for(const d of ds){const cs=D.classes.filter(c=>c.d===d);const ev=cs.filter(c=>isEvN(c.n)&&!c.off);const rg=cs.filter(c=>!isEvN(c.n));
+  if(ev.length&&rg.every(c=>c.off&&/^휴무/.test(c.off)))return {d,ev,why:String((rg.find(c=>c.off)||{}).off||'').replace(/^휴무 · /,'')};}return null;}
+function evDayHTML(){const E=evDay();if(!E)return '';const left=c=>Math.max(0,(c.cap||0)-(c.taken||0));
+ return `<section class="card evday"><b class="evh">${esc(md(E.d))} (${'일월화수목금토'[new Date(E.d+'T00:00:00').getDay()]}) ${esc(E.why||'휴무')} 휴무</b><div class="sub">정규 수업은 쉬어요 · 이벤트 수업만 열려요</div>${E.ev.map(c=>`<div class="evd-c"><div>${clsNm(c.n)}</div><div class="sub">${esc(c.t)} · ${c.started?'시작됨':isBk(c)?'예약됨':'남은 자리 '+left(c)+' / '+c.cap}</div></div>`).join('')}<button class="btn pri evd-bk" data-a="evd-bk" data-v="${esc(E.d)}">${E.ev.some(isBk)?'내 예약 보기 ›':'이벤트 수업 예약하기 ›'}</button></section>`;}
 function nextClass(){return allMine().filter(c=>!c.started&&!c.off&&c.my&&c.my.st==='bk').sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t))[0];}
 function vHome(){if(isSt())return vHomeS();const t=D.now.slice(0,10);const m=D.me;const end=m.ms_end;const left=end?Math.round((new Date(end+'T00:00:00')-new Date(t+'T00:00:00'))/864e5):null;
  const st=left==null?['확인 필요','gray']:left<0?['만료','bad']:left<=7?['만료 임박','warn']:['이용 중',''];const nc=nextClass();const w=D.wod;const pend=D.holds.find(h=>h.st==='wait');
@@ -801,7 +808,7 @@ function vHome(){if(isSt())return vHomeS();const t=D.now.slice(0,10);const m=D.m
   <div class="row" style="align-items:flex-end"><div><div class="sub">종료일</div><h2>${end?ko(end):'—'}</h2></div><span class="sp"></span><span class="big">${left==null?'':left>=0?'D-'+left:'만료'}</span></div>
   ${left!=null&&left<=7&&left>=0?'<div class="sub" style="color:var(--warn)">곧 만료돼요. 재등록은 데스크에서 해 주세요.</div>':''}
   ${pend?`<div class="sub" style="color:var(--warn)">휴회 신청 승인 대기 · ${md(pend.s)} ~ ${md(pend.e)}</div>`:''}</section>
- <section class="card"><div class="row"><span class="lbl">다음 수업</span><span class="sp"></span><a href="#book" data-a="tab" data-v="book">주간 시간표</a></div>
+ ${evDayHTML()}<section class="card"><div class="row"><span class="lbl">다음 수업</span><span class="sp"></span><a href="#book" data-a="tab" data-v="book">주간 시간표</a></div>
   ${nc?`<div><div class="row" style="align-items:baseline;gap:10px"><b style="font-size:28px;font-variant-numeric:tabular-nums">${nc.t}</b><span class="sub" style="font-size:15px">${nc.d===t?'오늘':ko(nc.d)}</span></div><b>${esc(nc.n)}</b>${nc.away?` <span class="chip vf bc-${brK(nc.br)}">${esc(nc.br)} 방문</span>`:''}<div class="sub">${esc(nc.c)} 코치 · ${nc.taken}/${nc.cap}명${m.np&&m.np.pre&&D.push_n?' · '+hrs(D.set.pre_min)+' 전에 알려 드려요':''}</div></div></div>
    <div class="btns">${inWin(nc)?'<button class="btn pri sm" data-a="qr">QR 출석</button>':`<button class="btn line sm" data-a="cancel" data-v="${nc.d}|${nc.t}" ${nc.cut?'disabled':''}>예약 취소</button>`}<button class="btn sm" data-a="tab" data-v="book">다른 시간</button></div>
    ${nc.cut&&!inWin(nc)?`<div class="sub">수업 ${cutL()} 전부터는 취소할 수 없어요</div>`:''}`:'<div class="sub">예정된 수업이 없어요. 예약 탭에서 수업을 골라 주세요.</div>'}
@@ -885,6 +892,7 @@ function vHomeS(){const t=D.now.slice(0,10);const m=D.me;const end=m.ms_end;cons
  return `<div class="s-band s-hero s-hero2"><div class="s-pf" data-a="tab" data-v="me" role="button"><div style="flex:1;min-width:0"><div class="s-pn">${nm}</div><div class="s-mt">${esc(motto)}</div></div><span class="s-arr">›</span></div>
   ${msBand()}${pend?`<div class="s-note">휴회 신청 승인 대기 · ${md(pend.s)} ~ ${md(pend.e)}</div>`:''}</div>
  <div class="s-sheet">
+ ${evDayHTML()}
  ${dk?`<button class="notice desk" data-a="inbox" data-v="desk"><b>나에게</b><span>${esc(dk.title||dk.msg)}${IB.unread>1?' 외 '+(IB.unread-1)+'개':''}</span>›</button>`:''}
  ${nts.length?(()=>{const all=D.notices;const un=all.filter(ntcUnread);const rd=all.filter(n=>!ntcUnread(n));const two=[...un,...rd].slice(0,2);
   return `<section class="card s-ntc"><div class="s-ch"><span class="s-nic">${svg(HI.mega)}</span><span>공지</span>${un.length?`<span class="s-ncnt">새 ${un.length}</span>`:''}<span class="sp"></span><a href="#" data-a="notice">전체 ${all.length} ›</a></div>${two.map(n=>{const u=ntcUnread(n);return `<button class="s-nt ${u?'u':''}" data-a="ntc" data-v="${n.id}">${u?'<span class="nnew">NEW</span>':'<i></i>'}<span>${esc(n.title)}</span><small>${esc(String(n.at||'').replace('/','.'))}</small></button>`;}).join('')}${un.length>2?`<button class="s-nmore" data-a="notice">새 공지 ${un.length-2}개 더 ›</button>`:''}</section>`;})():''}
@@ -1525,6 +1533,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
  const dv=()=>{const [d,t]=v.split('|');const o={p_d:d,p_t:t};if(curBr())o.p_branch=curBr();return o;};
  const dv0c=()=>{const [d,t]=v.split('|');return {p_d:d,p_t:t};};
  switch(a){
+  case 'evd-bk':ui.day=v;ui.tab='book';try{history.pushState(null,'','#book');}catch(_){}ui.err='';render();appTop();break;
   case 'tab':if(v==='book'&&ui.tab!=='book'){try{ui.bv=localStorage.getItem('tg.m.bv')||'list';}catch(_){}}if(ui.tab!==v){try{history.pushState(null,'','#'+v);}catch(_){}}ui.tab=v;ui.err='';render();appTop();break;
   case 'day':ui.showPast=false;ui.day=v;render();break;
   case 'rg-auto':{if(RG.on!==false){const n=RG.mine-RG.cut;ui.cf={h:'자동 예약 끄기',b:n?`앞으로 잡혀 있는 주 이용 자동 예약 <b>${n}건</b>이 <b>취소</b>돼요.`:'앞으로는 주 이용 시간에 자리를 미리 잡지 않아요.',n:(n?'취소된 자리는 대기 중인 회원에게 넘어가요. ':'')+(RG.cut?`수업 ${cutL()} 전이 지난 ${RG.cut}건은 그대로 남아요. `:'')+'다시 켜면 빈자리가 있는 날부터 다시 자동 예약돼요.',ok:'rg-off-ok',v:'',l:n?'끄고 '+n+'건 취소':'끄기'};ui.sheet='cf';render();}
