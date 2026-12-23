@@ -441,6 +441,9 @@ html[data-theme=dark] .scx .scl.chg,html[data-theme=dark] .scx .scl.ed{color:#1d
 .lgmini{display:flex;align-items:center;gap:10px;width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer;margin-top:12px}
 .msb.stf{background:#1f2722;color:#fff;border-radius:16px;padding:14px 16px}.msb.stf .s{color:#cfd8d2;font-size:12px}
 .hvsw{margin:4px 0 12px}.hvsw b{font-weight:800;margin-left:2px}
+.mptl{display:flex;align-items:center;gap:8px;height:26px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(127,127,127,.25);font-size:13px;cursor:pointer;box-sizing:content-box}
+.mptk{opacity:.8}.mptv{font-variant-numeric:tabular-nums;font-weight:800}.mptm{opacity:.75;flex:1;font-variant-numeric:tabular-nums}.mpta{opacity:.7}
+.mpt-soon{background:#fff8e6;color:#7a5a00;border-radius:10px;padding:8px 10px}
 </style>
 </head>
 <body>
@@ -450,7 +453,7 @@ html[data-theme=dark] .scx .scl.chg,html[data-theme=dark] .scx .scl.ed{color:#1d
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.67',VER_DATE='2026-12-22';const PROD='1'==='1';
+const VER='link-3.68',VER_DATE='2026-12-22';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -1649,6 +1652,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
   case 'ms-r':ui.msr=v;render();break;
   case 'cp-f':ui.cpf=v;render();break;
   case 'lg-open':case 'lg-go':case 'lg-seen':case 'lg-bw':await lgAct(a,v);break;
+  case 'mpt-go':case 'mpt-more':await mptAct(a);break;
   case 'cp-open':ui.cpc=v;ui.sheet='cp';render();break;
   case 'cp-new':{const p=ui.sheet==='cp'&&((CP.d&&CP.d.list)||[]).find(x=>x.code===v);const pre=p&&(p.ty==='count'||p.ty==='time'||p.ty==='done');
    ui.cpl={kind:pre?'count':'wod',d:D.now.slice(0,10),title:'',result:'',items:[{m:pre?p.moves[0]:'',n:'',u:p&&p.ty==='time'?'min':'reps'}]};ui.err='';ui.sheet='cpl';render();break;}
@@ -1820,6 +1824,23 @@ function lgNextHTML(bar){const d=LG.d;const lk=' · <a href="#record" data-a="lg
  const b=lgNext();if(!b)return d&&d.on?`<div class="sub">TIME GYM 리그 ${esc(((d.tiers||[])[d.cur||0]||{}).n||'')} 단계${lk}</div>`:'';
  const u=LG_ATT.includes(b.k)?(b.k==='streak'?'주':'회'):(b.k==='mv'?'개':'회');const left=Math.max(0,Math.round(+b.g-(+b.v||0)));
  return `${bar?`<div class="bar"><i style="width:${lgPct(b)}%"></i></div>`:''}<div class="sub">다음 배지 <b style="color:var(--ink)">${esc(b.n)}</b> · ${left.toLocaleString()}${u} 남음${lk}</div>`;}
+/* 12/23 포인트 (서버 v23) · m_state에 같이 오는 D.pt로 첫 화면부터 그림 → 늦게 밀리는 울렁임 없음 · 꺼져 있으면 D.pt 자체가 없음 */
+const MPT_K={att:'수업 출석',w3:'주 3회 출석',first:'등록 후 첫 출석',grant:'관리자 지급',revoke:'회수'};
+let MPT={more:[],busy:false,end:false};window.tgPT=()=>({pt:D&&D.pt,more:MPT.more});
+const mptN=n=>Number(n||0).toLocaleString();
+function mptLine(){const p=D&&D.pt;if(!p)return '';return `<span class="mptl" data-a="mpt-go" role="button" aria-label="내 포인트 ${mptN(p.bal)}P · 이번 달 ${mptN(p.month)}P"><span class="mptk">포인트</span><b class="mptv">${mptN(p.bal)}P</b><span class="mptm">이번 달 +${mptN(p.month)}P</span><span class="mpta">›</span></span>`;}
+function mptCard(){const p=D&&D.pt;if(!p)return '';const l=(p.log||[]).concat(MPT.more);
+ return `<section class="card" id="mpt"><div class="row"><h2>내 포인트</h2><span class="sp"></span><b class="mptv" style="font-size:20px;color:#c92a2a">${mptN(p.bal)}P</b></div>
+ <div class="sub">수업에 출석하면 포인트가 쌓여요 · 1P = ${p.won||10}원 상당</div>
+ ${p.shop_open?'':'<div class="sub mpt-soon">사용 방법은 곧 안내해 드려요 · 그동안 모은 포인트는 그대로 남아요</div>'}
+ ${l.length?l.map(x=>`<div class="prl"><div style="flex:1;min-width:0"><b>${esc(x.memo||MPT_K[x.k]||x.k)}</b><div class="sub">${md(String(x.d))}</div></div><b class="v mptv" style="color:${x.p>0?'#2b8a3e':'#c92a2a'}">${x.p>0?'+':''}${mptN(x.p)}P</b></div>`).join(''):'<div class="sub">아직 포인트 내역이 없어요 · 출석하면 여기에 쌓여요</div>'}
+ ${l.length>=5&&!MPT.end?`<button class="btn line sm" data-a="mpt-more" ${MPT.busy?'disabled':''}>${MPT.busy?'불러오는 중…':'더 보기'}</button>`:''}
+ <div class="sub">현금으로 바꾸거나 다른 회원에게 줄 수 없어요</div></section>`;}
+async function mptMore(){if(MPT.busy||!L.token)return;const l=(D.pt.log||[]).concat(MPT.more);const last=l[l.length-1];MPT.busy=true;render();
+ try{const r=await rpc('m_pt_log',{p_token:L.token,p_before:last?last.id:null})||[];MPT.more=MPT.more.concat(r);if(r.length<20)MPT.end=true;}catch(e){toast(errText(e));}MPT.busy=false;render();}
+{const _mptMB=msBand;msBand=function(){const h=_mptMB.apply(this,arguments);const ln=mptLine();if(!ln||typeof h!=='string')return h;const i=h.lastIndexOf('</');return i<0?h+ln:h.slice(0,i)+ln+h.slice(i);};}
+{const _mptMe=vMe;vMe=function(){const h=_mptMe.apply(this,arguments);const c=mptCard();if(!c)return h;const k='<section class="card"><h2>수업 명단에 내 이름</h2>';const i=h.indexOf(k);return i<0?h+c:h.slice(0,i)+c+h.slice(i);};}
+async function mptAct(a){if(a==='mpt-go'){ui.tab='me';try{history.pushState(null,'','#me');}catch(_){}render();setTimeout(()=>{const e=document.getElementById('mpt');if(e)e.scrollIntoView({block:'start'});},30);}else if(a==='mpt-more')await mptMore();}
 window.TGL={get D(){return D},render:()=>render(),sinceT:(a,b)=>sinceT(a,b),get L(){return L},refresh,PU,rg:()=>rgLoad(),bg:()=>bgLoad(),set tour(v){ui.forceTour=!!v;render();},set recAny(v){ui.recAny=!!v;render();}};  // recAny: 시험용 (서버가 같은 규칙을 다시 검사)
 render();if(L.token&&L.in)refresh(true);
 }
