@@ -450,7 +450,7 @@ html[data-theme=dark] .scx .scl.chg,html[data-theme=dark] .scx .scl.ed{color:#1d
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.66',VER_DATE='2026-12-22';const PROD='1'==='1';
+const VER='link-3.67',VER_DATE='2026-12-22';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -806,7 +806,7 @@ function vHome(){if(isSt())return vHomeS();const t=D.now.slice(0,10);const m=D.m
   ${W?`<h2 style="font-size:22px">${esc(W.title)}${n>1?` <span class="sub" style="font-size:14px">외 파트 ${n-1}개</span>`:''}</h2>${W.descr&&n<2?`<pre>${esc(W.descr)}</pre>`:''}
   <div class="row"><span class="sub">${(W.scale||[]).length?'스케일 가이드 있음 · ':''}${R?'내 기록 '+esc(R.display):'아직 기록이 없어요'}</span><span class="sp"></span><button class="btn pri sm" data-a="tab" data-v="record">${R?'순위 보기':'기록하기'}</button></div>`:'<div class="sub">오늘 WOD가 아직 올라오지 않았어요.</div>'}`;})()}</section>
  <section class="card"><div class="row"><span class="lbl">${Number(t.slice(5,7))}월 출석</span><span class="sp"></span><b style="color:var(--brand2)">${D.att.length}회${streakW()?' · '+streakW()+'주 연속':''}</b></div>
-  <div class="bar"><i style="width:${Math.min(100,D.att.length*10)}%"></i></div><div class="sub">${D.att.length>=10?'이번 달 10회 달성! 배지를 받았어요':'이번 달 10회 출석하면 배지를 받아요 · '+(10-D.att.length)+'회 남음'} · <a href="#record" data-a="pr" style="white-space:nowrap">배지 보기</a></div></section>
+  ${lgNextHTML(true)}</section>
  ${D.wod_next?wodCard(D.wod_next,'내일 WOD 미리 보기'):''}
  ${(MR.list===null&&!MR.busy&&L.token?(mrLoad(),''):'')}${MR.ok!==false&&(MR.list||[]).length?`<section class="card" style="gap:4px"><div class="row"><span class="lbl">내 최근 기록</span><span class="sp"></span><a href="#record" data-a="go-hist">모두 보기</a></div>${MR.list.slice(0,3).map(x=>mrRow(x)).join('')}</section>`:''}
  ${(D.recent||[])[0]?`<section class="card"><div class="row"><span class="lbl">최근 알림</span><span class="sp"></span><a href="#me" data-a="${IB.ok?'inbox':'tab'}" data-v="${IB.ok?'all':'me'}">모두 보기</a></div><div class="sub" style="color:var(--ink)">${esc(D.recent[0].msg)}</div><div class="sub">${esc(D.recent[0].at)}</div></section>`:''}`;}
@@ -1131,7 +1131,7 @@ function vPin(){const set=!pinSet();const step=set?(ui.pinStep?'한 번 더 입�
 function calHTML(){const t=D.now.slice(0,10);const y=+t.slice(0,4),mo=+t.slice(5,7);const first=`${y}-${pad2(mo)}-01`;const dim=new Date(y,mo,0).getDate();const off=dow(first);const att=new Set(D.att);
  return `<section class="card"><div class="row"><h2>${mo}월 출석</h2><span class="sp"></span><b style="color:var(--brand2)">${D.att.length}회</b></div>
   <div class="cal">${[...'일월화수목금토'].map(x=>`<span class="h">${x}</span>`).join('')}${'<span class="e"></span>'.repeat(off)}${[...Array(dim)].map((_,i)=>{const d=`${y}-${pad2(mo)}-${pad2(i+1)}`;return `<span class="${att.has(d)?'a':''} ${d===t?'t':''}">${i+1}</span>`;}).join('')}</div>
-  <div class="sub">${D.att.length>=10?'이번 달 10회 달성 · 배지를 받았어요':(10-D.att.length)+'회 더 오면 <b style="color:var(--ink)">월 10회 배지</b>'} · <a href="#record" data-a="pr" style="white-space:nowrap">배지 보기</a></div><div class="sub">데스크에서 출석 체크하면 바로 표시돼요.</div></section>`;}
+  ${lgNextHTML(false)}<div class="sub">데스크에서 출석 체크하면 바로 표시돼요.</div></section>`;}
 
 /* ---- 설치 안내 ---- */
 const UA=navigator.userAgent;
@@ -1810,6 +1810,16 @@ function prCut(h){const ks=['<section class="card"><div class="row"><h2>내 PR (
  const sw=`<div class="cpf hvsw" role="group" aria-label="내 기록 보기"><button class="${pr?'':'on'}" data-a="hv" data-v="day" aria-pressed="${!pr}">날짜별</button><button class="${pr?'on':''}" data-a="hv" data-v="pr" aria-pressed="${pr}">PR 모음 <b>${(D.prs||[]).length+((typeof MP!=='undefined'&&MP.items)?MP.items.length:0)}</b></button></div>`;
  if(pr)return `<h1>내 기록</h1>${sw}${vPRList()}`;const h=_hiV.apply(this,arguments);const k='<h1>내 기록</h1>';return h.includes(k)?h.replace(k,k+sw):h;};}
 {const _swPR=stWrap;stWrap=function(tab,html){let h=_swPR.apply(this,arguments);if(tab==='record')h=h.replace(/<a>(<span>(?:(?!<\/a>).)*PR<\/span>)/,'<a data-a="go-pr" role="button" style="cursor:pointer" aria-label="PR 모음 보기">$1');return h;};}
+/* 12/23 출석 카드: 예전 「월 10회 배지」 대신 리그의 다음 배지 */
+const LG_ATT=['att','attm','streak','dawn','visit'];
+function lgNext(){const d=LG.d;if(!d||!d.on||!d.live)return null;const t=(d.tiers||[])[d.cur||0];if(!t)return null;
+ const c=t.b.filter(b=>!b.got&&!b.cert&&+b.g>0&&['att','attm','streak','dawn','visit','mv','rx','rec','prn'].includes(b.k));if(!c.length)return null;
+ const sc=b=>(LG_ATT.includes(b.k)?1000:0)+lgPct(b);return c.sort((a,b)=>sc(b)-sc(a))[0];}
+function lgNextHTML(bar){const d=LG.d;const lk=' · <a href="#record" data-a="lg-go" style="white-space:nowrap">배지 보기</a>';
+ if(d&&d.on&&!d.live)return `<div class="sub">${+String(d.start).slice(5,7)}월 ${+String(d.start).slice(8)}일 TIME GYM 리그 시작 · 그날부터 출석이 배지로 쌓여요${lk}</div>`;
+ const b=lgNext();if(!b)return d&&d.on?`<div class="sub">TIME GYM 리그 ${esc(((d.tiers||[])[d.cur||0]||{}).n||'')} 단계${lk}</div>`:'';
+ const u=LG_ATT.includes(b.k)?(b.k==='streak'?'주':'회'):(b.k==='mv'?'개':'회');const left=Math.max(0,Math.round(+b.g-(+b.v||0)));
+ return `${bar?`<div class="bar"><i style="width:${lgPct(b)}%"></i></div>`:''}<div class="sub">다음 배지 <b style="color:var(--ink)">${esc(b.n)}</b> · ${left.toLocaleString()}${u} 남음${lk}</div>`;}
 window.TGL={get D(){return D},render:()=>render(),sinceT:(a,b)=>sinceT(a,b),get L(){return L},refresh,PU,rg:()=>rgLoad(),bg:()=>bgLoad(),set tour(v){ui.forceTour=!!v;render();},set recAny(v){ui.recAny=!!v;render();}};  // recAny: 시험용 (서버가 같은 규칙을 다시 검사)
 render();if(L.token&&L.in)refresh(true);
 }
