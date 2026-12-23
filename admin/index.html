@@ -977,6 +977,19 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 .lq-act{text-align:right;white-space:nowrap}.lq-miss{color:#b35c00!important}
 @media (max-width:760px){.lq-st thead{display:none}.lq-st,.lq-st tbody{display:block}.lq-st tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--line,#e5e5e5)}.lq-st td{border:0!important;padding:0!important}.lq-st td:first-child{flex:1 1 100%}.lq-st .lq-act{margin-left:auto;display:flex;gap:6px}}
 .lq-st th{position:static}.lq-st{table-layout:auto}.lq-st td:first-child{width:38%}
+.nvsub{display:flex;gap:4px;padding:6px 16px;background:#fff;border-bottom:1px solid var(--line);flex:none;overflow-x:auto}
+.nvs{border:1px solid var(--line);background:#fff;border-radius:16px;padding:4px 12px;font:inherit;font-size:12.5px;color:var(--tx2);cursor:pointer;white-space:nowrap}
+.nvs.on{background:var(--tx,#222);color:#fff;border-color:var(--tx,#222);font-weight:700}
+.nvs .cnt{background:var(--red);color:#fff;border-radius:8px;font-size:10px;padding:0 6px;margin-left:4px}
+.pnt-sw{width:38px;height:22px;border-radius:11px;border:0;background:#ced4da;position:relative;cursor:pointer;padding:0;flex:none;vertical-align:middle}
+.pnt-sw i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:8px;background:#fff;transition:left .15s}
+.pnt-sw.on{background:#2b8a3e}.pnt-sw.on i{left:19px}.pnt-sw:disabled{cursor:default}
+.pnt-top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f1f3f5;border-radius:8px;margin-bottom:10px;flex-wrap:wrap}
+.pnt-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:10px;flex-wrap:wrap}
+.pnt-body{max-height:52vh;overflow:auto}
+.pnt-mh{display:flex;justify-content:space-between;padding:8px 8px;background:#f1f3f5;border-radius:8px;margin-top:6px;cursor:pointer}
+.pnt-chip{border:0;background:#fff0f0;color:#c92a2a;font-weight:800;border-radius:10px;padding:1px 8px;margin-left:6px;cursor:pointer;font:inherit;font-size:12.5px;font-variant-numeric:tabular-nums}
+.pnt-n{font-size:20px;color:#c92a2a;font-variant-numeric:tabular-nums}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1053,7 +1066,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.208';
+const APP_VERSION = '0.1.209';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -1670,7 +1683,7 @@ function _render(){
   saveScroll();navRecord();
   const root=document.getElementById('root');
   const u=me();
-  const tabs=isAdmin()?[['home','홈'],['members','회원'],['sales','매출'],['products','상품'],['classes','수업'],['wod','WOD'],['expiry','만료'],['holds','휴회'],['staff','직원'],['app','앱 운영'],['comms','소통'],['tools','도구'],['policy','정책 질문']]:[['home','오늘 할 일'],['myclasses','내 수업'],['comms','소통'],['wod','WOD']];
+  const tabs=isAdmin()?[['home','홈'],['members','회원'],['sales','매출'],['products','상품'],['classes','수업'],['wod','WOD'],['expiry','만료'],['holds','휴회'],['staff','직원'],['app','앱 운영'],['comms','소통'],['tools','도구'],['policy','정책 질문'],['league','리그 · 포인트']]:[['home','오늘 할 일'],['myclasses','내 수업'],['comms','소통'],['wod','WOD']];
   if(!tabs.some(t=>t[0]===ui.tab)) ui.tab='home';
   const pend=S.holds.filter(h=>h.status==='requested'&&inScope(h.branchId)).length;
   const active=S.members.filter(m=>inScope(m.branchId)&&!m.test&&!m.staff&&['active','near'].includes(memberState(m).k)).length;
@@ -1680,7 +1693,7 @@ function _render(){
    ${typeof syOn==='function'&&syOn()?`<button class="btn sm sy-hd" data-a="sy-all" title="시간표 · 회원 · 주 이용을 서버로 보내고, 회원 앱 예약을 받아옵니다">⟳ 앱 동기화</button>`:''}<span class="pill ${memoryMode?'mem':'on'}" title="${memoryMode?'브라우저 저장소를 쓸 수 없어 메모리에만 보관 중':'브라우저 저장소에 자동 저장 · 탭 간 동기화'}">● ${memoryMode?'메모리 모드':'자동 저장'}</span></header>
   ${bandHTML()}
   ${typeof lgBanner==='function'?lgBanner():''}${memoryMode?(typeof lqMemBanner==='function'?lqMemBanner():'<div class="memo-banner">메모리 모드: 새로고침하면 변경 내용이 사라집니다. 도구 › JSON 내보내기로 백업하세요.</div>'):''}
-  <nav class="ribbon">${navButtons()}${tabs.map(t=>`<button class="rtab ${ui.tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}">${t[1]}${t[0]==='holds'&&pend?`<span class="cnt">${pend}</span>`:''}${t[0]==='comms'&&typeof cmCount==='function'&&cmCount()?`<span class="cnt">${cmCount()}</span>`:''}</button>`).join('')}${recentHTML()}</nav>
+  <nav class="ribbon">${navButtons()}${isAdmin()&&typeof nvRibbon==='function'?nvRibbon(pend):tabs.map(t=>`<button class="rtab ${ui.tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}">${t[1]}${t[0]==='holds'&&pend?`<span class="cnt">${pend}</span>`:''}${t[0]==='comms'&&typeof cmCount==='function'&&cmCount()?`<span class="cnt">${cmCount()}</span>`:''}</button>`).join('')}${recentHTML()}</nav>${isAdmin()&&typeof nvSub==='function'?nvSub():''}
   <div class="main ${ui.memberId&&ui.tab==='members'||ui.cls.sel&&(ui.tab==='classes'||ui.tab==='myclasses')||ui.tab==='wod'&&!(ui.wod&&ui.wod.mclosed)||ui.tab==='policy'&&ui.issueSel?'has-detail':''}" id="main">${page()}</div></div>`;
   restoreScroll();
   if(drawerState) renderDrawer();
@@ -9242,7 +9255,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a^="xp-"]'
   else if(a==='xp-del'){const p=xpList().find(x=>x.code===v);if(!p)return;closeModal();
     modal({title:'패치 지우기',body:`「${esc(p.name)}」를 지울까요? 회원 앱에서 사라지고, 받은 기록도 함께 지워져요. 잠시 숨기려면 「회원 앱에 보이기」를 끄세요.`,ok:'지우기',onOk:()=>{S.settings.patches=xpList().filter(x=>x.code!==v);commit('설정 변경','챌린지 패치 삭제: '+p.name);render();xpSync().then(ok=>ok&&toast('지웠어요','ok'));}});}},true);
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('tr[data-a="xp-edit"]')){e.preventDefault();xpEdit(e.target.dataset.v);}});
-const _xpTools=pageTools;pageTools=function(){const h=_xpTools();const k='<div class="grid2 pad">';return h.includes(k)?h.replace(k,k+xpCardHTML()):h;};
+/* 12/23 챌린지 패치 카드는 「리그 · 포인트」 탭(pageLeague)으로 옮김 */
 /* 서버 연결 PC가 장부를 올릴 때 패치 규칙도 함께 (본사가 바꾼 규칙이 다른 PC에서도 서버에 맞춰지게) */
 if(typeof syRegPush==='function'){const _xpReg=syRegPush;syRegPush=async function(){await _xpReg();if(Array.isArray(S.settings.patches)&&xpCanEdit())await xpSync();};}
 
@@ -9675,7 +9688,9 @@ function lqMemberCard(m,mo){const s=lqM[m.id];if(s===undefined){setTimeout(()=>l
    <div class="${mo?'mo-sub2':'sub'}" style="margin-top:6px">인증하면 회원 앱에 바로 배지가 가요${isAdmin()?'':' · 잘못 인증하면 지점 관리자가 회수할 수 있어요'}</div></section>`;}
 {const _lqMoDet=moMemDetail;moMemDetail=function(m){const h=_lqMoDet.apply(this,arguments);if(m.withdrawn)return h;const k='<section class="mo-card"';const i0=h.indexOf(k);const i=i0<0?-1:h.indexOf(k,i0+5);return i<0?h.replace('</main>',lqMemberCard(m,true)+'</main>'):h.slice(0,i)+lqMemberCard(m,true)+h.slice(i);};}
 {const _lqDet=memberDetail;memberDetail=function(m){const h=_lqDet.apply(this,arguments);if(!m||m.withdrawn||typeof h!=='string')return h;if(ui.dtab!=='wod')return h;const k='data-sk="detail">';const i=h.indexOf(k);return i<0?h:h.slice(0,i+k.length)+`<div style="margin-bottom:12px">${lqMemberCard(m,false)}</div>`+h.slice(i+k.length);};}
-{const _lqTools=pageTools;pageTools=function(){const h=_lqTools.apply(this,arguments);const k='<div class="pbody">';const i=h.indexOf(k);if(i<0||!isAdmin())return h;if(lq.stats===null&&!lq.sl){lq.sl=1;setTimeout(lqLoadStats,0);}return h.slice(0,i+k.length)+`<div class="lq-wrap">${lqToolCard()}</div>`+h.slice(i+k.length);};}
+function pageLeague(){if(!isAdmin())return '';if(lq.stats===null&&!lq.sl){lq.sl=1;setTimeout(lqLoadStats,0);}
+  return `<section class="pane fill"><div class="phead"><h3>리그 · 포인트</h3><span class="meta">TIME GYM 리그 · 기념 배지 · 챌린지 패치 · 포인트</span></div><div class="pbody"><div class="lq-wrap">${typeof pntCard==='function'?pntCard():''}${lqToolCard()}</div><div class="grid2 pad">${typeof xpCardHTML==='function'?xpCardHTML():''}</div></div></section>`;}
+{const _lqPage=page;page=function(){if(ui.tab==='league')return pageLeague();return _lqPage.apply(this,arguments);};}
 /* ---------- 직원 회원 앱 계정 ---------- */
 function lqHome(s){return s.home||s.branchId||(s.teachAt||[])[0]||(s.manages||[])[0]||BRANCHES[0].id;}
 function lqStaffM(s){return s.memberId?S.members.find(m=>m.id===s.memberId&&!m.withdrawn):S.members.find(m=>m.staff===s.id&&!m.withdrawn);}
@@ -9797,6 +9812,125 @@ function lqBedOpen(code){const d=lqDef(code);if(!d)return;if(!lqCanEdit(code)){t
      else{const base=LQ_LIB.find(x=>x.c===e.c)||{};const diff={};Object.keys(o).forEach(k=>{const a=o[k],b=base[k];if(JSON.stringify(a??null)!==JSON.stringify(b??null))diff[k]=a;});C.libEdit[e.c]=diff;if(!Object.keys(diff).length)delete C.libEdit[e.c];}
      lq.bed=null;const d=lqDef(e.c);commit('리그 배지 수정',`${d.n} · ${before} → ${lqCond(d)}`);render();lqSync(false);toast('저장했어요 · 이미 받은 회원은 그대로예요','ok');}});}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a="lq-bedit"]');if(!el)return;e.preventDefault();e.stopPropagation();lqBedOpen(el.dataset.v);},true);
+
+/* ===== 12/23 포인트 1·2단계 (수업 출석 · 주 3회 · 등록 후 첫 출석) =====
+   · 설정: 리그 · 포인트 탭 › 포인트 한 줄 요약 + [설정 열기] (본사만 수정 · PC에서만) · 처음엔 꺼짐
+   · 적립은 서버(tg_bookings 출석 기록)가 자동으로 · 관리자 툴은 설정만 a_pt_cfg로 올림
+   · 회원 상세: 이름 옆 잔액 · 「포인트」 탭(월별 접기) · 관리자 앱 회원 상세 카드 · 지급 · 회수는 지점 관리자 이상 */
+const PNT_RULE=[['att','수업 출석','하루 1회 · 데스크 · QR 출석만'],['w3','주 3회 출석','월~일 한 주에 1번 · 3번째 출석한 날'],['first','등록 후 첫 출석','포인트를 켠 뒤 새로 등록한 회원 1번']];
+function pntCfg(){const st=S.settings;if(!st.points||typeof st.points!=='object')st.points={};const P=st.points;
+  if(P.on==null)P.on=false;if(!P.won)P.won=10;
+  if(!P.rules||typeof P.rules!=='object')P.rules={att:{on:true,p:30},w3:{on:true,p:50},first:{on:true,p:50}};
+  PNT_RULE.forEach(([k])=>{if(!P.rules[k])P.rules[k]={on:false,p:0};});
+  if(!Array.isArray(P.reasons))P.reasons=[{n:'친구 소개 등록',p:500},{n:'재결제',p:300},{n:'이벤트 참여',p:100}];
+  if(!Array.isArray(P.shop))P.shop=[{n:'음료 (아메리카노 · 이온음료)',p:200},{n:'프로틴 바',p:300},{n:'TIME GYM 티셔츠',p:1500},{n:'PT 1회',p:3000}];
+  if(P.shop_open==null)P.shop_open=false;return P;}
+function pntOn(){return !!pntCfg().on;}
+function pntPayload(){const P=pntCfg();return {on:!!P.on,won:P.won,rules:P.rules,shop_open:!!P.shop_open,shop:P.shop};}
+const pnt={h:'',busy:false,at:0,stats:null,m:{},tab:'rules',ed:null};
+async function pntSync(force){if(pnt.busy||typeof syOn!=='function'||!syOn()||!isAdmin())return;const p=JSON.stringify(pntPayload());if(!force&&p===pnt.h)return;pnt.busy=true;
+  try{await syRpc('a_pt_cfg',{p:JSON.parse(p)});pnt.h=p;pnt.at=Date.now();}catch(e){if(force)toast('포인트 설정 서버 반영 실패: '+e.message,'bad');}finally{pnt.busy=false;}}
+{const _pntPush=syPush;syPush=async function(){const r=await _pntPush.apply(this,arguments);if(Date.now()-pnt.at>600000)pntSync(false);return r;};}
+async function pntLoadStats(){if(typeof syOn!=='function'||!syOn()||!isAdmin())return;try{pnt.stats=await syRpc('a_pt_stats',{});render();}catch(e){}}
+const pntN=n=>Number(n||0).toLocaleString();
+function pntSw(on,a,v){return `<button type="button" class="pnt-sw ${on?'on':''}" ${a?`data-a="${a}" data-v="${v||''}"`:'disabled'} aria-pressed="${!!on}" aria-label="${on?'켜짐':'꺼짐'}"><i></i></button>`;}
+/* ---------- 리그 · 포인트 탭의 한 줄 요약 ---------- */
+function pntCard(){if(!isAdmin())return '';const P=pntCfg();const hq=me().role==='hq';const on=P.rules;const nOn=PNT_RULE.filter(([k])=>on[k].on).length;
+  if(P.on&&pnt.stats===null&&!pnt.sl){pnt.sl=1;setTimeout(pntLoadStats,0);}
+  return `<div class="card pnt-card" style="grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px"><b style="font-size:16px">포인트</b>${pntSw(P.on,null)}<b style="color:${P.on?'#2b8a3e':'#868e96'}">${P.on?'켜짐':'꺼짐'}</b>
+   <span class="sub">${P.on?'적립 중':'켜기 전에는 적립 안 함 · 회원 앱에도 안 보임'} · 1P = ${P.won}원 · 적립 규칙 ${nOn}개(${PNT_RULE.filter(([k])=>on[k].on).map(([k,n])=>n.replace('수업 ','').replace('등록 후 ','')+' '+on[k].p+'P').join(' · ')||'없음'}) · 지급 사유 ${P.reasons.length}개 · 사용처 ${P.shop.length}개 <span class="b" style="background:${P.shop_open?'#d3f9d8':'#fff3bf'};color:${P.shop_open?'#2b8a3e':'#7a5a00'}">${P.shop_open?'공개':'비공개'}</span>${P.on&&pnt.stats?` · 이번 달 적립 ${pntN(pnt.stats.month)}P`:''}</span>
+   <span style="flex:1"></span><button class="btn sm ${hq?'pri':''}" data-a="pnt-open">${hq?'설정 열기':'설정 보기'}</button></div>`;}
+/* ---------- 설정 창 ---------- */
+function pntBody(){const e=pnt.ed;const hq=me().role==='hq';const ro=hq?'':'disabled';const t=pnt.tab;
+  const tabs=[['rules','적립 규칙'],['give','지급 사유'],['shop','사용처 (교환)'],['sum','합계']];
+  let b='';
+  if(t==='rules')b=`<table class="t"><thead><tr><th>켜기</th><th>활동</th><th style="text-align:right">포인트 (직접 입력)</th><th>받는 때</th></tr></thead><tbody>${PNT_RULE.map(([k,n,c])=>`<tr style="${e.rules[k].on?'':'color:#999'}"><td>${pntSw(e.rules[k].on,hq?'pnt-rk':'',k)}</td><td><b>${n}</b></td><td style="text-align:right"><input class="f pnt-rp" data-k="${k}" inputmode="numeric" value="${e.rules[k].p}" style="width:70px;text-align:right" ${ro}> P</td><td class="sub">${c}</td></tr>`).join('')}</tbody></table>
+    <div class="sub" style="margin-top:8px;line-height:1.7">숫자를 바꾸면 그 뒤 적립부터 적용 · 이미 받은 포인트는 그대로 · 변경 기록에 남아요<br>예약만 하고 결석하면 적립 안 됨 · 출석을 취소하면 그날 출석 포인트도 빠져요 · 코치(직원 회원)도 적립돼요</div>`;
+  else if(t==='give'||t==='shop'){const L=t==='give'?e.reasons:e.shop;b=`<table class="t"><thead><tr><th>${t==='give'?'지급 사유':'상품'}</th><th style="text-align:right">포인트</th>${t==='shop'?'<th style="text-align:right">상당</th>':''}<th></th></tr></thead><tbody>${L.map((x,i)=>`<tr><td><input class="f pnt-ln" data-l="${t}" data-i="${i}" value="${esc(x.n)}" ${ro}></td><td style="text-align:right"><input class="f pnt-lp" data-l="${t}" data-i="${i}" inputmode="numeric" value="${x.p}" style="width:80px;text-align:right" ${ro}> P</td>${t==='shop'?`<td style="text-align:right" class="sub">${pntN(x.p*e.won)}원</td>`:''}<td style="text-align:right">${hq?`<button class="btn sm ghost" data-a="pnt-del" data-v="${t}|${i}">빼기</button>`:''}</td></tr>`).join('')||`<tr><td colspan="4" class="sub">없음</td></tr>`}</tbody></table>
+    ${hq?`<button class="btn sm" data-a="pnt-add" data-v="${t}" style="margin-top:6px">＋ ${t==='give'?'사유':'상품'} 추가</button>`:''}
+    ${t==='give'?'<div class="sub" style="margin-top:8px">회원 상세 › [＋ 지급]에서 고르면 그 포인트로 지급돼요 · 숫자는 지급할 때 바꿀 수 있어요</div>':`<div style="display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 10px;background:#fff8e6;border-radius:8px">${pntSw(e.shop_open,hq?'pnt-shop':'','')}<b>회원 앱에 사용처 공개</b><span class="sub">지금은 ${e.shop_open?'공개':'비공개 · 회원 앱에 「사용 방법은 곧 안내해 드려요」'}</span></div><div class="sub" style="margin-top:6px">포인트 사용(차감) 기능은 사용처를 정한 뒤 다음 업데이트에서 열어요</div>`}`;}
+  else{const s=pnt.stats;b=s?`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${[['이번 달 적립',pntN(s.month)+'P'],['남은 포인트 합계',pntN(s.bal)+'P'],['받은 회원',pntN(s.members)+'명']].map(([a,v])=>`<div class="card" style="padding:10px;text-align:center"><div class="sub">${a}</div><b style="font-size:18px">${v}</b></div>`).join('')}</div>
+    <table class="t" style="margin-top:10px"><thead><tr><th>지점</th><th style="text-align:right">이번 달 적립</th><th style="text-align:right">원 상당</th></tr></thead><tbody>${BRANCHES.map(b0=>{const v=(s.by_branch||{})[b0.name]||0;return `<tr><td>${esc(b0.name)}</td><td style="text-align:right">${pntN(v)}P</td><td style="text-align:right" class="sub">${pntN(v*e.won)}원</td></tr>`;}).join('')}</tbody></table>`:`<div class="sub">${typeof syOn==='function'&&syOn()?'불러오는 중…':'서버 연동을 켜면 합계를 볼 수 있어요'}</div>`;}
+  return `<div class="pnt-top">${pntSw(e.on,hq?'pnt-on':'','')}<b>포인트 ${e.on?'켜짐':'꺼짐'}</b><span class="sub" style="flex:1">${e.on?(pntCfg().on?'켜져 있어요 · 출석하면 바로 적립 · 회원 앱에 보임':'<b style="color:#c92a2a">[저장]하면 오늘부터 출석할 때 적립되고 회원 앱에 보여요</b>'):'켜면 그날부터 적립 · 회원 앱에 표시 · 지난 출석 소급 없음'}</span><span class="sub">1P = <input class="f pnt-won" inputmode="numeric" value="${e.won}" style="width:52px;text-align:right" ${ro}>원</span></div>
+   <div class="pnt-tabs">${tabs.map(([k,l])=>`<button class="btn sm ${t===k?'pri':'ghost'}" data-a="pnt-tab" data-v="${k}">${l}</button>`).join('')}</div><div class="pnt-body">${b}</div>${hq?'':'<div class="sub" style="margin-top:8px">포인트 설정은 본사만 바꿀 수 있어요</div>'}<div class="err" id="pnt-err"></div>`;}
+function pntRead(){const e=pnt.ed;if(!e)return;const num=v=>{const n=parseInt(String(v).replace(/[^0-9]/g,''),10);return isNaN(n)?null:n;};
+  document.querySelectorAll('.pnt-rp').forEach(x=>{const n=num(x.value);e.rules[x.dataset.k].p=n==null?0:n;});
+  document.querySelectorAll('.pnt-ln').forEach(x=>{const L=x.dataset.l==='give'?e.reasons:e.shop;if(L[+x.dataset.i])L[+x.dataset.i].n=x.value.trim();});
+  document.querySelectorAll('.pnt-lp').forEach(x=>{const L=x.dataset.l==='give'?e.reasons:e.shop;const n=num(x.value);if(L[+x.dataset.i])L[+x.dataset.i].p=n==null?0:n;});
+  const w=document.querySelector('.pnt-won');if(w){const n=num(w.value);if(n)e.won=n;}}
+function pntRedraw(){pntRead();const b=document.getElementById('pnt-box');if(b)b.innerHTML=pntBody();}
+function pntOpen(){pnt.ed=JSON.parse(JSON.stringify(pntCfg()));pnt.tab='rules';if(pnt.ed.on)pntLoadStats();const hq=me().role==='hq';
+  modal({title:'포인트 설정',body:`<div id="pnt-box">${pntBody()}</div>`,ok:hq?'저장':'',
+   collect:()=>{pntRead();const e=pnt.ed;const er=document.getElementById('pnt-err');
+     if(PNT_RULE.some(([k])=>e.rules[k].p>10000)){er.textContent='적립 포인트는 10,000P 이하로 적어 주세요.';return null;}
+     if(e.reasons.some(x=>!x.n)||e.shop.some(x=>!x.n)){er.textContent='이름이 빈 줄이 있어요.';return null;}return e;},
+   onOk:e=>{const P=pntCfg();const was=P.on;const diff=[];PNT_RULE.forEach(([k,n])=>{const a=P.rules[k],b=e.rules[k];if(a.on!==b.on||a.p!==b.p)diff.push(`${n} ${a.on?a.p+'P':'꺼짐'}→${b.on?b.p+'P':'꺼짐'}`);});
+     if(was!==e.on)diff.unshift(e.on?'포인트 켜기':'포인트 끄기');if(JSON.stringify(P.reasons)!==JSON.stringify(e.reasons))diff.push('지급 사유');if(JSON.stringify(P.shop)!==JSON.stringify(e.shop)||P.shop_open!==e.shop_open)diff.push('사용처'+(e.shop_open?' · 공개':''));
+     Object.assign(P,{on:e.on,won:e.won,rules:e.rules,reasons:e.reasons,shop:e.shop,shop_open:e.shop_open});pnt.ed=null;
+     commit('포인트 설정',diff.join(' · ')||'변경 없음');render();pntSync(true);toast(was!==P.on?(P.on?'포인트를 켰어요 · 오늘부터 출석하면 적립돼요':'포인트를 껐어요 · 적립이 멈추고 회원 앱에서 숨겨져요'):'포인트 설정을 저장했어요','ok');}});}
+/* ---------- 회원 상세 ---------- */
+async function pntMemberLoad(mid){if(typeof syOn!=='function'||!syOn())return;pnt.m[mid]={loading:true};try{pnt.m[mid]=await syRpc('a_pt_member',{p_ext:mid});}catch(e){pnt.m[mid]={err:e.message};}render();}
+function pntM(m){if(!pntOn())return null;const s=pnt.m[m.id];if(s===undefined)setTimeout(()=>pntMemberLoad(m.id),0);return s||{loading:true};}
+const PNT_KIND={att:'수업 출석',w3:'주 3회 출석',first:'등록 후 첫 출석',grant:'관리자 지급',revoke:'회수'};
+function pntMonths(log){const by={};(log||[]).forEach(x=>{const k=String(x.d).slice(0,7);(by[k]=by[k]||[]).push(x);});return Object.keys(by).sort().reverse().map(k=>({k,l:by[k],s:by[k].reduce((a,x)=>a+x.p,0)}));}
+function pntRow(x){return `<tr><td class="sub" style="width:110px">${String(x.d).slice(5).replace('-','/')}</td><td>${esc(x.memo||PNT_KIND[x.k]||x.k)}${x.by?` <span class="sub">· ${esc(x.by)}</span>`:''}</td><td style="text-align:right;color:${x.p>0?'#2b8a3e':'#c92a2a'}"><b>${x.p>0?'+':''}${pntN(x.p)}P</b></td></tr>`;}
+function pntTab(m){const s=pntM(m);if(!s)return '<div class="empty">포인트가 꺼져 있어요 · 리그 · 포인트 탭에서 켤 수 있어요</div>';
+  if(s.loading)return '<div class="empty">불러오는 중…</div>';if(s.err)return `<div class="empty">${/E_NOMEMBER/.test(s.err)?'아직 서버에 올라가지 않은 회원이에요':'불러오지 못했어요'}</div>`;
+  const f=ui.pntF||'all';const log=(s.log||[]).filter(x=>f==='all'||(f==='auto'&&['att','w3','first'].includes(x.k))||(f==='grant'&&x.k==='grant')||(f==='revoke'&&x.k==='revoke'));const ms=pntMonths(log);const open=ui.pntOpenM||{};const can=isAdmin();
+  return `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${[['남은 포인트',pntN(s.bal)+'P',pntN(s.bal*(s.won||10))+'원 상당'],['이번 달','+'+pntN(s.month)+'P',''],['누적 적립',pntN(s.total)+'P','포인트 켠 날부터']].map(([a,b,c])=>`<div class="card" style="padding:10px"><div class="sub">${a}</div><b style="font-size:20px">${b}</b><div class="sub">${c}</div></div>`).join('')}</div>
+   <div style="display:flex;gap:6px;align-items:center;margin:14px 0 8px;flex-wrap:wrap">${[['all','전체'],['auto','자동 적립'],['grant','관리자 지급'],['revoke','회수']].map(([k,l])=>`<button class="mfc ${f===k?'on':''}" data-a="pnt-f" data-v="${k}">${l}</button>`).join('')}<span style="flex:1"></span>${can?`<button class="btn sm" data-a="pnt-give" data-v="${m.id}">＋ 지급</button><button class="btn sm ghost" data-a="pnt-rev" data-v="${m.id}">회수</button>`:''}</div>
+   ${ms.length?ms.map((g,i)=>{const op=open[g.k]!=null?open[g.k]:i===0;return `<div class="pnt-mh" data-a="pnt-mon" data-v="${g.k}" role="button"><b>${op?'▾':'▸'} ${g.k.slice(0,4)}년 ${+g.k.slice(5)}월</b><span class="sub">${g.l.length}건 · <b style="color:${g.s>=0?'#2b8a3e':'#c92a2a'}">${g.s>=0?'+':''}${pntN(g.s)}P</b></span></div>${op?`<table class="t"><tbody>${g.l.map(pntRow).join('')}</tbody></table>`:''}`;}).join(''):'<div class="sub">아직 포인트 내역이 없어요</div>'}`;}
+{const _pntDet=memberDetail;memberDetail=function(m){let h=_pntDet.apply(this,arguments);if(!m||m.withdrawn||!pntOn()||typeof h!=='string')return h;
+  const k='data-a="dtab" data-v="info"';const i=h.indexOf(k);if(i>=0){const j=h.lastIndexOf('<button',i);h=h.slice(0,j)+`<button class="dtab ${ui.dtab==='pt'?'on':''}" data-a="dtab" data-v="pt">포인트</button>`+h.slice(j);}
+  const s=pnt.m[m.id];if(s===undefined)setTimeout(()=>pntMemberLoad(m.id),0);
+  if(s&&s.bal!=null){const n='<span class="nm">'+esc(m.name)+'</span>';const a=h.indexOf(n);if(a>=0)h=h.slice(0,a+n.length)+`<button class="pnt-chip" data-a="dtab" data-v="pt" title="포인트 탭 보기">${pntN(s.bal)}P</button>`+h.slice(a+n.length);}
+  return h;};}
+{const _pntTab=detailTab;detailTab=function(m){if(ui.dtab==='pt')return pntTab(m);return _pntTab.apply(this,arguments);};}
+/* 관리자 앱(휴대폰) 회원 상세: 포인트 카드 (설정은 없음) */
+function pntMoCard(m){const s=pntM(m);if(!s)return '';const can=isAdmin();
+  if(s.loading||s.err)return `<section class="mo-card"><h3>포인트</h3><div class="mo-sub2">${s.err?'불러오지 못했어요':'불러오는 중…'}</div></section>`;
+  const all=ui.mo&&ui.mo.ptAll;const l=(s.log||[]).slice(0,all?50:3);
+  return `<section class="mo-card pnt-mo"><div style="display:flex;align-items:center;gap:8px"><h3 style="margin:0">포인트</h3><b class="pnt-n">${pntN(s.bal)}P</b><span class="mo-sub2" style="flex:1">이번 달 +${pntN(s.month)}P</span></div>
+   ${l.map(x=>`<div class="mo-row" style="padding:8px 0"><div class="mo-grow"><b>${esc(x.memo||PNT_KIND[x.k]||x.k)}</b><div class="mo-sub2">${String(x.d).slice(5).replace('-','/')}</div></div><b style="color:${x.p>0?'#2b8a3e':'#c92a2a'}">${x.p>0?'+':''}${pntN(x.p)}P</b></div>`).join('')||'<div class="mo-sub2">아직 내역이 없어요</div>'}
+   <div style="display:flex;gap:6px;margin-top:8px">${(s.log||[]).length>3?`<button class="mo-btn" style="flex:1" data-a="pnt-moall">${all?'접기':'전체 내역'}</button>`:''}${can?`<button class="mo-btn" style="flex:1" data-a="pnt-give" data-v="${m.id}">＋ 지급</button><button class="mo-btn" data-a="pnt-rev" data-v="${m.id}">회수</button>`:''}</div></section>`;}
+{const _pntMo=moMemDetail;moMemDetail=function(m){const h=_pntMo.apply(this,arguments);if(m.withdrawn||!pntOn())return h;const c=pntMoCard(m);const k='<section class="mo-card lq-mc"';const i=h.indexOf(k);if(i>=0)return h.slice(0,i)+c+h.slice(i);return h.replace('</main>',c+'</main>');};}
+/* 지급 · 회수 */
+function pntGiveOpen(mid,rev){const m=member(mid);const P=pntCfg();const s=pnt.m[mid]||{};
+  modal({title:(rev?'포인트 회수 · ':'포인트 지급 · ')+m.name,body:`${rev?`<div class="sub">남은 포인트 <b>${pntN(s.bal)}P</b> · 회수는 남은 포인트까지만</div>`:`<div class="fld"><label>사유</label><select class="f" id="pnt-gr">${P.reasons.map((x,i)=>`<option value="${i}">${esc(x.n)} · ${pntN(x.p)}P</option>`).join('')}<option value="-1">직접 입력</option></select></div>`}
+   <div class="row2"><div class="fld"><label>포인트 *</label><input class="f" id="pnt-gp" inputmode="numeric" value="${rev?'':(P.reasons[0]?P.reasons[0].p:'')}"></div><div class="fld"><label>${rev?'회수 사유 *':'메모 (직접 입력일 때 사유 *)'}</label><input class="f" id="pnt-gm" placeholder="${rev?'예: 잘못 지급':'예: 1월 이벤트'}"></div></div><div class="err" id="pnt-gerr"></div>`,ok:rev?'회수':'지급',danger:rev,
+   collect:()=>{const p=parseInt(val('pnt-gp').replace(/[^0-9]/g,''),10);const er=document.getElementById('pnt-gerr');const sel=document.getElementById('pnt-gr');const ri=sel?+sel.value:-1;
+     const memo=val('pnt-gm')||(ri>=0&&P.reasons[ri]?P.reasons[ri].n:'');if(!(p>0)){er.textContent='포인트를 숫자로 적어 주세요.';return null;}if(!memo){er.textContent='사유를 적어 주세요.';return null;}
+     if(rev&&s.bal!=null&&p>s.bal){er.textContent='남은 포인트보다 많이 회수할 수 없어요.';return null;}return {p,memo};},
+   onOk:async({p,memo})=>{try{pnt.m[mid]=await syRpc('a_pt_add',{p_ext:mid,p_pts:rev?-p:p,p_memo:memo,p_by:me().name});commit(rev?'포인트 회수':'포인트 지급',`${m.name} · ${rev?'-':'+'}${p}P · ${memo}`);render();toast(rev?'회수했어요':'지급했어요 · 회원 앱에 알림이 가요','ok');}
+     catch(e){toast(/E_BAL/.test(e.message)?'남은 포인트보다 많이 회수할 수 없어요':'실패: '+e.message,'bad');}}});
+  setTimeout(()=>{const sel=document.getElementById('pnt-gr');if(sel)sel.onchange=()=>{const i=+sel.value;if(i>=0&&P.reasons[i])document.getElementById('pnt-gp').value=P.reasons[i].p;};},0);}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="pnt-"]');if(!el)return;const a=el.dataset.a,v=el.dataset.v;
+  if(!['pnt-open','pnt-tab','pnt-on','pnt-rk','pnt-add','pnt-del','pnt-shop','pnt-f','pnt-mon','pnt-give','pnt-rev','pnt-moall'].includes(a))return;e.preventDefault();e.stopPropagation();
+  if(a==='pnt-open')pntOpen();
+  else if(a==='pnt-tab'){pntRead();pnt.tab=v;if(v==='sum')pntLoadStats().then(()=>pntRedraw());pntRedraw();}
+  else if(a==='pnt-on'){pntRead();pnt.ed.on=!pnt.ed.on;pntRedraw();}
+  else if(a==='pnt-rk'){pntRead();pnt.ed.rules[v].on=!pnt.ed.rules[v].on;pntRedraw();}
+  else if(a==='pnt-add'){pntRead();(v==='give'?pnt.ed.reasons:pnt.ed.shop).push({n:'',p:0});pntRedraw();setTimeout(()=>{const l=[...document.querySelectorAll('.pnt-ln')].pop();if(l)l.focus();},0);}
+  else if(a==='pnt-del'){pntRead();const [l,i]=v.split('|');(l==='give'?pnt.ed.reasons:pnt.ed.shop).splice(+i,1);pntRedraw();}
+  else if(a==='pnt-shop'){pntRead();pnt.ed.shop_open=!pnt.ed.shop_open;pntRedraw();}
+  else if(a==='pnt-f'){ui.pntF=v;render();}
+  else if(a==='pnt-mon'){ui.pntOpenM=ui.pntOpenM||{};const cur=ui.pntOpenM[v];const first=pntMonths((pnt.m[ui.memberId]||{}).log)[0];ui.pntOpenM[v]=cur!=null?!cur:!(first&&first.k===v);render();}
+  else if(a==='pnt-give'||a==='pnt-rev')pntGiveOpen(v,a==='pnt-rev');
+  else if(a==='pnt-moall'){ui.mo.ptAll=!ui.mo.ptAll;render();}},true);
+
+/* ===== 12/23 관리자 툴 위쪽 탭 정리: 14개 → 8개 묶음 + 묶음 안의 작은 탭 =====
+   · 화면(ui.tab) 이름은 그대로 · 위쪽은 묶음, 그 아래 줄에 작은 탭 (버튼은 예전처럼 data-a="tab")
+   · 묶음을 누르면 그 묶음에서 마지막으로 본 화면으로 */
+const NV_GRP=[['home','홈',['home']],['mem','회원',['members','expiry','holds']],['cls','수업 · WOD',['classes','wod']],['sale','매출 · 상품',['sales','products']],['cms','소통 · 앱',['comms','app']],['lg','리그 · 포인트',['league']],['stf','직원',['staff']],['set','설정',['tools','policy']]];
+const NV_LAB={members:'회원 목록',expiry:'만료 · 재결제',holds:'휴회',classes:'주간 시간표',wod:'WOD',sales:'매출',products:'상품',comms:'소통',app:'앱 운영 (공지 · 휴강 · QR)',tools:'도구 (엑셀 · 서버 · 장부 · 백업)',policy:'정책 질문'};
+const nvLast={};
+function nvGrpOf(t){return NV_GRP.find(g=>g[2].includes(t))||NV_GRP[0];}
+function nvCnt(t,pend){if(t==='holds'&&pend)return pend;if(t==='comms'&&typeof cmCount==='function')return cmCount()||0;return 0;}
+function nvRibbon(pend){const cur=nvGrpOf(ui.tab);nvLast[cur[0]]=ui.tab;
+  return NV_GRP.map(g=>{const to=nvLast[g[0]]&&g[2].includes(nvLast[g[0]])?nvLast[g[0]]:g[2][0];const n=g[2].reduce((a,t)=>a+nvCnt(t,pend),0);
+    return `<button class="rtab ${g===cur?'on':''}" data-a="tab" data-v="${to}">${g[1]}${n?`<span class="cnt">${n}</span>`:''}</button>`;}).join('');}
+function nvSub(){const g=nvGrpOf(ui.tab);if(g[2].length<2)return '';const pend=S.holds.filter(h=>h.status==='requested'&&inScope(h.branchId)).length;
+  return `<div class="nvsub">${g[2].map(t=>{const n=nvCnt(t,pend);return `<button class="nvs ${ui.tab===t?'on':''}" data-a="tab" data-v="${t}">${NV_LAB[t]||t}${n?` <span class="cnt">${n}</span>`:''}</button>`;}).join('')}</div>`;}
 
 kvInit().then(()=>boot());
 </script></body></html>
