@@ -1053,7 +1053,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.207';
+const APP_VERSION = '0.1.208';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -9576,7 +9576,7 @@ function lqCfg(){const st=S.settings;if(!st.league||typeof st.league!=='object')
   if(!Array.isArray(L.common))L.common=LQ_DEF_COMMON.map(r=>r.slice());if(!L.br||typeof L.br!=='object')L.br={};
   BRANCHES.forEach(b=>{if(!Array.isArray(L.br[b.id]))L.br[b.id]=LQ_DEF_BR.map(r=>r.slice());});
   if(!Array.isArray(L.custom))L.custom=[];if(!Array.isArray(L.memoOff))L.memoOff=[];if(!Array.isArray(L.memoAdd))L.memoAdd=[];return L;}
-function lqLib(){return LQ_LIB.concat(lqCfg().custom||[]);}
+function lqLib(){const C=lqCfg();if(!C.libEdit||typeof C.libEdit!=='object')C.libEdit={};return LQ_LIB.map(x=>C.libEdit[x.c]?Object.assign({},x,C.libEdit[x.c]):x).concat(C.custom||[]);}
 function lqDef(c){return lqLib().find(x=>x.c===c)||null;}
 function lqMemoAll(){const L=lqCfg();if(!L.memoEdit||typeof L.memoEdit!=='object')L.memoEdit={};return LQ_MEMO.map(x=>Object.assign({},x,L.memoEdit[x.c]||{})).concat(L.memoAdd);}
 function lqMemo(){const L=lqCfg();return lqMemoAll().filter(x=>!L.memoOff.includes(x.c));}
@@ -9619,7 +9619,7 @@ function lqToolCard(){if(!isAdmin())return '';const L=lqCfg();const t=lq.t;const
    <div style="display:flex;gap:6px;margin:12px 0 6px;flex-wrap:wrap"><span class="sub" style="align-self:center">지점</span>${BRANCHES.filter(b=>scopeIds().includes(b.id)).map(b=>`<button class="btn sm ${b.id===bid?'pri':''}" data-a="lq-br" data-v="${b.id}">${brName(b.id)}</button>`).join('')}
     <span style="width:12px"></span>${LQ_TIER.map((x,i)=>`<button class="btn sm ${i===t?'pri':''}" data-a="lq-tier" data-v="${i}">${i+1}단계 ${x[0]}</button>`).join('')}</div>
    ${(()=>{const em=BRANCHES.filter(b=>scopeIds().includes(b.id)).map(b=>[b.id,LQ_TIER.reduce((n,x,ti)=>n+lqSlots(b.id,ti).filter(z=>!z.c).length,0)]).filter(x=>x[1]);return em.length?`<div class="sub" style="color:#b35c00;margin-bottom:6px">빈 칸 ${em.map(x=>brName(x[0])+' '+x[1]+'칸').join(' · ')} · 비어 있으면 회원 앱에 그 칸이 빠져요</div>`:'';})()}
-   <div class="lq-grid">${slots.map((s,i)=>{const d=s.c&&lqDef(s.c);const can=s.br||hq;return `<div class="lq-slot ${s.br?'br':''}">${lqImg(d,t,i,88)}<div class="lq-nm">${d?esc(d.n):'—'}</div><div class="sub lq-cd">${d?esc(lqCond(d)):''}</div><div class="sub">${s.br?'지점 칸 · '+esc(brName(bid)):'공통 칸'}${d&&st[d.c]!=null?' · '+st[d.c]+'명':''}</div>${can?`<button class="btn sm ghost" data-a="lq-pick" data-v="${i}">${d?'바꾸기':'고르기'}</button>`:''}</div>`;}).join('')}</div>
+   <div class="lq-grid">${slots.map((s,i)=>{const d=s.c&&lqDef(s.c);const can=s.br||hq;return `<div class="lq-slot ${s.br?'br':''}">${lqImg(d,t,i,88)}<div class="lq-nm">${d?esc(d.n):'—'}</div><div class="sub lq-cd">${d?esc(lqCond(d)):''}</div><div class="sub">${s.br?'지점 칸 · '+esc(brName(bid)):'공통 칸'}${d&&st[d.c]!=null?' · '+st[d.c]+'명':''}</div><div class="lq-mb">${d&&lqCanEdit(d.c)?`<button class="btn sm ghost" data-a="lq-bedit" data-v="${d.c}">수정</button>`:''}${can?`<button class="btn sm ghost" data-a="lq-pick" data-v="${i}">${d?'바꾸기':'고르기'}</button>`:''}</div></div>`;}).join('')}</div>
    <div style="display:flex;align-items:center;gap:8px;margin-top:18px"><b style="font-size:15px">기념 배지</b><span class="sub">승급과 별개 · 공휴일 WOD는 그날 출석(휴무일 이벤트 수업)으로 자동 · 명단 지급은 행사 뒤 체크</span><span style="flex:1"></span><button class="btn sm" data-a="lq-memonew">＋ 기념 배지 만들기</button></div>
    <div class="lq-memo">${lqMemoAll().map(d=>{const off=L.memoOff.includes(d.c);const own=String(d.c).startsWith('u_m');return `<div class="lq-slot ${off?'off':''}">${lqImg(d,null,0,80,off)}<div class="lq-nm">${esc(d.n)}</div><div class="sub lq-cd">${esc(lqDsTxt(d))}${st[d.c]!=null?' · '+st[d.c]+'명':''}</div><div class="lq-mb"><button class="btn sm ghost" data-a="lq-medit" data-v="${d.c}">수정</button>${!off?`<button class="btn sm ghost" data-a="lq-grant" data-v="${d.c}">명단 지급</button>`:''}<button class="btn sm ghost" data-a="lq-memoff" data-v="${d.c}">${off?'켜기':'끄기'}</button>${own?`<button class="btn sm ghost" data-a="lq-mdel" data-v="${d.c}" style="color:var(--bad)">삭제</button>`:''}</div></div>`;}).join('')}</div>
    <div class="sub" style="margin-top:10px">배지를 바꿔도 이미 받은 회원의 배지는 그대로예요 · 스킬 배지(코치 인증)는 회원 상세 › TIME GYM 리그에서 인증 · 코치는 자기 배지를 인증할 수 없어요</div></div>`;}
@@ -9764,6 +9764,39 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="lq-"]
 {const _lqMB=mfBase;mfBase=function(){return _lqMB.apply(this,arguments).filter(x=>!x.m.staff);};}
 {const _lqMM=mfMatch;mfMatch=function(m,s,c,q){if(m&&m.staff&&!q&&c&&c.tab&&c.tab!=='all')return false;return _lqMM.apply(this,arguments);};}
 {const _lqBar=mfBarHTML;mfBarHTML=function(){const h=_lqBar.apply(this,arguments);const ids=scopeIds();const n=S.members.filter(m=>m.staff&&!m.withdrawn&&ids.includes(m.branchId)).length;if(!n)return h;return h.replace(/(data-v="all">전체 <b>\d+<\/b>)/,`$1 <span class="sub" style="font-size:11px">+직원 ${n}</span>`);};}
+
+/* ===== 12/23 리그 배지 수정 (횟수 · 기준 · 동작 · 이름 · 그림) =====
+   · 기본 68종은 바꾼 값만 S.settings.league.libEdit에 · 직접 만든 배지는 그 자리에서 고침
+   · 여러 지점이 쓰는 배지(공통 칸 포함)는 본사만 · 한 지점 칸에서만 쓰는 배지는 그 지점 관리자도
+   · 이미 받은 회원의 배지는 그대로 (기준을 올려도 회수 안 됨) */
+function lqUsedBy(code){const C=lqCfg();const u=new Set();LQ_TIER.forEach((x,ti)=>{if((C.common[ti]||[]).slice(0,C.split[ti]).includes(code))u.add('공통');BRANCHES.forEach(b=>{if(((C.br[b.id]||[])[ti]||[]).slice(0,8-C.split[ti]).includes(code))u.add(b.id);});});return [...u];}
+function lqCanEdit(code){if(!isAdmin())return false;if(me().role==='hq')return true;const u=lqUsedBy(code);return u.length===1&&u[0]!=='공통'&&(me().manages||[]).includes(u[0]);}
+const LQ_NUMK=['att','attm','streak','dawn','visit','mv','pr','bw','sum3','rx','rec','prn','bench'];
+function lqBedBody(){const e=lq.bed;const k=e.k;const num=LQ_NUMK.includes(k)&&!(k==='bench'&&!e.lim&&!e.rnd);const mv=['mv','pr','bw','bench'].includes(k);
+  const unit=k==='bw'||k==='sum3'?'체중 × (배수)':k==='mv'?({m:'m',cal:'cal',min:'분'}[e.u]||'개'):k==='streak'?'주':k==='pr'?'kg':k==='bench'?(e.lim?'회 안에 (기록 수)':'라운드'):'회';
+  const used=lqUsedBy(e.c).map(x=>x==='공통'?'공통 칸':brName(x));
+  return `<div style="display:flex;gap:14px;align-items:center"><span class="lq-img" style="width:90px;height:90px">${lqSvg({n:e.n,ic:e.ic,t:lq.bedT,i:0})}</span><div class="sub" style="line-height:1.7"><b>${esc(LQ_KIND[k]||k)}</b>${used.length?' · 쓰는 곳: '+esc(used.join(', ')):''}<br>이미 받은 회원은 그대로예요 · 기준을 올려도 회수되지 않아요</div></div>
+   <div class="fld" style="margin-top:12px"><label>이름 *</label><input class="f" id="lq-bn" value="${esc(e.n)}" maxlength="16"></div>
+   ${num?`<div class="row3"><div class="fld"><label>기준 · 남 (${esc(unit)}) *</label><input class="f" id="lq-bv" inputmode="decimal" value="${e.v!=null?esc(String(e.v)):''}"></div><div class="fld"><label>기준 · 여 <span class="sub">비우면 같음</span></label><input class="f" id="lq-bvf" inputmode="decimal" value="${e.vf!=null?esc(String(e.vf)):''}"></div>${k==='mv'?`<div class="fld"><label>단위</label><select class="f" id="lq-bu">${[['','개 (횟수)'],['m','m (거리)'],['cal','cal'],['min','분 (시간)']].map(([v,l])=>`<option value="${v}" ${String(e.u||'')===v?'selected':''}>${l}</option>`).join('')}</select></div>`:'<div></div>'}</div>`:''}
+   ${k==='bench'&&e.lim!=null?`<div class="fld"><label>시간 제한 (분) <span class="sub">이 시간 안에 끝내면 인정</span></label><input class="f" id="lq-blim" inputmode="decimal" value="${Math.round(e.lim/6)/10}" style="width:120px"></div>`:''}
+   ${mv?`<div class="fld"><label>${k==='bench'?'벤치마크 이름':'인정 동작'} <span class="sub">쉼표로 여러 개</span></label><input class="f" id="lq-bm" value="${esc((e.m||[]).join(', '))}"></div>`:''}
+   ${k==='cert'?'<div class="sub">코치 인증 배지는 횟수 없이 코치가 [인증]으로 줘요</div>':''}
+   <div class="fld"><label>그림 <span class="sub" id="lq-icl">· 눌러서 고르기 (지금: ${esc(LQ_ICN[e.ic]||e.ic)})</span></label>${lqIcGrid(false,e.ic)}</div><div class="err" id="lq-berr"></div>`;}
+function lqBedOpen(code){const d=lqDef(code);if(!d)return;if(!lqCanEdit(code)){toast('여러 지점이 쓰는 배지는 본사만 고칠 수 있어요','bad');return;}
+  lq.bed=JSON.parse(JSON.stringify(d));lq.bedT=lq.t;
+  modal({title:'리그 배지 수정 · '+d.n,body:`<div id="lq-bb">${lqBedBody()}</div>`,ok:'저장',
+   collect:()=>{const e=lq.bed;const g=id=>{const x=document.getElementById(id);return x?x.value.trim():null;};const er=document.getElementById('lq-berr');
+     const o={n:g('lq-bn'),ic:g('lq-nic')||e.ic};if(!o.n){er.textContent='이름을 적어 주세요.';return null;}
+     if(g('lq-bv')!=null){const v=parseFloat(g('lq-bv'));if(!(v>0)){er.textContent='기준 숫자를 적어 주세요.';return null;}o.v=v;const vf=g('lq-bvf');o.vf=vf===''?null:parseFloat(vf);if(o.vf!=null&&!(o.vf>0)){er.textContent='여자 기준은 비우거나 숫자로 적어 주세요.';return null;}}
+     if(g('lq-bu')!=null)o.u=g('lq-bu')||null;
+     if(g('lq-blim')!=null){const m=parseFloat(g('lq-blim'));if(!(m>0)){er.textContent='시간 제한을 분으로 적어 주세요.';return null;}o.lim=Math.round(m*60);}
+     if(g('lq-bm')!=null){const ms=g('lq-bm').split(',').map(x=>x.trim()).filter(Boolean);if(!ms.length){er.textContent='인정 동작을 적어 주세요.';return null;}o.m=ms;}
+     return o;},
+   onOk:o=>{const C=lqCfg();const e=lq.bed;const before=lqCond(e);
+     if(String(e.c).startsWith('u_')){const i=C.custom.findIndex(x=>x.c===e.c);if(i>=0){Object.assign(C.custom[i],o);if(o.vf==null)delete C.custom[i].vf;if(o.u==null)delete C.custom[i].u;}}
+     else{const base=LQ_LIB.find(x=>x.c===e.c)||{};const diff={};Object.keys(o).forEach(k=>{const a=o[k],b=base[k];if(JSON.stringify(a??null)!==JSON.stringify(b??null))diff[k]=a;});C.libEdit[e.c]=diff;if(!Object.keys(diff).length)delete C.libEdit[e.c];}
+     lq.bed=null;const d=lqDef(e.c);commit('리그 배지 수정',`${d.n} · ${before} → ${lqCond(d)}`);render();lqSync(false);toast('저장했어요 · 이미 받은 회원은 그대로예요','ok');}});}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a="lq-bedit"]');if(!el)return;e.preventDefault();e.stopPropagation();lqBedOpen(el.dataset.v);},true);
 
 kvInit().then(()=>boot());
 </script></body></html>
