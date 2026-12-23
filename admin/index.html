@@ -975,6 +975,7 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 .lq-ed button{border:0;background:none;color:#2b8a3e;cursor:pointer;font-size:13px;padding:0 4px}
 .lq-act{text-align:right;white-space:nowrap}.lq-miss{color:#b35c00!important}
 @media (max-width:760px){.lq-st thead{display:none}.lq-st,.lq-st tbody{display:block}.lq-st tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--line,#e5e5e5)}.lq-st td{border:0!important;padding:0!important}.lq-st td:first-child{flex:1 1 100%}.lq-st .lq-act{margin-left:auto;display:flex;gap:6px}}
+.lq-st th{position:static}.lq-st{table-layout:auto}.lq-st td:first-child{width:38%}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1051,7 +1052,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.205';
+const APP_VERSION = '0.1.206';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
