@@ -967,6 +967,9 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 .lq-cr{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #eee}
 .lq-wrap{padding:16px 16px 0}
 @media (max-width:900px){.lq-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.lq-icg{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;max-height:260px;overflow:auto;padding:2px}
+.lq-ic{border:1px solid #ddd;background:#fff;border-radius:10px;padding:4px 2px;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.lq-ic.on{border:2px solid #e6b800;background:#fff8e0;font-weight:700}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1043,7 +1046,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.203';
+const APP_VERSION = '0.1.204';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -7024,9 +7027,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
     onOk:({ids,at})=>{ids.forEach(id=>S.badgeGiven.push({code:b.code,memberId:id,at,by:me().name}));commit('배지 지급',`${b.name} · ${ids.map(id=>member(id).name).join(', ')}`);syRegPush();render();toast(`${ids.length}명에게 배지를 줬습니다`,'ok');}});}
   if(a==='bg-take'){const g=S.badgeGiven[+v];if(!g)return;const b=l.find(x=>x.code===g.code);modal({title:'배지 회수',body:`${esc(member(g.memberId).name)} 회원의 <b>${esc(b?b.name:g.code)}</b> 배지를 회수할까요?`,ok:'회수',onOk:()=>{S.badgeGiven.splice(+v,1);commit('배지 회수',`${b?b.name:g.code} · ${member(g.memberId).name}`);syRegPush();render();toast('배지를 회수했습니다');}});}
 });
-const _bgPageApp=pageApp;pageApp=function(){const h=_bgPageApp();const card=apBadgeCard();
-  if(!syOn()){const i=h.lastIndexOf('</section>');return i<0?h+card:h.slice(0,i)+`<div class="pad" style="padding:0 16px 16px">${card}</div>`+h.slice(i);}
-  const i=h.lastIndexOf('</div></div></section>');return i<0?h:h.slice(0,i)+card+h.slice(i);};
+/* 12/23 예전 배지 관리 카드는 TIME GYM 리그로 바뀌어 삭제 (받은 기록 데이터는 그대로) */
 
 /* 앱에서 승인 전 휴회 기간을 고치면 관리자툴 신청에도 반영 */
 const _v59Apply=syApply;syApply=function(r,...rest){const n=_v59Apply(r,...rest);
@@ -9523,6 +9524,9 @@ function lqSvg(o){const K='#111';const nm=lqEsc(o.n||'');const L=[...String(o.n|
    · 리그판: S.settings.league = {start, need, split[5], common[5][], br{지점:[5][]}, custom[], memoOff[]}
    · 서버: a_sync_league (지점별 리그판) · a_sync_mx (직원 회원 · 생일 월-일) · a_lg_* (인증 · 회수 · 명단 지급 · 통계)
    · 직원 회원: staff.memberId ↔ member.staff · 「직원 이용권」(기간 없음 · 0원) · 회원 수 · 만료 · 이탈 통계 제외 */
+const LQ_ICN={shoe:'운동화',cal:'달력',flame:'불꽃',clip:'기록판',star:'별',burpee:'버피',rope:'줄넘기',ball:'월볼',kb:'케틀벨',bar:'바벨',rings:'링',watch:'스톱워치',pull:'철봉',bolt:'번개',trophy:'트로피',medal:'메달',box:'박스',row:'로잉',hand:'물구나무',mtn:'산',climb:'로프',db:'덤벨',wheel:'바이크',ski:'스키',road:'달리기',toes:'T2B',tag:'군번줄',girl:'벤치마크',sand:'샌드백',sun:'해',pin:'지점 핀',hs:'핸드스탠드',m_sun:'해돋이',m_pouch:'복주머니',m_tg:'태극기',m_balloon:'풍선',m_moon:'보름달',m_hangul:'한글',m_tree:'트리',m_cake:'케이크',m_flag1:'1등 깃발',m_home:'집',m_cheers:'건배',m_fire:'불꽃놀이'};
+function lqIcGrid(memo,cur){const ks=Object.keys(LQ_IC);const a=ks.filter(k=>k.startsWith('m_')===!!memo).concat(ks.filter(k=>k.startsWith('m_')!==!!memo));
+  return `<input type="hidden" id="lq-nic" value="${cur}"><div class="lq-icg" role="group" aria-label="배지 그림">${a.map((k,i)=>`<button type="button" class="lq-ic ${k===cur?'on':''}" data-a="lq-ic" data-v="${k}" aria-pressed="${k===cur}" title="${esc(LQ_ICN[k]||k)}"><span class="lq-img" style="width:44px;height:44px">${memo&&k.startsWith('m_')?lqSvg({n:'',ic:k,memo:true}):lqSvg({n:'',ic:k,t:memo?null:0,i})}</span>${esc(LQ_ICN[k]||k)}</button>`).join('')}</div>`;}
 const LQ_CAT=['출석 · 꾸준함','체조','역도 · 근력','유산소','컨디셔닝 누적','벤치마크 · 영웅','대회 · 커뮤니티'];
 const LQ_KIND={att:'출석 누적',attm:'한 달 출석',streak:'연속 주 (주 3회)',dawn:'새벽반 출석',visit:'다른 지점 출석',mv:'동작 누적',pr:'최고 무게',bw:'체중 대비 무게',sum3:'3대 합 체중 대비',rx:'Rx 완료',rec:'WOD 기록',prn:'PR 기록',bench:'벤치마크',cert:'코치 인증',ev:'그날 출석',range:'기간 출석',bday:'생일 주간 출석',list:'명단 지급'};
 const LQ_LIB=[
@@ -9618,8 +9622,9 @@ function lqPut(code){const p=lq.pick;if(!p)return;const L=lqCfg();const nc=L.spl
   closeModal();commit('리그판',`${LQ_TIER[p.t][0]} ${p.slot+1}번 칸 · ${p.br?brName(p.bid):'공통'} → ${code?lqDef(code).n:'비움'}`);render();lqSync(false);}
 function lqNewOpen(memo){const opts=memo?['ev','range','list','bday']:['att','attm','streak','dawn','visit','mv','pr','bw','sum3','rx','rec','prn','bench','cert'];
   modal({title:memo?'기념 배지 만들기':'새 배지 만들기',body:`<div class="row2"><div class="fld"><label>이름 *</label><input class="f" id="lq-nn" placeholder="${memo?'예: 2027 여름 캠프':'예: Thruster 2,000'}"></div><div class="fld"><label>조건 *</label><select class="f" id="lq-nk">${opts.map(k=>`<option value="${k}">${LQ_KIND[k]}</option>`).join('')}</select></div></div>
-   <div class="row2"><div class="fld"><label>${memo?'날짜 (쉼표로 여러 날)':'인정 동작 · 기록 이름 (쉼표)'}</label><input class="f" id="lq-nm" placeholder="${memo?'2027-07-20, 2027-07-21':'Thruster'}"></div><div class="fld"><label>${memo?'위쪽 글씨':'그림'}</label>${memo?'<input class="f" id="lq-ntag" value="기념">':`<select class="f" id="lq-nic">${Object.keys(LQ_IC).filter(k=>!k.startsWith('m_')).map(k=>`<option>${k}</option>`).join('')}</select>`}</div></div>
-   ${memo?`<div class="fld"><label>그림</label><select class="f" id="lq-nic">${Object.keys(LQ_IC).map(k=>`<option>${k}</option>`).join('')}</select></div>`:`<div class="row3"><div class="fld"><label>기준 · 남 (체중 대비는 배수)</label><input class="f" id="lq-nv" inputmode="decimal"></div><div class="fld"><label>기준 · 여 (비우면 같음)</label><input class="f" id="lq-nvf" inputmode="decimal"></div><div class="fld"><label>분류</label><select class="f" id="lq-ncat">${LQ_CAT.map((c,i)=>`<option value="${i}" ${lq.pick&&lq.pick.cat===i?'selected':''}>${c}</option>`).join('')}</select></div></div>`}
+   <div class="row2"><div class="fld"><label>${memo?'날짜 (쉼표로 여러 날)':'인정 동작 · 기록 이름 (쉼표)'}</label><input class="f" id="lq-nm" placeholder="${memo?'2027-07-20, 2027-07-21':'Thruster'}"></div>${memo?'<div class="fld"><label>위쪽 글씨</label><input class="f" id="lq-ntag" value="기념"></div>':'<div></div>'}</div>
+   <div class="fld"><label>그림 <span class="sub" id="lq-icl">· 눌러서 고르기 (지금: ${memo?'해돋이':'바벨'})</span></label>${lqIcGrid(memo,memo?'m_sun':'bar')}</div>
+   ${memo?'':`<div class="row3"><div class="fld"><label>기준 · 남 (체중 대비는 배수)</label><input class="f" id="lq-nv" inputmode="decimal"></div><div class="fld"><label>기준 · 여 (비우면 같음)</label><input class="f" id="lq-nvf" inputmode="decimal"></div><div class="fld"><label>분류</label><select class="f" id="lq-ncat">${LQ_CAT.map((c,i)=>`<option value="${i}" ${lq.pick&&lq.pick.cat===i?'selected':''}>${c}</option>`).join('')}</select></div></div>`}
    <div class="err" id="lq-err"></div>`,ok:'만들기',
    collect:()=>{const n=val('lq-nn').trim(),k=val('lq-nk');const ms=val('lq-nm').split(',').map(x=>x.trim()).filter(Boolean);const er=document.getElementById('lq-err');
      if(!n){er.textContent='이름을 적어 주세요.';return null;}
@@ -9678,6 +9683,7 @@ function lqStaffOff(sid){const s=staff(sid);const m=s&&lqStaffM(s);if(!m)return;
 {const _lqStaff=pageStaff;pageStaff=function(){const h=_lqStaff.apply(this,arguments);const k='<div class="pbody pad">';const i=h.indexOf(k);return i<0?h:h.slice(0,i+k.length)+lqStaffCard()+h.slice(i+k.length);};}
 /* ---------- 클릭 ---------- */
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="lq-"]');if(!el)return;const a=el.dataset.a;
+  if(a==='lq-ic'){e.preventDefault();e.stopPropagation();const h=document.getElementById('lq-nic');if(h)h.value=el.dataset.v;document.querySelectorAll('.lq-ic').forEach(b=>{const on=b===el;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});const l=document.getElementById('lq-icl');if(l)l.textContent='· 눌러서 고르기 (지금: '+(LQ_ICN[el.dataset.v]||el.dataset.v)+')';return;}
   if(!['lq-sync','lq-split','lq-br','lq-tier','lq-pick','lq-cat','lq-put','lq-new','lq-memonew','lq-memoff','lq-grant','lq-cert','lq-rev','lq-son','lq-soff'].includes(a))return;e.preventDefault();e.stopPropagation();const v=el.dataset.v;
   if(a==='lq-sync'){(async()=>{try{await syPush(true);}catch(x){}await lqSync(true);toast('리그판을 서버에 올렸어요','ok');lqLoadStats();})();}
   else if(a==='lq-split'){const L=lqCfg();const i=+v;L.split[i]=Math.max(0,Math.min(8,L.split[i]+(+el.dataset.d)));commit('리그판',`${LQ_TIER[i][0]} 칸 나누기 공통 ${L.split[i]} · 지점 ${8-L.split[i]}`);render();lqSync(false);}
