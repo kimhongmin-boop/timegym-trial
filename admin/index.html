@@ -1043,7 +1043,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.202';
+const APP_VERSION = '0.1.203';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -9661,7 +9661,7 @@ function lqMemberCard(m,mo){const s=lqM[m.id];if(s===undefined){setTimeout(()=>l
 function lqHome(s){return s.home||s.branchId||(s.teachAt||[])[0]||(s.manages||[])[0]||BRANCHES[0].id;}
 function lqStaffM(s){return s.memberId?S.members.find(m=>m.id===s.memberId&&!m.withdrawn):S.members.find(m=>m.staff===s.id&&!m.withdrawn);}
 function lqStaffCard(){if(!isAdmin())return '';const ids=scopeIds();const list=S.staff.filter(s=>!s.deleted&&s.active!==false&&!/^R_FP_/.test(s.id)&&(me().role==='hq'||ids.some(b=>(s.teachAt||[]).includes(b)||s.home===b||(s.manages||[]).includes(b))));
-  return `<div class="card lq-sc" style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:16px">직원 회원 앱 계정</b><span class="sub">직원 정보 그대로 회원 앱에 연결 · 기록 · 순위(COACH 표시) · 배지 · 회원 수 · 매출 · 만료 · 이탈 통계에서는 빠짐</span></div>
+  return `<div class="card lq-sc" style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:16px">직원 회원 앱 계정</b></div><div class="sub" style="margin-top:4px;line-height:1.6">코치도 회원 앱에서 WOD 기록 · 순위(COACH 표시) · 배지를 함께 할 수 있어요<br>회원 수 · 매출 · 만료 통계에는 들어가지 않아요</div>
    <table class="t" style="margin-top:8px"><thead><tr><th>직원</th><th>지점</th><th>회원 앱</th><th></th></tr></thead><tbody>${list.map(s=>{const m=lqStaffM(s);const ai=m&&typeof appInfo==='function'&&appInfo(m.id);
      return `<tr><td><b>${esc(s.name)}</b> <span class="b" style="background:#e6b800;color:#111">COACH</span></td><td>${esc(brName(lqHome(s))||'')}</td><td>${m?(ai?'<span class="b ok">앱 연결됨</span>':'<span class="b warn">초대 전 · 초대 코드 보내기</span>'):'<span class="sub">꺼짐</span>'}</td>
       <td style="text-align:right">${m?`<button class="btn sm ghost" data-a="sy-invite" data-v="${m.id}">${ai?'앱 다시 초대':'초대 코드'}</button> <button class="btn sm ghost" data-a="lq-soff" data-v="${s.id}">끄기</button>`:`<button class="btn sm pri" data-a="lq-son" data-v="${s.id}">회원 앱 켜기</button>`}</td></tr>`;}).join('')}</tbody></table>
