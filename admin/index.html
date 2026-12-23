@@ -970,6 +970,11 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 .lq-icg{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;max-height:260px;overflow:auto;padding:2px}
 .lq-ic{border:1px solid #ddd;background:#fff;border-radius:10px;padding:4px 2px;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
 .lq-ic.on{border:2px solid #e6b800;background:#fff8e0;font-weight:700}
+.lq-mb{display:flex;gap:2px 6px;justify-content:center;flex-wrap:wrap}
+.lq-eds{display:flex;gap:6px;flex-wrap:wrap}.lq-ed{background:#ebfbee;color:#2b8a3e;border-radius:8px;padding:3px 4px 3px 8px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.lq-ed button{border:0;background:none;color:#2b8a3e;cursor:pointer;font-size:13px;padding:0 4px}
+.lq-act{text-align:right;white-space:nowrap}.lq-miss{color:#b35c00!important}
+@media (max-width:760px){.lq-st thead{display:none}.lq-st,.lq-st tbody{display:block}.lq-st tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--line,#e5e5e5)}.lq-st td{border:0!important;padding:0!important}.lq-st td:first-child{flex:1 1 100%}.lq-st .lq-act{margin-left:auto;display:flex;gap:6px}}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1046,7 +1051,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.204';
+const APP_VERSION = '0.1.205';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -1672,7 +1677,7 @@ function _render(){
    <span class="appinfo">${D.ko(today())} · 활성 회원 ${active}명</span>
    ${typeof syOn==='function'&&syOn()?`<button class="btn sm sy-hd" data-a="sy-all" title="시간표 · 회원 · 주 이용을 서버로 보내고, 회원 앱 예약을 받아옵니다">⟳ 앱 동기화</button>`:''}<span class="pill ${memoryMode?'mem':'on'}" title="${memoryMode?'브라우저 저장소를 쓸 수 없어 메모리에만 보관 중':'브라우저 저장소에 자동 저장 · 탭 간 동기화'}">● ${memoryMode?'메모리 모드':'자동 저장'}</span></header>
   ${bandHTML()}
-  ${typeof lgBanner==='function'?lgBanner():''}${memoryMode?'<div class="memo-banner">메모리 모드: 새로고침하면 변경 내용이 사라집니다. 도구 › JSON 내보내기로 백업하세요.</div>':''}
+  ${typeof lgBanner==='function'?lgBanner():''}${memoryMode?(typeof lqMemBanner==='function'?lqMemBanner():'<div class="memo-banner">메모리 모드: 새로고침하면 변경 내용이 사라집니다. 도구 › JSON 내보내기로 백업하세요.</div>'):''}
   <nav class="ribbon">${navButtons()}${tabs.map(t=>`<button class="rtab ${ui.tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}">${t[1]}${t[0]==='holds'&&pend?`<span class="cnt">${pend}</span>`:''}${t[0]==='comms'&&typeof cmCount==='function'&&cmCount()?`<span class="cnt">${cmCount()}</span>`:''}</button>`).join('')}${recentHTML()}</nav>
   <div class="main ${ui.memberId&&ui.tab==='members'||ui.cls.sel&&(ui.tab==='classes'||ui.tab==='myclasses')||ui.tab==='wod'&&!(ui.wod&&ui.wod.mclosed)||ui.tab==='policy'&&ui.issueSel?'has-detail':''}" id="main">${page()}</div></div>`;
   restoreScroll();
@@ -2639,6 +2644,7 @@ const DRAWERS={
      <div class="fld"><label>수업 진행 지점 <span class="sub">고른 지점의 수업 담당 목록에 나옴</span></label><div class="chips" id="s-teach">${BRANCHES.map(b=>chk(b.id,teach.includes(b.id),b.name,!isHQ&&!u.manages.includes(b.id))).join('')}</div><div class="hint">다른 지점을 함께 고르면 지점을 오가며 수업할 수 있습니다</div></div>
      <div class="fld"><label>소속 지점 <span class="sub">급여·통계 기준</span></label><select class="f" id="s-home" ${!isHQ&&s&&s.id===u.id?'disabled':''}><option value="">${'없음 (본사 소속)'}</option>${BRANCHES.filter(b=>isHQ||u.manages.includes(b.id)||b.id===home).map(b=>`<option value="${b.id}" ${b.id===home?'selected':''}>${b.name}</option>`).join('')}</select><div class="err" id="e-shome"></div></div>
      <div class="fld"><label>연락처</label><input class="f" id="s-phone" value="${esc(s?.phone||'')}" placeholder="010-0000-0000"></div>
+     ${(()=>{const lm=s&&typeof lqStaffM==='function'?lqStaffM(s):null;const g=s?.gender||(lm&&lm.gender)||'';const bd=s?.birth||(lm&&lm.birth)||'';return `<div class="row2"><div class="fld"><label>성별 <span class="sub">회원 앱 배지 · 순위용</span></label><select class="f" id="s-gender"><option value="">선택 안 함</option>${['남','여'].map(x=>`<option ${g===x?'selected':''}>${x}</option>`).join('')}</select></div><div class="fld"><label>생년월일 <span class="sub">선택 · 생일 배지용</span></label><input class="f" type="date" id="s-birth" value="${esc(bd)}"></div></div>`;})()}
      <div class="fld"><label>수업 색 <span class="sub">전 지점에서 한 사람 한 색</span></label><div class="chips" id="s-color">${COACH_COLORS.map(c=>{const ow=colorOwners(c,s);return `<span class="chip ${s&&s.color===c?'on':''}" data-a="chip" data-v="${c}" style="display:inline-flex;align-items:center;gap:6px;${ow.length?'opacity:.45':''}" title="${ow.length?'사용 중: '+ow.map(x=>x.name).join(', '):COLOR_NAME[c]}"><i style="width:12px;height:12px;border-radius:50%;background:${c}"></i>${ow.length?'<span class="sub">'+esc(ow[0].name)+'</span>':''}</span>`;}).join('')}</div><div class="hint">흐린 색은 다른 사람이 쓰는 색입니다 (이름 표시). 고르지 않으면 비어 있는 색을 자동 배정</div><div class="err" id="e-scolor"></div></div>`,
      foot:`<button class="btn" data-a="drawer-x">취소</button><button class="btn pri" data-a="staff-save" ${s?`data-v="${s.id}"`:''}>${s?'저장':'추가'}</button>`};},
   guide:()=>({title:'시나리오 가이드',body:guideHTML(),foot:'<button class="btn" data-a="drawer-x">닫기</button>'}),
@@ -3004,11 +3010,11 @@ function saveStaff(id){
     if(lost.length){setErr('e-shome',`${[...new Set(lost.map(c=>brName(c.branchId)))].join('·')} 담당 수업 ${lost.length}개가 남아 있어 그 지점 수업 진행을 끌 수 없습니다. 먼저 수업을 넘겨 주세요.`);return;}
     if(s0.id===me().id&&me().role!=='hq'&&!manages.length&&!hq){setErr('e-shome','자기 관리 역할은 끌 수 없습니다.');return;}}
   if(teachAt.length>=2)mark('10a');
-  const data={name,hq,manages,teachAt,home,phone:val('s-phone')?fmtPhone(val('s-phone')):'',color:teachAt.length?color:null};
+  const data={name,hq,manages,teachAt,home,phone:val('s-phone')?fmtPhone(val('s-phone')):'',gender:val('s-gender')||'',birth:val('s-birth')||'',color:teachAt.length?color:null};
   if(s0){const oldName=s0.name;Object.assign(s0,data);syncRole(s0);if(teachAt.length&&!color){s0.color=null;coachColor(s0.id);}
     if(oldName!==name)S.members.forEach(m=>{if(m.basicCoach===oldName)m.basicCoach=name;});
     if(S.demo.userId===s0.id&&!hasRole(s0,S.demo.role)){S.demo.role=s0.role;}
-    commit('직원 수정',name+' · '+roleBadges(s0).join(', '));closeDrawer();render();toast('직원 정보를 저장했습니다');return;}
+    if(typeof lqStaffSync==='function')lqStaffSync(s0);commit('직원 수정',name+' · '+roleBadges(s0).join(', '));closeDrawer();render();toast('직원 정보를 저장했습니다');return;}
   const s=Object.assign({id:uid(teachAt.length&&!hq&&!manages.length?'C':'U'),active:true},data);syncRole(s);S.staff.push(s);if(teachAt.length&&!color)coachColor(s.id);
   commit('직원 추가',name+' · '+roleBadges(s).join(', '));closeDrawer();render();toast(name+' 님을 추가했습니다');
 }
@@ -3023,7 +3029,7 @@ function staffOff(id){
   if(cls.length&&!others.length){toast('수업을 넘겨받을 사람이 없습니다. 먼저 코치를 추가하거나 관리자의 수업 진행을 켜 주세요','bad');return;}
   modal({title:'퇴사 처리 · '+s.name,body:`${esc(s.name)} (${roleBadges(s).join(', ')})을(를) 퇴사 처리합니다. 지난 기록은 남습니다.${cls.length?`<div style="margin-top:12px">담당 수업 <b>${cls.length}개</b>를 넘겨받을 사람</div><div class="chips" id="off-to" style="margin-top:8px">${others.map((o,i)=>`<span class="chip ${i===0?'on':''}" data-a="chip" data-v="${o.id}">${esc(o.name)}${o.home&&!bids.includes(o.home)?' · '+brName(o.home).replace('점','')+' 소속':''}</span>`).join('')}</div>`:''}`,
     ok:'퇴사 처리',danger:true,collect:()=>cls.length?document.querySelector('#off-to .on').dataset.v:'-',
-    onOk:to=>{s.active=false;s.leftAt=t;cls.forEach(c=>c.coachId=to);
+    onOk:to=>{s.active=false;s.leftAt=t;if(typeof lqStaffLeft==='function')lqStaffLeft(s);cls.forEach(c=>c.coachId=to);
       if(S.demo.userId===id){const r=S.staff.find(x=>x.active!==false&&x.hq);S.demo.userId=r.id;S.demo.role='hq';}
       if(cls.length)mark('10e');commit('직원 퇴사',s.name+(cls.length?' · 수업 '+cls.length+'개 → '+staff(to).name:''));render();toast(s.name+' 님을 퇴사 처리했습니다'+(cls.length?' · 수업 '+cls.length+'개 인계':''));}});
 }
@@ -9570,18 +9576,24 @@ function lqCfg(){const st=S.settings;if(!st.league||typeof st.league!=='object')
   if(!Array.isArray(L.custom))L.custom=[];if(!Array.isArray(L.memoOff))L.memoOff=[];if(!Array.isArray(L.memoAdd))L.memoAdd=[];return L;}
 function lqLib(){return LQ_LIB.concat(lqCfg().custom||[]);}
 function lqDef(c){return lqLib().find(x=>x.c===c)||null;}
-function lqMemo(){const L=lqCfg();return LQ_MEMO.concat(L.memoAdd).filter(x=>!L.memoOff.includes(x.c));}
+function lqMemoAll(){const L=lqCfg();if(!L.memoEdit||typeof L.memoEdit!=='object')L.memoEdit={};return LQ_MEMO.map(x=>Object.assign({},x,L.memoEdit[x.c]||{})).concat(L.memoAdd);}
+function lqMemo(){const L=lqCfg();return lqMemoAll().filter(x=>!L.memoOff.includes(x.c));}
+/* 날짜 표시: 연도까지 · 이어지는 날은 묶기 · 여러 날이면 「중 하루」 */
+function lqDsTxt(d){if(d.k==='ev'){const ds=[...new Set(d.ds||[])].sort();if(!ds.length)return '날짜 없음';const g=[];ds.forEach(x=>{const l=g[g.length-1];if(l&&D.add(l[1],1)===x)l[1]=x;else g.push([x,x]);});
+    const t=g.map(([a,b])=>a===b?a:a+' ~ '+(a.slice(0,4)===b.slice(0,4)?b.slice(5):b)).join(' · ');return t+(ds.length>1?' 중 하루 출석':' 출석');}
+  if(d.k==='range')return d.f+' ~ '+(d.f.slice(0,4)===d.t.slice(0,4)?d.t.slice(5):d.t)+' 중 하루 출석';
+  if(d.k==='bday')return '생일 앞뒤 3일 중 하루 출석';if(d.k==='list')return '명단 지급 (행사 뒤 체크)';return LQ_KIND[d.k]||'';}
 function lqSlots(bid,t){const L=lqCfg();const nc=L.split[t];const com=(L.common[t]||[]).slice(0,nc);const br=((L.br[bid]||[])[t]||[]).slice(0,8-nc);
   const out=[];for(let i=0;i<nc;i++)out.push({c:com[i]||null,br:false});for(let i=0;i<8-nc;i++)out.push({c:br[i]||null,br:true});return out;}
 function lqClean(d){const o={c:d.c,n:d.n,k:d.k,ic:d.ic};['m','v','vf','u','lim','rnd','per','ds','f','t','tag'].forEach(k=>{if(d[k]!=null)o[k]=d[k];});if(d.k==='cert')o.cert=true;
-  if(d.memo){o.bg=[d.c1||'#e8590c',d.c2||'#a61e4d',d.bg||'#fff4e6'];o.d=d.k==='ev'?(d.ds||[]).map(x=>+x.slice(5,7)+'/'+ +x.slice(8)).join(' · ')+' 수업 출석':d.k==='range'?(+d.f.slice(5,7))+'/'+(+d.f.slice(8))+'~'+(+d.t.slice(5,7))+'/'+(+d.t.slice(8))+' 사이 첫 출석':d.k==='bday'?'생일 앞뒤 3일 안에 수업 출석 (생일은 데스크 등록 기준)':'행사 참석 · 데스크에서 지급';}
+  if(d.memo){o.bg=[d.c1||'#e8590c',d.c2||'#a61e4d',d.bg||'#fff4e6'];o.d=d.k==='bday'?'생일 앞뒤 3일 중 하루 수업 출석 (생일은 데스크 등록 기준)':d.k==='list'?'행사 참석 · 데스크에서 지급':lqDsTxt(d).replace(' 출석',' 수업 출석');}
   else o.d=d.k==='cert'?'코치가 수업에서 성공을 보고 인증':lqCond(d);return o;}
 function lqPayload(){const L=lqCfg();const out={};
   BRANCHES.forEach(b=>{const board=LQ_TIER.map((t,ti)=>lqSlots(b.id,ti).filter(s=>s.c&&lqDef(s.c)).map((s,i)=>Object.assign(lqClean(lqDef(s.c)),{br:s.br,bg:LQ_BG[i%8],i})));
     out[b.name]={start:L.start,need:L.need,tiers:LQ_TIER.map(t=>t[0]),board,memo:lqMemo().map(lqClean)};});
   return out;}
-function lqMx(){const staff=S.members.filter(m=>m.staff&&!m.withdrawn).map(m=>({ext:m.id,se:m.staff}));
-  const bd=S.members.filter(m=>m.birth&&/^\d{4}-\d\d-\d\d$/.test(m.birth)&&!m.withdrawn).map(m=>({ext:m.id,bd:m.birth.slice(5)}));return {staff,bd};}
+function lqMx(){const st=S.members.filter(m=>m.staff&&!m.withdrawn&&(staff(m.staff)||{}).active!==false).map(m=>({ext:m.id,se:m.staff}));
+  const bd=S.members.filter(m=>m.birth&&/^\d{4}-\d\d-\d\d$/.test(m.birth)&&!m.withdrawn).map(m=>({ext:m.id,bd:m.birth.slice(5)}));return {staff:st,bd};}
 const lq={busy:false,at:0,h1:'',h2:'',stats:null,t:0,br:null,pick:null};
 async function lqSync(force){if(lq.busy||typeof syOn!=='function'||!syOn()||!isAdmin())return;lq.busy=true;
   try{const p=JSON.stringify(lqPayload());if(force||p!==lq.h1){await syRpc('a_sync_league',{p:JSON.parse(p)});lq.h1=p;}
@@ -9607,7 +9619,7 @@ function lqToolCard(){if(!isAdmin())return '';const L=lqCfg();const t=lq.t;const
    ${(()=>{const em=BRANCHES.filter(b=>scopeIds().includes(b.id)).map(b=>[b.id,LQ_TIER.reduce((n,x,ti)=>n+lqSlots(b.id,ti).filter(z=>!z.c).length,0)]).filter(x=>x[1]);return em.length?`<div class="sub" style="color:#b35c00;margin-bottom:6px">빈 칸 ${em.map(x=>brName(x[0])+' '+x[1]+'칸').join(' · ')} · 비어 있으면 회원 앱에 그 칸이 빠져요</div>`:'';})()}
    <div class="lq-grid">${slots.map((s,i)=>{const d=s.c&&lqDef(s.c);const can=s.br||hq;return `<div class="lq-slot ${s.br?'br':''}">${lqImg(d,t,i,88)}<div class="lq-nm">${d?esc(d.n):'—'}</div><div class="sub lq-cd">${d?esc(lqCond(d)):''}</div><div class="sub">${s.br?'지점 칸 · '+esc(brName(bid)):'공통 칸'}${d&&st[d.c]!=null?' · '+st[d.c]+'명':''}</div>${can?`<button class="btn sm ghost" data-a="lq-pick" data-v="${i}">${d?'바꾸기':'고르기'}</button>`:''}</div>`;}).join('')}</div>
    <div style="display:flex;align-items:center;gap:8px;margin-top:18px"><b style="font-size:15px">기념 배지</b><span class="sub">승급과 별개 · 공휴일 WOD는 그날 출석(휴무일 이벤트 수업)으로 자동 · 명단 지급은 행사 뒤 체크</span><span style="flex:1"></span><button class="btn sm" data-a="lq-memonew">＋ 기념 배지 만들기</button></div>
-   <div class="lq-memo">${LQ_MEMO.concat(L.memoAdd).map(d=>{const off=L.memoOff.includes(d.c);return `<div class="lq-slot ${off?'off':''}">${lqImg(d,null,0,80,off)}<div class="lq-nm">${esc(d.n)}</div><div class="sub lq-cd">${esc(d.k==='ev'?(d.ds||[]).map(x=>x.slice(5).replace('-','/')).join(' · ')+' 출석':d.k==='range'?d.f.slice(5).replace('-','/')+'~'+d.t.slice(5).replace('-','/')+' 출석':LQ_KIND[d.k])}${st[d.c]!=null?' · '+st[d.c]+'명':''}</div><div style="display:flex;gap:4px;justify-content:center">${!off?`<button class="btn sm ghost" data-a="lq-grant" data-v="${d.c}">명단 지급</button>`:''}<button class="btn sm ghost" data-a="lq-memoff" data-v="${d.c}">${off?'켜기':'끄기'}</button></div></div>`;}).join('')}</div>
+   <div class="lq-memo">${lqMemoAll().map(d=>{const off=L.memoOff.includes(d.c);const own=String(d.c).startsWith('u_m');return `<div class="lq-slot ${off?'off':''}">${lqImg(d,null,0,80,off)}<div class="lq-nm">${esc(d.n)}</div><div class="sub lq-cd">${esc(lqDsTxt(d))}${st[d.c]!=null?' · '+st[d.c]+'명':''}</div><div class="lq-mb"><button class="btn sm ghost" data-a="lq-medit" data-v="${d.c}">수정</button>${!off?`<button class="btn sm ghost" data-a="lq-grant" data-v="${d.c}">명단 지급</button>`:''}<button class="btn sm ghost" data-a="lq-memoff" data-v="${d.c}">${off?'켜기':'끄기'}</button>${own?`<button class="btn sm ghost" data-a="lq-mdel" data-v="${d.c}" style="color:var(--bad)">삭제</button>`:''}</div></div>`;}).join('')}</div>
    <div class="sub" style="margin-top:10px">배지를 바꿔도 이미 받은 회원의 배지는 그대로예요 · 스킬 배지(코치 인증)는 회원 상세 › TIME GYM 리그에서 인증 · 코치는 자기 배지를 인증할 수 없어요</div></div>`;}
 function lqPickOpen(slot){const L=lqCfg();const bid=lq.br||(scopeIds()[0]||BRANCHES[0].id);const t=lq.t;const s=lqSlots(bid,t)[slot];const used=new Set();
   LQ_TIER.forEach((x,ti)=>lqSlots(bid,ti).forEach(z=>z.c&&used.add(z.c)));
@@ -9635,7 +9647,7 @@ function lqNewOpen(memo){const opts=memo?['ev','range','list','bday']:['att','at
      if(['mv','pr','bw','bench'].includes(k)&&!ms.length){er.textContent='인정 동작을 적어 주세요.';return null;}return d;},
    onOk:d=>{const L=lqCfg();if(d.memo)L.memoAdd.push(d);else L.custom.push(d);commit('리그 배지 만들기',d.n);render();lqSync(false);toast('만들었어요'+(d.memo?'':' · 칸에서 골라 넣으세요'),'ok');}});}
 /* 명단 지급 */
-function lqGrantOpen(code){const d=lqDef(code)||lqMemo().find(x=>x.c===code)||LQ_MEMO.find(x=>x.c===code);if(!d)return;const ids=scopeIds();
+function lqGrantOpen(code){const d=lqDef(code)||lqMemoAll().find(x=>x.c===code);if(!d)return;const ids=scopeIds();
   const ms=S.members.filter(m=>ids.includes(m.branchId)&&!m.withdrawn&&!m.test&&(m.staff||['active','near'].includes(memberState(m).k))).sort((a,b)=>a.name.localeCompare(b.name));
   modal({title:`기념 배지 지급 · ${d.n}`,body:`<div style="display:flex;gap:12px;align-items:center">${lqImg(d,null,0,90)}<div class="sub">고른 회원에게 배지와 알림이 가요 · 이미 받은 회원은 건너뜀</div></div>
    <input class="f" id="lq-gq" placeholder="이름 검색" style="margin:10px 0 6px"><div class="lq-gl">${ms.map(m=>`<label class="lq-gi" data-n="${esc(m.name)}"><input type="checkbox" class="lq-gc" value="${m.id}"> ${esc(m.name)}${m.staff?' <span class="b" style="background:#e6b800;color:#111">COACH</span>':''} <span class="sub">${esc(brName(m.branchId).replace('점',''))}</span></label>`).join('')}</div><div class="err" id="lq-gerr"></div>`,ok:'지급 · 알림',
@@ -9667,15 +9679,15 @@ function lqHome(s){return s.home||s.branchId||(s.teachAt||[])[0]||(s.manages||[]
 function lqStaffM(s){return s.memberId?S.members.find(m=>m.id===s.memberId&&!m.withdrawn):S.members.find(m=>m.staff===s.id&&!m.withdrawn);}
 function lqStaffCard(){if(!isAdmin())return '';const ids=scopeIds();const list=S.staff.filter(s=>!s.deleted&&s.active!==false&&!/^R_FP_/.test(s.id)&&(me().role==='hq'||ids.some(b=>(s.teachAt||[]).includes(b)||s.home===b||(s.manages||[]).includes(b))));
   return `<div class="card lq-sc" style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:16px">직원 회원 앱 계정</b></div><div class="sub" style="margin-top:4px;line-height:1.6">코치도 회원 앱에서 WOD 기록 · 순위(COACH 표시) · 배지를 함께 할 수 있어요<br>회원 수 · 매출 · 만료 통계에는 들어가지 않아요</div>
-   <table class="t" style="margin-top:8px"><thead><tr><th>직원</th><th>지점</th><th>회원 앱</th><th></th></tr></thead><tbody>${list.map(s=>{const m=lqStaffM(s);const ai=m&&typeof appInfo==='function'&&appInfo(m.id);
-     return `<tr><td><b>${esc(s.name)}</b> <span class="b" style="background:#e6b800;color:#111">COACH</span></td><td>${esc(brName(lqHome(s))||'')}</td><td>${m?(ai?'<span class="b ok">앱 연결됨</span>':'<span class="b warn">초대 전 · 초대 코드 보내기</span>'):'<span class="sub">꺼짐</span>'}</td>
-      <td style="text-align:right">${m?`<button class="btn sm ghost" data-a="sy-invite" data-v="${m.id}">${ai?'앱 다시 초대':'초대 코드'}</button> <button class="btn sm ghost" data-a="lq-soff" data-v="${s.id}">끄기</button>`:`<button class="btn sm pri" data-a="lq-son" data-v="${s.id}">회원 앱 켜기</button>`}</td></tr>`;}).join('')}</tbody></table>
+   <table class="t lq-st" style="margin-top:8px"><thead><tr><th>직원</th><th>지점</th><th>회원 앱</th><th></th></tr></thead><tbody>${list.map(s=>{const m=lqStaffM(s);const ai=m&&typeof appInfo==='function'&&appInfo(m.id);
+     return `<tr><td><b>${esc(s.name)}</b> ${lqRoleTag(s)}${m&&!m.gender&&!s.gender?' <button class="btn sm ghost lq-miss" data-a="staff-edit" data-v="'+s.id+'">성별 미입력 · 입력</button>':''}</td><td>${esc(brName(lqHome(s))||'')}</td><td>${m?(ai?'<span class="b ok">앱 연결됨</span>':'<span class="b warn">초대 전 · 초대 코드 보내기</span>'):'<span class="sub">꺼짐</span>'}</td>
+      <td class="lq-act">${m?`<button class="btn sm" data-a="sy-invite" data-v="${m.id}">${ai?'앱 다시 초대':'초대 코드'}</button> <button class="btn sm" data-a="lq-soff" data-v="${s.id}">끄기</button>`:`<button class="btn sm pri" data-a="lq-son" data-v="${s.id}">회원 앱 켜기</button>`}</td></tr>`;}).join('')}</tbody></table>
    <div class="sub" style="margin-top:6px">켜면 「직원 이용권 (기간 없음 · 0원)」이 생기고 초대 코드 창이 열려요 · 이미 회원으로 등록된 코치는 그 회원과 연결돼요 · 코치는 자기 스킬 배지를 스스로 인증할 수 없어요</div></div>`;}
 function lqStaffOn(sid){const s=staff(sid);if(!s)return;const norm=x=>String(x||'').replace(/\D/g,'');
   let m=S.members.find(x=>!x.withdrawn&&!x.staff&&x.name===s.name&&norm(x.phone)&&norm(x.phone)===norm(s.phone));
   const bid=lqHome(s);
-  if(!m){m={id:uid('M'),name:s.name,phone:s.phone||'',gender:s.gender||'',branchId:bid,group:'일반',slot:'미지정',firstJoin:today(),memo:'직원 회원 (자동)'};S.members.push(m);}
-  m.staff=s.id;s.memberId=m.id;
+  if(!m){m={id:uid('M'),name:s.name,phone:s.phone||'',gender:s.gender||'',birth:s.birth||'',branchId:bid,group:'일반',slot:'미지정',firstJoin:today(),memo:'직원 회원 (자동)'};S.members.push(m);}
+  m.staff=s.id;s.memberId=m.id;if(!m.gender&&s.gender)m.gender=s.gender;if(!m.birth&&s.birth)m.birth=s.birth;
   if(!S.memberships.some(x=>x.memberId===m.id&&x.staffPass&&!x.voided))S.memberships.push({id:uid('MS'),memberId:m.id,branchId:m.branchId,productId:'P_STAFF',name:'직원 이용권',kind:'period',start:today(),end:'2099-12-31',sessions:0,used:0,voided:false,staffPass:true,paymentId:null});
   commit('직원 회원 앱 켜기',s.name);render();lqSync(false);if(typeof syInvite==='function'&&typeof syOn==='function'&&syOn())setTimeout(()=>syInvite(m.id),200);else toast('직원 회원을 만들었어요 · 서버 연결 후 초대 코드를 보내세요','ok');}
 function lqStaffOff(sid){const s=staff(sid);const m=s&&lqStaffM(s);if(!m)return;
@@ -9692,7 +9704,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="lq-"]
   else if(a==='lq-cat'){lq.pick.cat=+v;document.getElementById('lq-pb').innerHTML=lq.pickBody();}
   else if(a==='lq-put')lqPut(v);
   else if(a==='lq-new'){closeModal();lqNewOpen(false);}else if(a==='lq-memonew')lqNewOpen(true);
-  else if(a==='lq-memoff'){const L=lqCfg();const i=L.memoOff.indexOf(v);if(i>=0)L.memoOff.splice(i,1);else L.memoOff.push(v);commit('기념 배지',`${(LQ_MEMO.concat(L.memoAdd).find(x=>x.c===v)||{}).n} ${i>=0?'켜기':'끄기'}`);render();lqSync(false);}
+  else if(a==='lq-memoff'){const L=lqCfg();const i=L.memoOff.indexOf(v);if(i>=0)L.memoOff.splice(i,1);else L.memoOff.push(v);commit('기념 배지',`${(lqMemoAll().find(x=>x.c===v)||{}).n} ${i>=0?'켜기':'끄기'}`);render();lqSync(false);}
   else if(a==='lq-grant')lqGrantOpen(v);
   else if(a==='lq-cert'||a==='lq-rev'){const mid=v,code=el.dataset.k,nm=el.dataset.n;const cert=a==='lq-cert';
     modal({title:cert?'스킬 배지 인증':'배지 회수',body:`<div class="sub">${esc(member(mid).name)} · <b>${esc(nm)}</b>${cert?'<br>수업에서 성공을 직접 봤을 때만 인증해 주세요.':'<br>회원 앱에서 이 배지가 빠져요.'}</div>`,ok:cert?'인증':'회수',
@@ -9702,6 +9714,54 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="lq-"]
   else if(a==='lq-son')lqStaffOn(v);else if(a==='lq-soff')lqStaffOff(v);},true);
 /* 직원 이용권: D-day 대신 「직원」 · 만료 계산에서 빠짐 */
 {const _lqMS=memberState;memberState=function(m){const r=_lqMS.apply(this,arguments);if(m&&m.staff&&r&&r.ms&&r.ms.staffPass&&!m.withdrawn)return Object.assign({},r,{k:'active',label:'직원',left:null,cls:''});return r;};}
+
+/* ===== 12/23 기념 배지 수정 · 삭제 ===== */
+function lqMedBody(){const e=lq.ed;return `<div style="display:flex;gap:14px;align-items:center"><span class="lq-img" style="width:90px;height:90px" id="lq-epv">${lqSvg(Object.assign({},e,{memo:true}))}</span><div class="sub" style="line-height:1.7">${e.k==='ev'||e.k==='range'?'아래 날짜 중 <b>하루라도</b> 수업에 출석하면 받아요<br>':''}한 번 받으면 끝 · 이미 받은 회원은 그대로예요</div></div>
+  <div class="row2" style="margin-top:12px"><div class="fld"><label>이름 *</label><input class="f" id="lq-en" value="${esc(e.n)}"></div><div class="fld"><label>위쪽 글씨</label><input class="f" id="lq-et" value="${esc(e.tag||'')}" maxlength="6"></div></div>
+  ${e.k==='ev'?`<div class="fld"><label>인정 날짜 <span class="sub">연도까지 · 하루라도 출석하면 받음</span></label><div class="lq-eds">${(e.ds||[]).slice().sort().map(x=>`<span class="lq-ed">${x} (${'일월화수목금토'[new Date(x+'T00:00:00').getDay()]})${typeof holOf==='function'&&holOf('JG',x)?' '+esc(holOf('JG',x)):''} <button type="button" data-a="lq-eddel" data-v="${x}" aria-label="${x} 빼기">✕</button></span>`).join('')||'<span class="sub">날짜를 하나 이상 넣어 주세요</span>'}</div>
+   <div style="display:flex;gap:6px;margin-top:6px"><input class="f" type="date" id="lq-edd" style="width:170px"><button type="button" class="btn sm" data-a="lq-edadd">＋ 날짜</button></div></div>`:''}
+  ${e.k==='range'?`<div class="row2"><div class="fld"><label>시작일</label><input class="f" type="date" id="lq-ef" value="${e.f||''}"></div><div class="fld"><label>끝날</label><input class="f" type="date" id="lq-eto" value="${e.t||''}"></div></div>`:''}
+  <div class="fld"><label>그림 <span class="sub" id="lq-icl">· 눌러서 고르기 (지금: ${esc(LQ_ICN[e.ic]||e.ic)})</span></label>${lqIcGrid(true,e.ic)}</div><div class="err" id="lq-eerr"></div>`;}
+function lqMedRead(){const e=lq.ed;if(!e)return;const g=id=>{const x=document.getElementById(id);return x?x.value:null;};
+  if(g('lq-en')!=null)e.n=g('lq-en').trim();if(g('lq-et')!=null)e.tag=g('lq-et').trim();if(g('lq-nic'))e.ic=g('lq-nic');if(g('lq-ef')!=null)e.f=g('lq-ef');if(g('lq-eto')!=null)e.t=g('lq-eto');}
+function lqMedOpen(code){const d=lqMemoAll().find(x=>x.c===code);if(!d)return;lq.ed=JSON.parse(JSON.stringify(d));
+  modal({title:'기념 배지 수정 · '+d.n,body:`<div id="lq-eb">${lqMedBody()}</div>`,ok:'저장',
+   collect:()=>{lqMedRead();const e=lq.ed;const er=document.getElementById('lq-eerr');
+     if(!e.n){er.textContent='이름을 적어 주세요.';return null;}
+     if(e.k==='ev'&&!(e.ds||[]).length){er.textContent='인정 날짜를 하나 이상 넣어 주세요.';return null;}
+     if(e.k==='range'&&(!/^\d{4}-\d\d-\d\d$/.test(e.f||'')||!/^\d{4}-\d\d-\d\d$/.test(e.t||'')||e.f>e.t)){er.textContent='시작일 · 끝날을 확인해 주세요.';return null;}
+     return e;},
+   onOk:e=>{const L=lqCfg();if(String(e.c).startsWith('u_m')){const i=L.memoAdd.findIndex(x=>x.c===e.c);if(i>=0)L.memoAdd[i]=e;}
+     else{const o={n:e.n,tag:e.tag,ic:e.ic};if(e.k==='ev')o.ds=e.ds.slice().sort();if(e.k==='range'){o.f=e.f;o.t=e.t;}L.memoEdit[e.c]=o;}
+     lq.ed=null;commit('기념 배지 수정',e.n+' · '+lqDsTxt(e));render();lqSync(false);toast('저장했어요 · 이미 받은 회원은 그대로예요','ok');}});}
+function lqMedRedraw(){lqMedRead();const b=document.getElementById('lq-eb');if(b)b.innerHTML=lqMedBody();}
+/* ===== 12/23 직원 회원: 역할 표시 · 정보 맞추기 · 퇴사 ===== */
+function lqRoleTag(s){return s.hq?'<span class="b" style="background:#343a40;color:#fff">본사</span>':(s.manages||[]).length?'<span class="b" style="background:#1b7a70;color:#fff">지점 관리자</span>':'<span class="b" style="background:#e6b800;color:#111">COACH</span>';}
+function lqStaffSync(s){const m=s&&lqStaffM(s);if(!m)return;let ch=false;
+  if(s.gender&&m.gender!==s.gender){m.gender=s.gender;ch=true;}if(s.birth&&m.birth!==s.birth){m.birth=s.birth;ch=true;}
+  if(s.phone&&m.phone!==s.phone){m.phone=s.phone;ch=true;}if(s.name&&m.name!==s.name){m.name=s.name;ch=true;}if(ch)lqSync(false);}
+function lqStaffLeft(s){const m=s&&lqStaffM(s);if(!m)return;S.memberships.filter(x=>x.memberId===m.id&&x.staffPass&&!x.voided).forEach(x=>{x.end=D.add(today(),-1);x.voided=true;});delete m.staff;delete s.memberId;lqSync(false);}
+function lqMemBanner(){const on=typeof lgOn==='function'&&lgOn();
+  if(!on)return '<div class="memo-banner">메모리 모드: 이 기기에는 저장되지 않아 새로고침하면 변경 내용이 사라집니다. 도구 › JSON 내보내기로 백업하세요. <button class="btn sm" data-a="lq-memhelp">해결 방법 보기</button></div>';
+  const tp=lg.lastPut||lg.lastSync;const t=tp?tp.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}):'';
+  if(lg.dirty||lg.busy||!tp)return `<div class="memo-banner">메모리 모드: 이 기기에는 저장 안 됨 · <b>아직 서버에 안 올라간 변경이 있어요</b> · 「장부 ✓」가 될 때까지 새로고침하지 마세요 <button class="btn sm" data-a="lq-memhelp">해결 방법 보기</button></div>`;
+  return `<div class="memo-banner" style="background:#eef8f1;color:#1f6b3a;border-color:#b9e0c6">메모리 모드: 이 기기에는 저장 안 됨 · <b>서버 장부에는 저장됨 (✓ ${t})</b> · 새로고침해도 서버에서 다시 받아요 <button class="btn sm" data-a="lq-memhelp">해결 방법 보기</button></div>`;}
+function lqMemHelp(){modal({title:'메모리 모드 해결 방법',body:`<div class="sub" style="line-height:1.9;color:var(--ink)">이 기기 브라우저가 데이터를 저장하지 못하고 있어요. 위에서부터 확인해 주세요.<br>
+  <b>1. 개인정보 보호 탭</b> · Safari 주소창이 검은색이면 탭 목록에서 「개인정보 보호」 → 「탭」으로 바꿔 다시 열기<br>
+  <b>2. 모든 쿠키 차단</b> · 설정 › 앱 › Safari › 「모든 쿠키 차단」 끄기<br>
+  <b>3. 예전 버전 화면</b> · 도구 › 데이터 정보의 버전이 v${APP_VERSION}이 아니면 새로고침 (홈 화면 아이콘이면 지웠다가 다시 추가)<br>
+  <b>4. 저장 공간 부족</b> · 설정 › 일반 › iPhone 저장 공간에서 여유 공간 확보</div>`});}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="lq-"]');if(!el)return;const a=el.dataset.a,v=el.dataset.v;
+  if(!['lq-medit','lq-mdel','lq-eddel','lq-edadd','lq-memhelp'].includes(a))return;e.preventDefault();e.stopPropagation();
+  if(a==='lq-medit')lqMedOpen(v);
+  else if(a==='lq-eddel'){lqMedRead();lq.ed.ds=(lq.ed.ds||[]).filter(x=>x!==v);lqMedRedraw();}
+  else if(a==='lq-edadd'){const x=val('lq-edd');if(!/^\d{4}-\d\d-\d\d$/.test(x)){toast('날짜를 골라 주세요','bad');return;}lqMedRead();lq.ed.ds=[...new Set((lq.ed.ds||[]).concat(x))].sort();lqMedRedraw();}
+  else if(a==='lq-memhelp')lqMemHelp();
+  else if(a==='lq-mdel'){const L=lqCfg();const d=L.memoAdd.find(x=>x.c===v);if(!d)return;modal({title:'기념 배지 삭제',body:`<b>${esc(d.n)}</b>를 지울까요? 이미 받은 회원의 배지는 남아요.`,ok:'삭제',danger:true,onOk:()=>{L.memoAdd=L.memoAdd.filter(x=>x.c!==v);L.memoOff=L.memoOff.filter(x=>x!==v);commit('기념 배지 삭제',d.n);render();lqSync(false);}});}},true);
+/* 회원 화면 숫자 · 저장된 보기: 직원 제외 (목록 「전체」에는 COACH로 보임) */
+{const _lqMB=mfBase;mfBase=function(){return _lqMB.apply(this,arguments).filter(x=>!x.m.staff);};}
+{const _lqMM=mfMatch;mfMatch=function(m,s,c,q){if(m&&m.staff&&!q&&c&&c.tab&&c.tab!=='all')return false;return _lqMM.apply(this,arguments);};}
+{const _lqBar=mfBarHTML;mfBarHTML=function(){const h=_lqBar.apply(this,arguments);const ids=scopeIds();const n=S.members.filter(m=>m.staff&&!m.withdrawn&&ids.includes(m.branchId)).length;if(!n)return h;return h.replace(/(data-v="all">전체 <b>\d+<\/b>)/,`$1 <span class="sub" style="font-size:11px">+직원 ${n}</span>`);};}
 
 kvInit().then(()=>boot());
 </script></body></html>
