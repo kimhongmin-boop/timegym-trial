@@ -1075,7 +1075,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.213';
+const APP_VERSION = '0.1.214';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -4498,8 +4498,8 @@ function syPayload(){
   /* 12/4: 회원 앱은 요일별 시간표라, 앞으로 7일 각 날짜에 실제로 열리는 수업만 보냄 (끝난 수업 · 다음 주부터 시작할 수업이 섞이지 않게) */
   const days7=[0,1,2,3,4,5,6].map(i=>D.add(t,i));const act=c=>days7.some(d=>classOnRaw(c,d))&&(!c.event||(c.book!==false));
   const slots=[];S.classes.filter(c=>!c.deleted&&act(c)).sort((a,b)=>(a.from||'')<(b.from||'')?-1:1).forEach(c=>{const k=c.branchId+'|'+c.dow+'|'+c.time;const evH=c.event&&days7.some(d=>classOnRaw(c,d)&&isClosed(c.branchId,d)); /* 12/23 휴무일 이벤트가 정규 수업과 같은 시간이면 그 칸은 이벤트 수업 (정규는 그날 휴강) */
-    if(seen.has(k)){dup++;const x=slots.find(y=>y._k===k);if(x&&evH&&!x._ev){Object.assign(x,{ext:c.id,name:'이벤트 · '+(c.name||'이벤트'),coach:(staff(c.coachId)||{}).name||'',cap:c.capacity,counts:false,_ev:1});}else if(x&&!x._ev)x.cap+=c.capacity;return;}seen.add(k); // 같은 시간 수업은 정원을 합쳐 한 칸으로
-    slots.push({_k:k,_ev:evH?1:0,ext:c.id,branch:brName(c.branchId),dow:c.dow,t:c.time,name:c.event?'이벤트 · '+(c.name||'이벤트'):(ctNames().includes(c.type)?c.type+(clsName(c)&&clsName(c)!==c.type?' · '+clsName(c):''):clsName(c)),coach:(staff(c.coachId)||{}).name||'',cap:c.capacity,counts:c.event?false:syCounts(c)});});
+    if(seen.has(k)){dup++;const x=slots.find(y=>y._k===k);if(x&&evH&&!x._ev){Object.assign(x,{ext:c.id,name:'이벤트 · '+(c.name||'이벤트'),coach:(staff(c.coachId)||{}).name||'',cap:c.capacity,counts:evDed(c),_ev:1});}else if(x&&!x._ev)x.cap+=c.capacity;return;}seen.add(k); // 같은 시간 수업은 정원을 합쳐 한 칸으로
+    slots.push({_k:k,_ev:evH?1:0,ext:c.id,branch:brName(c.branchId),dow:c.dow,t:c.time,name:c.event?'이벤트 · '+(c.name||'이벤트'):(ctNames().includes(c.type)?c.type+(clsName(c)&&clsName(c)!==c.type?' · '+clsName(c):''):clsName(c)),coach:(staff(c.coachId)||{}).name||'',cap:c.capacity,counts:c.event?evDed(c):syCounts(c)});});
   slots.forEach(x=>{delete x._k;delete x._ev;});return {dup,p:{branches:BRANCHES.map(b=>b.name),members:S.members.filter(m=>!m.withdrawn).map(m=>({ext:m.id,name:syName(m),nick:m.nick||'',branch:brName(m.branchId),ms_end:syEnd(m.id)})),slots,day_limit:S.settings.appDayLimit??1}};}
 async function syPush(silent){if(typeof web!=='undefined'&&web.stale)return;if(typeof web!=='undefined'&&WEB&&!web.verOk){webVerCheck().then(()=>{if(web.verOk)syPush(silent);});return;} /* 12/20 버전 확인이 먼저 */
   if(!syOn())return;
@@ -8631,6 +8631,7 @@ document.addEventListener('keydown',e=>{
 /* ===== 12/3 운영 달력 · 이벤트 수업 =====
    정기 휴무: 지점별 요일 (기본 일요일 · S.settings.closedDow) → 시간표 회색 · 정규 수업 등록 막기 · TV 「오늘은 휴무」
    이벤트: 하루짜리 수업 (c.event · from=to=날짜 · type '이벤트') → 휴무일에도 등록 · 출석 집계 · 배지 · QR 제외
+   12/24 「횟수권 1회 차감」(c.ded · 출석 인정일 때만 · 정하지 않았으면 휴무일 이벤트만 켜짐): 출석 처리하면 횟수권 1회 차감 · 서버 counts=true → 하루 예약 한도에도 들어감 · 회원 앱 「횟수권 1회 차감」
    12/23 「출석으로 인정」(c.att · 정하지 않았으면 휴무일 이벤트만 켜짐): 출석 체크 · QR · 출석 횟수 · 리그 배지 · 포인트에 들어감 · 횟수권 차감 · 하루 한도는 계속 빠짐
    회원 앱에는 이벤트 7일 전부터 '이벤트 · 이름' 수업으로 보임 (하루 예약 한도 제외) */
 function evBranches(){return scopeIds().filter(b=>me().role==='hq'||(me().manages||[]).includes(b));}
@@ -8638,7 +8639,7 @@ function evNew(pre){const bs=evBranches();if(!bs.length){toast('이벤트를 등
   pre=pre||{};const sel=pre.brs||[classBranch()].filter(b=>bs.includes(b));if(!sel.length)sel.push(bs[0]);
   const coachOpts=[...new Map(bs.flatMap(b=>instructors(b)).map(s=>[s.id,s])).values()];
   let d=pre.date;if(!d){d=today();for(let i=0;i<7&&!isClosed(sel[0],d);i++)d=D.add(d,1);}
-  modal({title:'★ 이벤트 등록',body:`<div class="sub" style="margin:-4px 0 12px">하루짜리 수업이에요 · 휴무일에도 등록할 수 있어요 · 횟수권 차감 · 하루 예약 한도에는 들어가지 않아요</div>
+  modal({title:'★ 이벤트 등록',body:`<div class="sub" style="margin:-4px 0 12px">하루짜리 수업이에요 · 휴무일에도 등록할 수 있어요 · 출석 인정 · 횟수권 차감은 아래에서 골라요</div>
    <div class="fld"><label>이벤트 이름 *</label><input class="f" id="ev-n" maxlength="30" placeholder="예: 크리스마스 파티 WOD" value="${esc(pre.name||'')}"></div>
    <div class="row2"><div class="fld"><label>날짜 *</label><input class="f" type="date" id="ev-d" value="${d}" min="${today()}"></div>
     <div class="fld"><label>시간 *</label><div style="display:flex;gap:6px"><input class="f" type="time" id="ev-t" value="${pre.time||'10:00'}" step="600" style="flex:1"><select class="f" id="ev-du" style="width:96px">${[60,90,120,180].map(m=>`<option value="${m}" ${(pre.dur||90)===m?'selected':''}>${m}분</option>`).join('')}</select></div></div></div>
@@ -8646,18 +8647,19 @@ function evNew(pre){const bs=evBranches();if(!bs.length){toast('이벤트를 등
     <div class="fld"><label>정원 *</label><input class="f num" id="ev-cap" inputmode="numeric" value="${pre.cap||30}"></div></div>
    <div class="fld"><label>지점 <span class="sub">여러 곳 = 합동 행사 (지점마다 같은 이벤트)</span></label><div class="chips" id="ev-b">${bs.map(b=>`<span class="chip ${sel.includes(b)?'on':''}" data-a="ev-bt" data-v="${b}">${brName(b)}</span>`).join('')}</div></div>
    <div class="fld"><label>안내 문구</label><input class="f" id="ev-note" maxlength="60" placeholder="예: 파트너 WOD · 끝나고 다과 · 친구 동반 가능" value="${esc(pre.note||'')}"></div>
-   <label class="px-tg ev-attl" style="margin:4px 0"><input type="checkbox" id="ev-att" ${(pre.att!==undefined?pre.att:isClosed(sel[0],d))?'checked':''}> 출석으로 인정 <span class="sub">(출석 체크 · QR · 출석 횟수 · 리그 배지 · 포인트에 들어가요 · 횟수권은 차감 안 해요 · 휴무일 이벤트는 기본 켜짐)</span></label>
+   <label class="px-tg ev-attl" style="margin:4px 0"><input type="checkbox" id="ev-att" ${(pre.att!==undefined?pre.att:isClosed(sel[0],d))?'checked':''}> 출석으로 인정 <span class="sub">(출석 체크 · QR · 출석 횟수 · 리그 배지 · 포인트에 들어가요 · 휴무일 이벤트는 기본 켜짐)</span></label>
+   <label class="px-tg ev-dedl" style="margin:2px 0 4px 22px"><input type="checkbox" id="ev-ded" ${(pre.ded!==undefined?pre.ded:((pre.att!==undefined?pre.att:isClosed(sel[0],d))&&isClosed(sel[0],d)))?'checked':''} ${(pre.att!==undefined?pre.att:isClosed(sel[0],d))?'':'disabled'}> 횟수권 1회 차감 <span class="sub">(정규 수업처럼 횟수권에서 1회 빠지고 하루 예약 한도에도 들어가요 · 기간권 회원은 그대로 · 휴무일 이벤트는 기본 켜짐)</span></label>
    <label class="px-tg" style="margin:4px 0"><input type="checkbox" id="ev-book" ${pre.book===false?'':'checked'}> 회원 앱에서 예약 받기 <span class="sub">(7일 전부터 보여요)</span></label>
    <label class="px-tg" style="margin:4px 0"><input type="checkbox" id="ev-ntc" ${pre.edit?'':'checked'}> 회원 앱 공지도 올리기 (알림 포함)</label>
    <div class="err" id="ev-err"></div>`,ok:pre.edit?'저장':'이벤트 등록',
-   collect:()=>({name:val('ev-n').trim(),date:val('ev-d'),time:val('ev-t'),dur:Number(val('ev-du')),coachId:val('ev-c'),cap:Number(normPhone(val('ev-cap'))||0),brs:[...document.querySelectorAll('#ev-b .chip.on')].map(x=>x.dataset.v),note:val('ev-note').trim(),evGroup:pre.evGroup,book:document.getElementById('ev-book').checked,att:document.getElementById('ev-att').checked,ntc:document.getElementById('ev-ntc').checked,edit:pre.edit}),
+   collect:()=>({name:val('ev-n').trim(),date:val('ev-d'),time:val('ev-t'),dur:Number(val('ev-du')),coachId:val('ev-c'),cap:Number(normPhone(val('ev-cap'))||0),brs:[...document.querySelectorAll('#ev-b .chip.on')].map(x=>x.dataset.v),note:val('ev-note').trim(),evGroup:pre.evGroup,book:document.getElementById('ev-book').checked,att:document.getElementById('ev-att').checked,ded:document.getElementById('ev-att').checked&&document.getElementById('ev-ded').checked,ntc:document.getElementById('ev-ntc').checked,edit:pre.edit}),
    onOk:o=>{const bad=!o.name?'이벤트 이름을 넣어 주세요':!o.date||o.date<today()?'날짜를 확인해 주세요 (오늘 이후)':!/^\d\d:\d\d$/.test(o.time||'')?'시간을 확인해 주세요':!(o.cap>0)?'정원을 넣어 주세요':!o.brs.length?'지점을 하나 이상 고르세요':'';
      const clash=!bad&&o.brs.find(b=>S.classes.some(c=>!c.deleted&&c.branchId===b&&c.time===o.time&&classOn(c,o.date)&&!(o.edit&&o.edit.includes(c.id))));
      if(bad||clash){toast(bad||`${brName(clash)} ${D.md(o.date)} ${o.time}에 이미 수업이 있어요 · 시간을 바꿔 주세요`,'bad');evNew(o);return;}
      if(o.edit)S.classes.filter(c=>o.edit.includes(c.id)).forEach(c=>{if(!o.brs.includes(c.branchId))c.deleted=true;});
      o.brs.forEach(b=>{let c=o.edit&&S.classes.find(x=>o.edit.includes(x.id)&&x.branchId===b&&!x.deleted);
        if(!c){c={id:uid('C'),branchId:b,event:true,type:'이벤트'};S.classes.push(c);}
-       Object.assign(c,{name:o.name,dow:D.dow(o.date),time:o.time,dur:o.dur,capacity:o.cap,coachId:o.coachId,from:o.date,to:o.date,note:o.note,book:o.book,att:!!o.att,evGroup:c.evGroup||o.evGroup||uid('EV')});});
+       Object.assign(c,{name:o.name,dow:D.dow(o.date),time:o.time,dur:o.dur,capacity:o.cap,coachId:o.coachId,from:o.date,to:o.date,note:o.note,book:o.book,att:!!o.att,ded:!!o.ded,evGroup:c.evGroup||o.evGroup||uid('EV')});});
      const grp=S.classes.filter(c=>c.event&&!c.deleted&&c.name===o.name&&c.from===o.date&&o.brs.includes(c.branchId));const g0=grp[0]&&grp[0].evGroup;grp.forEach(c=>c.evGroup=g0);
      commit(o.edit?'이벤트 수정':'이벤트 등록',`${D.md(o.date)} ${o.time} ${o.name} · ${o.brs.map(brName).join('·')}`);
      ui.tab='classes';ui.cls.week=D.weekStart(o.date);render();toast(`★ ${o.name} (${D.md(o.date)} ${o.time}) ${o.edit?'수정':'등록'} · ${o.brs.length>1?'합동 '+o.brs.length+'개 지점':brName(o.brs[0])}`,'ok');
@@ -8672,9 +8674,11 @@ function evRosterHTML(c,date){const g=evGroupOf(c);const bs=occBookings(c.id,dat
    <div class="sub" style="margin-top:10px">이벤트는 출석 체크 · 출석 횟수 · 배지 · QR 출석에서 빠져요 · 출석으로 인정하려면 [수정] › 「출석으로 인정」</div></div>`;}
 /* 12/23 출석 인정 이벤트 */
 function evAtt(c){return !!(c&&c.event&&(c.att!==undefined?c.att:(typeof isClosed==='function'&&isClosed(c.branchId,c.from))));}
+/* 12/24 횟수권 차감 (출석 인정일 때만 · 정하지 않았으면 휴무일 이벤트만 켜짐) */
+function evDed(c){return evAtt(c)&&(c.ded!==undefined?!!c.ded:(typeof isClosed==='function'&&isClosed(c.branchId,c.from)));}
 function clsAttOk(c){return !!c&&(!c.event||evAtt(c));}
-{const _ad=attDeduct;attDeduct=function(b,before){const c=S.classes.find(x=>x.id===b.classId);if(c&&c.event)return;return _ad.apply(this,arguments);};}
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='ev-d'){const a=document.getElementById('ev-att');const b=document.querySelector('#ev-b .chip.on');if(a&&!a.dataset.touched&&b)a.checked=isClosed(b.dataset.v,e.target.value);}if(e.target&&e.target.id==='ev-att')e.target.dataset.touched='1';},true);
+{const _ad=attDeduct;attDeduct=function(b,before){const c=S.classes.find(x=>x.id===b.classId);if(c&&c.event&&!evDed(c)&&!b.cntMs)return;return _ad.apply(this,arguments);};}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='ev-d'){const a=document.getElementById('ev-att');const b=document.querySelector('#ev-b .chip.on');if(a&&!a.dataset.touched&&b)a.checked=isClosed(b.dataset.v,e.target.value);const dd=document.getElementById('ev-ded');if(dd&&a){dd.disabled=!a.checked;if(!a.checked)dd.checked=false;else if(!dd.dataset.touched&&b)dd.checked=isClosed(b.dataset.v,e.target.value);}}if(e.target&&e.target.id==='ev-att'){e.target.dataset.touched='1';const dd=document.getElementById('ev-ded');if(dd){dd.disabled=!e.target.checked;if(!e.target.checked)dd.checked=false;else if(!dd.dataset.touched){const b=document.querySelector('#ev-b .chip.on'),di=document.getElementById('ev-d');dd.checked=!!(b&&di&&isClosed(b.dataset.v,di.value));}}}if(e.target&&e.target.id==='ev-ded')e.target.dataset.touched='1';},true);
 function evCal(){const bs=evBranches().length?evBranches():scopeIds();const ev=upcomingEvents(null,60).filter(c=>scopeIds().includes(c.branchId));const seen=new Set();
   const evs=ev.filter(c=>{const k=c.evGroup||c.id;if(seen.has(k))return false;seen.add(k);return true;});
   modal({title:'📅 운영 달력',body:`<div class="sub" style="margin-bottom:10px">정기 휴무 요일 · 지점별 (켜진 요일은 시간표에서 회색 · 정규 수업을 넣을 수 없어요)</div>
@@ -8686,7 +8690,7 @@ function evCal(){const bs=evBranches().length?evBranches():scopeIds();const ev=u
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(!['ev-new','ev-cal','ev-bt','ev-edit','ev-del','ev-open'].includes(a))return;e.preventDefault();e.stopPropagation();const v=el.dataset.v;
   if(a==='ev-new')evNew();else if(a==='ev-cal')evCal();else if(a==='ev-bt')el.classList.toggle('on');
   else if(a==='ev-open'){const c=S.classes.find(x=>x.id===v);closeModal();if(c){ui.tab='classes';ui.cls.branch=c.branchId;ui.cls.week=D.weekStart(c.from);ui.cls.sel={id:c.id,date:c.from};render();}}
-  else if(a==='ev-edit'){const c=S.classes.find(x=>x.id===v);if(!c)return;const g=evGroupOf(c);evNew({name:c.name,date:c.from,time:c.time,dur:c.dur,coachId:c.coachId,cap:c.capacity,brs:g.map(x=>x.branchId),note:c.note,book:c.book,att:evAtt(c),edit:g.map(x=>x.id),evGroup:c.evGroup});}
+  else if(a==='ev-edit'){const c=S.classes.find(x=>x.id===v);if(!c)return;const g=evGroupOf(c);evNew({name:c.name,date:c.from,time:c.time,dur:c.dur,coachId:c.coachId,cap:c.capacity,brs:g.map(x=>x.branchId),note:c.note,book:c.book,att:evAtt(c),ded:evDed(c),edit:g.map(x=>x.id),evGroup:c.evGroup});}
   else if(a==='ev-del'){const c=S.classes.find(x=>x.id===v);if(!c)return;const g=evGroupOf(c);const n=g.reduce((s,x)=>s+occBookings(x.id,x.from).filter(b=>b.status==='booked'||b.status==='waiting').length,0);
     modal({title:'이벤트 삭제',body:`<b>★ ${esc(c.name)}</b> (${D.ko(c.from)} ${c.time})을 지웁니다.${g.length>1?'<br>합동 '+g.length+'개 지점 모두 지워져요.':''}${n?`<div class="warnbox" style="margin-top:8px">신청한 회원 ${n}명의 예약도 취소돼요. 회원 앱 공지로 따로 알려 주세요.</div>`:''}`,ok:'삭제',danger:true,
       onOk:()=>{g.forEach(x=>{x.deleted=true;S.bookings.filter(b=>b.classId===x.id&&(b.status==='booked'||b.status==='waiting')).forEach(b=>b.status='cancelled');});ui.cls.sel=null;commit('이벤트 삭제',`${D.md(c.from)} ${c.time} ${c.name}`);render();toast('이벤트를 지웠습니다','ok');}});}
@@ -8736,7 +8740,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a="rg-fil
 /* 12/4: TV 보드 창에서는 관리자 화면을 절대 그리지 않음 (소통 · 알림 등 백그라운드 갱신이 render()를 불러도 보드 유지) */
 {const _bdGuard=render;render=function(){if(typeof BOARD!=='undefined'&&BOARD.bid&&document.body.classList.contains('board-body')){try{renderBoard();}catch(_){}return;}return _bdGuard.apply(this,arguments);};}
 {const _ro=rosterHTML;rosterHTML=function(){const h=_ro.apply(this,arguments);const s=ui.cls&&ui.cls.sel;const c=s&&S.classes.find(x=>x.id===s.id);if(!c||!c.event||!evAtt(c))return h;const can=evBranches().includes(c.branchId);
-  return `<div class="evatt-bar"><b>★ ${esc(c.name)}</b><span>이벤트 · 출석으로 인정 (출석 · 리그 배지 · 포인트 O · 횟수권 차감 X)</span><span class="sp"></span>${can?`<button class="btn sm" data-a="ev-edit" data-v="${c.id}">수정</button><button class="btn sm ghost" data-a="ev-del" data-v="${c.id}" style="color:var(--red)">삭제</button>`:''}</div>`+h;};}
+  return `<div class="evatt-bar"><b>★ ${esc(c.name)}</b><span>이벤트 · 출석으로 인정 (출석 · 리그 배지 · 포인트 O · 횟수권 ${evDed(c)?'1회 차감':'차감 X'})</span><span class="sp"></span>${can?`<button class="btn sm" data-a="ev-edit" data-v="${c.id}">수정</button><button class="btn sm ghost" data-a="ev-del" data-v="${c.id}" style="color:var(--red)">삭제</button>`:''}</div>`+h;};}
 
 /* ===== 12/5 시간표 편집: 수업 틀 + 칠하기 =====
    · [시간표 편집]을 켜면 오른쪽 패널이 「수업 틀」 팔레트가 됨 (틀 = 종류 · 수업명 · 기본 코치 · 정원 · 진행 시간)
