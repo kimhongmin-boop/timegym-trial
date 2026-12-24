@@ -997,6 +997,8 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 .lq-slot.ap{background:#fffaf3}
 .lq-apc{display:flex;gap:8px;flex-wrap:wrap}.lq-apc label{display:flex;gap:6px;align-items:center;padding:6px 10px;cursor:pointer}.lq-apc input{margin:0}
 .evatt-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 14px 0;padding:8px 12px;border-radius:10px;background:#fffbea;border:1px solid #f0d58a;font-size:13px}.evatt-bar b{color:#b07c00}.evatt-bar span{color:#7a5200}.evatt-bar .sp{flex:1}
+/* 12/24 팝업 · 서랍이 열려 있으면 뒤 화면 잠금 (overflow:hidden은 휴대폰에서 뒤 목록이 맨 위로 튀어서 쓰지 않음 · 손가락 · 휠은 ui.js에서 막음) */
+html.ovlock{overscroll-behavior:none}.mscrim,.scrim,#gd-palbg,.modal .mb,.drawer{overscroll-behavior:contain}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1073,7 +1075,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.212';
+const APP_VERSION = '0.1.213';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -2300,6 +2302,17 @@ async function ctRevive(){const names=[...document.querySelectorAll('.ctrev-c:ch
 function genderTogs(){const ids=scopeIds();const L=S.members.filter(m=>!m.withdrawn&&ids.includes(m.branchId));const c={남:0,여:0,none:0};L.forEach(m=>{c[m.gender==='남'||m.gender==='여'?m.gender:'none']++;});
   return [['남','남'],['여','여'],['none','성별 미입력']].map(([k,l])=>`<span class="tg ${ui.tgG===k?'on':''} ${k==='none'&&c.none?'warnt':''}" data-a="mg-g" data-v="${k}" title="${k==='none'?'성별을 아직 안 고른 회원 — 남 · 여 순위에서 빠져요':''}"><i></i>${l} ${c[k]}</span>`).join('');}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a="mg-g"]');if(!t)return;e.preventDefault();e.stopPropagation();ui.tgG=ui.tgG===t.dataset.v?null:t.dataset.v;render();},true);
+/* 12/24 팝업 · 서랍이 열려 있으면 뒤 화면 스크롤 잠금 (휴대폰에서 팝업 위를 밀면 뒤 목록이 같이 움직이던 문제)
+   · 팝업 안에서 스크롤할 곳이 없으면 손가락 움직임을 뒤로 넘기지 않음 · 팝업 끝에서도 뒤로 넘치지 않음 */
+const OV_SEL='.mscrim,.scrim,#gd-palbg,.lock,#qrdesk';
+function ovSync(){const on=!!document.querySelector(OV_SEL);document.documentElement.classList.toggle('ovlock',on);}
+new MutationObserver(()=>ovSync()).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener('touchmove',e=>{const ov=e.target.closest&&e.target.closest(OV_SEL);if(!ov)return;let el=e.target;
+  while(el&&el!==ov.parentElement){if(el.scrollHeight>el.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(el).overflowY))return;el=el.parentElement;}
+  if(e.cancelable)e.preventDefault();},{passive:false});
+document.addEventListener('wheel',e=>{const ov=e.target.closest&&e.target.closest(OV_SEL);if(!ov)return;let el=e.target;
+  while(el&&el!==ov.parentElement){if(el.scrollHeight>el.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(el).overflowY))return;el=el.parentElement;}
+  if(e.cancelable)e.preventDefault();},{passive:false});
 
 /* ===== 도구 ===== */
 function pageTools(){
