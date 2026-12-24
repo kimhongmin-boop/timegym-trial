@@ -1095,7 +1095,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.216';
+const APP_VERSION = '0.1.217';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -2435,21 +2435,20 @@ function quickRegDrawer(){
      <div class="fld"><label>성별</label><span class="seg" id="f-gender">${['남','여'].map(g=>`<button type="button" data-a="seg-pick" data-v="${g}">${g}</button>`).join('')}</span><div class="err" id="e-gender"></div></div></div>
     <div class="fld" ${ids.length===1?'style="display:none"':''}><label>소속 지점 *</label><select class="f" id="f-branch">${ids.map(b=>`<option value="${b}" ${b===bid?'selected':''}>${brName(b)}</option>`).join('')}</select></div>
     <div class="fld"><label>최초 등록일 <span class="sub">선택 · 예전부터 다닌 회원은 옛 장부 날짜로 · 비워 두면 첫 회원권 시작일</span></label><input class="f" type="date" id="f-first" max="${today()}" style="max-width:200px"><div class="err" id="e-first"></div></div>
-    <div class="qsec">첫 결제 <span class="sub">[등록만]을 누르면 저장하지 않습니다</span></div>
-    <div class="fld"><label>상품 *</label><select class="f" id="q-prod">${qProdOpts(bid)}</select></div>
-    <div class="row2"><div class="fld"><label>시작일 *</label><input class="f" type="date" id="q-start" value="${today()}"></div>
-     <div class="fld"><label>실결제액 * <span class="sub" id="q-list"></span></label><input class="f num" id="q-paid" inputmode="numeric"><div class="err" id="e-qpaid"></div></div></div>
-    ${reasonField('q','e-qreason')}
-    ${methodField('q')}
-    <div class="qsum" id="q-sum"></div>
-    <details class="qmore"><summary>추가 정보 (선택) · 생년월일 · 별명 · 소개자 · 메모</summary>
-     <div class="row2" style="margin-top:12px"><div class="fld"><label>생년월일</label>${bdIn('f-birth','')}</div>
+    <div class="qsec">추가 정보 <span class="sub">선택 · 생년월일 · 별명 · 소개자 · 메모</span></div>
+     <div class="row2"><div class="fld"><label>생년월일</label>${bdIn('f-birth','')}</div>
       <div class="fld"><label>회원 구분</label><select class="f" id="f-group">${GROUPS.map(g=>`<option ${g==='일반'?'selected':''}>${g}</option>`).join('')}</select></div></div>
      <div class="row2"><div class="fld"><label>기초반 담당 코치</label><select class="f" id="f-coach"><option value="">없음</option>${instructors(bid).map(x=>`<option>${esc(x.name)}</option>`).join('')}</select></div>
       <div class="fld"><label>별명 <span class="sub">WOD 순위 표시</span></label><input class="f" id="f-nick" maxlength="12" placeholder="예: 번개손"><div class="hint" id="h-nick"></div></div></div>
      <div class="fld"><label>소개자</label><input class="f" id="f-ref" placeholder="예: 소개한 회원 이름"></div>
      <div class="fld"><label>메모</label><textarea class="f" id="f-memo" placeholder="예: 운동 경력, 부상, 특이 사항"></textarea></div>
-    </details>`,
+    <div class="qsec">첫 결제 <span class="sub">[등록만]을 누르면 결제는 저장하지 않습니다</span></div>
+    <div class="fld"><label>상품 *</label><select class="f" id="q-prod">${qProdOpts(bid)}</select></div>
+    <div class="row2"><div class="fld"><label>시작일 *</label><input class="f" type="date" id="q-start" value="${today()}"></div>
+     <div class="fld"><label>실결제액 * <span class="sub" id="q-list"></span></label><input class="f num" id="q-paid" inputmode="numeric"><div class="err" id="e-qpaid"></div></div></div>
+    ${reasonField('q','e-qreason')}
+    ${methodField('q')}
+    <div class="qsum" id="q-sum"></div>`,
    foot:'<button class="btn" data-a="drawer-x">취소</button><span style="flex:1"></span><button class="btn" data-a="member-save" data-k="only">등록만</button><button class="btn pri" data-a="member-save" data-k="paynow" id="q-go">등록 + 결제</button>',
    after:()=>{dupCheck(null);qCalc(true);}};
 }
