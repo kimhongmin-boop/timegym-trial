@@ -340,7 +340,9 @@ html[data-sv=dark] .vtip{background:#e9eeeb;color:#121614}html[data-sv=dark] .vt
 .wk td.offday{background:repeating-linear-gradient(135deg,var(--s2) 0 6px,transparent 6px 12px);border-radius:9px;vertical-align:middle}.wk td.offday span{display:inline-block;font-size:11px;font-weight:700;color:var(--mut);line-height:1.35;white-space:nowrap;text-align:center}
 .sheet.wkpop>div{gap:10px}.wkpop .grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto}.wkx{width:30px;height:30px;border-radius:50%;border:0;background:var(--s2);color:var(--ink);font-size:14px;min-height:0;padding:0}.wkpop .cls{margin:0}
 /* 12/24 시트가 화면보다 길면 카드가 눌려 잘리던 문제: 카드는 줄이지 않고 시트를 스크롤 · 수업 예약 시트는 수업 카드를 아래에 고정 (예약 버튼이 늘 보이게) */
-.sheet>div>*{flex-shrink:0}.wkpop .cls{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));z-index:2;box-shadow:0 -8px 18px rgba(0,0,0,.14)}
+.sheet>div>*{flex-shrink:0}
+/* 12/24 손잡이 시트: 맨 위(손잡이 · 날짜 · ✕)는 스크롤해도 위에 붙어 있음 · 손잡이/윗줄을 아래로 끌면 닫힘 */
+.sheet .shd{position:sticky;top:-20px;z-index:3;background:var(--s1);margin:-20px -16px 0;padding:12px 16px 10px;display:flex;flex-direction:column;gap:10px;border-radius:20px 20px 0 0;touch-action:none;cursor:grab}.sheet .shd .grab{width:40px;height:5px}.sheet>div.drag{transition:none!important}.sheet>div.snap{transition:transform .2s ease}.wkpop .cls{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));z-index:2;box-shadow:0 -8px 18px rgba(0,0,0,.14)}
 .s-nic{width:24px;height:24px;border-radius:50%;background:#fbe9ee;color:#b8002e;display:inline-flex;align-items:center;justify-content:center;flex:none}.s-nic svg{width:14px!important;height:14px!important}
 .s-ncnt{font-size:11px;background:var(--brand2);color:#fff;border-radius:9px;padding:0 7px;font-weight:700;white-space:nowrap}
 .nnew{font-size:9.5px;font-weight:800;background:var(--brand2);color:#fff;border-radius:5px;padding:0 5px;line-height:17px;flex:none}
@@ -458,7 +460,7 @@ html[data-theme=dark] .scx .scl.chg,html[data-theme=dark] .scx .scl.ed{color:#1d
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.71',VER_DATE='2026-12-24';const PROD='1'==='1';
+const VER='link-3.72',VER_DATE='2026-12-24';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -1383,10 +1385,10 @@ async function qrSubmit(code,walk){if(ui.busy)return;ui.busy=true;
   qrStop();setD(r.state);ui.sheet=null;ui.cf=null;render();toast(r.already?`이미 ${r.t} 수업에 출석했어요`:`출석 완료 · ${r.t} 수업${r.walk?' (예약 없이)':''}`);}
  catch(e){ui.busy=false;if(String(e.message).startsWith('E_AUTH'))logout(true);else toast(errText(e));}}
 
-function noticeSheet(){const L2=D.notices||[];return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="공지사항"><div class="grab"></div><div class="row" style="align-items:center"><h2 style="margin:0">공지사항</h2><span class="sub">${L2.length}개</span><span class="sp"></span><button class="wkx" data-a="sheet-x" aria-label="닫기">✕</button></div>
+function noticeSheet(){const L2=D.notices||[];return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="공지사항"><div class="shd"><div class="grab"></div><div class="row" style="align-items:center"><h2 style="margin:0">공지사항</h2><span class="sub">${L2.length}개</span><span class="sp"></span><button class="wkx" data-a="sheet-x" aria-label="닫기">✕</button></div></div>
  ${L2.map(n=>{const u=ntcUnread(n);return `<button class="ntl ${u?'u':''}" data-a="ntc" data-v="${n.id}">${u?'<span class="nnew">NEW</span>':'<i class="ndot"></i>'}<span class="t">${esc(n.title)}</span><small>${esc(String(n.at||'').replace('/','.'))}</small></button>`;}).join('')||'<div class="sub">최근 30일 동안 공지가 없어요.</div>'}</div></div>`;}
 function ntcSheet(id){const L2=D.notices||[];const k=L2.findIndex(n=>String(n.id)===String(id));const n=L2[k];if(!n)return '';ntcMark(n);
- return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="공지"><div class="grab"></div><div class="row" style="align-items:center"><span class="sub" style="color:var(--brand2);font-weight:700">공지</span><span class="sub">${k+1} / ${L2.length}</span><span class="sp"></span><button class="wkx" data-a="sheet-x" aria-label="닫기">✕</button></div>
+ return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="공지"><div class="shd"><div class="grab"></div><div class="row" style="align-items:center"><span class="sub" style="color:var(--brand2);font-weight:700">공지</span><span class="sub">${k+1} / ${L2.length}</span><span class="sp"></span><button class="wkx" data-a="sheet-x" aria-label="닫기">✕</button></div></div>
  <h2 style="margin:0">${esc(n.title)}</h2><div class="sub">${esc(String(n.at||'').replace('/','.'))}</div>${n.body?`<div style="white-space:pre-line;font-size:15px;line-height:1.7">${esc(n.body)}</div>`:''}
  <div class="row ntnav"><button class="btn line sm" data-a="ntc" data-v="${k>0?L2[k-1].id:''}" ${k>0?'':'disabled'}>‹ 최신</button><span class="sp"></span><button class="btn line sm" data-a="notice">목록 보기</button><span class="sp"></span><button class="btn line sm" data-a="ntc" data-v="${k<L2.length-1?L2[k+1].id:''}" ${k<L2.length-1?'':'disabled'}>이전 공지 ›</button></div></div></div>`;}
 /* 12/4 공지 읽음: 처음 설치 땐 7일 지난 공지는 읽은 것으로 */
@@ -1485,7 +1487,7 @@ function mvStatCard(){if(!MVS.d||Date.now()-MVS.at>60000){if(!MVS.busy&&!(MVS.er
  ${oth.length?`<div class="sub" style="margin-top:6px">${oth.map(x=>esc(x.m)+' '+Number(x.n).toLocaleString()+MV_U[x.u]).join(' · ')}</div>`:''}
  <div class="sub" style="margin-top:8px">WOD ${Number(w[k]||0).toLocaleString()}회 · 총 반복 ${Number(r[k]||0).toLocaleString()}개${diff!=null?` · 지난해 같은 기간보다 ${diff>=0?'+':''}${diff}%`:''}</div></section>`;}
 function sheetHTML(){if(ui.sheet&&ui.sheet.startsWith('ntc|'))return ntcSheet(ui.sheet.slice(4));if(ui.sheet&&ui.sheet.startsWith('wk|')){const [,d,t]=ui.sheet.split('|');const c=CLS().find(x=>x.d===d&&x.t===t);if(!c||!BK_CARD)return '';const xb=curBr();
-  return `<div class="sheet wkpop" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="수업 예약"><div class="grab"></div><div class="row" style="align-items:center"><span class="sub">${ko(d)} · ${esc(xb||D.me.branch)}${xb?' 방문':''}</span><span class="sp"></span><button class="wkx" data-a="sheet-x" aria-label="닫기">✕</button></div>${bwCard(xb||D.me.branch,d,c.n)}${BK_CARD(c)}</div></div>`;}
+  return `<div class="sheet wkpop" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="수업 예약"><div class="shd"><div class="grab"></div><div class="row" style="align-items:center"><span class="sub">${ko(d)} · ${esc(xb||D.me.branch)}${xb?' 방문':''}</span><span class="sp"></span><button class="wkx" data-a="sheet-x" aria-label="닫기">✕</button></div></div>${bwCard(xb||D.me.branch,d,c.n)}${BK_CARD(c)}</div></div>`;}
  if(ui.sheet==='tour')return tourSheet();if(ui.sheet==='priv')return privSheet();if(ui.sheet==='mp')return mpSheet();if(ui.sheet==='cp')return cpSheet();if(ui.sheet==='cpl')return cplSheet();if(ui.sheet==='rm')return rmSheet();if(ui.sheet==='inbox')return inboxSheet();if(ui.sheet==='install')return installSheet();if(ui.sheet==='qr')return qrSheet();if(ui.sheet==='notice')return noticeSheet();if(ui.sheet==='fb')return fbSheet();if(ui.sheet==='share')return shrSheet();if(ui.sheet==='rq')return rqSheet();if(ui.sheet&&ui.sheet.startsWith('ros|')){const [,d,t]=ui.sheet.split('|');const c=CLS().find(x=>x.d===d&&x.t===t);if(!c)return '';const r=c.roster||[];const vis=r.filter(x=>x.nm);const hid=r.length-vis.length;
   return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="수업 명단"><h2>${ko(d)} ${t} ${esc(c.n)}</h2><div class="sub">${esc(c.c)} 코치 · 참여 ${c.taken}/${c.cap}${c.taken>=c.cap?' · 마감':''}</div>
   ${(()=>{const pg=(l,reg)=>l.map(x=>`<span class="pp ${x.me?'me':''} ${reg?'reg':''}" style="font-size:14px;padding:4px 10px" ${reg?'aria-label="'+ppName(x)+' 주 이용"':''}>${ppName(x)}</span>`).join('');const rg=vis.filter(x=>x.reg),bk=vis.filter(x=>!x.reg);
@@ -1856,6 +1858,14 @@ async function mptMore(){if(MPT.busy||!L.token)return;const l=(D.pt.log||[]).con
 {const _mptMB=msBand;msBand=function(){const h=_mptMB.apply(this,arguments);const ln=mptLine();if(!ln||typeof h!=='string')return h;const i=h.lastIndexOf('</');return i<0?h+ln:h.slice(0,i)+ln+h.slice(i);};}
 {const _mptMe=vMe;vMe=function(){const h=_mptMe.apply(this,arguments);const c=mptCard();if(!c)return h;const k='<section class="card"><h2>수업 명단에 내 이름</h2>';const i=h.indexOf(k);return i<0?h+c:h.slice(0,i)+c+h.slice(i);};}
 async function mptAct(a){if(a==='mpt-go'){ui.tab='me';try{history.pushState(null,'','#me');}catch(_){}render();setTimeout(()=>{const e=document.getElementById('mpt');if(e)e.scrollIntoView({block:'start'});},30);}else if(a==='mpt-more')await mptMore();}
+/* 12/24 시트 끌어서 닫기: 맨 위(.shd)를 잡고 아래로 80px 넘게 끌거나 빠르게 튕기면 ✕와 똑같이 닫힘 · 조금만 끌면 제자리로 · 내용 스크롤 중에는 해당 없음 (손잡이 줄에서만 시작) */
+const SD={on:false};
+function sdStart(e){const h=e.target.closest&&e.target.closest('.sheet .shd');if(!h||e.target.closest('button'))return;const p=h.parentElement;SD.on=true;SD.el=p;SD.y0=e.clientY;SD.t0=e.timeStamp;SD.dy=0;SD.id=e.pointerId;p.classList.add('drag');p.classList.remove('snap');try{h.setPointerCapture(e.pointerId);}catch(_){}}
+function sdMove(e){if(!SD.on||e.pointerId!==SD.id)return;SD.dy=Math.max(0,e.clientY-SD.y0);SD.el.style.transform=SD.dy?`translateY(${SD.dy}px)`:'';e.preventDefault();}
+function sdEnd(e){if(!SD.on||e.pointerId!==SD.id)return;SD.on=false;const p=SD.el,dy=SD.dy,v=dy/Math.max(1,e.timeStamp-SD.t0);p.classList.remove('drag');
+ if(dy>80||(dy>24&&v>0.6)){p.classList.add('snap');p.style.transform='translateY(100%)';setTimeout(()=>{const x=p.querySelector('.shd [data-a="sheet-x"]');if(x)x.click();else{ui.sheet=null;render();}},180);}
+ else{p.classList.add('snap');p.style.transform='';}}
+document.addEventListener('pointerdown',sdStart,{passive:true});document.addEventListener('pointermove',sdMove,{passive:false});document.addEventListener('pointerup',sdEnd);document.addEventListener('pointercancel',sdEnd);
 window.TGL={get D(){return D},render:()=>render(),sinceT:(a,b)=>sinceT(a,b),get L(){return L},refresh,PU,rg:()=>rgLoad(),bg:()=>bgLoad(),set tour(v){ui.forceTour=!!v;render();},set recAny(v){ui.recAny=!!v;render();}};  // recAny: 시험용 (서버가 같은 규칙을 다시 검사)
 render();if(L.token&&L.in)refresh(true);
 }
