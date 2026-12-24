@@ -999,6 +999,25 @@ html.mo-on,html.mo-on body{overscroll-behavior-y:none}
 .evatt-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 14px 0;padding:8px 12px;border-radius:10px;background:#fffbea;border:1px solid #f0d58a;font-size:13px}.evatt-bar b{color:#b07c00}.evatt-bar span{color:#7a5200}.evatt-bar .sp{flex:1}
 /* 12/24 팝업 · 서랍이 열려 있으면 뒤 화면 잠금 (overflow:hidden은 휴대폰에서 뒤 목록이 맨 위로 튀어서 쓰지 않음 · 손가락 · 휠은 ui.js에서 막음) */
 html.ovlock{overscroll-behavior:none}.mscrim,.scrim,#gd-palbg,.modal .mb,.drawer{overscroll-behavior:contain}
+/* 12/24 날짜 달력 (datepick.js) · 생년월일 숫자 입력 */
+@media (pointer:fine){input[type=date]{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667' stroke-width='2'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:34px}input[type=date]::-webkit-calendar-picker-indicator{display:none}}
+input[data-dpk-multi]{cursor:pointer}input.dpk-act{border-color:#2D613A;box-shadow:0 0 0 3px rgba(45,97,58,.15)}
+.dpk{position:fixed;z-index:500;width:292px;background:#fff;border:1px solid #d7dbe0;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:10px 12px;font-size:13px;color:#1f2329}
+.dpk-h{display:flex;align-items:center;gap:6px;margin-bottom:6px}.dpk-h select{border:1px solid #d7dbe0;border-radius:8px;padding:4px 6px;font:inherit;background:#fff}.dpk-y{margin-left:auto}.dpk-nv{border:1px solid #d7dbe0;background:#fff;border-radius:8px;width:30px;height:28px;cursor:pointer;font-size:16px;line-height:1}.dpk-h .dpk-nv:last-child{margin-right:auto}
+.dpk-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.dpk-g b{font-size:12px;color:#888;font-weight:600;padding:3px 0}.dpk-g b.sun{color:#c92a2a}.dpk-g b.sat{color:#1c64c4}
+.dpk-d{position:relative;border:1.5px solid transparent;background:none;border-radius:8px;padding:6px 0 7px;font:inherit;cursor:pointer;color:#1f2329;line-height:1.1}.dpk-d:hover:not([disabled]){background:#f1f4f2}.dpk-d.sun{color:#c92a2a}.dpk-d.sat{color:#1c64c4}.dpk-d.td{border-color:#2D613A}
+.dpk-d.on{background:#b8002e;color:#fff;font-weight:700}.dpk-d[disabled]{color:#ccc;cursor:default}.dpk-d i{display:block;font-style:normal;font-size:9px;line-height:1;margin-top:1px;white-space:nowrap;overflow:hidden}
+.dpk-q{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}.dpk-c,.dpk-ok{border:1px solid #d7dbe0;background:#fff;border-radius:99px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}.dpk-ok{margin-left:auto;background:#2D613A;color:#fff;border-color:#2D613A}.dpk-clr{color:#c92a2a}.dpk-f{margin-top:6px;font-size:11px}
+.bd-in{letter-spacing:.3px}.bd-pv{margin-top:4px;font-size:12px;min-height:16px}.bd-ok{color:#2D613A}.bd-er{color:var(--bad,#c92a2a);font-weight:600}
+/* 12/24 회원 메모 · 운동 메모 카드 (memo.js) */
+.mnt{margin:14px 0;padding:14px 16px}.mnt-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}.mnt-h b{font-size:15px}.mnt-h .sp,.mnt-btns .sp{flex:1}
+.mnt-memo{white-space:pre-wrap;padding:10px 12px;border-radius:8px;background:#f6f7f8;line-height:1.6}
+.mnt-btns{display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:6px}
+.mnt-new{display:flex;gap:8px;align-items:flex-start}.mnt-new textarea{flex:1;min-width:0}.mnt-nb{display:flex;flex-direction:column;gap:6px;align-items:stretch}.mnt-nb label{white-space:nowrap}
+.mnt-l{margin-top:10px;border-top:1px solid var(--line,#eee)}.mnt-n{display:flex;gap:8px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line,#eee)}.mnt-n:last-child{border-bottom:0}
+.mnt-n.ed{display:block;background:#fffbea;border-radius:8px;padding:8px}.mnt-n.ed textarea{width:100%;box-sizing:border-box}.mnt-t{flex:1;min-width:0}.mnt-tx{white-space:pre-wrap;line-height:1.5}
+.mnt-w{flex:none;background:#fde8e8;color:#c92a2a;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700;margin-top:1px}.mnt-n.warn .mnt-tx{font-weight:600}.mnt-del{color:var(--red,#c92a2a)}
+@media (max-width:700px){.mnt-new{flex-direction:column;align-items:stretch}.mnt-nb{flex-direction:row;justify-content:space-between}}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1075,7 +1094,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.214';
+const APP_VERSION = '0.1.215';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -1562,10 +1581,12 @@ if(typeof document!=='undefined')document.addEventListener('click',e=>{const el=
   e.preventDefault();e.stopImmediatePropagation();bad.forEach(dateWarn);bad[0].focus();},true);
 /* 12/4 날짜는 달력에서 고르기: 칸을 누르면 달력이 바로 열림 · 숫자 직접 입력은 막음 (오타 방지) · 지우기(Backspace/Delete) · Tab은 그대로 */
 if(typeof document!=='undefined'){
-  document.addEventListener('click',e=>{const t=e.target;if(t&&t.type==='date'&&!t.disabled&&!t.readOnly&&typeof t.showPicker==='function'){try{t.showPicker();}catch(_){}}},true);
+  /* 12/24 PC(마우스)는 datepick.js 한국어 달력을 씀 · 휴대폰은 기본 날짜 바퀴 */
+  const dpkUse=()=>typeof dpkOpen==='function'&&typeof dpkFine==='function'&&dpkFine();
+  document.addEventListener('click',e=>{const t=e.target;if(t&&t.type==='date'&&!t.disabled&&!t.readOnly&&typeof t.showPicker==='function'&&!dpkUse()){try{t.showPicker();}catch(_){}}},true);
   document.addEventListener('keydown',e=>{const t=e.target;if(!t||t.type!=='date'||e.ctrlKey||e.metaKey||e.altKey)return;
-    if(e.key==='Enter'||e.key===' '){e.preventDefault();try{t.showPicker&&t.showPicker();}catch(_){}return;}
-    if(/^[0-9]$/.test(e.key)||e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();try{t.showPicker&&t.showPicker();}catch(_){}}},true);}
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();if(dpkUse()){dpkOpen(t,false);return;}try{t.showPicker&&t.showPicker();}catch(_){}return;}
+    if(/^[0-9]$/.test(e.key)||e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();if(dpkUse()){dpkOpen(t,false);return;}try{t.showPicker&&t.showPicker();}catch(_){}}},true);}
 
 /* 12/4 예약 중복 정리: 같은 회원 · 같은 날 · 같은 수업에 살아 있는 예약(예약 · 대기)이 2개 이상이면 1개만 남김
    남길 것: 출석 기록 있는 것 > 서버 연결(srvId) > 앱 · 데스크 예약 > 먼저 만든 것. 나머지는 지우되, 따로 서버 예약이 있으면 '중복 정리'로 취소 */
@@ -2014,7 +2035,7 @@ function detailTab(m){
     const list=S.contacts.filter(c=>c.memberId===m.id).sort((a,b)=>a.date<b.date?1:-1);
     return `<div style="margin-bottom:8px"><button class="btn sm" data-a="contact-new" data-v="${m.id}">＋ 컨택 기록</button></div>`+(list.length?`<table class="t"><thead><tr><th>날짜</th><th>방법</th><th>결과</th><th>메모</th><th>기록</th><th></th></tr></thead><tbody>${list.map(c=>`<tr><td>${c.date}</td><td>${esc(c.channel)}</td><td>${esc(c.result)}</td><td>${esc(c.note)}</td><td class="sub">${esc(c.by==='seed'?'—':c.by)}${c.editedBy?' <span class="sub">(수정 '+esc(c.editedBy)+')</span>':''}</td><td class="num nowrap">${canEditContact(c)?`<button class="btn sm" data-a="contact-edit" data-v="${c.id}">수정</button> <button class="btn sm ghost" data-a="contact-del" data-v="${c.id}" style="color:var(--red)">삭제</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">컨택 기록이 없습니다.</div>');
   }
-  return `<dl class="dl"><dt>이름</dt><dd>${esc(m.name)}</dd><dt>별명 (순위 표시)</dt><dd>${esc(m.nick)||'<span class="muted">없음 · '+esc(pubName(m))+'로 표시</span>'}</dd><dt>성별 · 생년월일</dt><dd>${m.gender} · ${m.birth} (만 ${age(m.birth)}세)</dd><dt>연락처</dt><dd>${esc(m.phone)}</dd><dt>소속 지점</dt><dd>${brName(m.branchId)}</dd><dt>주 이용 시간</dt><dd>${esc(slotLabel(m.slot,m.branchId))} <a href="#" data-a="slot-move" data-v="${m.id}">변경</a>${regPrefHTML(m)}${(m.slotHistory||[]).length?`<div class="sub">${m.slotHistory.slice(-5).reverse().map(h=>D.md(h.date)+' '+esc(slotLabel(h.from))+' → '+esc(slotLabel(h.to))+' ('+esc(h.by)+')').join('<br>')}</div>`:''}</dd><dt>회원 구분</dt><dd>${esc(m.group)}</dd><dt>최초 등록</dt><dd>${firstJoinOf(m)?firstJoinOf(m)+(sinceTxt(firstJoinOf(m))?' <span class="sub">· '+sinceTxt(firstJoinOf(m))+'</span>':''):'—'}</dd><dt>기초반 담당 코치</dt><dd>${esc(m.basicCoach)||'—'}</dd><dt>소개자</dt><dd>${esc(m.referrer)||'—'}</dd><dt>메모</dt><dd style="white-space:pre-wrap">${esc(m.memo)||'—'}</dd><dt>운동 메모</dt><dd>${(m.notes||[]).length?m.notes.slice().reverse().map(n=>`<div>${esc(n.text)} <span class="sub">${D.md(n.date)} · ${esc(n.by)}</span></div>`).join(''):'—'} <a href="#" data-a="note-add" data-v="${m.id}">추가</a></dd></dl><div style="margin-top:16px"><button class="btn" data-a="member-edit" data-v="${m.id}">정보 수정</button></div>`;
+  return `<dl class="dl"><dt>이름</dt><dd>${esc(m.name)}</dd><dt>별명 (순위 표시)</dt><dd>${esc(m.nick)||'<span class="muted">없음 · '+esc(pubName(m))+'로 표시</span>'}</dd><dt>성별 · 생년월일</dt><dd>${m.gender} · ${m.birth} (만 ${age(m.birth)}세)</dd><dt>연락처</dt><dd>${esc(m.phone)}</dd><dt>소속 지점</dt><dd>${brName(m.branchId)}</dd><dt>주 이용 시간</dt><dd>${esc(slotLabel(m.slot,m.branchId))} <a href="#" data-a="slot-move" data-v="${m.id}">변경</a>${regPrefHTML(m)}${(m.slotHistory||[]).length?`<div class="sub">${m.slotHistory.slice(-5).reverse().map(h=>D.md(h.date)+' '+esc(slotLabel(h.from))+' → '+esc(slotLabel(h.to))+' ('+esc(h.by)+')').join('<br>')}</div>`:''}</dd><dt>회원 구분</dt><dd>${esc(m.group)}</dd><dt>최초 등록</dt><dd>${firstJoinOf(m)?firstJoinOf(m)+(sinceTxt(firstJoinOf(m))?' <span class="sub">· '+sinceTxt(firstJoinOf(m))+'</span>':''):'—'}</dd><dt>기초반 담당 코치</dt><dd>${esc(m.basicCoach)||'—'}</dd><dt>소개자</dt><dd>${esc(m.referrer)||'—'}</dd></dl>${mntCard(m)}<div style="margin-top:16px"><button class="btn" data-a="member-edit" data-v="${m.id}">정보 수정</button></div>`;
 }
 function bkBadge(b){if(b.source==='auto'&&b.status==='booked'&&!b.promotedAt)return badge('주 이용','ok');if(b.source==='regular')return badge('예약 없이 출석','');if(b.source==='extra')return badge('다른 시간 출석','blue');return b.status==='booked'?(b.promotedAt?badge('승격 확정','blue'):badge('예약','ok')):b.status==='waiting'?badge('대기','warn'):b.status==='auto_cancelled'?badge('자동 취소','bad'):badge('취소','');}
 
@@ -2405,7 +2426,7 @@ function quickRegDrawer(){
     ${methodField('q')}
     <div class="qsum" id="q-sum"></div>
     <details class="qmore"><summary>추가 정보 (선택) · 생년월일 · 별명 · 소개자 · 메모</summary>
-     <div class="row2" style="margin-top:12px"><div class="fld"><label>생년월일</label><input class="f" type="date" id="f-birth"></div>
+     <div class="row2" style="margin-top:12px"><div class="fld"><label>생년월일</label>${bdIn('f-birth','')}</div>
       <div class="fld"><label>회원 구분</label><select class="f" id="f-group">${GROUPS.map(g=>`<option ${g==='일반'?'selected':''}>${g}</option>`).join('')}</select></div></div>
      <div class="row2"><div class="fld"><label>기초반 담당 코치</label><select class="f" id="f-coach"><option value="">없음</option>${instructors(bid).map(x=>`<option>${esc(x.name)}</option>`).join('')}</select></div>
       <div class="fld"><label>별명 <span class="sub">WOD 순위 표시</span></label><input class="f" id="f-nick" maxlength="12" placeholder="예: 번개손"><div class="hint" id="h-nick"></div></div></div>
@@ -2667,10 +2688,9 @@ const DRAWERS={
        <dt>출석</dt><dd>최근 2주 ${r2}회${att[0]?' · 마지막 '+D.md(att[0].date):''}</dd>
        <dt>최근 운동</dt><dd>${memberWodBrief(m)}</dd>
        <dt>기초반</dt><dd>${esc(m.basicCoach)||'—'}</dd>
-       <dt>운동 메모</dt><dd>${(m.notes||[]).length?m.notes.slice().reverse().slice(0,5).map(n=>`<div>${esc(n.text)} <span class="sub">${D.md(n.date)} · ${esc(n.by)}</span></div>`).join(''):'<span class="muted">없음</span>'}</dd>
        <dt>최종 컨택</dt><dd>${lc?D.md(lc.date)+' '+esc(lc.channel)+' · '+esc(lc.result)+(lc.by&&lc.by!=='seed'?' <span class="sub">('+esc(lc.by)+')</span>':''):'<span class="muted">없음</span>'}</dd></dl>
-      <div class="sub" style="margin-top:12px">결제 금액·할인·전체 생년월일은 코치 화면에 표시하지 않습니다.</div></div>`,
-     foot:`<button class="btn" data-a="note-add" data-v="${m.id}">메모 추가</button><button class="btn" data-a="contact-new" data-v="${m.id}">컨택 기록</button><button class="btn" data-a="drawer-x">닫기</button>`};},
+      ${mntCard(m,{coach:!isAdmin()})}<div class="sub" style="margin-top:12px">결제 금액·할인·전체 생년월일은 코치 화면에 표시하지 않습니다.</div></div>`,
+     foot:`<button class="btn" data-a="contact-new" data-v="${m.id}">컨택 기록</button><button class="btn" data-a="drawer-x">닫기</button>`};},
   staff:(a)=>{const s=a.id?staff(a.id):null;const u=me();const isHQ=u.role==='hq';
     const hq=s?s.hq:false,man=s?s.manages:[],teach=s?s.teachAt:(isHQ?[S.demo.branch!=='ALL'?S.demo.branch:'JG']:[u.branchId]),home=s?s.home:teach[0];
     const chk=(id,on,label,dis)=>`<span class="chip ${on?'on':''}" data-a="${dis?'':'chip-multi'}" data-v="${id}" style="${dis?'opacity:.5;cursor:default':''}">${on?'☑':'☐'} ${label}</span>`;
@@ -2679,7 +2699,7 @@ const DRAWERS={
      <div class="fld"><label>수업 진행 지점 <span class="sub">고른 지점의 수업 담당 목록에 나옴</span></label><div class="chips" id="s-teach">${BRANCHES.map(b=>chk(b.id,teach.includes(b.id),b.name,!isHQ&&!u.manages.includes(b.id))).join('')}</div><div class="hint">다른 지점을 함께 고르면 지점을 오가며 수업할 수 있습니다</div></div>
      <div class="fld"><label>소속 지점 <span class="sub">급여·통계 기준</span></label><select class="f" id="s-home" ${!isHQ&&s&&s.id===u.id?'disabled':''}><option value="">${'없음 (본사 소속)'}</option>${BRANCHES.filter(b=>isHQ||u.manages.includes(b.id)||b.id===home).map(b=>`<option value="${b.id}" ${b.id===home?'selected':''}>${b.name}</option>`).join('')}</select><div class="err" id="e-shome"></div></div>
      <div class="fld"><label>연락처</label><input class="f" id="s-phone" value="${esc(s?.phone||'')}" placeholder="010-0000-0000"></div>
-     ${(()=>{const lm=s&&typeof lqStaffM==='function'?lqStaffM(s):null;const g=s?.gender||(lm&&lm.gender)||'';const bd=s?.birth||(lm&&lm.birth)||'';return `<div class="row2"><div class="fld"><label>성별 <span class="sub">회원 앱 배지 · 순위용</span></label><select class="f" id="s-gender"><option value="">선택 안 함</option>${['남','여'].map(x=>`<option ${g===x?'selected':''}>${x}</option>`).join('')}</select></div><div class="fld"><label>생년월일 <span class="sub">선택 · 생일 배지용</span></label><input class="f" type="date" id="s-birth" value="${esc(bd)}"></div></div>`;})()}
+     ${(()=>{const lm=s&&typeof lqStaffM==='function'?lqStaffM(s):null;const g=s?.gender||(lm&&lm.gender)||'';const bd=s?.birth||(lm&&lm.birth)||'';return `<div class="row2"><div class="fld"><label>성별 <span class="sub">회원 앱 배지 · 순위용</span></label><select class="f" id="s-gender"><option value="">선택 안 함</option>${['남','여'].map(x=>`<option ${g===x?'selected':''}>${x}</option>`).join('')}</select></div><div class="fld"><label>생년월일 <span class="sub">선택 · 생일 배지용</span></label>${bdIn('s-birth',bd)}</div></div>`;})()}
      <div class="fld"><label>수업 색 <span class="sub">전 지점에서 한 사람 한 색</span></label><div class="chips" id="s-color">${COACH_COLORS.map(c=>{const ow=colorOwners(c,s);return `<span class="chip ${s&&s.color===c?'on':''}" data-a="chip" data-v="${c}" style="display:inline-flex;align-items:center;gap:6px;${ow.length?'opacity:.45':''}" title="${ow.length?'사용 중: '+ow.map(x=>x.name).join(', '):COLOR_NAME[c]}"><i style="width:12px;height:12px;border-radius:50%;background:${c}"></i>${ow.length?'<span class="sub">'+esc(ow[0].name)+'</span>':''}</span>`;}).join('')}</div><div class="hint">흐린 색은 다른 사람이 쓰는 색입니다 (이름 표시). 고르지 않으면 비어 있는 색을 자동 배정</div><div class="err" id="e-scolor"></div></div>`,
      foot:`<button class="btn" data-a="drawer-x">취소</button><button class="btn pri" data-a="staff-save" ${s?`data-v="${s.id}"`:''}>${s?'저장':'추가'}</button>`};},
   guide:()=>({title:'시나리오 가이드',body:guideHTML(),foot:'<button class="btn" data-a="drawer-x">닫기</button>'}),
@@ -2691,7 +2711,7 @@ const DRAWERS={
     body:`<div class="row2"><div class="fld"><label>이름 *</label><input class="f" id="f-name" value="${esc(m?.name||'')}" placeholder="홍길동"><div class="err" id="e-name"></div></div>
      <div class="fld"><label>성별</label><span class="seg" id="f-gender">${['남','여'].map(g=>`<button type="button" class="${m?.gender===g?'on':''}" data-a="seg-pick" data-v="${g}">${g}</button>`).join('')}</span><div class="err" id="e-gender"></div></div></div>
      <div class="row2"><div class="fld"><label>연락처 *</label><input class="f" id="f-phone" value="${esc(m?.phone||'')}" placeholder="010-0000-0000" inputmode="tel"><div class="err" id="e-phone"></div><div id="dup"></div></div>
-     <div class="fld"><label>생년월일</label><input class="f" type="date" id="f-birth" value="${m?.birth||''}"></div></div>
+     <div class="fld"><label>생년월일</label>${bdIn('f-birth',m?.birth||'')}</div></div>
      ${!m?`<div class="fld"><label>최초 등록일 <span class="sub">예전부터 다닌 회원은 옛 장부 날짜로 · 비워 두면 첫 회원권 시작일</span></label><input class="f" type="date" id="f-first" value="" max="${today()}"><div class="err" id="e-first"></div></div>`:''}
      ${m?`<div class="fld"><label>최초 등록일 <span class="sub">이 프로그램 전부터 다닌 회원은 옛 장부 날짜로 고쳐 주세요</span></label><input class="f" type="date" id="f-first" value="${firstJoinOf(m)}" max="${today()}"><div class="hint">${firstJoinOf(m)&&sinceTxt(firstJoinOf(m))?'함께한 지 '+sinceTxt(firstJoinOf(m))+' · ':''}회원권 탭과 회원 앱에 표시돼요</div></div>`:''}
      <div class="row2"><div class="fld"><label>소속 지점</label><select class="f" id="f-branch" ${m||ids.length===1?'disabled':''}>${ids.map(b=>`<option value="${b}" ${b===bid?'selected':''}>${brName(b)}</option>`).join('')}</select><div class="hint">소속 지점만 이용 ${demoTag()}</div></div>
@@ -2809,9 +2829,10 @@ function saveMember(id,next){
   if(!ok)return;
   const gender=gOn.dataset.v;
   let qpay=null;if(!id&&next==='paynow'){qpay=qCheckPay();if(!qpay)return;}
+  if(bdBad('f-birth')){toast('생년월일을 확인해 주세요 (숫자 6자리 또는 8자리)','bad');document.getElementById('f-birth').focus();return;}
   const nick=val('f-nick');const br=id?member(id).branchId:document.getElementById('f-branch').value;
   if(nick&&S.members.some(x=>x.id!==id&&x.branchId===br&&(x.nick||'').trim()===nick)){setErr('h-nick','같은 지점에 같은 별명이 있습니다. 다른 별명을 써 주세요.');document.getElementById('h-nick').style.color='var(--bad)';return;}
-  const data={nick,name,phone:fmtPhone(phone),gender,birth:val('f-birth'),slot:val('f-slot'),group:val('f-group'),basicCoach:val('f-coach'),referrer:val('f-ref'),memo:val('f-memo')};{const tb=document.getElementById('f-test');if(tb)data.test=tb.checked;}
+  const data={nick,name,phone:fmtPhone(phone),gender,birth:bdVal('f-birth'),slot:val('f-slot'),group:val('f-group'),basicCoach:val('f-coach'),referrer:val('f-ref'),memo:val('f-memo')};{const tb=document.getElementById('f-test');if(tb)data.test=tb.checked;}
   if(id){const mm=member(id);{const fe=document.getElementById('f-first');if(fe){const v=fe.value;if(v&&v>today()){toast('최초 등록일은 오늘 이후일 수 없습니다','bad');return;}if(v&&v!==firstJoinOf(mm))data.firstJoin=v;}}if(mm.slot!==data.slot){applySlot(mm,data.slot);}Object.assign(mm,data);commit('회원 수정',name);closeDrawer();render();toast('회원 정보를 저장했습니다');return;}
   {const fe=document.getElementById('f-first');const v=fe?fe.value:'';if(v&&v>today()){setErr('e-first','최초 등록일은 오늘 이후일 수 없습니다.');toast('최초 등록일은 오늘 이후일 수 없습니다','bad');return;}if(v)data.firstJoin=v;}  /* 12/9 신규 등록에도 최초 등록일 */
   const m=Object.assign({id:uid('M'),branchId:document.getElementById('f-branch').value,firstJoin:null,createdAt:today(),regAuto:false},data); /* 12/13 새 회원은 주 이용 자동 예약 기본 끔 (서버 v13) */
@@ -3045,7 +3066,8 @@ function saveStaff(id){
     if(lost.length){setErr('e-shome',`${[...new Set(lost.map(c=>brName(c.branchId)))].join('·')} 담당 수업 ${lost.length}개가 남아 있어 그 지점 수업 진행을 끌 수 없습니다. 먼저 수업을 넘겨 주세요.`);return;}
     if(s0.id===me().id&&me().role!=='hq'&&!manages.length&&!hq){setErr('e-shome','자기 관리 역할은 끌 수 없습니다.');return;}}
   if(teachAt.length>=2)mark('10a');
-  const data={name,hq,manages,teachAt,home,phone:val('s-phone')?fmtPhone(val('s-phone')):'',gender:val('s-gender')||'',birth:val('s-birth')||'',color:teachAt.length?color:null};
+  if(bdBad('s-birth')){toast('생년월일을 확인해 주세요 (숫자 6자리 또는 8자리)','bad');document.getElementById('s-birth').focus();return;}
+  const data={name,hq,manages,teachAt,home,phone:val('s-phone')?fmtPhone(val('s-phone')):'',gender:val('s-gender')||'',birth:bdVal('s-birth'),color:teachAt.length?color:null};
   if(s0){const oldName=s0.name;Object.assign(s0,data);syncRole(s0);if(teachAt.length&&!color){s0.color=null;coachColor(s0.id);}
     if(oldName!==name)S.members.forEach(m=>{if(m.basicCoach===oldName)m.basicCoach=name;});
     if(S.demo.userId===s0.id&&!hasRole(s0,S.demo.role)){S.demo.role=s0.role;}
@@ -9692,7 +9714,7 @@ function lqPut(code){const p=lq.pick;if(!p)return;const L=lqCfg();const nc=L.spl
   closeModal();commit('리그판',`${LQ_TIER[p.t][0]} ${p.slot+1}번 칸 · ${p.br?brName(p.bid):'공통'} → ${code?lqDef(code).n:'비움'}`);render();lqSync(false);}
 function lqNewOpen(memo){const opts=memo?['ev','range','list','bday']:['att','attm','streak','dawn','visit','mv','pr','bw','sum3','rx','rec','prn','bench','cert'];
   modal({title:memo?'기념 배지 만들기':'새 배지 만들기',body:`<div class="row2"><div class="fld"><label>이름 *</label><input class="f" id="lq-nn" placeholder="${memo?'예: 2027 여름 캠프':'예: Thruster 2,000'}"></div><div class="fld"><label>조건 *</label><select class="f" id="lq-nk">${opts.map(k=>`<option value="${k}">${LQ_KIND[k]}</option>`).join('')}</select></div></div>
-   <div class="row2"><div class="fld"><label>${memo?'날짜 (쉼표로 여러 날)':'인정 동작 · 기록 이름 (쉼표)'}</label><input class="f" id="lq-nm" placeholder="${memo?'2027-07-20, 2027-07-21':'Thruster'}"></div>${memo?'<div class="fld"><label>위쪽 글씨</label><input class="f" id="lq-ntag" value="기념"></div>':'<div></div>'}</div>
+   <div class="row2"><div class="fld"><label>${memo?'날짜 (칸을 누르면 달력 · 여러 날 골라 담기)':'인정 동작 · 기록 이름 (쉼표)'}</label><input class="f" id="lq-nm" ${memo?'data-dpk-multi autocomplete="off"':''} placeholder="${memo?'2027-07-20, 2027-07-21':'Thruster'}"></div>${memo?'<div class="fld"><label>위쪽 글씨</label><input class="f" id="lq-ntag" value="기념"></div>':'<div></div>'}</div>
    <div class="fld"><label>그림 <span class="sub" id="lq-icl">· 눌러서 고르기 (지금: ${memo?'해돋이':'바벨'})</span></label>${lqIcGrid(memo,memo?'m_sun':'bar')}</div>
    ${memo?'':`<div class="fld"><label>받는 방법 *</label><select class="f" id="lq-nap"><option value="0">자동 · 조건을 채우면 바로 지급</option><option value="1">코치 승인 · 조건을 채우면 승인 대기 → 코치가 [승인]</option></select></div><div class="row3"><div class="fld"><label>기준 · 남 (체중 대비는 배수)</label><input class="f" id="lq-nv" inputmode="decimal"></div><div class="fld"><label>기준 · 여 (비우면 같음)</label><input class="f" id="lq-nvf" inputmode="decimal"></div><div class="fld"><label>분류</label><select class="f" id="lq-ncat">${LQ_CAT.map((c,i)=>`<option value="${i}" ${lq.pick&&lq.pick.cat===i?'selected':''}>${c}</option>`).join('')}</select></div></div>`}
    <div class="err" id="lq-err"></div>`,ok:'만들기',
@@ -9963,6 +9985,106 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="pnt-"
   else if(a==='pnt-mon'){ui.pntOpenM=ui.pntOpenM||{};const cur=ui.pntOpenM[v];const first=pntMonths((pnt.m[ui.memberId]||{}).log)[0];ui.pntOpenM[v]=cur!=null?!cur:!(first&&first.k===v);render();}
   else if(a==='pnt-give'||a==='pnt-rev')pntGiveOpen(v,a==='pnt-rev');
   else if(a==='pnt-moall'){ui.mo.ptAll=!ui.mo.ptAll;render();}},true);
+
+/* ===== 12/24 날짜 칸 = 누르면 한국어 달력 (관리자 툴 날짜 칸 전부) =====
+   · input[type=date]는 그대로 두고 값만 넣음 (저장 형식 YYYY-MM-DD 그대로 · 키보드로 치는 것도 그대로 됨)
+   · 휴무일(공휴일 · 지점 휴무)은 빨갛게 · 오늘은 테두리 · min/max 밖은 고를 수 없음
+   · [오늘] [내일] [다음 주 같은 요일] (비우기는 칸에서 Delete 키)
+   · data-dpk-multi 글자 칸(기념배지 날짜)은 여러 날을 눌러 담기 (쉼표로 저장)
+   · 생년월일은 달력 대신 숫자 6/8자리 입력 (bdIn) */
+const DPK={el:null,inp:null,ym:null,multi:false};
+const dpkWd='일월화수목금토';
+function dpkHol(d){try{const n=holNat()[d];if(n)return n;const b=holBr().find(x=>x.d===d);return b?(b.why||'지점 휴무'):'';}catch(_){return '';}}
+function dpkVals(){if(!DPK.inp)return [];return DPK.multi?DPK.inp.value.split(',').map(x=>x.trim()).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)):(DPK.inp.value?[DPK.inp.value]:[]);}
+function dpkSet(v){const i=DPK.inp;if(!i)return;
+  if(DPK.multi){const l=dpkVals();const k=l.indexOf(v);if(k>=0)l.splice(k,1);else l.push(v);l.sort();i.value=l.join(', ');}
+  else i.value=v;
+  i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));}
+function dpkOk(v){const i=DPK.inp;if(!i)return false;if(i.min&&v<i.min)return false;if(i.max&&v>i.max)return false;return true;}
+function dpkHTML(){const [y,m]=DPK.ym;const f=`${y}-${String(m).padStart(2,'0')}-01`;const pad=D.dow(f);const n=new Date(y,m,0).getDate();const t=today();const sel=dpkVals();
+  let cells='';for(let i=0;i<pad;i++)cells+='<span></span>';
+  for(let d=1;d<=n;d++){const v=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const w=(pad+d-1)%7;const h=dpkHol(v);const ok=dpkOk(v);
+    cells+=`<button type="button" class="dpk-d ${w===0||h?'sun':''} ${w===6&&!h?'sat':''} ${v===t?'td':''} ${sel.includes(v)?'on':''}" data-d="${v}" ${ok?'':'disabled'} title="${esc(h)}">${d}${h?`<i>${esc(h.length>4?h.slice(0,4):h)}</i>`:''}</button>`;}
+  const ys=[];const y0=Math.min(y,new Date().getFullYear())-3,y1=Math.max(y,new Date().getFullYear())+3;for(let k=y0;k<=y1;k++)ys.push(k);
+  const base=DPK.inp&&!DPK.multi&&DPK.inp.value?DPK.inp.value:t;
+  const q=[['오늘',t],['내일',D.add(t,1)],['다음 주 같은 요일',D.add(base,7)]].filter(x=>dpkOk(x[1]));
+  return `<div class="dpk-h"><button type="button" class="dpk-nv" data-m="-1" aria-label="이전 달">‹</button><select class="dpk-y" aria-label="연도">${ys.map(k=>`<option ${k===y?'selected':''}>${k}</option>`).join('')}</select><select class="dpk-mo" aria-label="월">${Array.from({length:12},(_,k)=>`<option value="${k+1}" ${k+1===m?'selected':''}>${k+1}월</option>`).join('')}</select><button type="button" class="dpk-nv" data-m="1" aria-label="다음 달">›</button></div>
+   <div class="dpk-g">${[...dpkWd].map((w,i)=>`<b class="${i===0?'sun':i===6?'sat':''}">${w}</b>`).join('')}${cells}</div>
+   <div class="dpk-q">${DPK.multi?`<span class="sub">날짜를 눌러 담기 · 다시 누르면 빼기 · ${sel.length}일 골랐어요</span><button type="button" class="dpk-ok">완료</button>`:q.map(x=>`<button type="button" class="dpk-c" data-d="${x[1]}">${x[0]}</button>`).join('')}</div>
+   <div class="dpk-f sub">빨간 날 = 일요일 · 휴무 · 테두리 = 오늘</div>`;}
+function dpkDraw(){if(!DPK.el)return;DPK.el.innerHTML=dpkHTML();dpkPlace();}
+function dpkPlace(){const e=DPK.el,i=DPK.inp;if(!e||!i)return;const r=i.getBoundingClientRect();const w=e.offsetWidth,h=e.offsetHeight;
+  let x=Math.min(Math.max(8,r.left),innerWidth-w-8),y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);e.style.left=x+'px';e.style.top=y+'px';}
+function dpkOpen(inp,multi){dpkClose();DPK.inp=inp;DPK.multi=!!multi;const v=dpkVals()[0]||(inp.min&&inp.min>today()?inp.min:today());DPK.ym=[+v.slice(0,4),+v.slice(5,7)];
+  const e=document.createElement('div');e.id='dpk';e.className='dpk';e.setAttribute('role','dialog');e.setAttribute('aria-label','날짜 고르기');document.body.appendChild(e);DPK.el=e;dpkDraw();inp.classList.add('dpk-act');}
+function dpkClose(){if(DPK.el)DPK.el.remove();if(DPK.inp)DPK.inp.classList.remove('dpk-act');DPK.el=null;DPK.inp=null;}
+function dpkFine(){try{return matchMedia('(pointer:fine)').matches;}catch(_){return true;}} /* 휴대폰(손가락)은 기본 날짜 바퀴가 더 편해서 그대로 */
+document.addEventListener('mousedown',e=>{const t=e.target;
+  if(DPK.el&&DPK.el.contains(t))return;if(!dpkFine()&&!(t.closest&&t.closest('input[data-dpk-multi]'))){if(DPK.el)dpkClose();return;}
+  const i=t.closest&&t.closest('input[type=date]:not([disabled]):not([readonly]),input[data-dpk-multi]');
+  if(i){if(i.type==='date')e.preventDefault();if(DPK.inp===i){dpkClose();return;}if(i.type!=='date')i.focus();else if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();dpkOpen(i,i.hasAttribute('data-dpk-multi'));return;}
+  if(DPK.el)dpkClose();},true);
+document.addEventListener('click',e=>{const di=e.target.closest&&e.target.closest('input[type=date]');if(di&&dpkFine()){e.preventDefault();return;} /* 브라우저 기본 달력이 같이 뜨지 않게 */
+  const p=DPK.el;if(!p||!p.contains(e.target))return;e.stopPropagation();const b=e.target.closest('button');if(!b)return;
+  if(b.classList.contains('dpk-nv')){let [y,m]=DPK.ym;m+=+b.dataset.m;if(m<1){m=12;y--;}if(m>12){m=1;y++;}DPK.ym=[y,m];dpkDraw();return;}
+  if(b.classList.contains('dpk-ok')){dpkClose();return;}
+  if(b.classList.contains('dpk-clr')){dpkSet('');dpkClose();return;}
+  const d=b.dataset.d;if(!d||b.disabled)return;dpkSet(d);if(DPK.multi){DPK.ym=[+d.slice(0,4),+d.slice(5,7)];dpkDraw();}else dpkClose();},true);
+document.addEventListener('change',e=>{const p=DPK.el;if(!p||!p.contains(e.target))return;e.stopPropagation();const y=+p.querySelector('.dpk-y').value,m=+p.querySelector('.dpk-mo').value;DPK.ym=[y,m];dpkDraw();},true);
+window.addEventListener('keydown',e=>{if(!DPK.el)return;if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();dpkClose();}else if(e.key==='Tab')dpkClose();},true);
+window.addEventListener('resize',()=>dpkPlace());document.addEventListener('scroll',e=>{if(DPK.el&&!DPK.el.contains(e.target))dpkPlace();},true);
+
+/* 생년월일: 숫자 6자리(900315) · 8자리(19900315) → 1990-03-15 · 아래에 날짜 · 나이 미리보기 · 저장 형식 그대로 */
+function bdParse(v){const s=String(v||'').trim();if(!s)return {empty:1};if(/^\d{4}-\d{2}-\d{2}$/.test(s))return bdChk(+s.slice(0,4),+s.slice(5,7),+s.slice(8,10));
+  const d=s.replace(/\D/g,'');const yNow=+today().slice(0,4)%100;
+  if(d.length===6){const yy=+d.slice(0,2);return bdChk((yy<=yNow?2000:1900)+yy,+d.slice(2,4),+d.slice(4,6));}
+  if(d.length===8)return bdChk(+d.slice(0,4),+d.slice(4,6),+d.slice(6,8));return {wait:d.length};}
+function bdChk(y,m,dd){const v=`${y}-${String(m).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;const dt=new Date(y,m-1,dd);
+  if(dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==dd)return {err:`없는 날짜예요 (${v})`};if(v>today())return {err:'오늘 이후 날짜예요'};if(y<1920)return {err:'1920년 이전이에요 · 다시 확인해 주세요'};
+  const t=today();const age=+t.slice(0,4)-y-(t.slice(5)<v.slice(5)?1:0);return {v,y,m,dd,age,w:dpkWd[D.dow(v)]};}
+function bdIn(id,v,ph){return `<input class="f bd-in" id="${id}" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="${ph||'예: 900315 · 6자리 또는 8자리'}" value="${esc(v||'')}"><div class="bd-pv" id="${id}-pv">${bdPv(v)}</div>`;}
+function bdPv(v){const r=bdParse(v);if(r.empty)return '<span class="sub">숫자만 · 900315 또는 19900315</span>';if(r.wait!==undefined)return `<span class="sub">계속 입력… (${r.wait}자리)</span>`;if(r.err)return `<span class="bd-er">✕ ${esc(r.err)}</span>`;
+  return `<b class="bd-ok">✓ ${r.y}년 ${r.m}월 ${r.dd}일 (${r.w})</b> <span class="sub">만 ${r.age}세</span>`;}
+function bdVal(id){const i=document.getElementById(id);if(!i)return '';const r=bdParse(i.value);return r.v||'';}
+function bdBad(id){const i=document.getElementById(id);if(!i)return false;const r=bdParse(i.value);return !r.empty&&!r.v;}
+document.addEventListener('input',e=>{const i=e.target;if(!i.classList||!i.classList.contains('bd-in'))return;const p=document.getElementById(i.id+'-pv');if(p)p.innerHTML=bdPv(i.value);});
+document.addEventListener('blur',e=>{const i=e.target;if(!i.classList||!i.classList.contains('bd-in'))return;const r=bdParse(i.value);if(r.v){i.value=r.v;const p=document.getElementById(i.id+'-pv');if(p)p.innerHTML=bdPv(i.value);}},true);
+
+/* ===== 12/24 회원 메모 · 운동 메모 정리 =====
+   · 기본 정보 · 코치 회원 카드에 「메모 · 운동 메모」 카드 하나
+   · 메모(m.memo): 그 자리에서 [수정] → 저장 (관리자) · 마지막 수정 날짜 · 사람 (m.memoAt · m.memoBy)
+   · 운동 메모(m.notes): 위 입력칸에 바로 쓰고 저장 (Ctrl+Enter) · 「⚠ 주의」는 맨 위에 빨갛게
+     항목마다 [수정] [삭제] · 코치는 자기가 쓴 것만 · 관리자는 전부 · 고치면 「수정됨」
+   · 버튼 이름 접두어 mnt- */
+const MNT={ed:null};
+function mntId(m){(m.notes||[]).forEach(n=>{if(!n.id)n.id=uid('NT');});}
+function mntCan(n){return isAdmin()||(n&&n.by===me().name);}
+function mntList(m){mntId(m);const l=(m.notes||[]).slice().reverse();return l.filter(n=>n.warn).concat(l.filter(n=>!n.warn));}
+function mntCard(m,opt){opt=opt||{};mntId(m);const adm=isAdmin();const ed=MNT.ed;const l=mntList(m);
+  const memoBox=ed==='memo:'+m.id?`<textarea class="f" id="mnt-mtx" rows="3">${esc(m.memo||'')}</textarea><div class="mnt-btns"><button class="btn sm" data-a="mnt-mcancel" data-v="${m.id}">취소</button><button class="btn blue sm" data-a="mnt-msave" data-v="${m.id}">저장</button></div>`
+    :`<div class="mnt-memo">${m.memo?esc(m.memo):'<span class="muted">없음</span>'}</div>${m.memoAt?`<div class="sub">마지막 수정 ${D.md(m.memoAt)}${m.memoBy?' · '+esc(m.memoBy):''}</div>`:''}`;
+  const row=n=>ed==='note:'+n.id?`<div class="mnt-n ed"><textarea class="f" id="mnt-etx" rows="2">${esc(n.text)}</textarea><div class="mnt-btns"><label class="sub"><input type="checkbox" id="mnt-ewarn" ${n.warn?'checked':''}> ⚠ 주의</label><span class="sp"></span><button class="btn sm" data-a="mnt-cancel" data-v="${m.id}">취소</button><button class="btn blue sm" data-a="mnt-save" data-v="${m.id}|${n.id}">저장</button></div></div>`
+    :`<div class="mnt-n ${n.warn?'warn':''}">${n.warn?'<span class="mnt-w">⚠ 주의</span>':''}<div class="mnt-t"><div class="mnt-tx">${esc(n.text)}</div><div class="sub">${D.md(n.date)} · ${esc(n.by||'')}${n.edAt?' · 수정됨':''}</div></div>${mntCan(n)?`<button class="btn sm ghost" data-a="mnt-edit" data-v="${m.id}|${n.id}">수정</button><button class="btn sm ghost mnt-del" data-a="mnt-del" data-v="${m.id}|${n.id}">삭제</button>`:''}</div>`;
+  return `<div class="card mnt" id="mnt-${m.id}">
+   <div class="mnt-h"><b>📝 메모</b><span class="sub">회원 고정 메모${opt.coach?'':' · 관리자 · 담당 코치가 봄'}</span><span class="sp"></span>${adm&&ed!=='memo:'+m.id?`<button class="btn sm" data-a="mnt-medit" data-v="${m.id}">수정</button>`:''}</div>${memoBox}
+   <div class="mnt-h" style="margin-top:14px"><b>🏋 운동 메모</b><span class="sub">부상 · 주의 동작 · 목표 · 최신순${l.length?' · '+l.length+'개':''}</span></div>
+   <div class="mnt-new"><textarea class="f" id="mnt-new-${m.id}" rows="2" placeholder="예: 손목 부상 주의, 스쿼트 위주 (Ctrl+Enter로 저장)"></textarea><div class="mnt-nb"><label class="sub"><input type="checkbox" id="mnt-warn-${m.id}"> ⚠ 주의</label><button class="btn blue sm" data-a="mnt-add" data-v="${m.id}">저장</button></div></div>
+   <div class="mnt-l">${l.length?l.map(row).join(''):'<div class="sub" style="padding:8px 0">아직 운동 메모가 없어요</div>'}</div></div>`;}
+function mntRe(){if(drawerState&&drawerState.kind==='mcard')renderDrawer();render();}
+function mntAdd(mid){const m=member(mid);const t=document.getElementById('mnt-new-'+mid);if(!m||!t)return;const tx=t.value.trim();if(!tx){toast('메모 내용을 적어 주세요','bad');t.focus();return;}
+  const w=document.getElementById('mnt-warn-'+mid);(m.notes=m.notes||[]).push({id:uid('NT'),date:today(),by:me().name,text:tx,warn:!!(w&&w.checked)});if(me().role==='coach')mark('7b');commit('운동 메모',m.name+' · '+tx);mntRe();toast('운동 메모를 저장했습니다');}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="mnt-"]');if(!el)return;const a=el.dataset.a,v=el.dataset.v||'';e.preventDefault();e.stopPropagation();
+  const [mid,nid]=v.split('|');const m=member(mid);if(!m)return;const n=nid?(m.notes||[]).find(x=>x.id===nid):null;
+  if(a==='mnt-medit'){if(!isAdmin())return;MNT.ed='memo:'+mid;mntRe();setTimeout(()=>{const t=document.getElementById('mnt-mtx');if(t)t.focus();},0);}
+  else if(a==='mnt-mcancel'||a==='mnt-cancel'){MNT.ed=null;mntRe();}
+  else if(a==='mnt-msave'){if(!isAdmin())return;const t=document.getElementById('mnt-mtx');m.memo=t?t.value.trim():m.memo;m.memoAt=today();m.memoBy=me().name;MNT.ed=null;commit('회원 메모',m.name);mntRe();toast('메모를 저장했습니다');}
+  else if(a==='mnt-add')mntAdd(mid);
+  else if(a==='mnt-edit'){if(!mntCan(n))return;MNT.ed='note:'+nid;mntRe();setTimeout(()=>{const t=document.getElementById('mnt-etx');if(t)t.focus();},0);}
+  else if(a==='mnt-save'){if(!n||!mntCan(n))return;const t=document.getElementById('mnt-etx');const tx=t?t.value.trim():'';if(!tx){toast('메모 내용을 적어 주세요','bad');return;}const w=document.getElementById('mnt-ewarn');n.text=tx;n.warn=!!(w&&w.checked);n.edAt=today();n.edBy=me().name;MNT.ed=null;commit('운동 메모 수정',m.name+' · '+tx);mntRe();toast('운동 메모를 고쳤습니다');}
+  else if(a==='mnt-del'){if(!n||!mntCan(n))return;modal({title:'운동 메모 삭제',body:`<div>「${esc(n.text)}」</div><div class="sub" style="margin-top:6px">${D.md(n.date)} · ${esc(n.by||'')} · 삭제하면 되돌릴 수 없어요</div>`,ok:'삭제',danger:true,onOk:()=>{m.notes=(m.notes||[]).filter(x=>x.id!==nid);commit('운동 메모 삭제',m.name);mntRe();toast('운동 메모를 삭제했습니다');}});}
+},true);
+document.addEventListener('keydown',e=>{const t=e.target;if(!t||!t.id)return;if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){if(t.id.startsWith('mnt-new-')){e.preventDefault();mntAdd(t.id.slice(8));}else if(t.id==='mnt-etx'){e.preventDefault();const b=document.querySelector('[data-a="mnt-save"]');if(b)b.click();}else if(t.id==='mnt-mtx'){e.preventDefault();const b=document.querySelector('[data-a="mnt-msave"]');if(b)b.click();}}
+  else if(e.key==='Escape'&&(t.id==='mnt-etx'||t.id==='mnt-mtx')){MNT.ed=null;mntRe();}},true);
 
 /* ===== 12/23 관리자 툴 위쪽 탭 정리: 14개 → 8개 묶음 + 묶음 안의 작은 탭 =====
    · 화면(ui.tab) 이름은 그대로 · 위쪽은 묶음, 그 아래 줄에 작은 탭 (버튼은 예전처럼 data-a="tab")
