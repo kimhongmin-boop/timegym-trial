@@ -1019,6 +1019,9 @@ input[data-dpk-multi]{cursor:pointer}input.dpk-act{border-color:#2D613A;box-shad
 .mnt-w{flex:none;background:#fde8e8;color:#c92a2a;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700;margin-top:1px}.mnt-n.warn .mnt-tx{font-weight:600}.mnt-del{color:var(--red,#c92a2a)}
 @media (max-width:700px){.mnt-new{flex-direction:column;align-items:stretch}.mnt-nb{flex-direction:row;justify-content:space-between}}
 .fm-bg{margin:0 0 10px;padding:8px 12px;border-radius:8px;background:#eef6f0;border:1px solid #cfe3d4;color:#2D613A;font-size:12.5px}
+/* 12/25 좁은 폰: 「저장된 보기」 글자가 세로로 꺾이지 않게 · 버튼만 옆으로 밀어서 봄 */
+.mfv>.sub,.mfv>*{flex:none;white-space:nowrap}
+.mnt-rw{display:inline-block;background:#fde8e8;color:#c92a2a;border-radius:6px;padding:0 6px;font-size:11.5px;font-weight:700;vertical-align:1px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1095,7 +1098,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.217';
+const APP_VERSION = '0.1.218';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -1739,7 +1742,7 @@ function _render(){
    <span class="appinfo">${D.ko(today())} · 활성 회원 ${active}명</span>
    ${typeof syOn==='function'&&syOn()?`<button class="btn sm sy-hd" data-a="sy-all" title="시간표 · 회원 · 주 이용을 서버로 보내고, 회원 앱 예약을 받아옵니다">⟳ 앱 동기화</button>`:''}<span class="pill ${memoryMode?'mem':'on'}" title="${memoryMode?'브라우저 저장소를 쓸 수 없어 메모리에만 보관 중':'브라우저 저장소에 자동 저장 · 탭 간 동기화'}">● ${memoryMode?'메모리 모드':'자동 저장'}</span></header>
   ${bandHTML()}
-  ${typeof lgBanner==='function'?lgBanner():''}${memoryMode?(typeof lqMemBanner==='function'?lqMemBanner():'<div class="memo-banner">메모리 모드: 새로고침하면 변경 내용이 사라집니다. 도구 › JSON 내보내기로 백업하세요.</div>'):''}
+  ${typeof lgBanner==='function'?lgBanner():''}${memoryMode?(typeof lqMemBanner==='function'?lqMemBanner():'<div class="memo-banner">메모리 모드: 새로고침하면 변경 내용이 사라집니다. 설정 › 도구 › JSON 내보내기로 백업하세요.</div>'):''}
   <nav class="ribbon">${navButtons()}${isAdmin()&&typeof nvRibbon==='function'?nvRibbon(pend):tabs.map(t=>`<button class="rtab ${ui.tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}">${t[1]}${t[0]==='holds'&&pend?`<span class="cnt">${pend}</span>`:''}${t[0]==='comms'&&typeof cmCount==='function'&&cmCount()?`<span class="cnt">${cmCount()}</span>`:''}</button>`).join('')}${recentHTML()}</nav>${isAdmin()&&typeof nvSub==='function'?nvSub():''}
   <div class="main ${ui.memberId&&ui.tab==='members'||ui.cls.sel&&(ui.tab==='classes'||ui.tab==='myclasses')||ui.tab==='wod'&&!(ui.wod&&ui.wod.mclosed)||ui.tab==='policy'&&ui.issueSel?'has-detail':''}" id="main">${page()}</div></div>`;
   restoreScroll();
@@ -2020,7 +2023,7 @@ function memberDetail(m){
    <button class="btn pri" data-a="pay" data-v="${m.id}">${st.ms?'재결제':'결제'}</button><button class="btn" data-a="hold-new" data-v="${m.id}">휴회 신청</button><button class="btn" data-a="contact-new" data-v="${m.id}">컨택 기록</button>${!syReady()?'':`<button class="btn" data-a="sy-invite" data-v="${m.id}" title="회원 앱 초대 코드 발급">앱 초대${sy.devices&&sy.devices[m.id]?' · 연결됨':''}</button>`}</div>
   <div class="pbody pad" data-sk="detail">
    ${reviewCardHTML(m)}
-   ${st.ms?`<div class="card" style="display:flex;gap:24px;flex-wrap:wrap;align-items:center"><div><div class="sub">${st.k==='expired'?'마지막 회원권':st.k==='future'?'시작 예정 회원권':'현재 회원권'}</div><b>${esc(st.ms.name)}</b></div><div><div class="sub">기간</div>${D.md(st.ms.start)} ~ ${D.md(st.ms.end)} ${st.ms.end.slice(0,4)!==t.slice(0,4)?'('+st.ms.end.slice(0,4)+')':''}</div><div><div class="sub">남은 기간</div>${progress(st.ms,t)} ${dday(st.left??D.diff(t,st.ms.end))}</div><div><div class="sub">최종 컨택</div>${lc?D.md(lc.date)+' '+esc(lc.channel)+' · '+esc(lc.result):'<span class="muted">없음</span>'}</div>${st.ms&&isPT(st.ms)?'':ptBox(m.id)}</div>`:''}${st.ms&&isPT(st.ms)?`<div class="card" style="display:flex;gap:24px;align-items:center">${ptBox(m.id)}</div>`:''}
+   ${st.ms?`<div class="card" style="display:flex;gap:24px;flex-wrap:wrap;align-items:center"><div><div class="sub">${st.k==='expired'?'마지막 회원권':st.k==='future'?'시작 예정 회원권':'현재 회원권'}</div><b>${esc(st.ms.name)}</b></div><div><div class="sub">기간</div>${st.ms.staffPass?D.md(st.ms.start)+' ~ <span class="sub">기간 없음</span>':`${D.md(st.ms.start)} ~ ${D.md(st.ms.end)} ${st.ms.end.slice(0,4)!==t.slice(0,4)?'('+st.ms.end.slice(0,4)+')':''}`}</div><div><div class="sub">남은 기간</div>${st.ms.staffPass?'<span class="sub">직원 · 기간 없음</span>':`${progress(st.ms,t)} ${dday(st.left??D.diff(t,st.ms.end))}`}</div><div><div class="sub">최종 컨택</div>${lc?D.md(lc.date)+' '+esc(lc.channel)+' · '+esc(lc.result):'<span class="muted">없음</span>'}</div>${st.ms&&isPT(st.ms)?'':ptBox(m.id)}</div>`:''}${st.ms&&isPT(st.ms)?`<div class="card" style="display:flex;gap:24px;align-items:center">${ptBox(m.id)}</div>`:''}
    ${detailTab(m)}
   </div>`;
 }
@@ -2031,7 +2034,7 @@ function detailTab(m){
     if(!list.length) return '<div class="empty">회원권이 없습니다. 결제를 등록하면 회원권이 발급됩니다.</div>';
     const fj=firstJoinOf(m);const rc=renewCnt(m);
     return `${fj?`<div class="fj-line"><span>최초 등록 <b>${D.ko(fj)}</b></span>${sinceTxt(fj,t)?`<span>함께한 지 <b>${sinceTxt(fj,t)}</b></span>`:''}<span>재등록 <b>${rc}회</b></span><a href="#" class="sub" data-a="member-edit" data-v="${m.id}" title="회원 정보 수정에서 최초 등록일을 고칠 수 있어요">고치기</a></div>`:''}<table class="t"><thead><tr><th>상품</th><th>시작</th><th>종료</th><th>남은 기간</th><th>상태</th><th>비고</th></tr></thead><tbody>${list.map(x=>{const s=msStatus(x,t);const ext=S.holds.filter(h=>h.membershipId===x.id&&h.status==='approved').reduce((a,h)=>a+h.days,0);
-      return `<tr class="${x.voided?'void':''}"><td>${esc(x.name)}${msRowTag(x)}</td><td>${x.start}</td><td>${x.end}</td><td>${s[0]==='이용 중'||s[0]==='휴회'?progress(x,t)+' '+dday(D.diff(t,x.end)):x.kind==='count'?x.used+'/'+x.sessions+'회':''}</td><td>${badge(s[0],s[1])}</td><td class="sub">${ext?'휴회 연장 +'+ext+'일':''}${x.voided?'결제 취소로 무효':''}${x.edits&&x.edits.length?` <a href="#" class="edl" data-a="ms-hist" data-v="${x.id}" title="눌러서 수정 기록 보기">수정됨 ${x.edits.length}</a>`:''}${!x.voided&&edCanEdit()?` <button class="btn sm ghost" data-a="ms-edit" data-v="${x.id}">${x.kind==='count'?'횟수 · 기간 수정':'기간 수정'}</button>`:''}</td></tr>`;}).join('')}</tbody></table>${ptLogHTML(m.id)}`;
+      return `<tr class="${x.voided?'void':''}"><td>${esc(x.name)}${msRowTag(x)}</td><td>${x.start}</td><td>${x.staffPass?'—':x.end}</td><td>${x.staffPass?'<span class="sub">직원 · 기간 없음</span>':s[0]==='이용 중'||s[0]==='휴회'?progress(x,t)+' '+dday(D.diff(t,x.end)):x.kind==='count'?x.used+'/'+x.sessions+'회':''}</td><td>${badge(s[0],s[1])}</td><td class="sub">${ext?'휴회 연장 +'+ext+'일':''}${x.voided&&!x.voidNote?'결제 취소로 무효':''}${x.edits&&x.edits.length?` <a href="#" class="edl" data-a="ms-hist" data-v="${x.id}" title="눌러서 수정 기록 보기">수정됨 ${x.edits.length}</a>`:''}${msvCan(x)?` <button class="btn sm ghost" data-a="msv-cancel" data-v="${x.id}" style="color:var(--red)" title="결제 없이 등록된 회원권만 바로 취소할 수 있어요">취소</button>`:''}${x.voidNote?esc(x.voidNote):''}${!x.voided&&edCanEdit()?` <button class="btn sm ghost" data-a="ms-edit" data-v="${x.id}">${x.kind==='count'?'횟수 · 기간 수정':'기간 수정'}</button>`:''}</td></tr>`;}).join('')}</tbody></table>${ptLogHTML(m.id)}`;
   }
   if(ui.dtab==='pay'){
     const list=S.payments.filter(p=>p.memberId===m.id).sort((a,b)=>a.date<b.date?1:-1);
@@ -2166,7 +2169,7 @@ function rosterHTML(){
   const tab=ui.cls.rtab||(slot?'reg':'bk');
   const attSeg=(mid,e,keys)=>can?`<span class="seg">${keys.map(k=>`<button class="${e&&e.att===k?'on':''}" data-a="reg-att" data-v="${mid}" data-k="${k}">${ATT[k][0]}</button>`).join('')}</span>`:(e&&e.att?dot(ATT[e.att][0],ATT[e.att][1]):'');
   const moveBtn=mid=>`<button class="btn sm ghost" data-a="slot-move" data-v="${mid}" title="주 이용 시간 변경">다른 시간으로</button>`;
-  const nameCell=(m,extra)=>`<a href="#" data-a="${coach?'mcard':'member-go'}" data-v="${m.id}">${esc(m.name)}</a> ${m.branchId!==c.branchId?`<span class="b b-${m.branchId}">${esc(brName(m.branchId).replace('점',''))} 방문</span>`+' ':''}${extra||''}`;
+  const nameCell=(m,extra)=>`<a href="#" data-a="${coach?'mcard':'member-go'}" data-v="${m.id}">${esc(m.name)}</a> ${mntWarnTag(m)}${m.branchId!==c.branchId?`<span class="b b-${m.branchId}">${esc(brName(m.branchId).replace('점',''))} 방문</span>`+' ':''}${extra||''}`;
   const tel=m=>`<a class="icon tel" href="tel:${normPhone(m.phone)}" title="${esc(m.phone)} 전화" aria-label="전화">☎</a>`;
   const tracked=S.bookings.some(b=>b.classId===c.id&&b.att&&b.date<today()&&b.date>=D.add(today(),-14));
   const absent2w=m=>tracked&&recent(m.id)===0&&(currentMembership(S,m.id,today())||{start:today()}).start<=D.add(today(),-14);
@@ -2464,7 +2467,7 @@ function qCalc(reset){
   const go=document.getElementById('q-go');if(go)go.textContent='등록 + '+won(paid)+'원 결제';
 }
 function qCheckPay(){
-  const p=pickProd('q');if(!p){toast('결제할 상품이 없습니다','bad');return null;}if(!(p.price>0)){toast('「'+p.name+'」 가격이 아직 없습니다 · 도구 › 상품 · 가격에서 넣어 주세요','bad');return null;}
+  const p=pickProd('q');if(!p){toast('결제할 상품이 없습니다','bad');return null;}if(!(p.price>0)){toast('「'+p.name+'」 가격이 아직 없습니다 · 매출 · 상품 › 상품에서 넣어 주세요','bad');return null;}
   const paid=Number(normPhone(val('q-paid'))||0);let ok=true;
   setErr('e-qpaid',paid>p.price?'정가보다 클 수 없습니다.':paid<=0?'금액을 입력해 주세요. 결제 없이 등록하려면 [등록만]을 누르세요.':'');if(paid>p.price||paid<=0)ok=false;
   const disc=p.price-paid;const reason=rsVal('q');setErr('e-qreason',disc>0&&!reason?'금액이 정가와 다르면 할인 사유를 골라 주세요 (직접 입력이면 내용을 적어 주세요).':'');if(disc>0&&!reason)ok=false;
@@ -2484,7 +2487,7 @@ function issueMembership(m,o){
 const POLICY_SEED=[
  ['코치의 회원 정보 열람 범위','담당 수업 참석자(고정·예약·출석)의 연락처·회원권·출석·운동 메모·컨택 열람, 결제 정보 숨김','코치가 회원 연락처를 그대로 보고 전화·문자를 할 수 있습니다. 퇴사 시 열람이 바로 막히는 것 외에 추가 제한(예: 번호 다운로드 금지)이 필요할까요?'],
  ['이용 지점','소속 지점만 이용, 상품 1개 = 지점 1곳','다른 지점 수업 예약은 막혀 있습니다. 지점 간 교차 이용(출장·이사)을 허용할까요? 허용한다면 매출은 어느 지점에 잡을까요?'],
- ['회원권 기간 계산',()=>(S.settings.periodMode==='calendar'?'달력 기준 · 같은 날까지 적용 중':S.settings.periodMode==='30day'?'1개월 = 30일, 시작·종료일 포함 적용 중':'달력 기준 · 전날까지 적용 중 (12/25 → 01/24)'),'엑셀은 11/02 + 3개월 = 02/02(달력 기준)이고 요청서는 30일 기준입니다. 어느 쪽으로 확정할까요? (도구 › 운영 설정에서 전환 가능)'],
+ ['회원권 기간 계산',()=>(S.settings.periodMode==='calendar'?'달력 기준 · 같은 날까지 적용 중':S.settings.periodMode==='30day'?'1개월 = 30일, 시작·종료일 포함 적용 중':'달력 기준 · 전날까지 적용 중 (12/25 → 01/24)'),'엑셀은 11/02 + 3개월 = 02/02(달력 기준)이고 요청서는 30일 기준입니다. 어느 쪽으로 확정할까요? (설정 › 도구 › 운영 설정에서 전환 가능)'],
  ['휴회 승인과 조기 복귀','지점 관리자 승인, 조기 복귀 없음','엑셀 비고에는 "28일빠르게", "정지취소" 같은 조기 복귀 기록이 있습니다. 조기 복귀를 막으면 남은 휴회일은 어떻게 처리할까요?'],
  ['휴회 한도','한도 없음','1회 최대 일수, 회원권 기간별 최대 횟수(예: 3개월권 2회)를 둘까요? 출산·부상 같은 장기 정지는 별도 규칙이 필요할까요?'],
  ['예약 취소 마감','수업 시작 전까지 취소 가능','시작 몇 시간 전까지로 할까요? 마감 이후 취소·노쇼에 불이익(예약 제한 등)을 둘까요?'],
@@ -2507,7 +2510,7 @@ const ISSUE_EXTRA=[
  ['feature','크로스핏 타이머','','타이머가 너무 단순합니다. 크로스핏 수업에 맞게 바꿀까요?','done','반영 (v0.1.47 · v0.1.48): WOD에서 수업 순서 자동 구성(준비 10초 → 파트별 AMRAP · EMOM/E3MOM · Tabata · For Time 캡 · 휴식). 구간 표에서 종류 · 시간 고치기, 다음/이전 구간 · +1분 · 일시정지(Space · ←/→). 회원용 화면(TV)은 전체 화면 대신 기존 화면 그대로: 오른쪽 칸만 타이머(준비 노랑 · 운동 빨강 · 휴식 파랑, 세트 점), 왼쪽 WOD에 지금 · 다음 · 끝 표시, 끝나면 오른쪽 칸이 순위. 소리는 TV 기본(데스크 · 끔 선택). 휴대폰 조작은 넣지 않음'],
  ['app','특정 회원에게 알림','자동 알림(수업 전 · 만료 · 내일 WOD)만 있음 · 개별 연락은 문자 · 전화','특정 회원에게 앱 알림을 직접 보낼 수 있게 할까요?','done','반영 (v0.1.48 · 앱 link-0.7 · 서버 v5): 자동 알림은 그대로 두고 직원이 직접 보내는 알림 추가. 앱 운영 맨 위 카드(빠른 선택: 만료 7일 · 2주 결석 · 내일 예약 · 대기 · 휴회 · PR + 검색) · 회원 상세 [🔔 알림] · 수업 명단 [예약 N명에게 알림]. 코치는 자기 수업 명단에서만(그 수업 회원에게만). 문구 저장 · {별명} {종료일} {D-day}. 밤에는 아침으로 미룸 · 예약 · 예약 취소 · 보낸 기록(읽음). 회원은 데스크 알림만 끌 수 있음(알림함에는 남음) · 답장 없음. 문자 연동은 이번에 넣지 않음(앱 안 쓰는 회원은 \'문자 · 전화 필요\' 표시)'],
  ['feature','QR 출석 화면 시간','수업 30분 전 ~ 시작 15분 뒤','회원용 화면에 QR이 언제부터 보이게 할까요?','done','수업 5분 전부터 크게 → 시작 후 15분까지 작게 (v0.1.48 · 서버도 5분 전부터 출석 인정)'],
- ['app','회원 앱 점검 반영 (12/1 후기 14개)','기록 값을 휴대폰에서 계산 · 상한 없음 · 수업 전 기록 가능 · 비밀번호 평문 저장 등','12/1 받은 앱 후기 14개를 어떻게 처리할까요?','done','반영 (앱 link-0.9 · 서버 v5): 기록 값은 서버가 다시 계산 · 범위 검사(라운드 · 횟수 999, 무게 500kg, 시간 3시간) · 이상한 글자는 안내하고 저장 안 함 · 수업 시작 뒤에만 기록 · 확인 전 기록은 전 지점 순위에서 빼기 · 내 기록 지우기(확인 전) · 비밀번호는 해시로 저장 + 다시 열 때 묻기(기본 10분, 매번 · 묻지 않기 선택) · 5번 틀리면 30초 대기 · 휴회 규칙 미리 표시 + 기간 예약 자동 취소 안내 · 예약 취소 · 휴회 · 의견 지우기 확인 창 · \'(으)로\' 조사 자동 · 의견은 실제로 데스크(앱 운영 › 회원 의견)로 전송 · 날짜 시간대 오류 수정 · 오픈박스 표기 · QR 5분 전 · 탭 주소/뒤로 가기 · QR 버튼 화면낭독기 이름'],
+ ['app','회원 앱 점검 반영 (12/1 후기 14개)','기록 값을 휴대폰에서 계산 · 상한 없음 · 수업 전 기록 가능 · 비밀번호 평문 저장 등','12/1 받은 앱 후기 14개를 어떻게 처리할까요?','done','반영 (앱 link-0.9 · 서버 v5): 기록 값은 서버가 다시 계산 · 범위 검사(라운드 · 횟수 999, 무게 500kg, 시간 3시간) · 이상한 글자는 안내하고 저장 안 함 · 수업 시작 뒤에만 기록 · 확인 전 기록은 전 지점 순위에서 빼기 · 내 기록 지우기(확인 전) · 비밀번호는 해시로 저장 + 다시 열 때 묻기(기본 10분, 매번 · 묻지 않기 선택) · 5번 틀리면 30초 대기 · 휴회 규칙 미리 표시 + 기간 예약 자동 취소 안내 · 예약 취소 · 휴회 · 의견 지우기 확인 창 · \'(으)로\' 조사 자동 · 의견은 실제로 데스크(소통 · 앱 › 앱 운영 › 회원 의견)로 전송 · 날짜 시간대 오류 수정 · 오픈박스 표기 · QR 5분 전 · 탭 주소/뒤로 가기 · QR 버튼 화면낭독기 이름'],
  ['app','내 PR 직접 입력','PR은 WOD 기록에서만 자동으로 모임','회원이 예전 1RM · 벤치마크 기록을 직접 넣고 고칠 수 있게 할까요?','done','반영: 내 PR · 배지 › 내 PR (직접 입력) — 종목(자주 쓰는 이름 제안) · 무게/시간/횟수 · 날짜(선택) 추가 · 고치기 · 지우기. 본인 화면에만 보이고 순위에는 안 씀 · 최대 100개'],
  ['data','실제 직원 · 시간표','예시 직원 · 예시 시간표','12/1 받은 직원 · 시간표를 넣을까요?','done','반영 (v0.1.49 실데이터 파일에서 한 번): 월~금 같은 시간표 · 모두 크로스핏 정원 12명(장기 06:40 새벽반) · 코치 7명(장기 김홍준 · 박재현 / 범물 김정민 · 김예나 / 칠곡 김종오 · 윤혜승 · 조승연) · 본사 관리자 1명 · 지점 관리자 없음 · 범물 12월 17 · 20 · 22시 \'담당 미정\' → 1월부터 김정민 9 · 10 · 19 · 21 / 김예나 14 · 17 · 20 · 22 자동 변경 · 예시 직원은 퇴사 처리(기록 보존) · 연락처는 이 PC에만'],
  ['app','회원 앱 v3 기능 추가','','회원 앱에 무엇을 더 넣을까요?','done','전부 반영 (v0.1.42 · 앱 link-0.5): 수업 1시간 전 · 만료 7·3일 전 · 내일 WOD 알림(회원이 종류별로 켜고 끔, 밤 10시~아침 7시 제외) · PR 보관함 · 배지 · 대기 순번 실시간 · 주간 시간표 · 응원 · 내일 WOD 미리 보기 · 스케일 가이드 · 공지 · 휴강(예약 자동 취소 · 횟수 차감 없음) · QR 출석(수업 30분 전~15분 뒤, 아이폰은 숫자 6자리) · 밝게/어둡게 · 글자 크기. 보류: 결제 내역 · 회원 메시지 · 체중/체성분(개인정보)'],
@@ -2613,7 +2616,7 @@ const GUIDE=[
  {k:'2',g:'base',r:'admin',t:'② 휴회 신청 → 승인 → 종료일 연장',steps:[['2a','휴회 신청 접수 (예약이 있는 회원이면 자동 취소까지 확인 가능)'],['2b','{B} 관리자 {M}(으)로 승인 → 겹치는 예약 자동 취소'],['2c','회원 상세 › 회원권에서 연장된 종료일 확인']],go:['holds','branch']},
  {k:'5',g:'base',r:'admin',t:'⑤ 지점 전환 · 결제 취소 · 새로고침',steps:[['5a','지점을 바꿔 목록·매출이 해당 지점만 보이는지 확인'],['5b','매출에서 결제 취소 (사유 필수, 원거래 보존)'],['5c','브라우저 새로고침 후 취소 내역이 남아 있는지 확인']],go:['sales','hq']},
  {k:'12',g:'base',r:'admin',t:'⑫ 결제 정정 (환불 · 취소)',steps:[['12a','결제 등록'],['12b','결제 내역에서 [환불] → 금액·사유 입력 (회원권 종료일 조정)'],['12c','다른 결제 [취소] (사유 필수)'],['12d','매출 화면에서 환불 차감·취소 건수 확인']],go:['sales','hq']},
- {k:'11',g:'base',r:'admin',t:'⑪ 엑셀 가져오기 후 정리',steps:[['11a','도구 › 엑셀 가져오기로 파일 선택 → 미리보기 확인 (가져오지 않고 닫아도 됨)'],['11b','회원 목록에서 [확인 필요] 토글로 모아 보기'],['11c','회원 상세에서 사유 확인 → 정보 수정 또는 [확인 완료]']],go:['tools','hq']},
+ {k:'11',g:'base',r:'admin',t:'⑪ 엑셀 가져오기 후 정리',steps:[['11a','설정 › 도구 › 엑셀 가져오기로 파일 선택 → 미리보기 확인 (가져오지 않고 닫아도 됨)'],['11b','회원 목록에서 [확인 필요] 토글로 모아 보기'],['11c','회원 상세에서 사유 확인 → 정보 수정 또는 [확인 완료]']],go:['tools','hq']},
  {k:'3',g:'class',r:'admin',t:'③ 마지막 자리 예약 → 대기 → 취소 → 승격',steps:[['3a','{B} 수업 하나를 골라 정원까지 예약 → 마감 (수업 수정에서 정원을 줄이면 빠름)'],['3b','1명 더 예약 → 대기 1번'],['3c','예약자 1명 취소'],['3d','대기 1번 자동 확정 확인']],go:['classes','hq']},
  {k:'4',g:'class',r:'coach',t:'④ 코치 출석 → 회원 이력 확인',steps:[['4a','역할을 코치({C})로 전환'],['4b','오늘 수업 명단에서 출석·지각·결석·노쇼 처리'],['4c','관리자로 돌아와 회원 상세 › 예약·출석 확인']],go:['home','coach']},
  {k:'6',g:'class',r:'both',t:'⑥ 주 이용 회원 출석 → 시간 변경',steps:[['6a','수업 명단 › 주 이용 회원 탭에서 온 회원 출석·지각'],['6b','다른 시간 + 탭에서 평소와 다른 시간에 온 회원 출석'],['6c','[변경]으로 회원의 주 이용 시간 변경'],['6d','회원 상세 › 기본 정보에서 시간 이동 이력 확인']],go:['classes','hq']},
@@ -2860,7 +2863,7 @@ function saveMember(id,next){
 }
 function savePayment(){
   const mid=ui.pickers.pay.value;if(!mid){setErr('e-member','회원을 선택해 주세요.');return;}
-  const m=member(mid);const p=pickProd('f');const start=val('f-start');if(p&&!sellable(p)){toast('「'+p.name+'」 가격이 아직 없습니다 · 도구 › 상품 · 가격에서 넣어 주세요','bad');return;}
+  const m=member(mid);const p=pickProd('f');const start=val('f-start');if(p&&!sellable(p)){toast('「'+p.name+'」 가격이 아직 없습니다 · 매출 · 상품 › 상품에서 넣어 주세요','bad');return;}
   if(p.branchId!==m.branchId){setErr('e-member','소속 지점 상품만 결제할 수 있습니다.');return;}
   if(!start){toast('시작일을 입력해 주세요','bad');return;}
   let disc,reason,pm;
@@ -3142,7 +3145,7 @@ document.addEventListener('click',e=>{
     case 'money':setMoney(v);break;
     case 'who':whoPicker(false);break;
     case 'who-pick':{const st=staff(v);S.demo.userId=v;S.demo.role=st.hq?'hq':st.manages.length?'branch':'coach';S.demo.mb=null;if(S.demo.role==='branch')S.demo.branch=st.manages[0];try{sessionStorage.setItem('tg.who',v);}catch(e){}closeModal();ui.tab='home';ui.memberId=null;ui.cls.sel=null;save();render();toast(st.name+' 님으로 시작합니다');break;}
-    case 'live-on':modal({title:'운영 모드로 전환',body:'<ul style="margin:0;padding-left:18px;line-height:1.8"><li>화면 위 <b>시연 띠</b>(역할 바꾸기 · 가상 날짜 · 데이터 초기화 · 시나리오 가이드)를 숨깁니다.</li><li>날짜는 항상 <b>실제 오늘</b>로 고정됩니다.</li><li>툴을 열면 <b>잠금 화면</b>이 나옵니다. 직원이 이름 + PIN 4자리로 로그인하고, 기록에 그 이름이 남습니다. 5분 동안 조작이 없으면 다시 잠깁니다.</li><li>PIN이 아직 없으면 <b>본사 관리자</b>가 먼저 자기 PIN을 정하고, 직원 화면에서 다른 직원에게 임시 PIN을 발급합니다.</li><li>데이터는 그대로입니다. 언제든 도구 탭에서 시연 모드로 돌아갈 수 있습니다.</li></ul>',ok:'운영 모드로 전환',onOk:()=>{S.meta.mode='live';S.demo.today=D.realToday();commit('운영 모드 전환','');try{sessionStorage.removeItem('tg.who');}catch(e){}render();lockOpen();}});break;
+    case 'live-on':modal({title:'운영 모드로 전환',body:'<ul style="margin:0;padding-left:18px;line-height:1.8"><li>화면 위 <b>시연 띠</b>(역할 바꾸기 · 가상 날짜 · 데이터 초기화 · 시나리오 가이드)를 숨깁니다.</li><li>날짜는 항상 <b>실제 오늘</b>로 고정됩니다.</li><li>툴을 열면 <b>잠금 화면</b>이 나옵니다. 직원이 이름 + PIN 4자리로 로그인하고, 기록에 그 이름이 남습니다. 5분 동안 조작이 없으면 다시 잠깁니다.</li><li>PIN이 아직 없으면 <b>본사 관리자</b>가 먼저 자기 PIN을 정하고, 직원 화면에서 다른 직원에게 임시 PIN을 발급합니다.</li><li>데이터는 그대로입니다. 언제든 설정 › 도구에서 시연 모드로 돌아갈 수 있습니다.</li></ul>',ok:'운영 모드로 전환',onOk:()=>{S.meta.mode='live';S.demo.today=D.realToday();commit('운영 모드 전환','');try{sessionStorage.removeItem('tg.who');}catch(e){}render();lockOpen();}});break;
     case 'live-off':modal({title:'시연 모드로 돌아가기',body:'시연 띠가 다시 보이고 역할 · 가상 날짜를 바꿀 수 있습니다. 데이터는 그대로입니다.',ok:'시연 모드로',onOk:()=>{S.meta.mode='demo';S.demo.today=D.realToday();commit('시연 모드 전환','');render();}});break;
     case 'split-toggle':splitToggle(v);break;
     case 'cq-absent':{const u=me(),t=today();const mine=coachMembers(u).filter(m=>['active','near'].includes(memberState(m).k));
@@ -3556,7 +3559,7 @@ function memberWodHTML(m){
   const rankOf=r=>{const w=S.wods.find(x=>x.id===r.wodId);const l=ranking(w,{rx:r.rx?'rx':'sc'});const x=l.find(y=>y.r.id===r.id);return x&&x.rank?x.rank+'위 / '+l.length:'';};
   return `<div class="sect" style="padding-left:0">개인 최고 기록</div><table class="t"><tbody>${Object.values(best).map(({r,w})=>`<tr><td>${esc(w.title)} <span class="sub">${WOD_TYPES[w.type]}</span></td><td class="num"><b>${esc(r.display)}</b> ${r.rx?'Rx':'Sc'}</td><td class="sub num">${D.md(r.date)}</td></tr>`).join('')}</tbody></table>
    <div class="sect" style="padding-left:0">최근 기록</div><table class="t"><tbody>${recs.slice(0,30).map(r=>{const w=S.wods.find(x=>x.id===r.wodId);return `<tr><td>${D.ko(r.date)}</td><td>${w?esc(w.title):''}</td><td class="num"><b>${esc(r.display)}</b> ${r.rx?'Rx':'Sc'}</td><td class="sub num">${rankOf(r)}</td><td>${isPR(r)?badge('PR','ok'):''}${r.src==='app'?' <span class="sub">앱</span>':''}${r.src==='app'&&r.appSt==='wait'?' '+badge('확인 대기','warn'):''}</td><td class="num"><button class="btn sm ghost" data-a="w-rdel" data-v="${r.id}" style="color:var(--red)">삭제</button></td></tr>`;}).join('')}</tbody></table>
-   <div class="sub" style="margin-top:6px">앱에서 올린 기록을 지우면 회원 앱 · 순위 · PR 보관함에서도 지워집니다. 툴에 그 날 WOD가 없는 기록은 앱 운영 › 앱 기록 찾기에서 지울 수 있습니다.</div>`;
+   <div class="sub" style="margin-top:6px">앱에서 올린 기록을 지우면 회원 앱 · 순위 · PR 보관함에서도 지워집니다. 툴에 그 날 WOD가 없는 기록은 소통 · 앱 › 앱 운영 › 앱 기록 찾기에서 지울 수 있습니다.</div>`;
 }
 function memberWodBrief(m){ensureWod();const r=S.records.filter(x=>x.memberId===m.id).sort((a,b)=>a.date<b.date?1:-1).slice(0,3);return r.length?r.map(x=>{const w=S.wods.find(y=>y.id===x.wodId);return `<div>${D.md(x.date)} ${w?esc(w.title):''} <b>${esc(x.display)}</b>${isPR(x)?' '+badge('PR','ok'):''}</div>`;}).join(''):'<span class="muted">없음</span>';}
 
@@ -3737,7 +3740,7 @@ function renderBoard(){
   else left=`<div class="bd-wod bd-nowod"><div class="bd-tag"><i></i>TODAY'S WOD</div><div class="bd-title" style="color:#3a414a">COMING SOON</div><div class="bd-wait">오늘의 WOD가 곧 올라옵니다</div><div class="bd-scaled">${esc(brName(bid))} · ${now.getMonth()+1}월 ${now.getDate()}일</div></div>`;
   document.getElementById('root').innerHTML=`<div class="board" style="--tc:${tcol}"><div class="bd-top"><span class="bd-logo">TIME GYM</span><i class="bd-dot"></i><span class="bd-sub">${esc(brName(bid))}${bct&&ctOf(w)===bct?` · <b style="color:${WCT_COL[bct]==="#1d4f9c"?"#6ea8ff":WCT_COL[bct]==="#c0392b"?"#ff8a7a":"#f2c46d"}">${esc(bct)}</b>`:''}</span><span style="flex:1"></span><span class="bd-sub">${now.getMonth()+1}월 ${now.getDate()}일 ${'일월화수목금토'[now.getDay()]}요일</span><span class="bd-clock" id="bd-clock">${clock}</span></div>
    <div class="bd-main">${left}${right}</div>
-   <div class="bd-bottom">${tRun?`<b class="bd-next">NEXT</b><span>${esc(tv.next)}</span><span style="flex:1"></span>${isFinite(tv.remainAll)?`<span>남은 수업 ${tmFmt(tv.remainAll)}</span>`:''}`:next?`<b class="bd-next">NEXT</b><span><b>${next.time}</b> ${esc(next.type)} · ${esc(staff(next.coachId)?.name||'')} 코치</span>`:'<span>오늘 수업이 모두 끝났습니다</span>'}${tRun?'':`<span style="flex:1"></span>${prN?`<span>개인 최고 기록 달성 <b>${prN}</b>명</span>`:''}`}</div>
+   <div class="bd-bottom">${tRun?`<b class="bd-next">NEXT</b><span>${esc(tv.next)}</span><span style="flex:1"></span>${isFinite(tv.remainAll)?`<span>남은 수업 ${tmFmt(tv.remainAll)}</span>`:''}`:next?`<b class="bd-next">NEXT</b><span><b>${next.time}</b> ${next.event?'★ '+esc(next.name||'이벤트'):esc(next.type)} · ${esc(staff(next.coachId)?.name||'')} 코치</span>`:'<span>오늘 수업이 모두 끝났습니다</span>'}${tRun?'':`<span style="flex:1"></span>${prN?`<span>개인 최고 기록 달성 <b>${prN}</b>명</span>`:''}`}</div>
    ${qr&&qs.mode==='small'&&!tRun?`<div class="bd-qmini"><div class="bd-qimg sm">${qr.small}</div><div><div class="bd-ql">늦게 오셨나요? QR 출석</div><div class="bd-qcode sm">${qr.code.slice(0,3)} ${qr.code.slice(3)}</div><div class="bd-ql">${qs.until}까지 · 출석 ${qs.att.length}/${qs.n}</div></div></div>`:''}
    <button class="bd-fs" onclick="bdFsToggle()">${document.fullscreenElement?'전체 화면 끝내기':'전체 화면 (F)'}</button></div>`;
   bdFit();
@@ -6845,7 +6848,7 @@ async function amLoad(){if(am.loading||!syOn())return;am.loading=true;try{am.lis
 function amCount(ids){const c={push:0,inbox:0,none:0,missing:0,wait:0};ids.forEach(id=>{const r=am.reach[id];if(r)c[r]++;else c.wait++;});return c;}
 function amCountText(c){return [c.push?`<span style="color:var(--ok)">푸시 ${c.push}</span>`:'',c.inbox?`<span style="color:#a3741a">앱 알림함만 ${c.inbox}</span>`:'',c.none?`<span class="sub">앱 안 씀 ${c.none} → 문자 · 전화 필요</span>`:'',c.missing?`<span class="sub">서버에 없음 ${c.missing}</span>`:'',c.wait?'<span class="sub">확인 중…</span>':''].filter(Boolean).join(' · ');}
 
-/* 앱 운영 › 6 · 회원에게 알림 */
+/* 소통 · 앱 › 앱 운영 › 6 · 회원에게 알림 */
 function apMsgCard(){if(!am.loaded)setTimeout(amLoad,0);const pool=amPool();const sel=am.sel.map(member).filter(Boolean);
   const q=am.q.trim();const hits=q?pool.filter(m=>!am.sel.includes(m.id)&&(nmHit(m.name,q)||(m.nick||'').includes(q)||String(m.phone||'').replace(/\D/g,'').endsWith(q.replace(/\D/g,'')||'#'))).slice(0,8):[];
   const c=amCount(am.sel);const first=sel[0];const tpls=amTpls();
@@ -7504,7 +7507,7 @@ function moClsDetail(c,d){const r=moRoster(c,d);const co=S.staff.find(s=>s.id===
   const wait=occBookings(c.id,d).filter(b=>b.status==='waiting');const si=seatInfo(c,d,regularsOf(c));
   const att=(m,e,k)=>`<button class="mo-att ${e&&e.att===k?'on '+k:''}" data-a="mo-att" data-c="${c.id}" data-m="${m.id}" data-k="${k}" ${can?'':'disabled'}>${ATT[k][0]}</button>`;
   return `${moHead(c.time+' '+c.type,true)}<main class="mo-main"><div class="mo-sub2" style="padding:0 4px">${D.md(d)} (${MO_DOW[D.dow(d)]}) · ${esc(brName(c.branchId))}${co?' · '+esc(co.name)+' 코치':''}${' · '+Math.max(si.total,r.filter(x=>!x.extra).length)+'/'+c.capacity+'명'} · 출석 <b>${moAttN(c,d)}</b></div>
-   ${typeof sbClsBox==='function'?sbClsBox(c,d):''}<section class="mo-card" style="padding:4px 12px">${r.length?r.map(({m,reg,e,extra})=>{const s=memberState(m);return `<div class="mo-row"><div class="mo-grow"><a href="#" data-a="mo-mem" data-v="${m.id}">${esc(m.name)}</a>${appIcon(m)} ${reg?(e?'<span class="mo-tag">주 이용</span>':'<span class="mo-tag" title="주 이용 회원 · 이 날 자동 예약이 아직 없음 (시간표를 바꾼 날 등)">주 이용 · 예약 전</span>'):extra?'<span class="mo-tag">다른 시간</span>':'<span class="mo-tag">예약</span>'}${m.branchId!==c.branchId?` <span class="b b-${m.branchId}">${esc(brName(m.branchId).replace('점',''))} 방문</span>`:''}${s.k==='near'?` <span class="mo-tag bad">${dday(s.left)}</span>`:''}</div>${att(m,e,'present')}${att(m,e,'late')}</div>`;}).join(''):'<div class="mo-sub2" style="padding:10px 0">명단이 없습니다.</div>'}</section>
+   ${typeof sbClsBox==='function'?sbClsBox(c,d):''}<section class="mo-card" style="padding:4px 12px">${r.length?r.map(({m,reg,e,extra})=>{const s=memberState(m);return `<div class="mo-row"><div class="mo-grow"><a href="#" data-a="mo-mem" data-v="${m.id}">${esc(m.name)}</a> ${typeof mntWarnTag==='function'?mntWarnTag(m):''}${appIcon(m)} ${reg?(e?'<span class="mo-tag">주 이용</span>':'<span class="mo-tag" title="주 이용 회원 · 이 날 자동 예약이 아직 없음 (시간표를 바꾼 날 등)">주 이용 · 예약 전</span>'):extra?'<span class="mo-tag">다른 시간</span>':'<span class="mo-tag">예약</span>'}${m.branchId!==c.branchId?` <span class="b b-${m.branchId}">${esc(brName(m.branchId).replace('점',''))} 방문</span>`:''}${s.k==='near'?` <span class="mo-tag bad">${dday(s.left)}</span>`:''}</div>${att(m,e,'present')}${att(m,e,'late')}</div>`;}).join(''):'<div class="mo-sub2" style="padding:10px 0">명단이 없습니다.</div>'}</section>
    ${wait.length?`<section class="mo-card"><h3>대기 ${wait.length}</h3>${wait.map((b,i)=>{const m=member(b.memberId);return `<div class="mo-row"><span class="mo-tag">${i+1}</span><div class="mo-grow">${m?esc(m.name):'?'}</div></div>`;}).join('')}</section>`:''}
    ${can?`<section class="mo-card"><h3>현장 참여 추가</h3><input class="mo-in" id="mo-walk" placeholder="이름 또는 연락처 뒤 4자리" value="${esc(ui.mo.wq||'')}" autocomplete="off"><div id="mo-walk-res">${moWalkRes(c)}</div></section>`:''}
    ${!can&&d>today()?'<div class="mo-sub2" style="padding:0 4px">수업일에 출석을 처리할 수 있습니다.</div>':''}
@@ -7585,7 +7588,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
   else if(a==='mo-rec'){ui.mo.recAll=!ui.mo.recAll;render();}
   else if(a==='mo-acc'){ui.mo.open=ui.mo.open===v?null:v;render();} // 12/3: 누른 줄 바로 아래로 펼치기 (한 번에 하나)
   else if(a==='mo-wod'||a==='mo-staff'){const k=a.slice(3);ui.mo.open=ui.mo.open===k?null:k;render();}
-  else if(a==='mo-pc'){try{localStorage.setItem(MO_KEY,'pc');}catch(_){}render();toast('PC 화면으로 바꿨습니다 · 도구 탭 위쪽에서 휴대폰 화면으로 돌아갈 수 있습니다');}
+  else if(a==='mo-pc'){try{localStorage.setItem(MO_KEY,'pc');}catch(_){}render();toast('PC 화면으로 바꿨습니다 · 설정 › 도구 위쪽에서 휴대폰 화면으로 돌아갈 수 있습니다');}
 },true);
 // PC 화면에서 휴대폰 화면으로 돌아가기 (좁은 화면일 때만 띠로 안내)
 {const _bh=bandHTML;bandHTML=function(){const s=_bh.apply(this,arguments);if(moPref()==='pc'&&window.matchMedia&&matchMedia('(max-width:900px)').matches)return `<div class="mo-back-pc"><button class="btn sm pri" data-a="mo-view-m">휴대폰 화면으로</button></div>`+s;return s;};}
@@ -7679,7 +7682,7 @@ function stBtns(s){if(!stCan()||!stCanFor(s))return ''; /* 12/3: 자기 자신�
   return `<button class="btn sm ${ds.length||iv?'':'blue'}" data-a="st-invite" data-v="${s.id}">${ds.length||iv?'다시 초대':'앱 초대'}</button> ${ds.length||iv?`<button class="btn sm ghost" data-a="st-revoke" data-v="${s.id}">앱 끊기</button> `:''}`;}
 async function stInvite(id){const s=staff(id);if(!s)return;if(s.id===me().id){toast('자기 자신에게는 초대를 보낼 수 없습니다. 다른 본사 관리자에게 부탁하거나 데스크 계정으로 연결하세요','bad');return;}if(!stCan()){toast('본사 · 지점 관리자, 서버 연동 · 장부 연결이 켜져 있어야 합니다','bad');return;}if(stPlace(s)){toast('담당 미정은 실제 직원이 아니라 초대할 수 없습니다. 담당 코치를 정한 뒤 그 코치에게 보내 주세요','bad');return;}if(!stCanFor(s)){toast('지점 관리자는 맡은 지점의 코치에게만 초대를 보낼 수 있습니다','bad');return;}
   modal({title:'앱 초대 · '+s.name,body:`<b>${esc(s.name)}</b> (${esc(ROLE_NAME[stRole(s)])}) 님에게 <b>TIME 스튜디오</b> 초대 코드와 임시 PIN을 만듭니다.<div class="sub" style="margin-top:8px;line-height:1.7">· 초대 코드는 <b>72시간 안에 한 번</b>만 쓸 수 있습니다<br>· 직원은 장부 비밀번호 · 서버 계정 없이 초대 코드 + PIN만으로 씁니다${normPhone(s.phone||'').length<10?'<br>· <b style="color:var(--red)">전화번호가 없어 [문자로] 버튼이 없습니다.</b> [공유] · [복사]로 보낼 때 <b>받는 사람을 꼭 확인</b>하세요':''}<br>· 이전에 보낸 초대 코드는 더 이상 쓸 수 없게 됩니다${s.pinHash&&!s.pinTemp?`<label class="sub" style="display:flex;gap:6px;align-items:flex-start;margin-top:10px;line-height:1.5"><input type="checkbox" id="st-keep" ${stDevs(s.id).length?'checked':''}> <span><b>지금 쓰는 PIN 그대로</b> (PC · 휴대폰을 하나 더 연결할 때)<br>끄면 새 임시 PIN을 만듭니다 (PIN을 잊었을 때)</span></label>`:''}<br>· 같은 휴대폰으로 다시 연결하면 예전 연결은 자동으로 정리됩니다</div>${stDevs(s.id).length?`<label class="sub" style="display:flex;gap:6px;align-items:flex-start;margin-top:10px;line-height:1.5"><input type="checkbox" id="st-drop"> <span>지금 연결된 기기 <b>${stDevs(s.id).length}대</b>도 끊기 (휴대폰을 바꿨거나 잃어버렸을 때)<br>${stDevs(s.id).map(d=>esc(stUa(d.ua))).join(' · ')}</span></label>`:''}`,ok:'만들기',collect:()=>({drop:!!(document.getElementById('st-drop')||{}).checked,keep:!!(document.getElementById('st-keep')||{}).checked}),onOk:async(pl)=>{const drop=!!(pl&&pl.drop);const keep=!!(pl&&pl.keep);
-    try{const key=await lgKeyLoad();if(!key)throw new Error('이 PC에 장부 열쇠가 없습니다. 도구 › 장부에서 다시 연결해 주세요.');
+    try{const key=await lgKeyLoad();if(!key)throw new Error('이 PC에 장부 열쇠가 없습니다. 설정 › 도구 › 장부에서 다시 연결해 주세요.');
       const code=stCodeNew();const salt=lgB64(crypto.getRandomValues(new Uint8Array(16)));const wk=await lgDerive(code,salt);
       const raw=new Uint8Array(await crypto.subtle.exportKey('raw',key));const wrap=await lgEnc(wk,raw);
       const r=await syRpc('a_staff_invite',{p_ext:s.id,p_name:s.name,p_role:stRole(s),p_hash:await stHash(code),p_wrap:wrap,p_salt:salt,...(drop?{p_drop:true}:{})});
@@ -8258,14 +8261,14 @@ function webSetupHTML(){const s=web.step;
      <button class="btn pri" data-a="ws-join" ${web.busy?'disabled':''}>${web.busy?'장부 받는 중… (몇 초)':'장부 받기'}</button>
      <button class="btn" data-a="ws-back">다른 계정으로 로그인</button>`}
    <div class="err" id="ws-err">${esc(web.err)}</div>
-   <div class="sub" style="margin-top:10px;font-size:12px">v${APP_VERSION} · 이 PC를 더 쓰지 않을 때는 도구 › [이 PC 데이터 지우기]</div></div></div>`;}
+   <div class="sub" style="margin-top:10px;font-size:12px">v${APP_VERSION} · 이 PC를 더 쓰지 않을 때는 설정 › 도구 › [이 PC 데이터 지우기]</div></div></div>`;}
 function webRenderSetup(){document.getElementById('root').innerHTML=webSetupHTML();const f=document.getElementById(web.step==='code'?'ws-code':web.step==='login'?'ws-em':'ws-lp');if(f)f.focus();}
 async function webLogin(){const em=(document.getElementById('ws-em')||{}).value||'',pw=(document.getElementById('ws-pw')||{}).value||'';
   if(!em.trim()||!pw){web.err='이메일과 비밀번호를 입력해 주세요';return webRenderSetup();}
   web.busy=true;web.err='';webRenderSetup();
   try{const c=syCfg();c.url=WEB_SRV.url;c.key=WEB_SRV.key;c.email=em.trim();await syAuth({email:em.trim(),password:pw},'password');
     const cfg=await syRpc('a_ledger_cfg',{});
-    if(!cfg){web.err='서버에 아직 장부가 없습니다. 본사 관리자가 지금 쓰는 관리자툴(실데이터 파일)에서 도구 › [장부 만들기]를 먼저 해 주세요.';}
+    if(!cfg){web.err='서버에 아직 장부가 없습니다. 본사 관리자가 지금 쓰는 관리자툴(실데이터 파일)에서 설정 › 도구 › [장부 만들기]를 먼저 해 주세요.';}
     else web.step='ledger';}
   catch(e){web.err=/invalid/i.test(e.message)?'이메일 또는 비밀번호가 맞지 않습니다':'로그인하지 못했습니다: '+e.message;}
   web.busy=false;webRenderSetup();}
@@ -8378,7 +8381,7 @@ function webPcGuide(){const edge=/Edg\//.test(navigator.userAgent);
   modal({title:'바탕화면에 설치하는 방법',body:`<ol class="mo-steps">${edge?'<li>주소창 오른쪽 <b>⋯</b> → <b>앱</b> → <b>이 사이트를 앱으로 설치</b></li><li>이름 <b>TIME 스튜디오</b> → <b>설치</b></li>':'<li>주소창 오른쪽 끝의 <b>설치 아이콘(⊕ 모니터 모양)</b> 클릭<br><span class="sub">안 보이면 오른쪽 위 <b>⋮ → 전송, 저장, 공유 → 페이지를 앱으로 설치</b> (또는 <b>⋮ → TIME 스튜디오 설치</b>)</span></li><li><b>설치</b></li>'}<li>바탕화면에 아이콘이 없으면: 시작 메뉴에서 <b>TIME 스튜디오</b>를 찾아 오른쪽 클릭 → <b>작업 표시줄에 고정</b> 또는 바탕화면으로 끌어오기</li></ol>
     <div class="sub" style="margin-top:8px">크롬 · 엣지에서만 설치할 수 있어요. 다른 브라우저라면 크롬으로 이 주소를 열어 주세요.</div>`,ok:''});}
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(a!=='pc-inst'&&a!=='pc-later')return;e.preventDefault();e.stopPropagation();
-  if(a==='pc-later'){try{localStorage.setItem('tg.pc.inst.later','1');}catch(_){}render();toast('도구 › 바탕화면에 설치에서 언제든 할 수 있어요');return;}
+  if(a==='pc-later'){try{localStorage.setItem('tg.pc.inst.later','1');}catch(_){}render();toast('설정 › 도구 › 바탕화면에 설치에서 언제든 할 수 있어요');return;}
   try{localStorage.removeItem('tg.pc.inst.later');}catch(_){}
   if(webPc.evt){const ev=webPc.evt;webPc.evt=null;try{await ev.prompt();const r=await ev.userChoice;if(r&&r.outcome==='accepted'){webPc.done=true;}}catch(_){webPcGuide();}render();}
   else webPcGuide();},true);
@@ -9272,7 +9275,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a^="mf-"]'
   else if(a==='mf-reset'){mfApply({tab:'active',sort:null});ui.q='';render();}},true);
 document.addEventListener('change',e=>{const t=e.target.closest('[data-a="mf-sort"]');if(!t)return;mfSort(t.value);ui.mView=null;mfSave();render();});
 
-/* ===== 12/22 챌린지 패치 (1단계) · 도구 › 챌린지 패치 =====
+/* ===== 12/22 챌린지 패치 (1단계) · 설정 › 도구 › 챌린지 패치 =====
    관리자 툴이 원본: S.settings.patches (없으면 기본 12개) → 저장하면 서버 a_sync_patches
    틀 5가지 고정 (누적 개수 · 누적 시간 · 최고 무게 · 합계 무게 · 해냈다) · 숫자와 인정 동작은 본사가 바꿈
    진행도는 서버가 기록에서 매번 다시 계산 → 규칙을 바꾸면 바로 새 기준 · 이미 받은 패치는 유지 */
@@ -9347,7 +9350,7 @@ if(typeof syRegPush==='function'){const _xpReg=syRegPush;syRegPush=async functio
    WOD 동작 설명을 줄마다 읽어 「구간 · 반복 · 동작 · 개수 · 단위」로 바꿈 (규칙 + 동작 사전 · 7년치 WOD로 다듬음)
    · 애매한 줄은 세지 않고 노란색 → 코치가 한 번 고르면 S.settings.mvAlias 에 기억 (다음부터 자동)
    · 결과는 WOD 동기화 때 파트에 mv 로 실려 서버로 → 서버가 회원 기록(완주 · 캡 · AMRAP · Scaled · 팀)으로 개수 계산
-   · 도구 › 동작 인식 점검 · 홈 › 이번 달 동작 점검 (본사 · 지점 관리자) */
+   · 설정 › 도구 › 동작 인식 점검 · 홈 › 이번 달 동작 점검 (본사 · 지점 관리자) */
 const MV_DICT=[
  ['Burpee Box Jump Over','burpee box jump ?overs?|\\bbbjo\\b'],['Burpee Pull-up','burpee pull.?ups?'],
  ['Burpee','burpees?|bupr?ees?|target to burpees?|\\bbfb\\b|bar.?facing burpees?'],
@@ -9467,7 +9470,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a^="mv-"]'
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-a="mv-fix"]')){e.preventDefault();mvFixOpen(e.target.dataset.v);}});
 const _mvPartCard=partCard;partCard=function(p,i,n,edit){const h=_mvPartCard(p,i,n,edit);const k='<div class="fld" style="margin:0"><label>Scaled 기준';
   return h.includes(k)?h.replace(k,`<div id="mvp-${i}">${mvPanel(p.desc,p.type,p.team)}</div>`+k):h;};
-/* ---- 도구 › 동작 인식 점검 (등록된 WOD 전체) ---- */
+/* ---- 설정 › 도구 › 동작 인식 점검 (등록된 WOD 전체) ---- */
 const mvs={res:null,all:false,al:false};
 function mvScan(){let tot=0,q=0,mv=0,nc=0;const unk={};S.wods.forEach(w=>{const r=mvParse(w.desc,w.type,w.team);r.lines.forEach(l=>{tot++;if(l.c==='q'){q++;if(l.it){nc++;return;}const k=mvKey(l.t)||l.t.toLowerCase();(unk[k]=unk[k]||{n:0,ex:l.t,w:w.id,d:w.date}).n++;}if(l.c==='mv'||l.c==='ok')mv++;});});
   return {wods:S.wods.length,tot,q,mv,nc,unk:Object.entries(unk).sort((a,b)=>b[1].n-a[1].n),at:Date.now()};}
@@ -9706,7 +9709,7 @@ function lqImg(d,t,i,w,off){if(!d)return `<div class="lq-empty" style="width:${w
   const svg=d.memo?lqSvg(Object.assign({},d,{memo:true})):lqSvg({n:d.n,ic:d.ic,t,i});return `<span class="lq-img" style="width:${w}px;height:${w}px;${off?'filter:grayscale(1);opacity:.4':''}">${svg}</span>`;}
 function lqCond(d){if(!d)return '';const g=d.vf!=null&&d.vf!==d.v?`${d.v} / 여 ${d.vf}`:(d.v!=null?String(d.v):'');
   return `${LQ_KIND[d.k]||d.k}${d.m?' · '+d.m.join(', '):''}${d.lim?' · '+Math.floor(d.lim/60)+'분 이내':''}${d.rnd?' · 라운드':''}${g&&d.k!=='cert'?' · '+(d.k==='bw'||d.k==='sum3'?'체중×'+g:g+(d.u==='m'?'m':d.u==='cal'?'cal':d.u==='min'?'분':'')):''}`;}
-/* ---------- 도구 › 리그 관리 ---------- */
+/* ---------- 리그 · 포인트 › 리그 관리 ---------- */
 function lqToolCard(){if(!isAdmin())return '';const L=lqCfg();const t=lq.t;const bid=lq.br||(scopeIds()[0]||BRANCHES[0].id);const hq=me().role==='hq';
   const slots=lqSlots(bid,t);const st=lq.stats||{};
   return `<div class="card lq-card" style="grid-column:1/-1"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:16px">TIME GYM 리그 · 리그판 구성</b><span class="sub">아이언 → 플래티넘 · 단계마다 8칸 · ${L.need}개면 승급 · ${L.start.slice(0,4)}년 ${+L.start.slice(5,7)}월 ${+L.start.slice(8)}일 시작 · 챌린지 패치와 별도</span><span style="flex:1"></span><button class="btn sm" data-a="lq-sync">서버에 올리기</button></div>
@@ -9765,7 +9768,7 @@ function lqMemberCard(m,mo){const s=lqM[m.id];if(s===undefined){setTimeout(()=>l
   const head=`<h3>TIME GYM 리그 ${nWt?`<span class="lq-ap w">승인 대기 ${nWt}건</span> `:''}${s&&s.on?`<span class="${mo?'mo-tag':'b'}">${s.cur+1}단계 ${esc(s.tiers[s.cur].n)}</span>`:''}</h3>`;
   if(!s||s.loading)return `<section class="${mo?'mo-card':'card'} lq-mc">${head}<div class="sub">불러오는 중…</div></section>`;
   if(s.err)return `<section class="${mo?'mo-card':'card'} lq-mc">${head}<div class="sub">${/E_NOMEMBER/.test(s.err)?'아직 서버에 올라가지 않은 회원이에요':'불러오지 못했어요'}</div></section>`;
-  if(!s.on)return `<section class="${mo?'mo-card':'card'} lq-mc">${head}<div class="sub">리그판이 아직 서버에 없어요 · 도구 › 리그 관리에서 [서버에 올리기]</div></section>`;
+  if(!s.on)return `<section class="${mo?'mo-card':'card'} lq-mc">${head}<div class="sub">리그판이 아직 서버에 없어요 · 리그 · 포인트 › 리그 관리에서 [서버에 올리기]</div></section>`;
   const cur=s.tiers[s.cur];const me_=me();const self=m.staff&&m.staff===(me_.id||S.demo.userId);
   const certs=[];s.tiers.forEach((t,ti)=>t.b.forEach(b=>{if(!b.cert||b.got||!t.open)return;const cond=b.k!=='cert';const met=cond&&+b.g>0&&+b.v>=+b.g;if(cond&&!met)return;certs.push({b,ti,met});}));certs.sort((a,b)=>(b.met?1:0)-(a.met?1:0));const nW=certs.filter(x=>x.met).length;
   const gots=[];s.tiers.forEach((t,ti)=>t.b.forEach(b=>{if(b.got)gots.push({b,ti});}));(s.memo||[]).forEach(b=>{if(b.got)gots.push({b,ti:null,memo:true});});
@@ -9846,14 +9849,14 @@ function lqStaffSync(s){const m=s&&lqStaffM(s);if(!m)return;let ch=false;
   if(s.phone&&m.phone!==s.phone){m.phone=s.phone;ch=true;}if(s.name&&m.name!==s.name){m.name=s.name;ch=true;}if(ch)lqSync(false);}
 function lqStaffLeft(s){const m=s&&lqStaffM(s);if(!m)return;S.memberships.filter(x=>x.memberId===m.id&&x.staffPass&&!x.voided).forEach(x=>{x.end=D.add(today(),-1);x.voided=true;});delete m.staff;delete s.memberId;lqSync(false);}
 function lqMemBanner(){const on=typeof lgOn==='function'&&lgOn();
-  if(!on)return '<div class="memo-banner">메모리 모드: 이 기기에는 저장되지 않아 새로고침하면 변경 내용이 사라집니다. 도구 › JSON 내보내기로 백업하세요. <button class="btn sm" data-a="lq-memhelp">해결 방법 보기</button></div>';
+  if(!on)return '<div class="memo-banner">메모리 모드: 이 기기에는 저장되지 않아 새로고침하면 변경 내용이 사라집니다. 설정 › 도구 › JSON 내보내기로 백업하세요. <button class="btn sm" data-a="lq-memhelp">해결 방법 보기</button></div>';
   const tp=lg.lastPut||lg.lastSync;const t=tp?tp.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}):'';
   if(lg.dirty||lg.busy||!tp)return `<div class="memo-banner">메모리 모드: 이 기기에는 저장 안 됨 · <b>아직 서버에 안 올라간 변경이 있어요</b> · 「장부 ✓」가 될 때까지 새로고침하지 마세요 <button class="btn sm" data-a="lq-memhelp">해결 방법 보기</button></div>`;
   return `<div class="memo-banner" style="background:#eef8f1;color:#1f6b3a;border-color:#b9e0c6">메모리 모드: 이 기기에는 저장 안 됨 · <b>서버 장부에는 저장됨 (✓ ${t})</b> · 새로고침해도 서버에서 다시 받아요 <button class="btn sm" data-a="lq-memhelp">해결 방법 보기</button></div>`;}
 function lqMemHelp(){modal({title:'메모리 모드 해결 방법',body:`<div class="sub" style="line-height:1.9;color:var(--ink)">이 기기 브라우저가 데이터를 저장하지 못하고 있어요. 위에서부터 확인해 주세요.<br>
   <b>1. 개인정보 보호 탭</b> · Safari 주소창이 검은색이면 탭 목록에서 「개인정보 보호」 → 「탭」으로 바꿔 다시 열기<br>
   <b>2. 모든 쿠키 차단</b> · 설정 › 앱 › Safari › 「모든 쿠키 차단」 끄기<br>
-  <b>3. 예전 버전 화면</b> · 도구 › 데이터 정보의 버전이 v${APP_VERSION}이 아니면 새로고침 (홈 화면 아이콘이면 지웠다가 다시 추가)<br>
+  <b>3. 예전 버전 화면</b> · 설정 › 도구 › 데이터 정보의 버전이 v${APP_VERSION}이 아니면 새로고침 (홈 화면 아이콘이면 지웠다가 다시 추가)<br>
   <b>4. 저장 공간 부족</b> · 설정 › 일반 › iPhone 저장 공간에서 여유 공간 확보</div>`});}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="lq-"]');if(!el)return;const a=el.dataset.a,v=el.dataset.v;
   if(!['lq-medit','lq-mdel','lq-eddel','lq-edadd','lq-memhelp'].includes(a))return;e.preventDefault();e.stopPropagation();
@@ -10107,6 +10110,31 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="mnt-"
 },true);
 document.addEventListener('keydown',e=>{const t=e.target;if(!t||!t.id)return;if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){if(t.id.startsWith('mnt-new-')){e.preventDefault();mntAdd(t.id.slice(8));}else if(t.id==='mnt-etx'){e.preventDefault();const b=document.querySelector('[data-a="mnt-save"]');if(b)b.click();}else if(t.id==='mnt-mtx'){e.preventDefault();const b=document.querySelector('[data-a="mnt-msave"]');if(b)b.click();}}
   else if(e.key==='Escape'&&(t.id==='mnt-etx'||t.id==='mnt-mtx')){MNT.ed=null;mntRe();}},true);
+/* 12/25 수업 명단 이름 옆 ⚠ 주의 (운동 메모의 주의 표시 · 누르면 회원 카드) */
+function mntWarnTag(m){const w=(m&&m.notes||[]).filter(n=>n.warn);if(!w.length)return '';const t=w[w.length-1].text;return `<span class="mnt-rw" title="${esc(w.map(n=>n.text).join(' / '))}">⚠ ${esc(t.length>14?t.slice(0,14)+'…':t)}</span> `;}
+
+/* ===== 12/25 오늘 WOD 빠짐 알림 (홈 · 오늘 할 일) =====
+   · 오늘 남은 수업(이벤트 포함) 중 그 수업 종류의 WOD가 없는 것 · 공통 WOD(종류 없음)가 있으면 빠진 것 아님
+   · [WOD 넣기] → WOD 탭 · 그 지점 · 오늘 · 그 수업 종류 칸 (TV에 COMING SOON이 뜨기 전에 채우기) */
+function wmList(ids){const t=today();const out=[];
+  S.classes.filter(c=>ids.includes(c.branchId)&&classOn(c,t)&&!classEnded(c,t)).sort((a,b)=>a.time<b.time?-1:1).forEach(c=>{
+    const k=ctOfClass(c);const ds=dayWods(c.branchId,t).map(ctOf);if(ds.includes(k)||ds.includes(''))return;
+    if(!out.some(x=>x.b===c.branchId&&x.k===k))out.push({b:c.branchId,k,time:c.time,name:c.event?(c.name||'이벤트'):(k||c.type)});});
+  return out;}
+{const _ph=pageHome;pageHome=function(){const h=_ph.apply(this,arguments);if(!isAdmin())return h;const l=wmList(scopeIds());
+  const row=`<div class="todo wm-todo"><span class="n ${l.length?'hot':''}">${l.length}</span><span class="txt"><b>오늘 WOD 빠진 수업</b><span class="sub">${l.length?l.slice(0,3).map(x=>x.time+' '+brName(x.b)+' '+esc(x.name)).join(' · ')+(l.length>3?' 외 '+(l.length-3):'')+' · 비어 있으면 TV에 COMING SOON':'오늘 남은 수업은 WOD가 모두 있어요'}</span></span>${l.length?`<button class="btn sm" data-a="w-goto" data-v="${l[0].b}|${today()}|${esc(l[0].k)}">WOD 넣기</button>`:''}</div>`;
+  const i=h.indexOf('<div class="todo">');return i<0?h:h.slice(0,i)+row+h.slice(i);};}
+
+/* ===== 12/25 회원권 정리 =====
+   · 결제 없이 등록된 회원권(연결된 결제가 없거나 모두 취소)은 [취소]로 바로 무효 (기록은 남음 · 「결제 없이 등록 취소」)
+   · 직원 이용권: 회원권 표에 「직원 · 기간 없음」 · 기간 겹침 경고에서 빠짐
+   · 버튼 이름 접두어 msv- */
+function msvCan(x){if(!x||x.voided||x.staffPass||!edCanEdit())return false;return !S.payments.some(p=>p.membershipId===x.id&&p.status==='ok');}
+{const _mo=msOverlaps;msOverlaps=function(mid,s,e,except){return _mo.apply(this,arguments).filter(x=>!x.staffPass);};}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a="msv-cancel"]');if(!el)return;e.preventDefault();e.stopImmediatePropagation();
+  const x=S.memberships.find(y=>y.id===el.dataset.v);if(!msvCan(x))return;const m=member(x.memberId);const used=S.bookings.filter(b=>b.cntMs===x.id&&b.att==='present').length;
+  modal({title:'회원권 취소',body:`<b>${esc(m?m.name:'')}</b> · ${esc(x.name)} (${x.start} ~ ${x.end})<div class="sub" style="margin-top:6px;line-height:1.6">결제 없이 등록된 회원권이라 바로 취소할 수 있어요 · 지우지 않고 「취소」로 남겨요${used?`<br><b style="color:var(--red)">이 회원권으로 출석 ${used}회가 있어요 · 취소해도 출석 기록은 그대로예요</b>`:''}</div>`,ok:'취소하기',danger:true,
+    onOk:()=>{x.voided=true;x.voidNote='결제 없이 등록 취소 · '+D.md(today())+' '+me().name;(x.edits=x.edits||[]).push({at:nowStamp(),by:me().name,before:x.start+'~'+x.end,after:'취소 (무효)',why:'결제 없이 등록 취소'});commit('회원권 취소',(m?m.name:'')+' · '+x.name);render();toast('회원권을 취소했습니다');}});},true);
 
 /* ===== 12/23 관리자 툴 위쪽 탭 정리: 14개 → 8개 묶음 + 묶음 안의 작은 탭 =====
    · 화면(ui.tab) 이름은 그대로 · 위쪽은 묶음, 그 아래 줄에 작은 탭 (버튼은 예전처럼 data-a="tab")
