@@ -471,7 +471,7 @@ html[data-theme=dark] .scx .scl.chg,html[data-theme=dark] .scx .scl.ed{color:#1d
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-const VER='link-3.78',VER_DATE='2026-12-25';const PROD='1'==='1';
+const VER='link-3.79',VER_DATE='2026-12-25';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -805,10 +805,13 @@ function wodCard(w,label){return `<section class="card wod"><div class="row"><sp
 /* ---- 홈 ---- */
 /* 12/23 휴무일 이벤트: 그날 정규 수업이 모두 「휴무」로 쉬고 이벤트 수업만 열리면 (오늘부터 3일 안) 홈 위에 안내 + 예약 카드 */
 function evDay(){const t=D.now.slice(0,10);const ds=[...new Set((D.classes||[]).map(c=>c.d))].filter(d=>d>=t).sort().slice(0,3);
- for(const d of ds){const cs=D.classes.filter(c=>c.d===d);const ev=cs.filter(c=>isEvN(c.n)&&!c.off);const rg=cs.filter(c=>!isEvN(c.n));
+ for(const d of ds){const cs=D.classes.filter(c=>c.d===d);const ev=cs.filter(c=>isEvN(c.n)&&!c.off&&!(c.started&&!clsLive(c)));const rg=cs.filter(c=>!isEvN(c.n)); /* 12/25 끝난 이벤트는 빼기 · 다 끝나면 카드 숨김 */
   if(ev.length&&rg.every(c=>c.off&&/^휴무/.test(c.off)))return {d,ev,why:String((rg.find(c=>c.off)||{}).off||'').replace(/^휴무 · /,'')};}return null;}
 function evDayHTML(){const E=evDay();if(!E)return '';const left=c=>Math.max(0,(c.cap||0)-(c.taken||0));
- return `<section class="card evday"><b class="evh">${esc(md(E.d))} (${'일월화수목금토'[new Date(E.d+'T00:00:00').getDay()]}) ${esc(E.why||'휴무')} 휴무</b><div class="sub">정규 수업은 쉬어요 · 이벤트 수업만 열려요</div>${E.ev.map(c=>`<div class="evd-c"><div>${clsNm(c.n)}</div><div class="sub">${esc(c.t)} · ${c.started?'시작됨':isBk(c)?'예약됨':'남은 자리 '+left(c)+' / '+c.cap}${c.counts?' · 횟수권 1회 차감':''}</div></div>`).join('')}<button class="btn pri evd-bk" data-a="evd-bk" data-v="${esc(E.d)}">${E.ev.some(isBk)?'내 예약 보기 ›':'이벤트 수업 예약하기 ›'}</button></section>`;}
+ return `<section class="card evday"><b class="evh">${esc(md(E.d))} (${'일월화수목금토'[new Date(E.d+'T00:00:00').getDay()]}) ${esc(E.why||'휴무')} 휴무</b><div class="sub">정규 수업은 쉬어요 · 이벤트 수업만 열려요</div>${E.ev.map(c=>`<div class="evd-c"><div>${clsNm(c.n)}</div><div class="sub">${esc(c.t)} · ${c.started?(c.my&&c.my.st==='att'?'출석 완료':'진행 중'):isBk(c)?'예약됨':'남은 자리 '+left(c)+' / '+c.cap}${c.counts?' · 횟수권 1회 차감':''}</div></div>`).join('')}${evdBtn(E)}</section>`;}
+/* 12/25 버튼: 예약한 회원이 출석 시간이면 [QR 출석] · 시작 전 이벤트가 있으면 [예약하기]/[내 예약 보기] · 모두 진행 중이면 버튼 없음 */
+function evdBtn(E){const q=E.ev.find(c=>isBk(c)&&inWin(c)&&!(c.my&&c.my.st==='att'));if(q)return '<button class="btn pri evd-bk" data-a="qr">QR 출석 ›</button>';const up=E.ev.filter(c=>!c.started);if(!up.length)return '';
+ return `<button class="btn pri evd-bk" data-a="evd-bk" data-v="${esc(E.d)}">${up.some(isBk)?'내 예약 보기 ›':'이벤트 수업 예약하기 ›'}</button>`;}
 function nextClass(){return allMine().filter(c=>!c.started&&!c.off&&c.my&&c.my.st==='bk').sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t))[0];}
 function vHome(){if(isSt())return vHomeS();const t=D.now.slice(0,10);const m=D.me;const end=m.ms_end;const left=end?Math.round((new Date(end+'T00:00:00')-new Date(t+'T00:00:00'))/864e5):null;
  const st=left==null?['확인 필요','gray']:left<0?['만료','bad']:left<=7?['만료 임박','warn']:['이용 중',''];const nc=nextClass();const w=D.wod;const pend=D.holds.find(h=>h.st==='wait');
@@ -883,7 +886,7 @@ function vHomeS(){const t=D.now.slice(0,10);const m=D.me;const end=m.ms_end;cons
  let nb;if(nc){const ct=ctOfN(nc.n);const reg=nc.my&&nc.my.src==='reg';const win=inWin(nc)||(qrOk&&nc.d===t);
    const dl=nc.d===t?(win?'곧 시작':'오늘'):nc.d===addD(t,1)?'내일 ('+DOWK[new Date(nc.d+'T00:00:00').getDay()]+')':ko(nc.d);
    nb=`<div class="s-nx" style="--c:${ctCol(ct)||'var(--line)'}"><div class="row" style="gap:10px;align-items:center"><div><b class="s-time">${nc.t}</b><div class="sub" style="font-size:12px">${dl}</div></div><div style="flex:1;min-width:0">${clsNm(nc.n)}${nc.away?` <span class="chip vf bc-${brK(nc.br)}">${esc(nc.br)} 방문</span>`:''}<div class="sub" style="font-size:12px">${esc(nc.c)} 코치 · ${nc.taken}/${nc.cap}명</div></div><span class="chip">${win?'출석 가능':reg?'↻ 주 이용':'예약 완료'}</span></div>
-    <div class="s-acts">${win?'<button class="btn pri" data-a="qr">QR 출석하기</button>':`<button class="btn line sm" data-a="cancel" data-v="${nc.d}|${nc.t}" ${nc.cut?'disabled':''}>${reg?'오늘만 빠지기':'예약 취소'}</button><button class="btn line sm" data-a="ros" data-v="${nc.d}|${nc.t}">수업 명단</button>`}</div>
+    <div class="s-acts">${win?'<button class="btn pri" data-a="qr">QR 출석하기</button>':`<button class="btn line sm" data-a="cancel" data-v="${nc.d}|${nc.t}" ${nc.cut?'disabled':''}>${reg?(nc.d===D.now.slice(0,10)?'오늘만 빠지기':'이 날만 빠지기'):'예약 취소'}</button><button class="btn line sm" data-a="ros" data-v="${nc.d}|${nc.t}">수업 명단</button>`}</div>
     ${win?'<div class="sub" style="font-size:12px">수업 시작 15분 뒤까지 출석할 수 있어요</div>':nc.cut?`<div class="sub" style="font-size:12px">수업 ${cutL()} 전부터는 바꾸거나 취소할 수 없어요</div>`:reg?'<div class="sub" style="font-size:12px">주 이용 시간으로 자동 예약됐어요 · 빠지면 그날만 취소돼요</div>':''}</div>`;}
  else{const open=D.classes.filter(c=>c.d===t&&!c.started&&!c.off&&c.taken<c.cap&&!isEvN(c.n)).sort((a,b)=>a.t.localeCompare(b.t))[0];
    const hd0=D.holds.find(h=>h.st==='ok'&&t>=h.s&&t<=h.e);const ex0=left!=null&&left<0;
