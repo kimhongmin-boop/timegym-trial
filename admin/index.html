@@ -1103,7 +1103,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.220';
+const APP_VERSION = '0.1.221';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -4590,12 +4590,9 @@ async function syPull(manual){
   catch(e){sy.err=e.message;if(manual)toast(e.message,'bad');}
   finally{sy.busy=false;}}
 /* 12/25 회원 앱 예약 → 관리자 툴 수업 찾기: 같은 시각에 수업이 둘이면 (휴무일 이벤트 · 정규 수업) 휴무일엔 이벤트, 아닌 날엔 정규 수업
-   · 예전엔 처음 찾은 수업(정규)에 붙어서, 휴무일 이벤트 명단이 비어 보였음 → evRemapBk()로 이미 받은 예약도 이벤트로 옮김 */
+   · 예전엔 처음 찾은 수업(정규)에 붙어서, 휴무일 이벤트 명단이 비어 보였음 (12/25 0.1.221: 이미 받은 예약을 옮기는 작업은 하지 않음) */
 function syClsAt(bid,t,d){const l=S.classes.filter(k=>k.branchId===bid&&k.time===t&&classOnRaw(k,d)&&!k.deleted);if(l.length<2)return l[0]||S.classes.find(k=>k.branchId===bid&&k.time===t&&classOnRaw(k,d));
   const cl=typeof isClosed==='function'&&isClosed(bid,d);return (cl?l.find(k=>k.event):l.find(k=>!k.event))||l[0];}
-function evRemapBk(){let n=0;(S.bookings||[]).forEach(b=>{const c=S.classes.find(k=>k.id===b.classId);if(!c||c.event||!isClosed(c.branchId,b.date))return;
-  const ev=S.classes.find(k=>k.event&&k.branchId===c.branchId&&k.time===c.time&&classOnRaw(k,b.date));if(!ev)return;
-  if(S.bookings.some(o=>o!==b&&o.classId===ev.id&&o.date===b.date&&o.memberId===b.memberId&&o.status===b.status))return;b.classId=ev.id;n++;});return n;}
 function syApply(r){
   const n={bk:0,hold:0,msgs:[]};const ST={wait:'waiting',cancel:'cancelled'};
   (r.bookings||[]).forEach(x=>{
@@ -4733,7 +4730,7 @@ function syApplyMembers(list){let n=0;const msgs=[];(list||[]).forEach(x=>{const
   if(x.nick!=null&&(m.nick||'')!==x.nick){msgs.push(`${m.name} 별명 → ${x.nick||'(없음)'}`);m.nick=x.nick;n++;}
   if(x.show&&m.appShow!==x.show){m.appShow=x.show;}
   if('reg_auto' in x){const a=x.reg_auto!==false,dw=x.reg_dows||null;if(m.regAuto!==a||JSON.stringify(m.regDows||null)!==JSON.stringify(dw)){if(m.regAuto!==undefined||dw)msgs.push( /* 12/13 새 회원 기본 끔은 알림 없이 */`${m.name} 주 이용 자동 예약 ${regPrefText({regAuto:a,regDows:dw})}`);m.regAuto=a;m.regDows=dw;n++;}}});return {n,msgs};}
-const _syApply2=syApply;syApply=function(r){const n=_syApply2(r);n.bk+=evRemapBk();const x=syApplyRecs(r.records);const y=syApplyMembers(r.members);n.bk+=x.n+y.n;n.msgs.push(...x.msgs,...y.msgs);return n;};
+const _syApply2=syApply;syApply=function(r){const n=_syApply2(r);const x=syApplyRecs(r.records);const y=syApplyMembers(r.members);n.bk+=x.n+y.n;n.msgs.push(...x.msgs,...y.msgs);return n;};
 async function syRecMark(id,ok){const r=(S.records||[]).find(k=>k.id===id);if(!r||!r.srvId)return;
   try{const j=await syRpc('a_record_mark',{p_id:r.srvId,p_ok:ok});const m=member(r.memberId);
     if(ok){r.appSt='ok';if(j&&j.at)r.srvAt=j.at;commit('앱 기록 확인',`${m.name} · ${r.display}`);toast('기록을 확인했습니다 · 회원에게 알림','ok');}
@@ -4808,7 +4805,6 @@ async function syGender(){if(typeof SYS==='undefined'||!SYS||(typeof web!=='unde
 {const _syPushG=syPush;syPush=async function(){const r=await _syPushG.apply(this,arguments);syGender();return r;};}
 
 /* 12/25 이미 정규 수업에 잘못 붙은 휴무일 이벤트 예약을 열 때 한 번 옮김 (장부로 다른 PC · 휴대폰에도 반영) */
-setTimeout(()=>{try{if(S&&typeof isClosed==='function'){const n=evRemapBk();if(n){commit('이벤트 예약 정리','휴무일 이벤트 명단 '+n+'건');render();}}}catch(_){}},2500);
 
 /* ===== QR 코드 만들기 =====
    QRCode for JavaScript · Copyright (c) 2009 Kazuhiko Arase · MIT license (http://www.opensource.org/licenses/mit-license.php)
@@ -10161,7 +10157,7 @@ function evhText(){const g=id=>document.getElementById(id);if(!g('ev-d')||!g('ev
     const regs=evhRegs(b,d).filter(c=>!editIds.includes(c.id));
     const same=regs.filter(c=>c.time===t),ov=regs.filter(c=>{const cs=evhMin(c.time);return c.time!==t&&cs!=null&&cs<s+du&&s<cs+(c.dur||60);});
     const nm=c=>`${c.time} ${esc(c.name||c.type||'수업')}`;
-    if(holOf(b,d)){if(same.length)out.push(`<div class="evh-i">ℹ ${brName(b)} · 이날은 휴무일이라 같은 시각 정규 수업(${same.map(nm).join(', ')}) 대신 <b>이벤트로 예약을 받아요</b> · 그 수업에 들어온 예약도 이벤트로 옮겨져요</div>`);}
+    if(holOf(b,d)){if(same.length)out.push(`<div class="evh-i">ℹ ${brName(b)} · 이날은 휴무일이라 같은 시각 정규 수업(${same.map(nm).join(', ')})은 쉬어요 · 회원 앱에는 <b>이벤트만</b> 보여요</div>`);}
     else{if(same.length)out.push(`<div class="evh-w">⚠ ${brName(b)} · 같은 시각에 정규 수업(${same.map(nm).join(', ')})이 있어 등록할 수 없어요 · 시간을 바꿔 주세요</div>`);
       if(ov.length)out.push(`<div class="evh-w">⚠ ${brName(b)} · 정규 수업 ${ov.map(nm).join(', ')}와 시간이 겹쳐요 · 회원 앱에는 둘 다 보여요</div>`);}});
   return out.join('');}
