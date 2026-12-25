@@ -1103,7 +1103,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.221';
+const APP_VERSION = '0.1.222';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -8713,15 +8713,30 @@ function evNew(pre){const bs=evBranches();if(!bs.length){toast('이벤트를 등
    onOk:o=>{const bad=!o.name?'이벤트 이름을 넣어 주세요':!o.date||o.date<today()?'날짜를 확인해 주세요 (오늘 이후)':!/^\d\d:\d\d$/.test(o.time||'')?'시간을 확인해 주세요':!(o.cap>0)?'정원을 넣어 주세요':!o.brs.length?'지점을 하나 이상 고르세요':'';
      const clash=!bad&&o.brs.find(b=>S.classes.some(c=>!c.deleted&&c.branchId===b&&c.time===o.time&&classOn(c,o.date)&&!(o.edit&&o.edit.includes(c.id))));
      if(bad||clash){toast(bad||`${brName(clash)} ${D.md(o.date)} ${o.time}에 이미 수업이 있어요 · 시간을 바꿔 주세요`,'bad');evNew(o);return;}
+     const evx=o.edit?evMoveBk(o):{mv:0,cut:0,ntc:[],chg:false};
      if(o.edit)S.classes.filter(c=>o.edit.includes(c.id)).forEach(c=>{if(!o.brs.includes(c.branchId))c.deleted=true;});
      o.brs.forEach(b=>{let c=o.edit&&S.classes.find(x=>o.edit.includes(x.id)&&x.branchId===b&&!x.deleted);
        if(!c){c={id:uid('C'),branchId:b,event:true,type:'이벤트'};S.classes.push(c);}
        Object.assign(c,{name:o.name,dow:D.dow(o.date),time:o.time,dur:o.dur,capacity:o.cap,coachId:o.coachId,from:o.date,to:o.date,note:o.note,book:o.book,att:!!o.att,ded:!!o.ded,evGroup:c.evGroup||o.evGroup||uid('EV')});});
      const grp=S.classes.filter(c=>c.event&&!c.deleted&&c.name===o.name&&c.from===o.date&&o.brs.includes(c.branchId));const g0=grp[0]&&grp[0].evGroup;grp.forEach(c=>c.evGroup=g0);
      commit(o.edit?'이벤트 수정':'이벤트 등록',`${D.md(o.date)} ${o.time} ${o.name} · ${o.brs.map(brName).join('·')}`);
-     ui.tab='classes';ui.cls.week=D.weekStart(o.date);render();toast(`★ ${o.name} (${D.md(o.date)} ${o.time}) ${o.edit?'수정':'등록'} · ${o.brs.length>1?'합동 '+o.brs.length+'개 지점':brName(o.brs[0])}`,'ok');
-     if(o.ntc&&typeof syRpc==='function'){(async()=>{try{await syFlush();const all=o.brs.length===BRANCHES.length;const nr=await syRpc('a_notice_post',{p_title:'★ '+o.name,p_body:`${D.ko(o.date)} ${o.time} · ${all?'전 지점 합동':o.brs.map(brName).join(' · ')}${o.note?'\n'+o.note:''}${o.book?'\n앱 → 예약에서 신청해 주세요 (7일 전부터)':''}`,p_branches:all?[]:o.brs.map(brName),p_push:true});try{if(nr&&nr.id)await syRpc('a_notice_until',{p_id:nr.id,p_until:D.add(o.date,1)});}catch(e){/* SQL v25 전이면 그냥 30일 */}toast(`회원 앱 공지를 올렸습니다 · ${D.md(D.add(o.date,1))}까지 보여요`,'ok');}catch(e){toast('공지는 올리지 못했어요 · [앱 운영]에서 올려 주세요 ('+e.message+')','bad');}})();}
+     ui.tab='classes';ui.cls.week=D.weekStart(o.date);render();if(evx.chg&&evx.ntc.length)evNtcOff(evx.ntc);if(evx.mv||evx.cut)setTimeout(()=>toast([evx.mv?`신청자 ${evx.mv}명 예약을 ${D.md(o.date)} ${o.time}로 옮겼어요`:'',evx.cut?`빠진 지점 예약 ${evx.cut}건을 취소했어요`:''].filter(Boolean).join(' · '),'ok'),600);toast(`★ ${o.name} (${D.md(o.date)} ${o.time}) ${o.edit?'수정':'등록'} · ${o.brs.length>1?'합동 '+o.brs.length+'개 지점':brName(o.brs[0])}`,'ok');
+     if(o.ntc&&typeof syRpc==='function'){(async()=>{try{await syFlush();const all=o.brs.length===BRANCHES.length;const nr=await syRpc('a_notice_post',{p_title:'★ '+o.name,p_body:`${D.ko(o.date)} ${o.time} · ${all?'전 지점 합동':o.brs.map(brName).join(' · ')}${o.note?'\n'+o.note:''}${o.book?'\n앱 → 예약에서 신청해 주세요 (7일 전부터)':''}`,p_branches:all?[]:o.brs.map(brName),p_push:true});try{if(nr&&nr.id)await syRpc('a_notice_until',{p_id:nr.id,p_until:D.add(o.date,1)});}catch(e){/* SQL v25 전이면 그냥 30일 */}if(nr&&nr.id){S.classes.filter(c=>c.event&&!c.deleted&&c.from===o.date&&c.name===o.name&&o.brs.includes(c.branchId)).forEach(c=>c.ntcId=nr.id);save();}toast(`회원 앱 공지를 올렸습니다 · ${D.md(D.add(o.date,1))}까지 보여요`,'ok');}catch(e){toast('공지는 올리지 못했어요 · [앱 운영]에서 올려 주세요 ('+e.message+')','bad');}})();}
    }});}
+/* 12/25 0.1.222 이벤트 수정 · 날짜·시간이 바뀌면 신청자 예약도 새 날짜·시간으로 · 빠진 지점 예약은 취소
+   · 서버 예약은 날짜·시간을 못 바꿔서 옛 예약은 취소 + 새 예약으로 다시 보냄 */
+function evMoveBk(o){let mv=0,cut=0,chg=false;const ntc=[];
+  S.classes.filter(c=>o.edit.includes(c.id)&&!c.deleted).forEach(c=>{const act=S.bookings.filter(b=>b.classId===c.id&&b.date===c.from&&(b.status==='booked'||b.status==='waiting'));
+    if(c.from!==o.date||c.time!==o.time){chg=true;if(c.ntcId&&!ntc.includes(c.ntcId))ntc.push(c.ntcId);}
+    if(!o.brs.includes(c.branchId)){act.forEach(b=>{b.status='cancelled';cut++;});return;}
+    if(c.from===o.date&&c.time===o.time)return;
+    act.forEach(b=>{mv++;if(!b.srvId){b.date=o.date;return;}
+      const nb=Object.assign({},b,{id:uid('BK'),date:o.date,movedFrom:b.id});delete nb.srvId;delete nb.srvAt;delete nb.srvSt;
+      b.status='cancelled';b.movedTo=nb.id;S.bookings.push(nb);});});
+  if(chg)S.classes.filter(c=>o.edit.includes(c.id)).forEach(c=>{delete c.ntcId;});
+  return {mv,cut,ntc,chg};}
+function evNtcOff(ids){ids=[...new Set((ids||[]).filter(Boolean))];if(!ids.length||typeof syRpc!=='function')return;
+  (async()=>{for(const id of ids){try{await syRpc('a_notice_until',{p_id:id,p_until:D.add(today(),-1)});}catch(e){}}})();}
 function evGroupOf(c){return S.classes.filter(x=>x.event&&!x.deleted&&(c.evGroup?x.evGroup===c.evGroup:x.id===c.id));}
 function evRosterHTML(c,date){const g=evGroupOf(c);const bs=occBookings(c.id,date);const bk=bs.filter(b=>b.status==='booked');const wt=bs.filter(b=>b.status==='waiting');const can=evBranches().includes(c.branchId);
   return `<div class="phead"><h3>★ ${esc(c.name)}</h3><span class="sp"></span>${can?`<button class="btn sm" data-a="ev-edit" data-v="${c.id}">수정</button><button class="btn sm ghost" data-a="ev-del" data-v="${c.id}" style="color:var(--red)">삭제</button>`:''}</div>
@@ -8749,8 +8764,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
   else if(a==='ev-open'){const c=S.classes.find(x=>x.id===v);closeModal();if(c){ui.tab='classes';ui.cls.branch=c.branchId;ui.cls.week=D.weekStart(c.from);ui.cls.sel={id:c.id,date:c.from};render();}}
   else if(a==='ev-edit'){const c=S.classes.find(x=>x.id===v);if(!c)return;const g=evGroupOf(c);evNew({name:c.name,date:c.from,time:c.time,dur:c.dur,coachId:c.coachId,cap:c.capacity,brs:g.map(x=>x.branchId),note:c.note,book:c.book,att:evAtt(c),ded:evDed(c),edit:g.map(x=>x.id),evGroup:c.evGroup});}
   else if(a==='ev-del'){const c=S.classes.find(x=>x.id===v);if(!c)return;const g=evGroupOf(c);const n=g.reduce((s,x)=>s+occBookings(x.id,x.from).filter(b=>b.status==='booked'||b.status==='waiting').length,0);
-    modal({title:'이벤트 삭제',body:`<b>★ ${esc(c.name)}</b> (${D.ko(c.from)} ${c.time})을 지웁니다.${g.length>1?'<br>합동 '+g.length+'개 지점 모두 지워져요.':''}${n?`<div class="warnbox" style="margin-top:8px">신청한 회원 ${n}명의 예약도 취소돼요. 회원 앱 공지로 따로 알려 주세요.</div>`:''}`,ok:'삭제',danger:true,
-      onOk:()=>{g.forEach(x=>{x.deleted=true;S.bookings.filter(b=>b.classId===x.id&&(b.status==='booked'||b.status==='waiting')).forEach(b=>b.status='cancelled');});ui.cls.sel=null;commit('이벤트 삭제',`${D.md(c.from)} ${c.time} ${c.name}`);render();toast('이벤트를 지웠습니다','ok');}});}
+    modal({title:'이벤트 삭제',body:`<b>★ ${esc(c.name)}</b> (${D.ko(c.from)} ${c.time})을 지웁니다.${g.length>1?'<br>합동 '+g.length+'개 지점 모두 지워져요.':''}${g.some(x=>x.ntcId)?'<br>함께 올린 회원 앱 공지도 내려가요.':''}${n?`<div class="warnbox" style="margin-top:8px">신청한 회원 ${n}명의 예약도 취소돼요. 회원 앱 공지로 따로 알려 주세요.</div>`:''}`,ok:'삭제',danger:true,
+      onOk:()=>{g.forEach(x=>{x.deleted=true;S.bookings.filter(b=>b.classId===x.id&&(b.status==='booked'||b.status==='waiting')).forEach(b=>b.status='cancelled');});evNtcOff(g.map(x=>x.ntcId));ui.cls.sel=null;commit('이벤트 삭제',`${D.md(c.from)} ${c.time} ${c.name}`);render();toast('이벤트를 지웠습니다','ok');}});}
 },true);
 /* TV 보드: 휴무일 = 「오늘은 휴무」 + 다가오는 이벤트 */
 function evNextClass(bid){const now=new Date();const nowS=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
@@ -10160,6 +10175,11 @@ function evhText(){const g=id=>document.getElementById(id);if(!g('ev-d')||!g('ev
     if(holOf(b,d)){if(same.length)out.push(`<div class="evh-i">ℹ ${brName(b)} · 이날은 휴무일이라 같은 시각 정규 수업(${same.map(nm).join(', ')})은 쉬어요 · 회원 앱에는 <b>이벤트만</b> 보여요</div>`);}
     else{if(same.length)out.push(`<div class="evh-w">⚠ ${brName(b)} · 같은 시각에 정규 수업(${same.map(nm).join(', ')})이 있어 등록할 수 없어요 · 시간을 바꿔 주세요</div>`);
       if(ov.length)out.push(`<div class="evh-w">⚠ ${brName(b)} · 정규 수업 ${ov.map(nm).join(', ')}와 시간이 겹쳐요 · 회원 앱에는 둘 다 보여요</div>`);}});
+  if(editIds.length){const cur=[...document.querySelectorAll('#ev-b .chip.on')].map(x=>x.dataset.v);
+    S.classes.filter(c=>editIds.includes(c.id)&&!c.deleted).forEach(c=>{const n=S.bookings.filter(b=>b.classId===c.id&&b.date===c.from&&(b.status==='booked'||b.status==='waiting')).length;
+      if(!cur.includes(c.branchId)){if(n)out.push(`<div class="evh-w">⚠ ${brName(c.branchId)}을 빼면 신청자 ${n}명 예약이 취소돼요</div>`);}
+      else if((c.from!==d||c.time!==t)&&n)out.push(`<div class="evh-w">⚠ ${brName(c.branchId)} 신청자 ${n}명 · 저장하면 이 회원들의 예약도 ${D.md(d)} ${t}로 옮겨요</div>`);
+      if((c.from!==d||c.time!==t)&&c.ntcId&&!out.some(x=>x.includes('이전 공지')))out.push(`<div class="evh-i">ℹ 날짜·시간을 바꾸면 이전 회원 앱 공지는 내려가요 · 새 공지가 필요하면 아래 「회원 앱 공지도 올리기」를 켜 주세요</div>`);});}
   return out.join('');}
 function evhUpd(){const box=document.getElementById('ev-hint');if(box)box.innerHTML=evhText();}
 (function(){const _n=evNew;evNew=function(pre){window._evhEdit=(pre&&pre.edit)||[];const r=_n.apply(this,arguments);
