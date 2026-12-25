@@ -1027,6 +1027,12 @@ input[data-dpk-multi]{cursor:pointer}input.dpk-act{border-color:#2D613A;box-shad
 .ev-hint .evh-w{background:#fff6e5;border:1px solid #f0d9a8;color:#8a5a00}
 tr.ntc-old td{opacity:.55}
 .ntc-end{color:#a33}
+.el-msg{font-weight:600;word-break:break-word}
+.el-pre{white-space:pre-wrap;word-break:break-all;font-size:11px;background:var(--bg2,#f4f5f7);padding:6px;border-radius:6px;max-height:220px;overflow:auto}
+.ok-note{color:#2D613A}
+.hc-sec{border:1px solid var(--line,#e3e6ea);border-radius:8px;padding:8px 10px;margin:0 0 8px}
+.hc-sec.bad{border-color:#f0c2c2;background:#fff7f7}.hc-sec.warn{border-color:#f0d9a8;background:#fffaf0}.hc-sec.good{color:#2D613A}
+.hc-sec ul{margin:4px 0 0 18px;padding:0;font-size:13px}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1103,7 +1109,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.222';
+const APP_VERSION = '0.1.223';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -10185,6 +10191,69 @@ function evhUpd(){const box=document.getElementById('ev-hint');if(box)box.innerH
 (function(){const _n=evNew;evNew=function(pre){window._evhEdit=(pre&&pre.edit)||[];const r=_n.apply(this,arguments);
   const fb=document.getElementById('ev-b');if(fb&&!document.getElementById('ev-hint')){const f=fb.closest('.fld');const h=document.createElement('div');h.id='ev-hint';h.className='ev-hint';f.after(h);evhUpd();}return r;};
   ['input','change','click'].forEach(k=>document.addEventListener(k,e=>{if(document.getElementById('ev-hint')&&e.target.closest&&e.target.closest('#ev-d,#ev-t,#ev-du,#ev-b'))setTimeout(evhUpd,0);},true));})();
+
+/* ===== 12/26 오류 블랙박스 (관리자 툴) =====
+   · 화면 오류 · 처리 안 된 오류 · 서버가 알 수 없는 이유로 거절한 요청을 서버(e_log)에 기록 (SQL v26)
+   · 같은 내용은 한 번만 · 한 번 켤 때 최대 20건 · 서버 연결 전이면 모아 뒀다가 보냄
+   · [도구] › 최근 오류: 관리자 툴 · 회원 앱 오류를 7일치 보여 줌 */
+const EL={n:0,seen:{},q:[],busy:false,list:null,err:'',days:7};
+function elScreen(){try{return (typeof ui!=='undefined'&&(ui.tab||''))+(document.querySelector('.mo')?' (휴대폰)':'');}catch(_){return '';}}
+function elPush(msg,detail){try{msg=String(msg||'').slice(0,300);if(!msg||EL.n>=20||EL.seen[msg])return;EL.seen[msg]=1;EL.n++;
+  EL.q.push({src:'admin',ver:typeof APP_VER!=='undefined'?APP_VER:'',screen:elScreen(),msg,detail:String(detail||'').slice(0,1500),ua:navigator.userAgent});elFlush();}catch(_){}}
+async function elFlush(){if(EL.busy||!EL.q.length||typeof syOn!=='function'||!syOn())return;EL.busy=true;
+  try{while(EL.q.length){const x=EL.q[0];try{await _elRpc('e_log',{p:x});}catch(e){break;}EL.q.shift();}}finally{EL.busy=false;}}
+let _elRpc=null;
+const elKnown=m=>/^E_|Failed to fetch|NetworkError|Load failed|인터넷|오프라인|옛 버전|관리자로 등록되지|로그인/.test(m);
+if(typeof syRpc==='function'){_elRpc=syRpc;syRpc=async function(fn,args){try{return await _elRpc(fn,args);}catch(e){const m=String((e&&e.message)||e);if(fn!=='e_log'&&!elKnown(m))elPush('서버 '+fn+': '+m,'');throw e;}};}
+if(typeof window!=='undefined'){
+  window.addEventListener('error',e=>{if(!e.message)return;elPush(e.message,(String(e.filename||'').split('/').pop())+':'+(e.lineno||'')+':'+(e.colno||'')+'\n'+((e.error&&e.error.stack)||'').slice(0,1200));});
+  window.addEventListener('unhandledrejection',e=>{const r=e.reason;const m=String((r&&r.message)||r);if(elKnown(m))return;elPush('Promise: '+m,(r&&r.stack)||'');});
+  setInterval(elFlush,60000);}
+async function elLoad(){EL.err='';try{EL.list=await syRpc('a_err_list',{p_days:EL.days});}catch(e){EL.err=String(e.message||e);EL.list=EL.list||[];}render();}
+function elWhen(t){const d=new Date(t);const p=n=>String(n).padStart(2,'0');return `${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;}
+function elCard(){if(!isAdmin())return '';const l=EL.list;const on=typeof syOn==='function'&&syOn();
+  const body=!on?'<div class="sub" style="margin-top:8px">서버에 연결하면 볼 수 있어요</div>':l==null?'<div class="sub" style="margin-top:8px">[불러오기]를 누르면 최근 7일 오류가 보여요</div>':
+   (EL.err?`<div class="err" style="margin-top:8px">${esc(/a_err_list|Could not find/.test(EL.err)?'서버에 SQL v26을 먼저 실행해 주세요':EL.err)}</div>`:'')+(l.length?`<table class="t el-t" style="margin-top:8px"><thead><tr><th style="width:84px">시각</th><th style="width:64px">어디</th><th>내용</th><th style="width:40px" class="num">횟수</th></tr></thead><tbody>${l.map(x=>`<tr><td class="nowrap sub">${elWhen(x.at)}</td><td><span class="tag ${x.src==='member'?'blue':''}">${x.src==='member'?'회원 앱':'관리자'}</span></td><td><div class="el-msg">${esc(x.msg)}</div><div class="sub">${esc([x.who,x.ver,x.screen].filter(y=>y&&y!=='-').join(' · '))}</div>${x.detail?`<details><summary class="sub">자세히</summary><pre class="el-pre">${esc(x.detail)}${x.ua?'\n\n'+esc(x.ua):''}</pre></details>`:''}</td><td class="num">${x.n}</td></tr>`).join('')}</tbody></table>`:(EL.err?'':'<div class="ok-note" style="margin-top:8px">최근 7일 동안 기록된 오류가 없어요 ✓</div>'));
+  return `<div class="card el-card" style="grid-column:1/-1"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>최근 오류</b><span class="sub">관리자 툴 · 회원 앱에서 난 오류를 자동으로 모아요 (30일 보관)${l&&l.length?' · '+l.length+'건':''}</span><span style="flex:1"></span>
+    ${on?`<button class="btn sm" data-a="el-load">${l==null?'불러오기':'새로 고침'}</button>${l&&l.length?'<button class="btn sm" data-a="el-clr">모두 지우기</button>':''}`:''}</div>${body}</div>`;}
+const _elTools=pageTools;pageTools=function(){return toolsIns(_elTools(),elCard());};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="el-"]');if(!el)return;const a=el.dataset.a;e.preventDefault();e.stopPropagation();
+  if(a==='el-load')elLoad();
+  else if(a==='el-clr')modal({title:'오류 기록 지우기',body:'기록된 오류를 모두 지울까요? 고친 뒤 새로 쌓이는 오류만 보고 싶을 때 쓰세요.',ok:'모두 지우기',danger:true,onOk:async()=>{try{await syRpc('a_err_clear',{});EL.list=[];toast('오류 기록을 지웠습니다','ok');}catch(err){toast('지우지 못했습니다: '+err.message,'bad');}render();}});
+});
+
+/* ===== 12/26 데이터 건강검진 ([도구] › 데이터 건강검진) =====
+   · 실제 데이터를 훑어 어긋난 곳을 찾아 줌 · 고치지는 않음 (보고만) · 지금 보는 지점 기준 */
+function hcRun(){const t=today();const ids=scopeIds();const act=b=>b.status==='booked'||b.status==='waiting';
+  const cls=id=>S.classes.find(c=>c.id===id);const nm=id=>{const m=member(id);return m?m.name:'(없는 회원)';};
+  const bs=S.bookings.filter(b=>act(b)&&b.date>=t).filter(b=>{const c=cls(b.classId);return !c||ids.includes(c.branchId);});
+  const ln=(b,x)=>{const c=cls(b.classId);return `${D.md(b.date)} ${c?c.time+' '+esc(c.name||c.type||''):'(없는 수업)'} · ${esc(nm(b.memberId))}${x?' · '+x:''}`;};
+  const R=[];const add=(lv,title,fix,list)=>R.push({lv,title,fix,list});
+  add('bad','지워진 수업에 남은 앞날 예약','회원 화면에서 예약을 취소하거나 다른 수업으로 옮겨 주세요',bs.filter(b=>{const c=cls(b.classId);return !c||c.deleted;}).map(b=>ln(b)));
+  add('bad','수업이 열리지 않는 날의 예약 (휴무일 · 수업 기간 밖)','휴무일이면 예약을 취소하거나 이벤트로 열어 주세요',bs.filter(b=>{const c=cls(b.classId);return c&&!c.deleted&&!classOn(c,b.date);}).map(b=>{const c=cls(b.classId);return ln(b,holOf(c.branchId,b.date)?'휴무 · '+holOf(c.branchId,b.date):'수업 기간 밖');}));
+  const dk={};bs.forEach(b=>{const c=cls(b.classId);if(!c)return;const k=b.memberId+'|'+b.date+'|'+c.time;(dk[k]=dk[k]||[]).push(b);});
+  add('bad','같은 회원 · 같은 날 · 같은 시간 중복 예약','둘 중 하나를 취소해 주세요',Object.values(dk).filter(l=>l.length>1).map(l=>ln(l[0],l.length+'건')));
+  add('warn','탈퇴 회원의 앞날 예약','탈퇴 처리 때 빠진 예약이에요 · 취소해 주세요',bs.filter(b=>{const m=member(b.memberId);return !m||m.withdrawn;}).map(b=>ln(b)));
+  const cover=(mid,d)=>S.memberships.some(x=>x.memberId===mid&&!x.voided&&x.start<=d&&(!x.end||d<=x.end));
+  add('warn','회원권 기간 밖 날짜의 예약','재등록 전이거나 회원권 날짜가 어긋났어요 · 회원권을 확인해 주세요',bs.filter(b=>{const m=member(b.memberId);return m&&!m.withdrawn&&!cover(b.memberId,b.date);}).map(b=>ln(b)));
+  add('warn','휴회 기간 중 예약','휴회 날짜와 예약을 확인해 주세요',bs.filter(b=>typeof approvedHoldOn==='function'&&approvedHoldOn(S,b.memberId,b.date)).map(b=>ln(b)));
+  const occ={};bs.filter(b=>b.status==='booked').forEach(b=>{const k=b.classId+'|'+b.date;occ[k]=(occ[k]||0)+1;});
+  add('warn','정원보다 예약이 많은 수업','정원을 늘리거나 대기로 돌려 주세요',Object.entries(occ).filter(([k,n])=>{const c=cls(k.split('|')[0]);return c&&c.capacity&&n>c.capacity;}).map(([k,n])=>{const [id,d]=k.split('|');const c=cls(id);return `${D.md(d)} ${c.time} ${esc(c.name||c.type||'')} · ${brName(c.branchId)} · 예약 ${n} / 정원 ${c.capacity}`;}));
+  const msIn=S.memberships.filter(x=>!x.voided&&ids.includes(x.branchId||(member(x.memberId)||{}).branchId));
+  add('bad','횟수권 사용 횟수가 총 횟수보다 많음','출석 기록이나 회원권 횟수를 확인해 주세요',msIn.filter(x=>x.kind==='count'&&(x.used||0)>x.sessions).map(x=>`${esc(nm(x.memberId))} · ${esc(x.name||'')} · ${x.used}/${x.sessions}회`));
+  add('bad','회원권 끝나는 날이 시작일보다 빠름','회원권 날짜를 고쳐 주세요',msIn.filter(x=>x.end&&x.start&&x.end<x.start).map(x=>`${esc(nm(x.memberId))} · ${esc(x.name||'')} · ${D.md(x.start)} ~ ${D.md(x.end)}`));
+  if(typeof syOn==='function'&&syOn()){const lag=Date.now()-30*60000;
+    add('warn','서버(회원 앱)로 아직 안 간 예약 (30분 넘음)','인터넷 연결을 확인하고 [도구]에서 동기화해 주세요',S.bookings.filter(b=>b.date>=t&&(b.srvId?sySt(b)!==b.srvSt:act(b))&&(!b.createdAt||new Date(b.createdAt).getTime()<lag)).filter(b=>{const c=cls(b.classId);return c&&ids.includes(c.branchId);}).map(b=>ln(b)));}
+  add('warn','코치가 없는 수업','시간표에서 코치를 정해 주세요',S.classes.filter(c=>!c.deleted&&ids.includes(c.branchId)&&(!c.to||c.to>=t)&&(!c.coachId||!staff(c.coachId))).map(c=>`${brName(c.branchId)} · ${'일월화수목금토'[c.dow]} ${c.time} ${esc(c.name||c.type||'')}`));
+  return R;}
+function hcShow(){const R=hcRun();const bad=R.filter(x=>x.list.length);const n=bad.reduce((s,x)=>s+x.list.length,0);
+  const body=`<div class="sub" style="margin:-4px 0 10px">${esc(scopeIds().map(brName).join(' · '))} · 오늘 이후 예약과 회원권을 훑었어요 · 고치지는 않고 알려만 드려요</div>`+
+   (bad.length?bad.map(x=>`<div class="hc-sec ${x.lv}"><b>${x.lv==='bad'?'⛔':'⚠'} ${esc(x.title)} · ${x.list.length}건</b><div class="sub">${esc(x.fix)}</div><ul>${x.list.slice(0,8).map(l=>`<li>${l}</li>`).join('')}${x.list.length>8?`<li class="sub">… ${x.list.length-8}건 더</li>`:''}</ul></div>`).join(''):'')+
+   `<div class="hc-sec good">✓ 이상 없음 ${R.length-bad.length}개 항목: ${esc(R.filter(x=>!x.list.length).map(x=>x.title).join(' · '))}</div>`;
+  modal({title:`데이터 건강검진 · ${n?'확인할 곳 '+n+'건':'이상 없음'}`,body,cancel:'닫기'});}
+function hcCard(){if(!isAdmin())return '';return `<div class="card hc-card" style="grid-column:1/-1"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>데이터 건강검진</b><span class="sub">지워진 수업에 남은 예약 · 중복 예약 · 횟수 초과 · 휴무일 예약 등 10가지 넘게 한 번에 점검해요</span><span style="flex:1"></span><button class="btn sm blue" data-a="hc-run">점검하기</button></div></div>`;}
+const _hcTools=pageTools;pageTools=function(){return toolsIns(_hcTools(),hcCard());};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a="hc-run"]');if(!el)return;e.preventDefault();e.stopPropagation();hcShow();});
 
 /* ===== 12/23 관리자 툴 위쪽 탭 정리: 14개 → 8개 묶음 + 묶음 안의 작은 탭 =====
    · 화면(ui.tab) 이름은 그대로 · 위쪽은 묶음, 그 아래 줄에 작은 탭 (버튼은 예전처럼 data-a="tab")
