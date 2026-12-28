@@ -1096,6 +1096,8 @@ tr.mfx-g td{background:#f8f9fa;font-weight:700;font-size:12px;padding:6px 10px}
 .ab-t td.num{white-space:normal!important;text-align:right}.ab-t td.num .seg{white-space:nowrap;display:inline-flex}.ab-t .seg button{padding:5px 8px}.ab-t td.num .btn.ghost{padding:4px 6px}
 .ab-nb{white-space:nowrap}
 .dop-note{font-size:11px;color:#868e96;padding:6px 10px 2px;border-top:1px solid #eee;margin-top:4px}
+
+.tb-ref{margin:10px 0 12px;padding:12px 14px;border:1px solid #f5d76e;border-radius:12px;background:#fffdf3;font-size:13px;line-height:1.7}.tb-rh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tb-rh i{font-style:normal;font-size:11px;padding:1px 8px;border-radius:10px;background:#e7f5ff;color:#1864ab}.tb-rh i.few{background:#fff4e6;color:#d9480f}.tb-rt{width:100%;border-collapse:collapse;margin:6px 0}.tb-rt td{padding:2px 0}.tb-rt td+td{text-align:right}.tb-rt tr.sum td{border-top:1px solid #e9ecef;padding-top:4px}.tb-rr{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed #e9ecef}.tb-rr span{flex:1}.tb-flash{box-shadow:0 0 0 3px #ffe066;transition:box-shadow .3s}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1172,7 +1174,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.233';
+const APP_VERSION = '0.1.234';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -10636,7 +10638,7 @@ function tbPickBody(k){const T=tbCfg();const o=T.cal[k]||{};const sel=tb.sel||o.
   const d=tbDef(sel);const s=d?tbSpec(Object.assign({},o.c===sel?o:{},{c:sel})):null;
   const grid=L.map(c=>{const u=tbUsed(c[0],k);return `<button class="tb-c ${c[0]===sel?'on':''}" data-a="tb-sel" data-v="${c[0]}"><span class="tb-ci">${c[2]}</span><b>${esc(c[3])}</b><span class="sub">${esc(c[4])}</span><span class="tb-tags"><i class="ok">자동</i><i>${c[1]}</i>${u?`<i class="old">${+u.slice(5)}월에 씀</i>`:''}</span></button>`;}).join('')||'<div class="sub">조건에 맞는 카드가 없어요</div>';
   const det=d?`<div class="tb-det"><div style="font-size:30px">${d[2]}</div><b style="font-size:17px">${esc(d[3])}</b><div class="sub">${esc(d[4])} · 수업 WOD 기록에서 자동 집계</div>
-    <div class="tb-f"><label>비교</label><span>1인당 ${esc(d[9])}</span></div>
+    <div class="tb-f"><label>비교</label><span>1인당 ${esc(d[9])}</span></div><div id="tb-ref">${tbRefHTML(k,sel)}</div>
     ${d[10]!=null?`<div class="tb-f"><label>하루 상한</label><input class="f" id="tb-cap" inputmode="decimal" value="${s.cap??''}"> <span>${d[8]==='m'?'m':esc(d[9])}</span></div>`:''}
     <div class="tb-f"><label>개인 목표</label><input class="f" id="tb-me" inputmode="decimal" value="${s.me??''}"> <span>${esc(d[9])} → 개인 목표 포인트 · 배지</span></div>
     <div class="tb-f"><label>전체 목표</label><input class="f" id="tb-all" inputmode="decimal" value="${s.all??''}"> <span>${esc(d[9])} (세 지점 합계) → 전원 포인트</span></div>
@@ -10668,6 +10670,37 @@ function tbNeedNext(){const d=today();if(+d.slice(8)<25)return '';const [y,m]=d.
 function tbBoardIns(){const s=tbStRead();const c=s&&s.cur;const bar=document.querySelector('.bd-bottom');if(!bar||!c||!c.c||bar.querySelector('.tb-bd'))return;const br=(c.br||[]);if(!br.length)return;
   const el=document.createElement('span');el.className='tb-bd';el.innerHTML=`<b>${c.c.ic||''} ${esc(+c.mon.slice(5)+'월 '+(c.c.n||''))}</b> ${br.map((x,i)=>`<span class="tb-bd${i}">${x.rk||i+1}위 ${esc(String(x.b).replace('점',''))} ${tbN(x.per,c.c.unit)}</span>`).join(' ')}<span class="sub">1인당 ${esc(c.c.unit||'')}</span>`;bar.appendChild(el);}
 if(/[?&]board=/.test(location.search)&&typeof renderBoard==='function'){const _tbRB=renderBoard;renderBoard=function(){const r=_tbRB.apply(this,arguments);try{tbBoardIns();}catch(_){}return r;};}
+
+/* ===== 12/29 목표 참고치 (관리자 0.1.234 · 서버 v29 a_tb_ref) =====
+   · 카드를 고르면 그 카드와 같은 규칙으로 고른 달 직전 3달을 서버가 계산 → 지점별 합계 · 참여 · 1인당 · 개인별 분포
+   · 추천: 개인 목표 = 직전 달 상위 25% 값 · 전체 목표 = 직전 달 세 지점 합계 × 1.1 · 「추천값 넣기」로 칸에 넣음 */
+tb.ref=tb.ref||{};
+function tbRefKey(k,sel){const s=tbSpec({c:sel});return s?k+'|'+JSON.stringify(Object.assign({},s,{me:null,all:null,n:null,desc:null,ic:null,cat:null})):'';}
+function tbNice(x){x=+x||0;if(x<=0)return 0;if(x<=100)return Math.ceil(x);const st=x<=1000?10:x<=10000?50:x<=100000?100:1000;return Math.ceil(x/st)*st;}
+function tbRefRec(r){const ms=(r&&r.mons)||[];const L=ms[ms.length-1];if(!L)return null;const few=!(r.pos>=Math.max(5,(r.cnt||0)*0.3));
+  return {L,few,me:tbNice(r.p75),all:tbNice((+L.total||0)*1.1)};}
+function tbRefLoad(k,sel){const key=tbRefKey(k,sel);if(!key||tb.ref[key])return;
+  if(typeof syOn!=='function'||!syOn()){tb.ref[key]={off:1};return;}
+  tb.ref[key]={wait:1};const s=tbSpec({c:sel});
+  syRpc('a_tb_ref',{p_c:s,p_mon:k}).then(r=>{tb.ref[key]={d:r};}).catch(e=>{tb.ref[key]={err:/a_tb_ref/.test(e.message)?'서버에 v29 SQL이 아직 없어요':'불러오지 못했어요 · '+e.message};})
+   .then(()=>{const el=document.getElementById('tb-ref');if(el&&tb.sel===sel&&tb.k===k)el.innerHTML=tbRefHTML(k,sel);});}
+function tbRefHTML(k,sel){const d=tbDef(sel);if(!d)return '';const key=tbRefKey(k,sel);let o=tb.ref[key];if(!o){tbRefLoad(k,sel);o=tb.ref[key]||{wait:1};}
+  const u=esc(d[9]);const fm=v=>{v=+v||0;return (Math.round(v*10)/10).toLocaleString();};
+  const box=b=>`<div class="tb-ref">${b}</div>`;
+  if(o.off)return box('<div class="sub">📊 지난달 실제 기록은 서버에 연결되면 보여요</div>');
+  if(o.err)return box(`<div class="sub">📊 ${esc(o.err)}</div>`);
+  if(o.wait)return box('<div class="sub">📊 지난달 기록 계산 중…</div>');
+  const r=o.d||{};const R=tbRefRec(r);if(!R)return box('<div class="sub">📊 참고할 지난 기록이 없어요</div>');const L=R.L;
+  const mm=x=>+String(x).slice(5)+'월';
+  const rows=(L.br||[]).map(x=>`<tr><td>${esc(x.b)}</td><td>${fm(x.sum)}${u}</td><td>${x.n}명</td><td><b>${fm(x.per)}${u}</b></td></tr>`).join('');
+  const per=L.n>0?L.total/L.n:0;
+  return box(`<div class="tb-rh"><b>📊 지난달(${mm(L.mon)}) 실제 기록</b>${L.part?'<i>진행 중 · 오늘까지</i>':''}${R.few?'<i class="few">기록 적음 · 참고만</i>':''}</div>
+   <table class="tb-rt"><tr class="sub"><td></td><td>합계</td><td>참여</td><td>1인당</td></tr>${rows}<tr class="sum"><td><b>세 지점</b></td><td><b>${fm(L.total)}${u}</b></td><td>${L.n}명</td><td><b>${fm(per)}${u}</b></td></tr></table>
+   <div class="sub">개인별 · 중간값 ${fm(r.p50)}${u} · 상위 25% ${fm(r.p75)}${u} 이상 · 상위 10% ${fm(r.p90)}${u} 이상${(r.mons||[]).length>1?' · 최근 합계 '+r.mons.map(x=>mm(x.mon)+' '+fm(x.total)).join(' → '):''}</div>
+   ${R.all>0?`<div class="tb-rr"><span>💡 <b>추천</b> 개인 목표 <b>${fm(R.me)}${u}</b> (상위 25%) · 전체 목표 <b>${fm(R.all)}${u}</b> (지난달 × 1.1)</span><button type="button" class="btn sm pri" data-a="tb-refuse" data-me="${R.me}" data-all="${R.all}">추천값 넣기</button></div>`:'<div class="sub" style="margin-top:6px">지난달 기록이 0이라 추천값이 없어요 · 직접 정해 주세요</div>'}`);}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a="tb-refuse"]');if(!el)return;e.preventDefault();e.stopPropagation();
+  const me=document.getElementById('tb-me'),al=document.getElementById('tb-all');if(me&&+el.dataset.me>0)me.value=el.dataset.me;if(al)al.value=el.dataset.all;
+  [me,al].forEach(x=>{if(x){x.classList.add('tb-flash');setTimeout(()=>x.classList.remove('tb-flash'),900);}});toast('추천값을 넣었어요 · 직접 고쳐도 돼요','ok');},true);
 
 /* ===== 12/28 수업 상세 「출석부」: 주 이용 회원 · 예약 탭을 하나로 =====
    · 위쪽: 출석 · 출석부/정원 · 아직 · 결석·노쇼 + 「✅ 출석 N명 · 이름」 한 줄
