@@ -473,7 +473,7 @@ html[data-theme=dark] .scx .scl.chg,html[data-theme=dark] .scx .scl.ed{color:#1d
 /* ---- 연결 정보 (공개용 키 · 테스트 프로젝트) ---- */
 const SB='https://vhdevyprwnsekkpmmvoq.supabase.co';
 const SBKEY='sb_publishable_LfsRmQfR5nlsqHi5riVPWQ_w81rAygK';
-/* 12/26 오류 블랙박스 (link-3.80): 화면 오류 · 처리 안 된 오류 · 알 수 없는 서버 거절을 서버(e_log)에 기록 · 같은 내용 한 번 · 최대 20건 · 비밀번호 · 토큰 내용은 보내지 않음 */
+/* 12/26 오류 블랙박스 (회원 앱 12/26): 화면 오류 · 처리 안 된 오류 · 알 수 없는 서버 거절을 서버(e_log)에 기록 · 같은 내용 한 번 · 최대 20건 · 비밀번호 · 토큰 내용은 보내지 않음 */
 const EL={n:0,seen:{}};
 function elSend(msg,detail){try{msg=String(msg||'').slice(0,300);if(!msg||EL.n>=20||EL.seen[msg]||!/^https?:/.test(SB))return;EL.seen[msg]=1;EL.n++;
   let tk='';try{tk=(typeof L!=='undefined'&&L&&L.token)||'';}catch(_){}
