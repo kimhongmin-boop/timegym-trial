@@ -1065,6 +1065,23 @@ tr.ntc-old td{opacity:.55}
 .md-tall{display:flex;align-items:center;gap:8px;font-weight:700;padding:6px 0;border-bottom:1px solid var(--line)}
 .md-tlist{max-height:40vh;overflow:auto;margin:4px 0 8px}
 .md-trow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #f1f3f5;cursor:pointer}.md-trow .sub{margin-left:auto}
+/* 12/28 팀 대항전 */
+.tb-cal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:10px}
+.tb-m{border:1px solid #dee2e6;background:#fff;border-radius:10px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;cursor:pointer;min-width:0}
+.tb-m.now{border-color:#c92a2a;background:#fff5f5}.tb-m.empty{background:#f8f9fa;color:#868e96}.tb-m.need{border-color:#c92a2a;border-style:dashed}
+.tb-mm{font-size:11px;color:#888}.tb-mi{font-size:22px;line-height:1.3}.tb-mn{font-size:12px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tb-mc{font-size:11px;color:#c92a2a}
+.tb-now{background:#f8f9fa;border-radius:12px;padding:12px 14px;margin-top:10px}.tb-nh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.tb-bar{display:grid;grid-template-columns:90px minmax(0,1fr) 70px 70px;gap:10px;align-items:center;font-size:13px;margin-top:4px}.tb-bar>div{height:10px;background:#e9ecef;border-radius:6px;overflow:hidden}
+.tb-bar i{display:block;height:100%;background:#c92a2a}.tb-bar i.b1{background:#1971c2}.tb-bar i.b2{background:#2f9e44}.tb-bar b{text-align:right}
+.tb-rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;margin-top:10px;font-size:12px;background:#f8f9fa;border-radius:10px;padding:10px 12px}.tb-rules b{display:inline-block;min-width:34px}
+.modal.tb-wide{width:min(1180px,96vw);max-width:none}
+.tb-pk{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}.tb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;max-height:56vh;overflow:auto;padding:2px}
+.tb-c{border:1px solid #dee2e6;border-radius:10px;padding:8px;background:#fff;text-align:left;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px}.tb-c.on{border:2px solid #c92a2a}
+.tb-ci{font-size:20px}.tb-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}.tb-tags i{font-style:normal;font-size:10px;background:#f1f3f5;border-radius:5px;padding:1px 5px}.tb-tags i.ok{background:#e6fcf5;color:#087f5b}.tb-tags i.old{background:#fff0f6;color:#c2255c}
+.tb-det{border:1px solid #dee2e6;border-radius:12px;padding:14px;font-size:13px;line-height:1.7}.tb-f{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}.tb-f label{width:70px;font-weight:700}.tb-f input.f{width:90px;display:inline-block}
+.tb-tip{background:#fff9db;border-radius:8px;padding:8px 10px;font-size:12px;margin-top:10px}
+.tb-bd{margin-left:auto;display:flex;gap:1vw;align-items:center}.tb-bd .tb-bd0{color:#ff6b6b}.tb-bd .tb-bd1{color:#74c0fc}.tb-bd .tb-bd2{color:#8ce99a}
+@media (max-width:1100px){.tb-cal{grid-template-columns:repeat(6,minmax(0,1fr))}.tb-pk{grid-template-columns:1fr}}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1141,7 +1158,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.227';
+const APP_VERSION = '0.1.228';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -10483,6 +10500,139 @@ function tvlgShow(x){let el=document.getElementById('tvlg');if(!el){el=document.
   el.innerHTML=`<span class="tvlg-i">🎉</span><b>축하해요! ${esc(x.nm||'회원')} 님 <span class="tvlg-t">${esc(x.txt||'')}</span> 승급</b><span class="tvlg-s">TIME GYM 리그</span>`;
   el.className='on';TVLG.on=setTimeout(()=>{el.className='';TVLG.on=null;setTimeout(tvlgTick,800);},30000);}
 if(/[?&]board=/.test(location.search))setInterval(tvlgTick,5000);
+
+/* ===== 12/28 팀 대항전 (리그 · 포인트 탭) =====
+   · 카드 46장 중 달마다 1장 · 12개월 달력에 꽂아 두면 1일 시작 · 말일 마감 · 다음 달 1일 서버가 정산해 포인트 지급
+   · 집계는 서버(v28): 그달 출석한 회원 = 참여자 · 지점 1인당 = 지점 합계 ÷ 참여자 · 수업 WOD 기록만 · 하루 인정 상한
+   · 숫자(하루 상한 · 개인 목표 · 전체 목표)는 카드마다 바꿀 수 있음 · 보상 포인트는 포인트 설정(팀 대항전 · 미션)에서
+   · 데스크 창이 1분마다 현황(a_tb_state)을 받아 이 PC 저장소(tg_tbstate)에 둠 → 회원용 화면(TV) 아래 띠에 표시 */
+const TB_CAT=['전신','체조','하체','리프팅','거리','출석','실력','특별'];
+/* [id, 분류, 그림, 이름, 세는 것, 종류, 동작, 제외, 단위(reps·m·cal), 표시 단위, 하루 상한, 개인 목표] */
+const TB_CARDS=[
+ ['burpee','전신','🔥','버피 대항전','Burpee 계열','mv',['Burpee'],['Box Jump'],'reps','개',150,300],
+ ['du','전신','🪢','줄넘기 대항전','Double Under','mv',['Double Under'],[],'reps','개',500,1500],
+ ['su','전신','➰','싱글언더 대항전','Single Under','mv',['Single Under'],[],'reps','개',800,2000],
+ ['wb','전신','🏐','월볼 대항전','Wall Ball','mv',['Wall Ball'],[],'reps','개',200,500],
+ ['box','전신','📦','박스 대항전','Box Jump · Step Over','mv',['Box Jump','Box Step'],[],'reps','개',150,300],
+ ['kb','전신','🔔','케틀벨 대항전','KB Swing','mv',['KB Swing','Kettlebell Swing'],[],'reps','개',200,500],
+ ['thr','전신','🚀','스러스터 대항전','Thruster','mv',['Thruster','Cluster'],[],'reps','개',150,300],
+ ['dbs','전신','🧱','덤벨 대항전','DB Snatch · Devil Press','mv',['DB Snatch','Dumbbell Snatch','Devil Press'],[],'reps','개',150,300],
+ ['pu','체조','💪','풀업 대항전','Pull-up 계열','mv',['Pull-up','Chest to Bar','C2B'],['Ring'],'reps','개',150,300],
+ ['t2b','체조','🦶','T2B 대항전','Toes to Bar','mv',['Toes to Bar','T2B'],[],'reps','개',150,300],
+ ['push','체조','🙌','푸시업 대항전','Push-up','mv',['Push-up','Push up'],['Handstand'],'reps','개',200,500],
+ ['situp','체조','🌀','싯업 대항전','Sit-up · GHD','mv',['Sit-up','GHD'],[],'reps','개',200,500],
+ ['hspu','체조','🤸','물구나무 대항전','HSPU','mv',['Handstand Push-up','HSPU'],[],'reps','개',100,150],
+ ['mu','체조','🧗','머슬업 대항전','Bar · Ring MU','mv',['Muscle-up','Muscle up'],[],'reps','개',50,50],
+ ['rope','체조','🪝','로프 대항전','Rope Climb','mv',['Rope Climb'],[],'reps','회',30,30],
+ ['gym','체조','⭐','체조 총합전','체조 동작 전체','mv',['Pull-up','Chest to Bar','Toes to Bar','Push-up','Sit-up','Handstand','Muscle-up','Rope Climb','Dip'],[],'reps','개',300,800],
+ ['sq','하체','🦵','스쿼트 대항전','모든 스쿼트','mv',['Squat'],[],'reps','개',300,800],
+ ['lunge','하체','🚶','런지 대항전','Lunge','mv',['Lunge'],[],'reps','개',200,500],
+ ['pistol','하체','🦩','피스톨 대항전','Pistol','mv',['Pistol'],[],'reps','개',100,200],
+ ['stepup','하체','🪜','스텝업 대항전','Step-up','mv',['Step-up','Step up'],[],'reps','개',200,400],
+ ['lift','리프팅','🏋️','리프팅 대항전','바벨 반복 수 전체','mv',['Snatch','Clean','Jerk','Deadlift','Back Squat','Front Squat','Overhead Squat','Press','Thruster'],['DB','Dumbbell','KB','Wall','Air Squat'],'reps','개',150,400],
+ ['dl','리프팅','⛓️','데드리프트 대항전','Deadlift','mv',['Deadlift'],['DB','Dumbbell','KB'],'reps','개',100,200],
+ ['sqt','리프팅','🧊','바벨 스쿼트 대항전','Back · Front · OH Squat','mv',['Back Squat','Front Squat','Overhead Squat'],[],'reps','개',100,200],
+ ['cln','리프팅','🥇','클린 대항전','Clean · C&J','mv',['Clean'],['DB','Dumbbell','KB'],'reps','개',100,200],
+ ['sn','리프팅','⚡','스내치 대항전','Snatch','mv',['Snatch'],['DB','Dumbbell','KB'],'reps','개',100,150],
+ ['oh','리프팅','🙆','오버헤드 대항전','Press · Push Press · Jerk','mv',['Press','Jerk'],['Bench','Leg'],'reps','개',100,200],
+ ['row','거리','🚣','로잉 대항전','Row','mv',['Row'],['Ring Row','Bent','Renegade','Upright'],'m','km',10000,20],
+ ['run','거리','🏃','러닝 대항전','Run','mv',['Run'],[],'m','km',8000,15],
+ ['bike','거리','🚴','바이크 대항전','Bike','mv',['Bike'],[],'cal','cal',150,400],
+ ['ski','거리','⛷️','스키 대항전','SkiErg','mv',['Ski'],[],'cal','cal',150,400],
+ ['cardio','거리','🌊','유산소 총합전','Row + Run 거리','mv',['Row','Run'],['Ring Row','Bent','Renegade','Upright'],'m','km',15000,30],
+ ['carry','거리','🧳','캐리 대항전','Farmer · Sandbag Carry','mv',['Carry'],[],'m','km',400,2],
+ ['att','출석','✅','출석왕','한 달 출석','att',[],[],'','회',null,12],
+ ['w3','출석','🔁','주 3회 클럽','주 3회 채운 주','w3',[],[],'','주',null,4],
+ ['streak','출석','🔗','개근 챌린지','4주 연속 주 3회 달성자','streak',[],[],'','명',null,1],
+ ['log','출석','📝','기록왕','WOD 기록 남긴 수','log',[],[],'','회',1,12],
+ ['rx','실력','🎯','Rx 도전','Rx 기록 (첫 Rx는 2회)','rx',[],[],'','회',1,6],
+ ['pr','실력','📈','PR 사냥','PR 갱신','pr',[],[],'','회',null,3],
+ ['bm','실력','🏁','벤치마크 데이','정한 WOD 참여율','join',[],[],'','참여',null,1],
+ ['hero','실력','🎖️','히어로 WOD 데이','정한 Hero WOD 참여율','join',[],[],'','참여',null,1],
+ ['rm','실력','🔺','1RM 측정 주간','정한 리프트 측정 참여율','join',[],[],'','참여',null,1],
+ ['open','실력','🌐','오픈 워크아웃 데이','오픈 와크아웃 참여율','join',[],[],'','참여',null,1],
+ ['total','특별','🎉','송년 총합전','모든 동작 개수','mv',[],[],'reps','개',600,3000],
+ ['mix','특별','🎲','주간 랜덤 동작','매주 바뀌는 동작 (주마다 1개)','mv',[],[],'reps','개',200,500],
+ ['year','특별','🔢','2027 챌린지','모든 동작 개수 · 전체 목표 2,027의 배수','mv',[],[],'reps','개',600,2027],
+ ['relay','특별','🤝','릴레이 데이','정한 하루의 모든 동작 개수','mv',[],[],'reps','개',null,300]];
+const TB_REC={1:'att',2:'burpee',3:'bm',4:'wb',5:'lift',6:'rx',7:'row',8:'du',9:'bm',10:'pu',11:'sq',12:'total'};
+const tbDef=id=>TB_CARDS.find(c=>c[0]===id);
+function tbCfg(){const st=S.settings;if(!st.tb||typeof st.tb!=='object')st.tb={};const T=st.tb;if(!T.cal||typeof T.cal!=='object')T.cal={};if(!T.yr)T.yr=2027;
+  if(!T.seeded){T.seeded=1;Object.entries(TB_REC).forEach(([m,c])=>{const k=T.yr+'-'+String(m).padStart(2,'0');if(!T.cal[k])T.cal[k]={c};});}return T;}
+const tbMk=(y,m)=>y+'-'+String(m).padStart(2,'0');
+function tbCur(){const d=today();return d.slice(0,7);}
+/* 서버로 보낼 카드 규칙 (덱 + 달마다 바꾼 숫자) */
+function tbSpec(o){const d=tbDef(o.c);if(!d)return null;const [id,cat,ic,n,desc,ty,mv,ex,u,unit,cap,me]=d;const pick=(k,v)=>o[k]!=null&&o[k]!==''?o[k]:v;
+  const meV=pick('me',me);const s={c:id,n,ic,cat,desc,ty,mv,ex,u,unit,cap:pick('cap',cap),me:meV,all:pick('all',id==='year'?2027*30:Math.round((+meV||0)*60))};
+  if(ty==='join'){s.t=o.t||'';s.from=o.from||'';s.to=o.to||'';}
+  if(id==='mix')s.weeks=(o.weeks&&o.weeks.filter(Boolean).length?o.weeks:['Burpee','Wall Ball','KB Swing','Pull-up','Air Squat']).filter(Boolean);
+  if(id==='relay')s.day=o.day||'';return s;}
+function tbPayload(){const T=tbCfg();const cal={};Object.entries(T.cal).forEach(([k,o])=>{const s=o&&o.c?tbSpec(o):null;if(s)cal[k]=s;});return {cal};}
+const tb={h:'',busy:false,st:null,cat:'전체',q:'',hide:false};
+async function tbSync(force){if(tb.busy||typeof syOn!=='function'||!syOn()||!isAdmin())return;const p=JSON.stringify(tbPayload());if(!force&&p===tb.h)return;tb.busy=true;
+  try{await syRpc('a_tb_cfg',{p:JSON.parse(p)});tb.h=p;}catch(e){if(force)toast(/a_tb_cfg/.test(e.message)?'서버에 v28 SQL이 아직 없어요':'팀 대항전 서버 반영 실패: '+e.message,'bad');}finally{tb.busy=false;}}
+{const _tbPush=syPush;syPush=async function(){const r=await _tbPush.apply(this,arguments);tbSync(false);return r;};}
+/* 현황: 데스크 창이 받아 저장소에 둠 (TV도 이것을 씀) */
+function tbStRead(){try{return JSON.parse(localStorage.getItem('tg_tbstate')||'null');}catch(_){return null;}}
+async function tbPull(){if(/[?&]board=/.test(location.search)||typeof syOn!=='function'||!syOn()||!isAdmin())return;
+  try{const s=await syRpc('a_tb_state',{});s.got=Date.now();tb.st=s;try{localStorage.setItem('tg_tbstate',JSON.stringify(s));}catch(_){}if(ui.tab==='league')render();}catch(e){}}
+setTimeout(()=>{tbPull();setInterval(tbPull,60000);},5000);
+function tbN(v,u){if(u==='참여'||u==='명')return Math.round((+v||0)*100)+'%';return (Math.round((+v||0)*10)/10).toLocaleString();}
+function tbUsed(id,k){const T=tbCfg();const [y,m]=k.split('-').map(Number);for(let i=1;i<=6;i++){let mm=m-i,yy=y;if(mm<=0){mm+=12;yy--;}const o=T.cal[tbMk(yy,mm)];if(o&&o.c===id)return tbMk(yy,mm);}return '';}
+/* ---------- 리그 · 포인트 탭 카드 ---------- */
+function tbCard(){if(!isAdmin())return '';const T=tbCfg();const hq=me().role==='hq';const cur=tbCur();const st=tb.st||tbStRead();
+  const cal=[];for(let m=1;m<=12;m++){const k=tbMk(T.yr,m);const o=T.cal[k];const d=o&&tbDef(o.c);
+    cal.push(`<button class="tb-m ${k===cur?'now':''} ${d?'':'empty'} ${!d&&k===tbNeedNext()?'need':''}" ${hq?`data-a="tb-pick" data-v="${k}"`:'disabled'} aria-label="${m}월 ${d?d[3]:'카드 없음'}"><span class="tb-mm">${m}월${k===cur?' · 진행 중':''}</span><span class="tb-mi">${d?d[2]:'＋'}</span><span class="tb-mn">${d?esc(d[3]):'카드 고르기'}</span>${hq?`<span class="tb-mc">${d?'바꾸기':''}</span>`:''}</button>`);}
+  let now='';const c=st&&st.cur;
+  if(c&&c.c){const br=c.br||[];const mx=Math.max(1,...br.map(x=>+x.per||0));
+    now=`<div class="tb-now"><div class="tb-nh"><span style="font-size:22px">${c.c.ic||''}</span><b>${esc(c.mon.slice(5).replace(/^0/,''))}월 ${esc(c.c.n||'')}</b><span class="sub">${c.c.unit==='참여'||c.c.unit==='명'?'참여율':'1인당 '+esc(c.c.unit||'')} · ${st.days}일 남음${c.c.unit==='참여'||c.c.unit==='명'?'':` · 세 지점 합계 ${tbN(c.total)}${c.c.all?' / 전체 목표 '+tbN(c.c.all):''}`}</span></div>
+      ${br.map((x,i)=>`<div class="tb-bar"><span>${i+1}. ${esc(x.b)}</span><div><i style="width:${Math.round(100*(+x.per||0)/mx)}%" class="b${i}"></i></div><b>${tbN(x.per,c.c.unit)}${c.c.unit==='참여'||c.c.unit==='명'?'':esc(c.c.unit||'')}</b><span class="sub">${x.n}명 참여</span></div>`).join('')}</div>`;}
+  else now=`<div class="sub" style="margin:8px 0">${typeof syOn==='function'&&syOn()?(st?'이번 달 카드가 없거나 서버에 아직 안 올라갔어요':'현황 불러오는 중…'):'서버 연동을 켜면 이번 달 지점 순위가 여기에 보여요'}</div>`;
+  const P=typeof pntCfg==='function'?pntCfg().rules:{};const rw=['tb1','tb2','tbme','tball'].map(k=>P[k]?`${({tb1:'1위',tb2:'2위',tbme:'개인 목표',tball:'전체 목표'})[k]} ${P[k].on?pntN(P[k].p)+'P':'꺼짐'}`:'').join(' · ');
+  return `<div class="card tb-card" style="grid-column:1/-1;margin-bottom:14px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:16px">팀 대항전</b><span class="sub">매달 카드 1장 · 세 지점 1인당 비교 · 수업 WOD 기록으로 자동 집계 · 1일 시작 · 말일 마감</span><span style="flex:1"></span>
+   <select class="f" data-a="tb-yr" style="width:auto" ${hq?'':'disabled'}>${[T.yr-1,T.yr,T.yr+1].map(y=>`<option value="${y}" ${y===T.yr?'selected':''}>${y}년</option>`).join('')}</select>${hq?`<button class="btn sm" data-a="tb-sync">서버에 올리기</button>`:''}</div>
+   ${now}<div class="tb-cal">${cal.join('')}</div>
+   <div class="tb-rules"><span><b>비교</b> 1인당 = 지점 합계 ÷ 그달 출석한 회원</span><span><b>인정</b> 수업 WOD 기록만 · 직접 기록 제외 · 스케일도 1개</span><span><b>보상</b> ${rw||'포인트 설정에서'} <span class="sub">(포인트 설정 › 팀 대항전 · 미션)</span></span><span><b>알림</b> 25일이 지나도 다음 달 카드가 없으면 달력 칸이 빨갛게</span></div>
+   <div class="sub" style="margin-top:6px">카드 ${TB_CARDS.length}장 · 칸을 누르면 고르기 · 숫자(하루 상한 · 개인 목표 · 전체 목표)는 카드마다 바꿀 수 있어요</div></div>`;}
+{const _tbPL=pageLeague;pageLeague=function(){const h=_tbPL.apply(this,arguments);const c=tbCard();if(!c)return h;const i=h.indexOf('<div class="card lq-card"');return i<0?h.replace('<div class="lq-wrap">','<div class="lq-wrap">'+c):h.slice(0,i)+c+h.slice(i);};}
+/* ---------- 카드 고르기 창 ---------- */
+function tbPickBody(k){const T=tbCfg();const o=T.cal[k]||{};const sel=tb.sel||o.c||'';const q=tb.q.trim().toLowerCase();
+  const L=TB_CARDS.filter(c=>(tb.cat==='전체'||c[1]===tb.cat)&&(!q||(c[3]+' '+c[4]).toLowerCase().includes(q))&&(!tb.hide||!tbUsed(c[0],k)||c[0]===sel));
+  const d=tbDef(sel);const s=d?tbSpec(Object.assign({},o.c===sel?o:{},{c:sel})):null;
+  const grid=L.map(c=>{const u=tbUsed(c[0],k);return `<button class="tb-c ${c[0]===sel?'on':''}" data-a="tb-sel" data-v="${c[0]}"><span class="tb-ci">${c[2]}</span><b>${esc(c[3])}</b><span class="sub">${esc(c[4])}</span><span class="tb-tags"><i class="ok">자동</i><i>${c[1]}</i>${u?`<i class="old">${+u.slice(5)}월에 씀</i>`:''}</span></button>`;}).join('')||'<div class="sub">조건에 맞는 카드가 없어요</div>';
+  const det=d?`<div class="tb-det"><div style="font-size:30px">${d[2]}</div><b style="font-size:17px">${esc(d[3])}</b><div class="sub">${esc(d[4])} · 수업 WOD 기록에서 자동 집계</div>
+    <div class="tb-f"><label>비교</label><span>1인당 ${esc(d[9])}</span></div>
+    ${d[10]!=null?`<div class="tb-f"><label>하루 상한</label><input class="f" id="tb-cap" inputmode="decimal" value="${s.cap??''}"> <span>${d[8]==='m'?'m':esc(d[9])}</span></div>`:''}
+    <div class="tb-f"><label>개인 목표</label><input class="f" id="tb-me" inputmode="decimal" value="${s.me??''}"> <span>${esc(d[9])} → 개인 목표 포인트 · 배지</span></div>
+    <div class="tb-f"><label>전체 목표</label><input class="f" id="tb-all" inputmode="decimal" value="${s.all??''}"> <span>${esc(d[9])} (세 지점 합계) → 전원 포인트</span></div>
+    ${d[5]==='join'?`<div class="tb-f"><label>대상 WOD</label><input class="f" id="tb-t" placeholder="예: Fran" value="${esc(s.t||'')}"></div><div class="tb-f"><label>측정 기간</label><input class="f" id="tb-from" type="date" value="${esc(s.from||'')}"> ~ <input class="f" id="tb-to" type="date" value="${esc(s.to||'')}"></div><div class="sub">비우면 그달 전체 · WOD 이름이 들어간 기록을 셈</div>`:''}
+    ${d[0]==='mix'?`<div class="tb-f"><label>주마다 동작</label><span>${(s.weeks||[]).concat(['','','','','']).slice(0,5).map((w,i)=>`<input class="f tb-wk" placeholder="${i+1}주" value="${esc(w)}" style="width:96px">`).join(' ')}</span></div>`:''}
+    ${d[0]==='relay'?`<div class="tb-f"><label>릴레이 날</label><input class="f" id="tb-day" type="date" value="${esc(s.day||'')}"></div>`:''}
+    <div class="tb-tip">💡 ${d[5]==='mv'?`이 카드를 고르면 그달 WOD에 「${esc(d[4])}」을(를) 조금 더 자주 넣어 주세요 · WOD 동작 인식으로 세요`:d[5]==='join'?'측정 주간에 그 WOD를 수업에 넣어 주세요':'출석 · 기록만으로 자동으로 세요'}</div><div class="err" id="tb-err"></div></div>`:'<div class="tb-det sub">왼쪽에서 카드를 고르세요</div>';
+  return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">${['전체',...TB_CAT].map(c=>`<button class="btn sm ${tb.cat===c?'pri':'ghost'}" data-a="tb-cat" data-v="${c}">${c} ${c==='전체'?TB_CARDS.length:TB_CARDS.filter(x=>x[1]===c).length}</button>`).join('')}
+   <input class="f" id="tb-q" placeholder="동작 이름으로 찾기" value="${esc(tb.q)}" style="width:180px;margin-left:auto"><label class="sub" style="display:flex;align-items:center;gap:4px"><input type="checkbox" data-a="tb-hide" ${tb.hide?'checked':''}> 최근 6개월에 쓴 카드 숨기기</label></div>
+   <div class="tb-pk"><div class="tb-grid">${grid}</div>${det}</div>`;}
+function tbRead(){const v=id=>{const e=document.getElementById(id);return e?e.value.trim():null;};const num=x=>x==null||x===''?'':+String(x).replace(/[^0-9.]/g,'');
+  return {cap:num(v('tb-cap')),me:num(v('tb-me')),all:num(v('tb-all')),t:v('tb-t')||'',from:v('tb-from')||'',to:v('tb-to')||'',day:v('tb-day')||'',weeks:[...document.querySelectorAll('.tb-wk')].map(x=>x.value.trim())};}
+function tbPickRedraw(k){const b=document.getElementById('tb-box');if(!b)return;const keep=tbRead();tb.keep=keep;b.innerHTML=tbPickBody(k);}
+function tbPick(k){const T=tbCfg();tb.sel=(T.cal[k]||{}).c||'';tb.k=k;tb.q='';const [y,m]=k.split('-');
+  modal({title:`${y}년 ${+m}월 카드 고르기`,body:`<div id="tb-box">${tbPickBody(k)}</div>`,ok:'이 달 카드로 정하기',
+   collect:()=>{if(!tb.sel){const e=document.getElementById('tb-err');if(e)e.textContent='카드를 골라 주세요';toast('카드를 골라 주세요','bad');return null;}const r=tbRead();
+     if(r.me!==''&&!(r.me>0)){document.getElementById('tb-err').textContent='개인 목표는 0보다 큰 숫자로 적어 주세요.';return null;}return Object.assign({c:tb.sel},r);},
+   onOk:r=>{const T=tbCfg();const d=tbDef(r.c);const o={c:r.c};['cap','me','all','t','from','to','day'].forEach(x=>{if(r[x]!==''&&r[x]!=null)o[x]=r[x];});if(r.c==='mix'&&r.weeks.some(Boolean))o.weeks=r.weeks;
+     const old=T.cal[k]&&tbDef(T.cal[k].c);T.cal[k]=o;commit('팀 대항전',`${+k.slice(5)}월 ${old?old[3]+' → ':''}${d[3]}`);render();tbSync(true);toast(`${+k.slice(5)}월은 ${d[3]}로 정했어요`,'ok');}});
+  setTimeout(()=>{const m=document.querySelector('#modal .modal');if(m)m.classList.add('tb-wide');},0);}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,v=el.dataset.v;if(!['tb-pick','tb-sel','tb-cat','tb-sync','tb-hide'].includes(a))return;
+  if(a==='tb-hide'){tb.hide=el.checked;tbPickRedraw(tb.k);return;}e.preventDefault();e.stopPropagation();
+  if(a==='tb-pick')tbPick(v);else if(a==='tb-sel'){tb.sel=v;tbPickRedraw(tb.k);}else if(a==='tb-cat'){tb.cat=v;tbPickRedraw(tb.k);}else if(a==='tb-sync'){tbSync(true).then(()=>{toast('팀 대항전 달력을 서버에 올렸어요','ok');tbPull();});}},true);
+document.addEventListener('input',e=>{if(e.target.id==='tb-q'){tb.q=e.target.value;const k=tb.k;const pos=e.target.selectionStart;tbPickRedraw(k);const q=document.getElementById('tb-q');if(q){q.focus();try{q.setSelectionRange(pos,pos);}catch(_){}}}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.a==='tb-yr'){const T=tbCfg();T.yr=+t.value;render();}});
+/* 25일 이후 다음 달 카드가 없으면 홈 알림 (본사) */
+function tbNeedNext(){const d=today();if(+d.slice(8)<25)return '';const [y,m]=d.split('-').map(Number);const nk=m===12?tbMk(y+1,1):tbMk(y,m+1);const o=tbCfg().cal[nk];return o&&o.c?'':nk;}
+/* ---------- 회원용 화면(TV) 아래 띠 ---------- */
+function tbBoardIns(){const s=tbStRead();const c=s&&s.cur;const bar=document.querySelector('.bd-bottom');if(!bar||!c||!c.c||bar.querySelector('.tb-bd'))return;const br=(c.br||[]);if(!br.length)return;
+  const el=document.createElement('span');el.className='tb-bd';el.innerHTML=`<b>${c.c.ic||''} ${esc(+c.mon.slice(5)+'월 '+(c.c.n||''))}</b> ${br.map((x,i)=>`<span class="tb-bd${i}">${i+1}. ${esc(String(x.b).replace('점',''))} ${tbN(x.per,c.c.unit)}</span>`).join(' ')}<span class="sub">1인당 ${esc(c.c.unit||'')}</span>`;bar.appendChild(el);}
+if(/[?&]board=/.test(location.search)&&typeof renderBoard==='function'){const _tbRB=renderBoard;renderBoard=function(){const r=_tbRB.apply(this,arguments);try{tbBoardIns();}catch(_){}return r;};}
 
 /* ===== 12/23 관리자 툴 위쪽 탭 정리: 14개 → 8개 묶음 + 묶음 안의 작은 탭 =====
    · 화면(ui.tab) 이름은 그대로 · 위쪽은 묶음, 그 아래 줄에 작은 탭 (버튼은 예전처럼 data-a="tab")
