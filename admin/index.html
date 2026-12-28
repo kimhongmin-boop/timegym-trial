@@ -1172,7 +1172,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.232';
+const APP_VERSION = '0.1.233';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -10435,7 +10435,7 @@ document.addEventListener('input',e=>{if(e.target.id==='xf-q'){XF.st.q=e.target.
 document.addEventListener('change',e=>{if(e.target.id==='xf-d'){xfGrab();xfRe();}else if(e.target.id==='xf-m'&&XF.st)XF.st.m=e.target.value;},true);
 
 /* ===== 12/28 이날 운영 바꾸기 (관리자 0.1.225 · 0.1.231 요일 시간표로) =====
-   · 묶음은 이름을 정해 두지 않음: 지점 시간표에서 수업 시각이 똑같은 요일끼리 자동으로 묶음 (예: 월·금 · 화·목 · 수 · 토)
+   · 묶음은 고정: 월·금 · 화·목 · 수 · 토 (메뉴: 월·금 수업으로 · 화·목 수업으로 · 수 수업으로 · 토 수업으로 · 휴무로 · 원래대로 · 0.1.233)
    · 날짜마다 지점별로 「월·금 수업 · 화·목 수업 · … · 휴무 · 원래대로」를 고름 (S.settings.dayOp['JG|2026-12-30'] = 'w1' = 그 묶음의 첫 요일)
    · 예전 값은 그대로 읽음: base → 월요일 · wed → 수요일 · wk → 토요일
    · 공휴일 운영(지점별 S.settings.holRun): 토 수업(기본, 값 'wk') / 휴무 → 공휴일은 자동으로 토 수업
@@ -10444,12 +10444,12 @@ document.addEventListener('change',e=>{if(e.target.id==='xf-d'){xfGrab();xfRe();
    · 같은 시각 예약은 바뀐 수업으로 이어짐 */
 const DOP_OLD={base:'w1',wed:'w3',wk:'w6'};
 function dopW(m){m=DOP_OLD[m]||m;return /^w[1-6]$/.test(m||'')?+m.slice(1):null;}
-/* 지점 시간표에서 수업 시각이 같은 요일끼리 묶음 */
-function dopGroups(b,d){const t=d||today();const sig={};for(let w=1;w<=6;w++){if(closedDows(b).includes(w))continue;
-  const L=S.classes.filter(c=>!c.deleted&&!c.event&&!c.dop&&c.branchId===b&&c.dow===w&&(!c.from||c.from<=t)&&(!c.to||c.to>=t)).map(c=>c.time).sort();if(!L.length)continue;const k=L.join(',');(sig[k]=sig[k]||[]).push(w);}
-  return Object.values(sig).sort((x,y)=>x[0]-y[0]).map(ws=>({k:'w'+ws[0],dows:ws,nm:ws.map(w=>'일월화수목금토'[w]).join('·')+' 수업'}));}
-function dopKey(b,w,d){const g=dopGroups(b,d).find(g=>g.dows.includes(w));return g?g.k:'w'+w;}
-function dopNm(b,m,d){const w=dopW(m);if(w==null)return '';const g=dopGroups(b,d).find(g=>g.dows.includes(w));return g?g.nm:'일월화수목금토'[w]+' 수업';}
+/* 요일 묶음은 고정: 월·금 · 화·목 · 수 · 토 (그 지점에 수업이 있는 묶음만 보여 줌) · 시간표는 묶음의 첫 요일(월 · 화)을 가져옴 */
+const DOP_FIX=[[1,5],[2,4],[3],[6]];
+function dopGroups(b,d){const t=d||today();const has=w=>!closedDows(b).includes(w)&&S.classes.some(c=>!c.deleted&&!c.event&&!c.dop&&c.branchId===b&&c.dow===w&&(!c.from||c.from<=t)&&(!c.to||c.to>=t));
+  return DOP_FIX.filter(ws=>has(ws[0])).map(ws=>({k:'w'+ws[0],dows:ws,nm:ws.map(w=>'일월화수목금토'[w]).join('·')+' 수업',go:ws.map(w=>'일월화수목금토'[w]).join('·')+' 수업으로'}));}
+function dopKey(b,w,d){const g=DOP_FIX.find(ws=>ws.includes(w));return g?'w'+g[0]:'w'+w;}
+function dopNm(b,m,d){const w=dopW(m);if(w==null)return '';const g=DOP_FIX.find(ws=>ws.includes(w))||[w];return g.map(x=>'일월화수목금토'[x]).join('·')+' 수업';}
 const DOP_G=new Proxy({},{get:(o,k)=>dopW(k)});
 function dopMap(){const st=S.settings||{};return st.dayOp&&typeof st.dayOp==='object'?st.dayOp:{};}
 function dopHolRun(b){const r=((S.settings||{}).holRun||{})[b];return r==='off'?'off':'wk';}
@@ -10487,7 +10487,7 @@ function dopPreview(b,d,m){const t=today();const cur=S.classes.filter(c=>!c.dele
   return {cur,next,close:now.filter(c=>!nt.has(c.time)),keep,cancel:bk.length-keep};}
 function dopMenu(el){const b=el.dataset.b,d=el.dataset.d;document.querySelectorAll('.dop-pop').forEach(x=>x.remove());const m=dopMode(b,d)||(isClosed(b,d)?'off':'orig');
   const pop=document.createElement('div');pop.className='dop-pop';const G=dopGroups(b,d);const nm=k=>k==='orig'?'원래대로':k==='off'?'휴무로':dopNm(b,k,d)+'으로';const own=dopKey(b,D.dow(d),d);
-  pop.innerHTML=`<div class="sub" style="padding:6px 10px">${'일월화수목금토'[D.dow(d)]} ${D.md(d)} · ${brName(b)}</div><div class="dop-h">이날 운영 바꾸기</div>${G.map(g=>g.k).concat(['off','orig']).map(k=>`<button class="dop-it ${k===m||(k===own&&m==='orig')?'on':''}" data-a="dop-pick" data-b="${b}" data-d="${d}" data-v="${k}">${nm(k)}</button>`).join('')}<div class="dop-note">시간표가 같은 요일끼리 자동으로 묶어요</div>`;
+  pop.innerHTML=`<div class="sub" style="padding:6px 10px">${'일월화수목금토'[D.dow(d)]} ${D.md(d)} · ${brName(b)}</div><div class="dop-h">이날 운영 바꾸기</div>${G.map(g=>g.k).concat(['off','orig']).map(k=>`<button class="dop-it ${k===m||(k===own&&m==='orig')?'on':''}" data-a="dop-pick" data-b="${b}" data-d="${d}" data-v="${k}">${nm(k)}</button>`).join('')}<div class="dop-note">고른 요일의 시간표(수업 종류 · 코치 포함)를 이날 하루 가져와요</div>`;
   const r=el.getBoundingClientRect();pop.style.left=Math.min(r.left+window.scrollX,window.innerWidth-260)+'px';pop.style.top=(r.bottom+window.scrollY+4)+'px';document.body.appendChild(pop);}
 function dopOpen(b,d,m){document.querySelectorAll('.dop-pop').forEach(x=>x.remove());const p=dopPreview(b,d,m);const label=m==='orig'?'원래대로':m==='off'?'휴무':dopNm(b,m,d);
   const L=l=>l.slice().sort((a,c)=>a.time<c.time?-1:1).map(c=>`${c.time} ${esc(clsName(c))}`).join(' · ')||'없음';
