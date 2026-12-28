@@ -1087,7 +1087,7 @@ tr.ntc-old td{opacity:.55}
 tr.mfx-g td{background:#f8f9fa;font-weight:700;font-size:12px;padding:6px 10px}
 /* 12/28 출석부 */
 .ab-head{margin-top:12px}.ab-nums{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.ab-came-line{margin-top:8px;background:#ebfbee;border:1px solid #b2f2bb;border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.6}.ab-came-line b{color:#2b8a3e}.ab-came-line.mo{margin:0 0 8px}
+.ab-came-line{margin-top:8px;background:#ebfbee;border:1px solid #b2f2bb;border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.6}.ab-came-line b{color:#2b8a3e}.ab-came-line.ab-came-mo{margin:0 0 8px}
 .ab-tn{color:#2b8a3e;font-size:12px}
 .ab-t tr.ab-g td{background:#fff;padding:12px 8px 6px;font-size:13px;border-bottom:1px solid var(--line)}.ab-t tr.ab-g b{font-size:13px}
 .ab-t tr.ab-came td{background:#f4fbf7}.ab-t tr.ab-ns td{background:#fff5f5}.ab-t tr.ab-ab td{background:#f8f9fa}
@@ -1172,7 +1172,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.231';
+const APP_VERSION = '0.1.232';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -10747,7 +10747,7 @@ function abBulk(k){const sel=ui.cls.sel;const c=S.classes.find(x=>x.id===sel.id)
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a="ab-bulk"]');if(!el)return;e.preventDefault();e.stopPropagation();abBulk(el.dataset.k);},true);
 /* 관리자 앱(휴대폰) 수업 상세: 출석 한 줄 + 같은 3묶음 순서 (이름 옆 태그로 구분) */
 {const _abMo=moClsDetail;moClsDetail=function(c,d){let h=_abMo.apply(this,arguments);if(c.event&&typeof evAtt==='function'&&!evAtt(c))return h;const A=abData(c,d);
-  const line=A.came.length?`<div class="ab-came-line mo">✅ 출석 <b>${A.came.length}명</b> · ${A.came.map(x=>esc(x.m.name)).join(', ')}</div>`:'';
+  const line=A.came.length?`<div class="ab-came-line ab-came-mo">✅ 출석 <b>${A.came.length}명</b> · ${A.came.map(x=>esc(x.m.name)).join(', ')}</div>`:'';
   const k='<section class="mo-card" style="padding:4px 12px">';const i=h.indexOf(k);return i<0?h:h.slice(0,i)+line+h.slice(i);};}
 {const _abMR=moRoster;moRoster=function(c,d){const r=_abMR.apply(this,arguments);const slot=slotOfClass(c);
   const g=x=>x.extra?2:x.reg?0:1;return r.sort((a,b)=>(g(a)-g(b))||a.m.name.localeCompare(b.m.name,'ko'));};}
