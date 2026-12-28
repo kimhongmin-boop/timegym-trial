@@ -1095,6 +1095,7 @@ tr.mfx-g td{background:#f8f9fa;font-weight:700;font-size:12px;padding:6px 10px}
 .ab-nb{font-size:11px;background:#fff4e6;color:#d9480f;border-radius:6px;padding:1px 6px;margin-left:4px}
 .ab-t td.num{white-space:normal!important;text-align:right}.ab-t td.num .seg{white-space:nowrap;display:inline-flex}.ab-t .seg button{padding:5px 8px}.ab-t td.num .btn.ghost{padding:4px 6px}
 .ab-nb{white-space:nowrap}
+.dop-note{font-size:11px;color:#868e96;padding:6px 10px 2px;border-top:1px solid #eee;margin-top:4px}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1171,7 +1172,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.230';
+const APP_VERSION = '0.1.231';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -2225,7 +2226,7 @@ function pageClasses(){
    ${!coach?ctChipsHTML(bid,days):''}
    ${!coach?`<div class="cchips">${coaches.map(c=>{const n=S.classes.filter(x=>x.coachId===c.id&&!x.deleted&&days.some(d=>classOn(x,d))).length;return `<button class="cchip ${ui.cls.coach===c.id?'on':''} ${ui.cls.coach&&ui.cls.coach!==c.id?'dim':''}" data-a="cchip" data-v="${c.id}" style="--cc:${coachColor(c.id)}"><i></i>${esc(c.name)}${c.home&&c.home!==bid?' <span class="sub">'+brName(c.home).replace('점','')+' 지원</span>':''} <span class="muted">${n}</span></button>`;}).join('')}<span class="sub">${ui.cls.coach?'다시 누르면 전체 보기':'칩을 누르면 그 코치만 보기'}</span></div>`:''}
    <div class="pbody"><div class="week"><div class="h"></div>${days.map(d=>`<div class="h ${d===t?'today':''} ${clsDayClosed(coach,bid,d)?'closed':''}" ${!coach&&isAdmin()&&d>=t&&BRANCHES.some(x=>x.id===bid)?`data-a="dop-menu" data-b="${bid}" data-d="${d}" title="이날 운영 바꾸기"`:''}>${'일월화수목금토'[D.dow(d)]} ${D.md(d)}${clsDayLabel(coach,bid,d)}</div>`).join('')}
-   ${times.length?times.map(tm=>`<div class="tm">${tm}</div>`+days.map(d=>{const here=cls.filter(c=>c.time===tm&&classOn(c,d)&&(!coach||clsCoach(c,d)===me().id));const cz=clsDayClosed(coach,bid,d);const blank=!here.length&&!coach&&isAdmin()&&d>=t&&!cz;return `<div class="c ${d===t?'today':''} ${blank?'blank':''} ${cz?'closed':''}" ${blank?`data-a="cell-new" data-d="${d}" data-t="${tm}" title="${D.md(d)} ${tm} 수업 등록"`:''}>${here.map(c=>{const s=occStats(c,d);const si=seatInfo(c,d,regN[slotOfClass(c)]||0);const full=si.total>=c.capacity;return `<div class="cls ${sel&&sel.id===c.id&&sel.date===d?'sel':''} ${c.event?'ev':c.dop?'dopc':ctNames().includes(c.type)?'':'ct-old'}" style="--cc:${cby==='coach'?coachColor(clsCoach(c,d)):ctColor(c.type)};--tc:${ctColor(c.type)}" data-a="open-class" data-v="${c.id}" data-d="${d}"><div class="ct"><span class="ctn">${c.event?'★ 이벤트':c.dop&&typeof DOP_NM!=='undefined'?esc(DOP_NM[c.dop.m]||''):ctNames().includes(c.type)?esc(c.type):'종류 미지정'}</span><span class="sp"></span>${full?badge('마감','red'):''}${clsCoach(c,d)!==c.coachId?' <span class="b sub-b">대타</span>':''}</div><div class="cnm">${coach&&me().teachAt.length>1?brName(c.branchId).replace('점','')+' · ':''}${esc(clsName(c))}</div><div class="cm">${esc((staff(clsCoach(c,d))||{}).name||'')}${clsCoach(c,d)!==c.coachId?' (← '+esc((staff(c.coachId)||{}).name||'')+')':''}${(staff(c.coachId)||{}).home&&staff(c.coachId).home!==c.branchId?' (지원)':''} · ${!c.event&&nowStamp()>=classStartStamp(c,d)?'<b class="cm-att" style="color:var(--ok)">출석 '+s.att+'/'+c.capacity+'</b>':'<b>예약 '+si.total+'/'+c.capacity+'</b>'+(s.att&&!c.event?' · <b style="color:var(--ok)">출석 '+s.att+'</b>':'')}${s.waiting?' · 대기 '+s.waiting:''}</div></div>`;}).join('')}${blank?'<span class="addc">+ 수업 등록</span>':''}</div>`;}).join('')).join(''):`<div style="grid-column:1/-1" class="empty">등록된 수업이 없습니다.</div>`}
+   ${times.length?times.map(tm=>`<div class="tm">${tm}</div>`+days.map(d=>{const here=cls.filter(c=>c.time===tm&&classOn(c,d)&&(!coach||clsCoach(c,d)===me().id));const cz=clsDayClosed(coach,bid,d);const blank=!here.length&&!coach&&isAdmin()&&d>=t&&!cz;return `<div class="c ${d===t?'today':''} ${blank?'blank':''} ${cz?'closed':''}" ${blank?`data-a="cell-new" data-d="${d}" data-t="${tm}" title="${D.md(d)} ${tm} 수업 등록"`:''}>${here.map(c=>{const s=occStats(c,d);const si=seatInfo(c,d,regN[slotOfClass(c)]||0);const full=si.total>=c.capacity;return `<div class="cls ${sel&&sel.id===c.id&&sel.date===d?'sel':''} ${c.event?'ev':ctNames().includes(c.type)?'':'ct-old'}" style="--cc:${cby==='coach'?coachColor(clsCoach(c,d)):ctColor(c.type)};--tc:${ctColor(c.type)}" data-a="open-class" data-v="${c.id}" data-d="${d}"><div class="ct"><span class="ctn">${c.event?'★ 이벤트':ctNames().includes(c.type)?esc(c.type):'종류 미지정'}</span><span class="sp"></span>${full?badge('마감','red'):''}${clsCoach(c,d)!==c.coachId?' <span class="b sub-b">대타</span>':''}</div><div class="cnm">${coach&&me().teachAt.length>1?brName(c.branchId).replace('점','')+' · ':''}${esc(clsName(c))}</div><div class="cm">${esc((staff(clsCoach(c,d))||{}).name||'')}${clsCoach(c,d)!==c.coachId?' (← '+esc((staff(c.coachId)||{}).name||'')+')':''}${(staff(c.coachId)||{}).home&&staff(c.coachId).home!==c.branchId?' (지원)':''} · ${!c.event&&nowStamp()>=classStartStamp(c,d)?'<b class="cm-att" style="color:var(--ok)">출석 '+s.att+'/'+c.capacity+'</b>':'<b>예약 '+si.total+'/'+c.capacity+'</b>'+(s.att&&!c.event?' · <b style="color:var(--ok)">출석 '+s.att+'</b>':'')}${s.waiting?' · 대기 '+s.waiting:''}</div></div>`;}).join('')}${blank?'<span class="addc">+ 수업 등록</span>':''}</div>`;}).join('')).join(''):`<div style="grid-column:1/-1" class="empty">등록된 수업이 없습니다.</div>`}
    </div></div></section>
    <section class="pane detail" style="width:400px;flex:none">${sel?rosterHTML():'<div class="empty">시간표에서 수업을 선택하면 예약 명단과 출석을 볼 수 있습니다.</div>'}</section>`;
 }
@@ -9715,7 +9716,7 @@ function hlWant(){const out={};const t=today();const ids=scopeIds();
 async function hlSync(loud){if(hl.busy||typeof syOn!=='function'||!syOn()||!isAdmin())return;hl.busy=true;hl.at=Date.now();let n=0,cancelled=0,opened=0,err='';
   try{const st=S.settings;const ap=Object.assign({},st.holApplied||{});const want=hlWant();const t=today();const ids=scopeIds();
     for(const k of Object.keys(want)){if(ap[k])continue;const [b,d,tm]=k.split('|');
-      try{const r=await syRpc('a_class_off',{p_branch:brName(b),p_d:d,p_t:tm,p_why:(typeof dopSwap==='function'&&dopSwap(b,d)?DOP_NM[dopSwap(b,d)]+'으로 운영':'휴무 · '+want[k])});cancelled+=(r&&r.cancelled)||0;ap[k]=want[k];n++;}
+      try{const r=await syRpc('a_class_off',{p_branch:brName(b),p_d:d,p_t:tm,p_why:(typeof dopSwap==='function'&&dopSwap(b,d)?dopNm(b,dopSwap(b,d))+'으로 운영':'휴무 · '+want[k])});cancelled+=(r&&r.cancelled)||0;ap[k]=want[k];n++;}
       catch(e){if(/E_NOCLASS/.test(e.message||'')){ap[k]=want[k];}else{err=e.message;break;}}}
     for(const k of Object.keys(ap)){const [b,d,tm]=k.split('|');if(d<t){delete ap[k];continue;}if(want[k]||!ids.includes(b))continue;
       try{await syRpc('a_class_on',{p_branch:brName(b),p_d:d,p_t:tm});delete ap[k];opened++;}catch(e){err=e.message;break;}}
@@ -10433,28 +10434,38 @@ document.addEventListener('input',e=>{if(e.target.id==='xf-q'){XF.st.q=e.target.
   else if(e.target.id==='xf-fee'){const v=String(e.target.value).replace(/\D/g,'');e.target.value=v?Number(v).toLocaleString():'';if(XF.st)XF.st.fee=Number(v)||0;}},true);
 document.addEventListener('change',e=>{if(e.target.id==='xf-d'){xfGrab();xfRe();}else if(e.target.id==='xf-m'&&XF.st)XF.st.m=e.target.value;},true);
 
-/* ===== 12/28 이날 운영 바꾸기 (관리자 0.1.225) =====
-   · 수업 묶음(이름 고정): 기본 수업 = 월요일 수업 · 수요 수업 = 수요일 · 주말 수업 = 토요일
-   · 날짜마다 지점별로 「기본 수업 · 수요 수업 · 주말 수업 · 휴무 · 원래대로」를 고름 (S.settings.dayOp['JG|2026-12-30'])
-   · 공휴일 운영(지점별 S.settings.holRun): 주말 수업(기본) / 휴무 → 공휴일은 자동으로 주말 수업
+/* ===== 12/28 이날 운영 바꾸기 (관리자 0.1.225 · 0.1.231 요일 시간표로) =====
+   · 묶음은 이름을 정해 두지 않음: 지점 시간표에서 수업 시각이 똑같은 요일끼리 자동으로 묶음 (예: 월·금 · 화·목 · 수 · 토)
+   · 날짜마다 지점별로 「월·금 수업 · 화·목 수업 · … · 휴무 · 원래대로」를 고름 (S.settings.dayOp['JG|2026-12-30'] = 'w1' = 그 묶음의 첫 요일)
+   · 예전 값은 그대로 읽음: base → 월요일 · wed → 수요일 · wk → 토요일
+   · 공휴일 운영(지점별 S.settings.holRun): 토 수업(기본, 값 'wk') / 휴무 → 공휴일은 자동으로 토 수업
+   · 시간표 칸은 원래 수업 종류(BLUE · RED …)와 색 그대로 · 바꾼 날 표시는 요일 머리글에만
    · 바꾼 날: 원래 정규 수업은 닫히고(서버 휴강 · 예약 취소 + 알림은 holiday.js가 함), 고른 묶음 수업이 그날 하루짜리 「정규 수업」으로 생김 (c.dop · 이벤트 아님)
    · 같은 시각 예약은 바뀐 수업으로 이어짐 */
-const DOP_G={base:1,wed:3,wk:6};const DOP_NM={base:'기본 수업',wed:'수요 수업',wk:'주말 수업'};
+const DOP_OLD={base:'w1',wed:'w3',wk:'w6'};
+function dopW(m){m=DOP_OLD[m]||m;return /^w[1-6]$/.test(m||'')?+m.slice(1):null;}
+/* 지점 시간표에서 수업 시각이 같은 요일끼리 묶음 */
+function dopGroups(b,d){const t=d||today();const sig={};for(let w=1;w<=6;w++){if(closedDows(b).includes(w))continue;
+  const L=S.classes.filter(c=>!c.deleted&&!c.event&&!c.dop&&c.branchId===b&&c.dow===w&&(!c.from||c.from<=t)&&(!c.to||c.to>=t)).map(c=>c.time).sort();if(!L.length)continue;const k=L.join(',');(sig[k]=sig[k]||[]).push(w);}
+  return Object.values(sig).sort((x,y)=>x[0]-y[0]).map(ws=>({k:'w'+ws[0],dows:ws,nm:ws.map(w=>'일월화수목금토'[w]).join('·')+' 수업'}));}
+function dopKey(b,w,d){const g=dopGroups(b,d).find(g=>g.dows.includes(w));return g?g.k:'w'+w;}
+function dopNm(b,m,d){const w=dopW(m);if(w==null)return '';const g=dopGroups(b,d).find(g=>g.dows.includes(w));return g?g.nm:'일월화수목금토'[w]+' 수업';}
+const DOP_G=new Proxy({},{get:(o,k)=>dopW(k)});
 function dopMap(){const st=S.settings||{};return st.dayOp&&typeof st.dayOp==='object'?st.dayOp:{};}
 function dopHolRun(b){const r=((S.settings||{}).holRun||{})[b];return r==='off'?'off':'wk';}
 /* 그날 운영: 'orig' 평소 · 'off' 휴무 · base/wed/wk 묶음 · null 정해진 것 없음(기존 휴무일 규칙) */
 function dopMode(b,d){const x=dopMap()[b+'|'+d];const nat=_dopHol(b,d);
   if(x==='orig')return 'orig';if(x==='off')return 'off';
-  if(DOP_G[x]!=null)return DOP_G[x]===D.dow(d)?'orig':x;
-  if(nat&&holNat()[d]&&dopHolRun(b)==='wk'&&!closedDows(b).includes(D.dow(d)))return D.dow(d)===6?'orig':'wk';
+  const w=dopW(x);if(w!=null){const k=dopKey(b,w,d);return k===dopKey(b,D.dow(d),d)?'orig':k;}
+  if(nat&&holNat()[d]&&dopHolRun(b)==='wk'&&!closedDows(b).includes(D.dow(d))){const k=dopKey(b,6,d);return k===dopKey(b,D.dow(d),d)?'orig':k;}
   return null;}
-function dopSwap(b,d){const m=dopMode(b,d);return DOP_G[m]!=null?m:null;}
+function dopSwap(b,d){const m=dopMode(b,d);return dopW(m)!=null?m:null;}
 const _dopHol=holOf;
-holOf=function(b,d){const m=dopMode(b,d);const h=_dopHol(b,d);if(m==='orig')return '';if(m==='off')return h||'임시 휴무';if(DOP_G[m]!=null)return h||DOP_NM[m];return h;};
+holOf=function(b,d){const m=dopMode(b,d);const h=_dopHol(b,d);if(m==='orig')return '';if(m==='off')return h||'임시 휴무';if(dopW(m)!=null)return h||dopNm(b,m,d);return h;};
 const _dopClosed=isClosed;isClosed=function(b,d){if(dopSwap(b,d))return false;if(dopMode(b,d)==='orig')return closedDows(b).includes(D.dow(d));return _dopClosed(b,d);};
-const _dopLbl=closedLabel;closedLabel=function(b,d){const m=dopSwap(b,d);if(m){const h=_dopHol(b,d);return DOP_NM[m]+(h&&h!==DOP_NM[m]?' · '+h:'');}return _dopLbl(b,d);};
+const _dopLbl=closedLabel;closedLabel=function(b,d){const m=dopSwap(b,d);if(m){const h=_dopHol(b,d);const n=dopNm(b,m,d);return n+(h&&h!==n?' · '+h:'');}return _dopLbl(b,d);};
 /* 하루짜리 수업 만들기 · 지우기 · 예약 잇기 */
-function dopSrc(b,m,d){const w=DOP_G[m];return S.classes.filter(c=>!c.deleted&&!c.event&&!c.dop&&c.branchId===b&&c.dow===w&&(!c.from||c.from<=d)&&(!c.to||c.to>=d));}
+function dopSrc(b,m,d){const w=dopW(m);return S.classes.filter(c=>!c.deleted&&!c.event&&!c.dop&&c.branchId===b&&c.dow===w&&(!c.from||c.from<=d)&&(!c.to||c.to>=d));}
 function dopEnsure(){if(!S||!S.classes)return 0;const t=today();let ch=0;const want=new Set();
   for(let i=0;i<=40;i++){const d=D.add(t,i);BRANCHES.forEach(({id:b})=>{const m=dopSwap(b,d);if(!m)return;
     dopSrc(b,m,d).forEach(c=>{const id=`DOP_${b}_${d.replace(/-/g,'')}_${c.id}`;want.add(id);let g=S.classes.find(x=>x.id===id);
@@ -10470,30 +10481,30 @@ function dopRun(why){const n=dopEnsure();if(n){save();try{if(!document.querySele
 /* 날짜 머리글 메뉴 · 운영 바꾸기 창 */
 function dopPreview(b,d,m){const t=today();const cur=S.classes.filter(c=>!c.deleted&&!c.event&&!c.dop&&c.branchId===b&&classOnRaw(c,d));
   const now=S.classes.filter(c=>!c.deleted&&c.branchId===b&&classOn(c,d)&&!c.event);
-  const next=m==='orig'?cur:m==='off'?[]:DOP_G[m]===D.dow(d)?cur:dopSrc(b,m,d);
+  const next=m==='orig'?cur:m==='off'?[]:dopKey(b,dopW(m),d)===dopKey(b,D.dow(d),d)?cur:dopSrc(b,m,d);
   const nt=new Set(next.map(c=>c.time));const act=k=>k.date===d&&(k.status==='booked'||k.status==='waiting');
   const bk=S.bookings.filter(k=>act(k)&&now.some(c=>c.id===k.classId));const keep=bk.filter(k=>{const c=S.classes.find(x=>x.id===k.classId);return c&&nt.has(c.time);}).length;
   return {cur,next,close:now.filter(c=>!nt.has(c.time)),keep,cancel:bk.length-keep};}
 function dopMenu(el){const b=el.dataset.b,d=el.dataset.d;document.querySelectorAll('.dop-pop').forEach(x=>x.remove());const m=dopMode(b,d)||(isClosed(b,d)?'off':'orig');
-  const pop=document.createElement('div');pop.className='dop-pop';const nm=k=>k==='orig'?'원래대로':k==='off'?'휴무로':DOP_NM[k]+'으로';
-  pop.innerHTML=`<div class="sub" style="padding:6px 10px">${'일월화수목금토'[D.dow(d)]} ${D.md(d)} · ${brName(b)}</div><div class="dop-h">이날 운영 바꾸기</div>${['base','wed','wk','off','orig'].map(k=>`<button class="dop-it ${k===m||(DOP_G[k]===D.dow(d)&&m==='orig')?'on':''}" data-a="dop-pick" data-b="${b}" data-d="${d}" data-v="${k}">${nm(k)}</button>`).join('')}`;
+  const pop=document.createElement('div');pop.className='dop-pop';const G=dopGroups(b,d);const nm=k=>k==='orig'?'원래대로':k==='off'?'휴무로':dopNm(b,k,d)+'으로';const own=dopKey(b,D.dow(d),d);
+  pop.innerHTML=`<div class="sub" style="padding:6px 10px">${'일월화수목금토'[D.dow(d)]} ${D.md(d)} · ${brName(b)}</div><div class="dop-h">이날 운영 바꾸기</div>${G.map(g=>g.k).concat(['off','orig']).map(k=>`<button class="dop-it ${k===m||(k===own&&m==='orig')?'on':''}" data-a="dop-pick" data-b="${b}" data-d="${d}" data-v="${k}">${nm(k)}</button>`).join('')}<div class="dop-note">시간표가 같은 요일끼리 자동으로 묶어요</div>`;
   const r=el.getBoundingClientRect();pop.style.left=Math.min(r.left+window.scrollX,window.innerWidth-260)+'px';pop.style.top=(r.bottom+window.scrollY+4)+'px';document.body.appendChild(pop);}
-function dopOpen(b,d,m){document.querySelectorAll('.dop-pop').forEach(x=>x.remove());const p=dopPreview(b,d,m);const label=m==='orig'?'원래대로':m==='off'?'휴무':DOP_NM[m];
+function dopOpen(b,d,m){document.querySelectorAll('.dop-pop').forEach(x=>x.remove());const p=dopPreview(b,d,m);const label=m==='orig'?'원래대로':m==='off'?'휴무':dopNm(b,m,d);
   const L=l=>l.slice().sort((a,c)=>a.time<c.time?-1:1).map(c=>`${c.time} ${esc(clsName(c))}`).join(' · ')||'없음';
   const body=`<div class="sub" style="margin-bottom:8px">${brName(b)} · ${D.ymd?D.ymd(d):d} (${'일월화수목금토'[D.dow(d)]}) · <b>${esc(label)}</b>으로 운영</div>
    ${m==='orig'||m==='off'?'':`<div style="display:flex;gap:10px;flex-wrap:wrap"><div class="dop-box cl"><b>닫히는 수업 ${p.close.length}개</b><div class="sub">${L(p.close)}</div></div><div class="dop-box op"><b>열리는 ${esc(label)} ${p.next.length}개</b><div class="sub">${p.next.slice().sort((a,c)=>a.time<c.time?-1:1).map(c=>`${c.time} ${esc(clsName(c))} · ${esc((staff(c.coachId)||{}).name||'')}`).join('<br>')||'없음'}</div></div></div>`}
    <div class="dop-info">${m==='off'?`⚠ 이날 수업이 모두 닫혀요 · 예약 ${p.cancel+p.keep}건은 취소되고 회원 앱에 알림이 가요`:m==='orig'?'이날 원래 수업으로 운영해요 · 바꿨던 수업은 지워지고 예약은 같은 시각 원래 수업으로 돌아가요':`✓ 같은 시각 수업 예약 <b>${p.keep}건</b>은 바뀐 수업으로 그대로 이어져요<br>${p.cancel?`⚠ 같은 시각 수업이 없는 예약 <b>${p.cancel}건</b>은 취소되고 회원 앱에 알림이 가요<br>`:''}· 출석 · 횟수 차감 · 포인트는 평소 수업과 똑같아요 · 바꾼 뒤 수업을 눌러 그날 코치를 바꿀 수 있어요`}</div>`;
   modal({title:'이날 운영 바꾸기',body,ok:'바꾸기',onOk:()=>{const st=S.settings;st.dayOp=Object.assign({},dopMap());const nat=_dopHol(b,d);
-    const def=nat&&holNat()[d]&&dopHolRun(b)==='wk'&&D.dow(d)!==6&&!closedDows(b).includes(D.dow(d))?'wk':(nat||closedDows(b).includes(D.dow(d))?'off':'orig');
+    const def=nat&&holNat()[d]&&dopHolRun(b)==='wk'&&!closedDows(b).includes(D.dow(d))?(dopKey(b,6,d)===dopKey(b,D.dow(d),d)?'orig':dopKey(b,6,d)):(nat||closedDows(b).includes(D.dow(d))?'off':'orig');
     if(m===def)delete st.dayOp[b+'|'+d];else st.dayOp[b+'|'+d]=m;
     dopEnsure();commit('이날 운영 바꾸기',`${brName(b)} ${D.md(d)} · ${label}`);setTimeout(()=>{if(typeof hlSync==='function')hlSync(false);},300);render();toast(`${D.md(d)} ${brName(b)} · ${label}으로 운영해요`,'ok');}});}
 /* 설정 › 운영 달력: 공휴일 운영 */
 const _dopSec=hlSection;hlSection=function(bs){const h=_dopSec(bs);
-  const box=`<div class="hl-sec dop-set" style="margin:0 0 14px;padding:10px;border:1px solid var(--line,#e3e6ea);border-radius:8px"><b>공휴일 운영</b><div class="sub" style="margin:2px 0 8px">「주말 수업」이면 공휴일(아래 「쉼」에 체크된 날)에 주말 수업으로 운영해요 · 날짜마다 바꾸려면 시간표에서 날짜를 누르세요</div>
-   ${bs.map(b=>`<div style="display:flex;gap:14px;align-items:center;padding:4px 0"><b style="width:60px;font-size:13px">${brName(b)}</b>${[['wk','주말 수업'],['off','휴무']].map(([v,l])=>`<label class="sub" style="display:flex;gap:4px;align-items:center"><input type="radio" name="dop-hr-${b}" class="dop-hr" data-b="${b}" value="${v}" ${dopHolRun(b)===v?'checked':''}> ${l}</label>`).join('')}</div>`).join('')}</div>`;
+  const box=`<div class="hl-sec dop-set" style="margin:0 0 14px;padding:10px;border:1px solid var(--line,#e3e6ea);border-radius:8px"><b>공휴일 운영</b><div class="sub" style="margin:2px 0 8px">「토 수업」이면 공휴일(아래 「쉼」에 체크된 날)에 토요일 시간표로 운영해요 · 날짜마다 바꾸려면 시간표에서 날짜를 누르세요</div>
+   ${bs.map(b=>`<div style="display:flex;gap:14px;align-items:center;padding:4px 0"><b style="width:60px;font-size:13px">${brName(b)}</b>${[['wk','토 수업'],['off','휴무']].map(([v,l])=>`<label class="sub" style="display:flex;gap:4px;align-items:center"><input type="radio" name="dop-hr-${b}" class="dop-hr" data-b="${b}" value="${v}" ${dopHolRun(b)===v?'checked':''}> ${l}</label>`).join('')}</div>`).join('')}</div>`;
   return box+h;};
 document.addEventListener('change',e=>{const r=e.target.closest&&e.target.closest('.dop-hr');if(!r)return;const st=S.settings;st.holRun=Object.assign({},st.holRun||{},{[r.dataset.b]:r.value});
-  dopEnsure();commit('공휴일 운영',`${brName(r.dataset.b)} · ${r.value==='wk'?'주말 수업':'휴무'}`);setTimeout(()=>{if(typeof hlSync==='function')hlSync(false);},300);toast(`${brName(r.dataset.b)} 공휴일은 ${r.value==='wk'?'주말 수업으로 운영':'휴무'}해요`,'ok');},true);
+  dopEnsure();commit('공휴일 운영',`${brName(r.dataset.b)} · ${r.value==='wk'?'토 수업':'휴무'}`);setTimeout(()=>{if(typeof hlSync==='function')hlSync(false);},300);toast(`${brName(r.dataset.b)} 공휴일은 ${r.value==='wk'?'토 수업으로 운영':'휴무'}해요`,'ok');},true);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="dop-"]');if(!el){if(!e.target.closest('.dop-pop'))document.querySelectorAll('.dop-pop').forEach(x=>x.remove());return;}
   const a=el.dataset.a;e.preventDefault();e.stopPropagation();
   if(a==='dop-menu')dopMenu(el);else if(a==='dop-pick')dopOpen(el.dataset.b,el.dataset.d,el.dataset.v);},true);
