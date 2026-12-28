@@ -1061,6 +1061,10 @@ tr.ntc-old td{opacity:.55}
 /* 12/28 TV 승급 축하 띠 */
 #tvlg{position:fixed;left:0;right:0;bottom:0;height:72px;display:flex;align-items:center;gap:18px;padding:0 34px;background:linear-gradient(90deg,#f08c00,#ffd43b);color:#1a1a1a;font-size:26px;z-index:9000;transform:translateY(110%);transition:transform .5s}
 #tvlg.on{transform:none}#tvlg .tvlg-i{font-size:34px}#tvlg .tvlg-t{background:#1a1a1a;color:#ffd43b;border-radius:10px;padding:2px 12px}#tvlg .tvlg-s{margin-left:auto;font-size:18px;font-weight:700}
+/* 12/28 테스트 회원 골라서 삭제 */
+.md-tall{display:flex;align-items:center;gap:8px;font-weight:700;padding:6px 0;border-bottom:1px solid var(--line)}
+.md-tlist{max-height:40vh;overflow:auto;margin:4px 0 8px}
+.md-trow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #f1f3f5;cursor:pointer}.md-trow .sub{margin-left:auto}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1137,7 +1141,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.226';
+const APP_VERSION = '0.1.227';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -8214,15 +8218,25 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
   if(a==='md-open')mdOpen(m.id);else if(a==='md-b')mdBOpen(m);else mdFullOpen(m);},true);
 /* 도구: 테스트 회원 한 번에 정리 (본사) */
 function mdTests(){return S.members.filter(m=>m.test&&!m.withdrawn);}
-function mdTestAll(){if(me().role!=='hq'){toast('테스트 회원 일괄 삭제는 본사만 할 수 있어요','bad');return;}const l=mdTests();if(!l.length){toast('테스트 회원이 없습니다');return;}
-  const pay=l.reduce((a,m)=>{const x=mdSum(m.id);return {n:a.n+x.n,won:a.won+x.won};},{n:0,won:0});
-  modal({title:`테스트 회원 ${l.length}명 완전 삭제`,body:`<div class="sub" style="line-height:1.7">${l.map(m=>esc(m.name)+' ('+esc(brName(m.branchId).replace('점',''))+')').join(', ')}</div>
-    <div class="md-warn">결제 <b>${pay.n}건 · ${won(pay.won)}</b> · 회원권 · 출석 · 예약 · 회원 앱까지 모두 지워집니다. 되돌릴 수 없습니다.</div><button type="button" class="btn sm" data-a="json-out" style="margin-top:6px">먼저 백업 (JSON 내보내기)</button>
-    <div class="sub" style="margin-top:10px">확인을 위해 <b>테스트 삭제</b>를 입력하세요</div><input class="f" id="md-conf" autocomplete="off" style="width:100%;margin-top:4px">`,
-    ok:'모두 삭제',danger:true,collect:()=>({c:(document.getElementById('md-conf')||{}).value||''}),onOk:p=>{if(p.c.trim()!=='테스트 삭제'){toast('「테스트 삭제」를 입력하지 않아 지우지 않았습니다','bad');return;}
-      l.forEach(m=>mdA(m));toast(`테스트 회원 ${l.length}명을 삭제했습니다`,'ok');render();}});}
+/* 12/28 테스트 회원은 골라서 삭제 (처음엔 아무도 안 골라짐 · [전체 선택] 있음) */
+function mdTestSum(ids){return ids.reduce((a,id)=>{const x=mdSum(id);return {n:a.n+x.n,won:a.won+x.won};},{n:0,won:0});}
+function mdTestUp(){const ids=[...document.querySelectorAll('#modal .md-ck:checked')].map(x=>x.value);const p=mdTestSum(ids);const el=document.getElementById('md-tsum');
+  if(el)el.innerHTML=ids.length?`선택 <b>${ids.length}명</b> · 결제 <b>${p.n}건 · ${won(p.won)}</b> · 회원권 · 출석 · 예약 · 회원 앱까지 모두 지워집니다. 되돌릴 수 없습니다.`:'지울 회원을 골라 주세요';
+  const all=document.getElementById('md-ckall');const n=document.querySelectorAll('#modal .md-ck').length;if(all){all.checked=ids.length===n&&n>0;all.indeterminate=ids.length>0&&ids.length<n;}
+  const ok=document.querySelector('#modal [data-a=modal-ok]');if(ok)ok.textContent=ids.length?`선택한 ${ids.length}명 삭제`:'선택한 회원 삭제';}
+function mdTestAll(){if(me().role!=='hq'){toast('테스트 회원 삭제는 본사만 할 수 있어요','bad');return;}const l=mdTests();if(!l.length){toast('테스트 회원이 없습니다');return;}
+  modal({title:`테스트 회원 삭제 · ${l.length}명 중 고르기`,body:`<label class="md-tall"><input type="checkbox" id="md-ckall"> 전체 선택</label>
+    <div class="md-tlist">${l.map(m=>{const x=mdSum(m.id);return `<label class="md-trow"><input type="checkbox" class="md-ck" value="${esc(m.id)}"><b>${esc(m.name)}</b><span class="sub">${esc(brName(m.branchId))}${x.n?` · 결제 ${x.n}건 ${won(x.won)}`:' · 결제 없음'}</span></label>`;}).join('')}</div>
+    <div class="md-warn" id="md-tsum">지울 회원을 골라 주세요</div><button type="button" class="btn sm" data-a="json-out" style="margin-top:6px">먼저 백업 (JSON 내보내기)</button>
+    <div class="sub" style="margin-top:10px">확인을 위해 <b>테스트 삭제</b>를 입력하세요</div><input class="f" id="md-conf" autocomplete="off" style="width:100%;margin-top:4px"><div class="err" id="md-terr"></div>`,
+    ok:'선택한 회원 삭제',danger:true,collect:()=>{const ids=[...document.querySelectorAll('#modal .md-ck:checked')].map(x=>x.value);const er=document.getElementById('md-terr');
+      if(!ids.length){er.textContent='지울 회원을 1명 이상 골라 주세요.';return null;}return {ids,c:(document.getElementById('md-conf')||{}).value||''};},
+    onOk:p=>{if(p.c.trim()!=='테스트 삭제'){toast('「테스트 삭제」를 입력하지 않아 지우지 않았습니다','bad');return;}
+      const sel=p.ids.map(member).filter(Boolean);sel.forEach(m=>mdA(m));toast(`테스트 회원 ${sel.length}명을 삭제했습니다${l.length>sel.length?' · 나머지 '+(l.length-sel.length)+'명은 그대로':''}`,'ok');render();}});
+  setTimeout(()=>{const all=document.getElementById('md-ckall');if(all)all.onchange=()=>{document.querySelectorAll('#modal .md-ck').forEach(x=>x.checked=all.checked);mdTestUp();};
+    document.querySelectorAll('#modal .md-ck').forEach(x=>x.onchange=mdTestUp);mdTestUp();},0);}
 {const _pt=pageTools;pageTools=function(){const h=_pt.apply(this,arguments);if(!isAdmin())return h;const l=mdTests();
-  const c=`<div class="card"><b>테스트 회원 정리</b><div class="sub" style="margin:8px 0">「테스트 회원」으로 표시한 회원 · 매출 · 통계에서 빠져 있음</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>${l.length?`<b>${l.length}명</b> · ${esc(l.slice(0,8).map(m=>m.name).join(', '))}${l.length>8?' 외':''}`:'테스트 회원이 없습니다'}</span>${l.length&&me().role==='hq'?`<button class="btn sm ghost" data-a="md-testall" style="color:var(--bad);margin-left:auto">모두 완전 삭제</button>`:''}</div></div>`;
+  const c=`<div class="card"><b>테스트 회원 정리</b><div class="sub" style="margin:8px 0">「테스트 회원」으로 표시한 회원 · 매출 · 통계에서 빠져 있음</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>${l.length?`<b>${l.length}명</b> · ${esc(l.slice(0,8).map(m=>m.name).join(', '))}${l.length>8?' 외':''}`:'테스트 회원이 없습니다'}</span>${l.length&&me().role==='hq'?`<button class="btn sm ghost" data-a="md-testall" style="color:var(--bad);margin-left:auto">골라서 삭제</button>`:''}</div></div>`;
   return toolsIns(h,c);};}
 
 /* ===== 12/3 앱 링크 공유 · 회원 초대 코드 보내기 =====
