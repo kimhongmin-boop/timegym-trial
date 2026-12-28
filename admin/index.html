@@ -1158,7 +1158,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.228';
+const APP_VERSION = '0.1.229';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -10586,7 +10586,7 @@ function tbCard(){if(!isAdmin())return '';const T=tbCfg();const hq=me().role==='
   let now='';const c=st&&st.cur;
   if(c&&c.c){const br=c.br||[];const mx=Math.max(1,...br.map(x=>+x.per||0));
     now=`<div class="tb-now"><div class="tb-nh"><span style="font-size:22px">${c.c.ic||''}</span><b>${esc(c.mon.slice(5).replace(/^0/,''))}월 ${esc(c.c.n||'')}</b><span class="sub">${c.c.unit==='참여'||c.c.unit==='명'?'참여율':'1인당 '+esc(c.c.unit||'')} · ${st.days}일 남음${c.c.unit==='참여'||c.c.unit==='명'?'':` · 세 지점 합계 ${tbN(c.total)}${c.c.all?' / 전체 목표 '+tbN(c.c.all):''}`}</span></div>
-      ${br.map((x,i)=>`<div class="tb-bar"><span>${i+1}. ${esc(x.b)}</span><div><i style="width:${Math.round(100*(+x.per||0)/mx)}%" class="b${i}"></i></div><b>${tbN(x.per,c.c.unit)}${c.c.unit==='참여'||c.c.unit==='명'?'':esc(c.c.unit||'')}</b><span class="sub">${x.n}명 참여</span></div>`).join('')}</div>`;}
+      ${br.map((x,i)=>`<div class="tb-bar"><span>${x.rk||i+1}위 ${esc(x.b)}</span><div><i style="width:${Math.round(100*(+x.per||0)/mx)}%" class="b${i}"></i></div><b>${tbN(x.per,c.c.unit)}${c.c.unit==='참여'||c.c.unit==='명'?'':esc(c.c.unit||'')}</b><span class="sub">${x.n}명 참여</span></div>`).join('')}</div>`;}
   else now=`<div class="sub" style="margin:8px 0">${typeof syOn==='function'&&syOn()?(st?'이번 달 카드가 없거나 서버에 아직 안 올라갔어요':'현황 불러오는 중…'):'서버 연동을 켜면 이번 달 지점 순위가 여기에 보여요'}</div>`;
   const P=typeof pntCfg==='function'?pntCfg().rules:{};const rw=['tb1','tb2','tbme','tball'].map(k=>P[k]?`${({tb1:'1위',tb2:'2위',tbme:'개인 목표',tball:'전체 목표'})[k]} ${P[k].on?pntN(P[k].p)+'P':'꺼짐'}`:'').join(' · ');
   return `<div class="card tb-card" style="grid-column:1/-1;margin-bottom:14px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:16px">팀 대항전</b><span class="sub">매달 카드 1장 · 세 지점 1인당 비교 · 수업 WOD 기록으로 자동 집계 · 1일 시작 · 말일 마감</span><span style="flex:1"></span>
@@ -10631,7 +10631,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.
 function tbNeedNext(){const d=today();if(+d.slice(8)<25)return '';const [y,m]=d.split('-').map(Number);const nk=m===12?tbMk(y+1,1):tbMk(y,m+1);const o=tbCfg().cal[nk];return o&&o.c?'':nk;}
 /* ---------- 회원용 화면(TV) 아래 띠 ---------- */
 function tbBoardIns(){const s=tbStRead();const c=s&&s.cur;const bar=document.querySelector('.bd-bottom');if(!bar||!c||!c.c||bar.querySelector('.tb-bd'))return;const br=(c.br||[]);if(!br.length)return;
-  const el=document.createElement('span');el.className='tb-bd';el.innerHTML=`<b>${c.c.ic||''} ${esc(+c.mon.slice(5)+'월 '+(c.c.n||''))}</b> ${br.map((x,i)=>`<span class="tb-bd${i}">${i+1}. ${esc(String(x.b).replace('점',''))} ${tbN(x.per,c.c.unit)}</span>`).join(' ')}<span class="sub">1인당 ${esc(c.c.unit||'')}</span>`;bar.appendChild(el);}
+  const el=document.createElement('span');el.className='tb-bd';el.innerHTML=`<b>${c.c.ic||''} ${esc(+c.mon.slice(5)+'월 '+(c.c.n||''))}</b> ${br.map((x,i)=>`<span class="tb-bd${i}">${x.rk||i+1}위 ${esc(String(x.b).replace('점',''))} ${tbN(x.per,c.c.unit)}</span>`).join(' ')}<span class="sub">1인당 ${esc(c.c.unit||'')}</span>`;bar.appendChild(el);}
 if(/[?&]board=/.test(location.search)&&typeof renderBoard==='function'){const _tbRB=renderBoard;renderBoard=function(){const r=_tbRB.apply(this,arguments);try{tbBoardIns();}catch(_){}return r;};}
 
 /* ===== 12/23 관리자 툴 위쪽 탭 정리: 14개 → 8개 묶음 + 묶음 안의 작은 탭 =====
