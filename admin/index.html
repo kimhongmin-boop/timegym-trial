@@ -1098,6 +1098,8 @@ tr.mfx-g td{background:#f8f9fa;font-weight:700;font-size:12px;padding:6px 10px}
 .dop-note{font-size:11px;color:#868e96;padding:6px 10px 2px;border-top:1px solid #eee;margin-top:4px}
 
 .tb-ref{margin:10px 0 12px;padding:12px 14px;border:1px solid #f5d76e;border-radius:12px;background:#fffdf3;font-size:13px;line-height:1.7}.tb-rh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tb-rh i{font-style:normal;font-size:11px;padding:1px 8px;border-radius:10px;background:#e7f5ff;color:#1864ab}.tb-rh i.few{background:#fff4e6;color:#d9480f}.tb-rt{width:100%;border-collapse:collapse;margin:6px 0}.tb-rt td{padding:2px 0}.tb-rt td+td{text-align:right}.tb-rt tr.sum td{border-top:1px solid #e9ecef;padding-top:4px}.tb-rr{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed #e9ecef}.tb-rr span{flex:1}.tb-flash{box-shadow:0 0 0 3px #ffe066;transition:box-shadow .3s}
+
+.xf-back{background:#e7f5ff;border:1px solid #a5d8ff;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:13px;line-height:1.7}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1174,7 +1176,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.234';
+const APP_VERSION = '0.1.235';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -2114,7 +2116,7 @@ function detailTab(m){
     if(!list.length) return '<div class="empty">회원권이 없습니다. 결제를 등록하면 회원권이 발급됩니다.</div>';
     const fj=firstJoinOf(m);const rc=renewCnt(m);
     return `${fj?`<div class="fj-line"><span>최초 등록 <b>${D.ko(fj)}</b></span>${sinceTxt(fj,t)?`<span>함께한 지 <b>${sinceTxt(fj,t)}</b></span>`:''}<span>재등록 <b>${rc}회</b></span><a href="#" class="sub" data-a="member-edit" data-v="${m.id}" title="회원 정보 수정에서 최초 등록일을 고칠 수 있어요">고치기</a></div>`:''}<table class="t"><thead><tr><th>상품</th><th>시작</th><th>종료</th><th>남은 기간</th><th>상태</th><th>비고</th></tr></thead><tbody>${list.map(x=>{const s=msStatus(x,t);const ext=S.holds.filter(h=>h.membershipId===x.id&&h.status==='approved').reduce((a,h)=>a+h.days,0);
-      return `<tr class="${x.voided?'void':''}"><td>${esc(x.name)}${msRowTag(x)}</td><td>${x.start}</td><td>${x.staffPass?'—':x.end}</td><td>${x.staffPass?'<span class="sub">직원 · 기간 없음</span>':s[0]==='이용 중'||s[0]==='휴회'?progress(x,t)+' '+dday(D.diff(t,x.end)):x.kind==='count'?x.used+'/'+x.sessions+'회':''}</td><td>${badge(s[0],s[1])}</td><td class="sub">${ext?'휴회 연장 +'+ext+'일':''}${x.voided&&!x.voidNote?'결제 취소로 무효':''}${x.edits&&x.edits.length?` <a href="#" class="edl" data-a="ms-hist" data-v="${x.id}" title="눌러서 수정 기록 보기">수정됨 ${x.edits.length}</a>`:''}${msvCan(x)?` <button class="btn sm ghost" data-a="msv-cancel" data-v="${x.id}" style="color:var(--red)" title="결제 없이 등록된 회원권만 바로 취소할 수 있어요">취소</button>`:''}${typeof xfCan==='function'&&xfCan(x)?` <button class="btn sm ghost" data-a="xf-open" data-v="${x.id}" title="남은 기간을 다른 회원에게 넘겨요">양도</button>`:''}${x.voidNote?esc(x.voidNote):''}${!x.voided&&edCanEdit()?` <button class="btn sm ghost" data-a="ms-edit" data-v="${x.id}">${x.kind==='count'?'횟수 · 기간 수정':'기간 수정'}</button>`:''}</td></tr>`;}).join('')}</tbody></table>${ptLogHTML(m.id)}`;
+      return `<tr class="${x.voided?'void':''}"><td>${esc(x.name)}${msRowTag(x)}</td><td>${x.start}</td><td>${x.staffPass?'—':x.end}</td><td>${x.staffPass?'<span class="sub">직원 · 기간 없음</span>':s[0]==='이용 중'||s[0]==='휴회'?progress(x,t)+' '+dday(D.diff(t,x.end)):x.kind==='count'?x.used+'/'+x.sessions+'회':''}</td><td>${badge(s[0],s[1])}</td><td class="sub">${ext?'휴회 연장 +'+ext+'일':''}${x.voided&&!x.voidNote?'결제 취소로 무효':''}${x.edits&&x.edits.length?` <a href="#" class="edl" data-a="ms-hist" data-v="${x.id}" title="눌러서 수정 기록 보기">수정됨 ${x.edits.length}</a>`:''}${msvCan(x)?` <button class="btn sm ghost" data-a="msv-cancel" data-v="${x.id}" style="color:var(--red)" title="결제 없이 등록된 회원권만 바로 취소할 수 있어요">취소</button>`:''}${typeof xfCan==='function'&&xfCan(x)?` <button class="btn sm ghost" data-a="xf-open" data-v="${x.id}" title="남은 기간을 다른 회원에게 넘겨요">양도</button>`:''}${typeof xfUndoBtn==='function'?xfUndoBtn(x):''}${x.voidNote?esc(x.voidNote):''}${!x.voided&&edCanEdit()?` <button class="btn sm ghost" data-a="ms-edit" data-v="${x.id}">${x.kind==='count'?'횟수 · 기간 수정':'기간 수정'}</button>`:''}</td></tr>`;}).join('')}</tbody></table>${ptLogHTML(m.id)}`;
   }
   if(ui.dtab==='pay'){
     const list=S.payments.filter(p=>p.memberId===m.id).sort((a,b)=>a.date<b.date?1:-1);
@@ -10383,40 +10385,52 @@ function xfWhy(x){const t=today();if(!x)return '회원권을 찾지 못했어요
   if(xfHold(x,t))return '휴회(신청) 중인 회원권이에요 · 휴회를 먼저 정리해 주세요';return '';}
 function xfCan(x){return isAdmin()&&!xfWhy(x);}
 function xfLeft(x,T){return D.diff(T,x.end)+1;}
+/* 0.1.235 지난 날짜 양도: 최대 30일 전 · 회원권 시작일 이후 · 넘겨준 회원의 마지막 출석 다음 날부터 */
+const XF_BACK=30;
+function xfLastAtt(x){const t=today();return S.bookings.filter(b=>b.memberId===x.memberId&&b.date>=x.start&&b.date<=t&&(b.att==='present'||b.att==='late'||b.status==='attended')).reduce((a,b)=>b.date>a?b.date:a,'');}
+function xfMin(x){const t=today();let m=D.add(t,-XF_BACK);if(x.start>m)m=x.start;const la=xfLastAtt(x);if(la&&D.add(la,1)>m)m=D.add(la,1);return m>t?t:m;}
 function xfPlan(x,rid,T){const left=xfLeft(x,T);let s=T;
   if(x.kind!=='count'){const ex=S.memberships.filter(y=>y.memberId===rid&&!y.voided&&!y.staffPass&&y.kind!=='count'&&y.end>=T&&!(y.kind==='count'&&(y.used||0)>=y.sessions));
     const last=ex.reduce((a,y)=>y.end>a?y.end:a,'');if(last)s=D.add(last,1);}
   return {left,start:s,end:D.add(s,left-1),cnt:x.kind==='count'?x.sessions-(x.used||0):0,shift:s!==T};}
-function xfMatch(q,m){q=(q||'').replace(/\s/g,'');if(!q)return false;const ph=(m.phone||'').replace(/\D/g,'');return (m.name||'').replace(/\s/g,'').includes(q)||(q.replace(/\D/g,'').length>=3&&ph.includes(q.replace(/\D/g,'')));}
+function xfMatch(q,m){q=(q||'').replace(/\s/g,'');if(!q)return false;const ph=String(m.phone||'').replace(/\D/g,'');return String(m.name||'').replace(/\s/g,'').includes(q)||(q.replace(/\D/g,'').length>=3&&ph.includes(q.replace(/\D/g,'')));}
+function xfHits(x,st){const q=st.q||'';if(!q.trim())return '';const hits=S.members.filter(m=>!m.withdrawn&&m.id!==x.memberId&&xfMatch(q,m)).slice(0,6);
+  return hits.length?`<div class="xf-hits">${hits.map(m=>`<button class="xf-hit" data-a="xf-pick" data-v="${m.id}"><b>${esc(m.name)}</b> <span class="sub">${brName(m.branchId)} · ${esc(m.phone||'')}</span></button>`).join('')}</div>`:'<div class="sub" style="margin-top:6px">찾는 회원이 없어요 · [+ 새 회원 등록]으로 먼저 등록해 주세요</div>';}
+function xfHitsRe(){const x=S.memberships.find(y=>y.id===XF.id);const el=document.getElementById('xf-hl');if(x&&el&&XF.st)el.innerHTML=xfHits(x,XF.st);}
 function xfBody(x,st){const A=member(x.memberId);const t=today();const T=st.T||t;const R=st.rid?member(st.rid):null;const P=R?xfPlan(x,R.id,T):null;const left=xfLeft(x,T);
-  const nb=S.bookings.filter(b=>b.memberId===x.memberId&&b.date>=T&&(b.status==='booked'||b.status==='waiting')).length;
-  const hits=st.q&&!R?S.members.filter(m=>!m.withdrawn&&m.id!==x.memberId&&xfMatch(st.q,m)).slice(0,6):[];
+  const cut=T>t?T:t;const nb=S.bookings.filter(b=>b.memberId===x.memberId&&b.date>=cut&&(b.status==='booked'||b.status==='waiting')).length;const mn=xfMin(x);const la=xfLastAtt(x);
+
   return `<div class="card" style="margin:0 0 12px;background:var(--bg2,#f7f8fa)"><div class="sub">넘겨줄 회원권 · ${esc(A.name)} · ${brName(x.branchId||A.branchId)}</div><b>${esc(x.name)}</b> <span class="sub">${x.start} ~ ${x.end}</span>
    <div style="margin-top:6px;font-size:15px">남은 기간 <b style="color:#2D613A">${left}일</b>${x.kind==='count'?` · 남은 <b style="color:#2D613A">${x.sessions-(x.used||0)}회</b>`:''} <span class="sub">(양도일 포함 · 남은 휴회 일수는 넘어가지 않아요)</span></div></div>
   <div class="fld"><label>받는 사람</label>${R?`<div class="xf-pick">✓ <b>${esc(R.name)}</b> · ${brName(R.branchId)} · ${esc(R.phone||'')}${R.branchId!==A.branchId?' · <span class="sub">다른 지점 회원 · 회원권은 '+brName(R.branchId)+'에서 이용</span>':''} <button class="btn sm ghost" data-a="xf-re">다시 고르기</button></div>`:
    `<div style="display:flex;gap:8px"><input id="xf-q" placeholder="이름 또는 전화번호 뒤 4자리" value="${esc(st.q||'')}" style="flex:1" autocomplete="off"><button class="btn" data-a="xf-newm">+ 새 회원 등록</button></div>
-    ${st.q?(hits.length?`<div class="xf-hits">${hits.map(m=>`<button class="xf-hit" data-a="xf-pick" data-v="${m.id}"><b>${esc(m.name)}</b> <span class="sub">${brName(m.branchId)} · ${esc(m.phone||'')}</span></button>`).join('')}</div>`:'<div class="sub" style="margin-top:6px">찾는 회원이 없어요 · [+ 새 회원 등록]으로 먼저 등록해 주세요</div>'):''}`}</div>
-  <div style="display:flex;gap:12px;flex-wrap:wrap"><div class="fld" style="flex:1;min-width:150px"><label>양도일</label><input type="date" id="xf-d" value="${T}" min="${t>x.start?t:x.start}" max="${x.end}"></div>
+    <div id="xf-hl">${xfHits(x,st)}</div>`}</div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap"><div class="fld" style="flex:1;min-width:150px"><label>양도일</label><input type="date" id="xf-d" value="${T}" min="${mn}" max="${x.end}"><div class="sub" style="margin-top:4px">지난 날짜도 골라요 · 최대 ${XF_BACK}일 전까지</div></div>
    <div class="fld" style="flex:1;min-width:150px"><label>받는 사람 회원권</label><input value="${P?D.md(P.start)+' ~ '+P.end:'받는 사람을 고르면 계산돼요'}" disabled>${P&&P.shift?`<div class="xf-note">지금 회원권이 끝난 다음 날(${D.md(P.start)})부터 시작해요 · 남은 ${P.left}일 그대로</div>`:P?`<div class="sub">양도일부터 남은 ${P.left}일</div>`:''}</div></div>
   <div style="display:flex;gap:12px;flex-wrap:wrap"><div class="fld" style="flex:1;min-width:150px"><label>양도 수수료</label><input id="xf-fee" inputmode="numeric" value="${(st.fee??XF.fee).toLocaleString()}"><div class="sub">기본 3만 원 · 바꿀 수 있어요 · 0원도 가능</div></div>
    <div class="fld" style="flex:1;min-width:150px"><label>결제 수단</label><select id="xf-m">${['카드','현금','계좌이체'].map(v=>`<option ${st.m===v?'selected':''}>${v}</option>`).join('')}</select></div></div>
-  <div class="xf-warn">⚠ ${esc(A.name)}의 회원권은 ${D.md(D.add(T,-1))}로 끝나요 (「양도됨」)<br>${nb?`⚠ ${esc(A.name)}의 ${D.md(T)}부터 예약 ${nb}건은 자동으로 취소돼요<br>`:''}· 일부만 넘길 수 없고, 양도받은 회원권은 다시 양도할 수 없어요<br>· 수수료만 매출로 잡히고, 신규 · 재등록 수에는 들어가지 않아요</div>`;}
+  ${T<t?`<div class="xf-back">📅 <b>지난 날짜로 양도</b> · ${D.md(T)} (${D.diff(T,t)}일 전)<br>${la?`· ${esc(A.name)}의 마지막 출석 <b>${D.md(la)}</b> → 양도일은 <b>${D.md(mn)}부터</b> 고를 수 있어요<br>`:''}${R?`· ${esc(R.name)}의 회원권은 ${D.md(P.start)}부터 시작${P.start<t?' · 이미 지난 '+D.diff(P.start,t)+'일도 기간에 포함돼요':''}<br>`:''}· 수수료 매출 날짜는 <b>오늘(${D.md(t)})</b>로 잡혀요</div>`:''}
+  <div class="xf-warn">⚠ ${esc(A.name)}의 회원권은 ${D.md(D.add(T,-1))}로 끝나요 (「양도됨」)<br>${nb?`⚠ ${esc(A.name)}의 ${D.md(cut)}부터 예약 ${nb}건은 자동으로 취소돼요<br>`:''}· 일부만 넘길 수 없고, 양도받은 회원권은 다시 양도할 수 없어요<br>· 수수료만 매출로 잡히고, 신규 · 재등록 수에는 들어가지 않아요</div>`;}
 function xfOpen(id,st){const x=S.memberships.find(y=>y.id===id);const w=xfWhy(x);if(w||!isAdmin()){toast(w||'본사 · 지점장만 양도할 수 있어요','bad');return;}
   st=st||{};XF.st=st;XF.id=id;
-  modal({title:'회원권 양도',body:`<div id="xf-box">${xfBody(x,st)}</div>`,ok:'양도하기',onOk:()=>xfSave()});
+  modal({title:'회원권 양도',body:`<div id="xf-box">${xfBody(x,st)}</div>`,ok:'양도하기',collect:()=>xfValid()?1:null,onOk:()=>xfSave()});
   setTimeout(()=>{const q=document.getElementById('xf-q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length);}},30);}
 function xfRe(){const x=S.memberships.find(y=>y.id===XF.id);const box=document.getElementById('xf-box');if(!box||!x)return;xfGrab();box.innerHTML=xfBody(x,XF.st);
   const q=document.getElementById('xf-q');if(q&&document.activeElement!==q&&XF.st.qf){q.focus();q.setSelectionRange(q.value.length,q.value.length);}}
 function xfGrab(){const st=XF.st;const g=id=>document.getElementById(id);if(g('xf-d')&&g('xf-d').value)st.T=g('xf-d').value;if(g('xf-fee'))st.fee=Math.max(0,Number(String(g('xf-fee').value).replace(/\D/g,''))||0);if(g('xf-m'))st.m=g('xf-m').value;}
+/* 0.1.235 확인만 (틀리면 창을 닫지 않음) */
+function xfValid(){if(document.getElementById('xf-box'))xfGrab();const st=XF.st;const x=S.memberships.find(y=>y.id===XF.id);const w=xfWhy(x);if(w){toast(w,'bad');return false;}
+  const t=today();const T=st.T||t;const mn=xfMin(x);if(T<mn||T<x.start||T>x.end){toast(T<mn&&xfLastAtt(x)>=T?`${D.md(xfLastAtt(x))}에 출석 기록이 있어요 · 양도일은 ${D.md(mn)}부터 골라 주세요`:`양도일은 ${D.md(mn)}부터 ${D.md(x.end)} 사이로 골라 주세요`,'bad');return false;}
+  const R=st.rid&&member(st.rid);if(!R){toast('받는 사람을 골라 주세요','bad');return false;}if(R.id===x.memberId){toast('같은 회원에게는 양도할 수 없어요','bad');return false;}return true;}
 function xfSave(){if(document.getElementById('xf-box'))xfGrab();const st=XF.st;const x=S.memberships.find(y=>y.id===XF.id);const w=xfWhy(x);if(w){toast(w,'bad');return false;}
-  const t=today();const T=st.T||t;if(T<t||T<x.start||T>x.end){toast('양도일은 오늘부터 회원권 종료일 사이로 골라 주세요','bad');return false;}
+  const t=today();const T=st.T||t;const mn=xfMin(x);if(T<mn||T<x.start||T>x.end){toast(T<mn&&xfLastAtt(x)>=T?`${D.md(xfLastAtt(x))}에 출석 기록이 있어요 · 양도일은 ${D.md(mn)}부터 골라 주세요`:`양도일은 ${D.md(mn)}부터 ${D.md(x.end)} 사이로 골라 주세요`,'bad');return false;}
   const R=st.rid&&member(st.rid);if(!R){toast('받는 사람을 골라 주세요','bad');return false;}if(R.id===x.memberId){toast('같은 회원에게는 양도할 수 없어요','bad');return false;}
   const A=member(x.memberId);const P=xfPlan(x,R.id,T);
   const nid=uid('MS');const nm=Object.assign({},x,{id:nid,memberId:R.id,branchId:R.branchId,start:P.start,end:P.end,used:0,sessions:x.kind==='count'?P.cnt:x.sessions,voided:false,paymentId:null,edits:[],
     xferFrom:{msId:x.id,memberId:A.id,name:A.name,date:T}});delete nm.xferTo;delete nm.refunded;delete nm.voidNote;
   S.memberships.push(nm);
   x.xferTo={msId:nid,memberId:R.id,name:R.name,date:T,origEnd:x.end,fee:st.fee??XF.fee};x.end=D.add(T,-1);if(x.kind==='count'){x.xferTo.origSessions=x.sessions;x.sessions=x.used||0;}
-  let nc=0;S.bookings.forEach(b=>{if(b.memberId===A.id&&b.date>=T&&(b.status==='booked'||b.status==='waiting')){b.status='cancelled';b.cancelNote='회원권 양도';nc++;}});
+  const cut=T>t?T:t;let nc=0;S.bookings.forEach(b=>{if(b.memberId===A.id&&b.date>=cut&&(b.status==='booked'||b.status==='waiting')){b.status='cancelled';b.cancelNote='회원권 양도';nc++;}});
   const fee=st.fee??XF.fee;if(fee>0)S.payments.push({id:uid('PY'),branchId:R.branchId,memberId:R.id,type:'etc',productId:null,item:'회원권 양도 수수료',list:fee,discount:0,paid:fee,method:st.m||'카드',reason:`양도: ${A.name} → ${R.name}`,date:t,status:'ok',by:me().name,xferMs:nid});
   commit('회원권 양도',`${A.name} → ${R.name} · ${x.name} · 남은 ${P.left}일${x.kind==='count'?' · '+P.cnt+'회':''}${fee?' · 수수료 '+won(fee):''}${nc?' · 예약 '+nc+'건 취소':''}`);
   ui.memberId=R.id;ui.dtab='ms';render();toast(`${A.name} → ${R.name} 양도했어요 · ${D.md(P.start)} ~ ${D.md(P.end)}`,'ok');}
@@ -10432,9 +10446,39 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="xf-"]
   else if(a==='xf-newm'){xfGrab();const keep={id:XF.id,st:XF.st};closeModal&&closeModal();XF.after=keep;if(typeof openMemberNew==='function')openMemberNew();else{const b=document.createElement('button');b.dataset.a='member-new';b.style.display='none';document.body.appendChild(b);b.click();b.remove();}
     toast('새 회원을 등록한 뒤 [회원권 양도]를 다시 눌러 주세요','ok');}
 },true);
-document.addEventListener('input',e=>{if(e.target.id==='xf-q'){XF.st.q=e.target.value;XF.st.qf=true;clearTimeout(XF.qt);XF.qt=setTimeout(xfRe,120);}
+document.addEventListener('input',e=>{if(e.target.id==='xf-q'){XF.st.q=e.target.value;XF.st.qf=true;clearTimeout(XF.qt);XF.qt=setTimeout(xfHitsRe,120);}
   else if(e.target.id==='xf-fee'){const v=String(e.target.value).replace(/\D/g,'');e.target.value=v?Number(v).toLocaleString():'';if(XF.st)XF.st.fee=Number(v)||0;}},true);
 document.addEventListener('change',e=>{if(e.target.id==='xf-d'){xfGrab();xfRe();}else if(e.target.id==='xf-m'&&XF.st)XF.st.m=e.target.value;},true);
+
+document.addEventListener('compositionend',e=>{if(e.target&&e.target.id==='xf-q'&&XF.st){XF.st.q=e.target.value;clearTimeout(XF.qt);XF.qt=setTimeout(xfHitsRe,30);}},true);
+/* ===== 0.1.235 양도 취소 =====
+   · 「양도됨」 · 「양도받음」 줄의 [양도 취소] (본사 · 지점장) · 받은 회원권으로 출석했으면 막음
+   · 넘겨준 회원권: 원래 종료일(횟수)로 복구 · 받은 회원권: 취소(「양도 취소」로 남음) · 받은 회원의 그 기간 앞으로 예약 취소
+   · 수수료: 체크하면 오늘 결제면 결제 취소, 지난 결제면 환불 · 넘겨준 회원의 자동 취소된 예약은 되살리지 않음 */
+function xfPair(id){const y=S.memberships.find(m=>m.id===id);if(!y)return null;if(y.xferTo&&!y.voided)return {x:y,n:S.memberships.find(m=>m.id===y.xferTo.msId)};
+  if(y.xferFrom&&!y.voided){const x=S.memberships.find(m=>m.id===y.xferFrom.msId);return x&&x.xferTo&&x.xferTo.msId===y.id?{x,n:y}:null;}return null;}
+function xfUndoWhy(pr){if(!pr||!pr.x||!pr.n)return '양도 기록을 찾지 못했어요';if(pr.n.voided)return '이미 취소된 양도예요';const t=today();const n=pr.n;
+  if(n.kind==='count'&&(n.used||0)>0)return `받은 회원권으로 이미 ${n.used}회 썼어요 · 취소할 수 없어요`;
+  const at=S.bookings.filter(b=>b.memberId===n.memberId&&b.date>=n.start&&b.date<=(n.end<t?n.end:t)&&(b.att==='present'||b.att==='late'||b.status==='attended')&&!S.memberships.some(o=>o.id!==n.id&&o.memberId===n.memberId&&!o.voided&&o.kind!=='count'&&o.start<=b.date&&o.end>=b.date));
+  if(at.length)return `받은 회원권으로 이미 ${at.length}번 출석했어요 (${D.md(at[0].date)}) · 취소할 수 없어요`;return '';}
+function xfUndoBtn(x){if(!isAdmin())return '';const pr=xfPair(x.id);if(!pr||pr.n.voided)return '';return ` <button class="btn sm ghost" data-a="xf-undo" data-v="${x.id}" style="color:var(--red)" title="양도를 되돌려요">양도 취소</button>`;}
+function xfFeePay(pr){return S.payments.find(p=>p.xferMs===pr.n.id&&p.status==='ok'&&p.type!=='refund');}
+function xfUndoOpen(id){const pr=xfPair(id);const w=xfUndoWhy(pr);if(w){toast(w,'bad');return;}const {x,n}=pr;const A=member(x.memberId),Rm=member(n.memberId);const t=today();
+  const fp=xfFeePay(pr);const nb=S.bookings.filter(b=>b.memberId===n.memberId&&b.date>=t&&b.date>=n.start&&b.date<=n.end&&(b.status==='booked'||b.status==='waiting')).length;
+  modal({title:'양도 취소',body:`<div class="card" style="margin:0 0 12px;background:var(--bg2,#f7f8fa)"><div class="sub">${esc(A.name)} → ${esc(Rm.name)} · ${D.md(x.xferTo.date)} 양도</div><b>${esc(x.name)}</b> <span class="sub">받은 회원권 ${n.start} ~ ${n.end}</span></div>
+   <b>되돌리는 것</b><div style="line-height:1.9;margin:4px 0 8px">✓ ${esc(A.name)} 회원권 → 원래 종료일 <b>${D.md(x.xferTo.origEnd)}</b>${x.kind==='count'?' · '+x.xferTo.origSessions+'회':''}로 다시 살아나요<br>✓ ${esc(Rm.name)}가 받은 회원권 → <b>취소</b> (회원권 목록에 「양도 취소」로 남음)<br>
+   ${fp?`✓ 양도 수수료 ${won(fp.paid)} → <b>${fp.date===t?'결제 취소':'환불'}</b> <label style="margin-left:6px"><input type="checkbox" id="xf-ref" checked> ${fp.date===t?'결제 취소함':'환불함'}</label>`:'· 양도 수수료 없음'}</div>
+   <div class="xf-warn">⚠ 양도할 때 자동 취소된 ${esc(A.name)}의 예약은 <b>다시 살아나지 않아요</b> · 앱에서 다시 예약해야 해요${nb?`<br>⚠ ${esc(Rm.name)}가 그 회원권으로 해 둔 예약 ${nb}건은 취소돼요`:''}</div>
+   <div class="sub" style="margin-top:8px">받은 회원권으로 이미 출석했다면 취소할 수 없어요 (출석 · 횟수 기록 보호)</div>`,ok:'양도 취소하기',collect:()=>{const w2=xfUndoWhy(xfPair(id));if(w2){toast(w2,'bad');return null;}return {ref:!!(document.getElementById('xf-ref')||{}).checked};},
+   onOk:v=>{const ref=!!(v&&v.ref);const xt=x.xferTo;
+     x.end=xt.origEnd;if(x.kind==='count'&&xt.origSessions!=null)x.sessions=xt.origSessions;x.xferUndo=(x.xferUndo||[]).concat([{to:xt.name,date:xt.date,at:nowStamp(),by:me().name}]);delete x.xferTo;
+     n.voided=true;n.voidNote='양도 취소';n.xferUndoAt=nowStamp();
+     let nc=0;S.bookings.forEach(b=>{if(b.memberId===n.memberId&&b.date>=t&&b.date>=n.start&&b.date<=n.end&&(b.status==='booked'||b.status==='waiting')&&!S.memberships.some(o=>o.id!==n.id&&o.memberId===n.memberId&&!o.voided&&o.start<=b.date&&o.end>=b.date)){b.status='cancelled';b.cancelNote='양도 취소';b.cancelledAt=nowStamp();nc++;}});
+     let fr='';if(fp&&ref){if(fp.date===t){fp.status='cancelled';fp.cancelReason='양도 취소';fp.cancelledAt=nowStamp();fp.cancelledBy=me().name;fr=' · 수수료 결제 취소';}
+       else{S.payments.push({id:uid('PY'),branchId:fp.branchId,memberId:fp.memberId,type:'refund',productId:null,item:fp.item+' 환불',list:0,discount:0,paid:-fp.paid,method:fp.method,reason:'양도 취소',date:t,status:'ok',refOf:fp.id,by:me().name});fr=' · 수수료 환불';}}
+     commit('양도 취소',`${A.name} ← ${Rm.name} · ${x.name} · ${D.md(x.end)}까지 복구${fr}${nc?' · '+Rm.name+' 예약 '+nc+'건 취소':''}`);
+     ui.memberId=A.id;ui.dtab='ms';render();toast(`양도를 취소했어요 · ${A.name} 회원권 ${D.md(x.end)}까지`,'ok');}});}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a="xf-undo"]');if(!el)return;e.preventDefault();e.stopPropagation();xfUndoOpen(el.dataset.v);},true);
 
 /* ===== 12/28 이날 운영 바꾸기 (관리자 0.1.225 · 0.1.231 요일 시간표로) =====
    · 묶음은 고정: 월·금 · 화·목 · 수 · 토 (메뉴: 월·금 수업으로 · 화·목 수업으로 · 수 수업으로 · 토 수업으로 · 휴무로 · 원래대로 · 0.1.233)
