@@ -426,6 +426,7 @@ html[data-theme=dark] .scx .scl.chg,html[data-theme=dark] .scx .scl.ed{color:#1d
 .msl{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:9px;border:1px solid #EF9F27;color:#EF9F27;background:rgba(239,159,39,.12)}.msl.r,.msl.x{border-color:#F0605D;color:#F0605D;background:rgba(240,96,93,.12)}
 .wk .msx{background:#eceae4!important;color:#888!important}.msx-c{border:1px solid #f0c3c2}
 .s-hero .msb{margin:4px 0 0;height:64px;box-sizing:border-box;padding:9px 12px;display:flex;flex-direction:column;justify-content:center;border-radius:10px}.s-hero .msb .dd{font-size:20px}.s-hero .msb .bb{margin-top:6px;height:5px}.s-hero .msb .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.s-hero .msb .btn2{min-height:26px;padding:2px 8px;margin-left:4px;flex:none}
+.cpb{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px;margin-bottom:6px}.cpb .sbc button span{font-weight:500;opacity:.7}.cpb .sbc button.dim{opacity:.5}
 .sbx{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px}.sbq{font-size:15px}.sbc{display:flex;gap:6px;flex-wrap:wrap}.sbc button{border:1px solid #ced4da;background:#fff;border-radius:10px;padding:9px 12px;font-weight:700;font-size:14px}.sbc button.on{background:var(--red,#b8002e);color:#fff;border-color:transparent}.sbt{font-style:normal;font-size:11px;font-weight:800;color:#1864ab;background:#e7f5ff;border-radius:99px;padding:1px 6px;margin-left:4px}
 .cht{display:inline-block;font-style:normal;font-size:10px;font-weight:900;letter-spacing:.04em;background:#e6b800;color:#111;border-radius:4px;padding:1px 5px;vertical-align:middle;line-height:1.4}
 .lgc .lgpre{background:#fff8e6;color:#7a5a00;border-radius:10px;padding:8px 10px;font-size:13px;margin:6px 0}
@@ -497,7 +498,7 @@ function elSend(msg,detail){try{msg=String(msg||'').slice(0,300);if(!msg||EL.n>=
   fetch(SB+'/rest/v1/rpc/e_log',{method:'POST',headers:{'apikey':SBKEY,'Content-Type':'application/json'},body:JSON.stringify({p:{src:'member',token:tk,ver:VER,screen:(()=>{try{return ui.tab||''}catch(_){return ''}})(),msg,detail:String(detail||'').slice(0,1500),ua:navigator.userAgent}})}).catch(()=>{});}catch(_){}}
 window.addEventListener('error',e=>{if(!e.message)return;elSend(e.message,String(e.filename||'').split('/').pop()+':'+(e.lineno||'')+':'+(e.colno||'')+'\n'+((e.error&&e.error.stack)||'').slice(0,1200));});
 window.addEventListener('unhandledrejection',e=>{const r=e.reason;const m=String((r&&r.message)||r);if(m==='NET'||/Failed to fetch|Load failed|NetworkError/.test(m))return;elSend('Promise: '+m,(r&&r.stack)||'');});
-const VER='link-3.90',VER_DATE='2026-12-29';const PROD='1'==='1';
+const VER='link-3.93',VER_DATE='2026-12-29';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -797,7 +798,8 @@ const WK={fortime:'For Time',amrap:'AMRAP',emom:'EMOM',weight:'중량',reps:'총
 const LB=0.45359237;
 const fmtSec=x=>{x=Math.max(0,Math.round(x));return pad2(Math.floor(x/60))+':'+pad2(x%60);};
 function parseResult(w,txt){const t=String(txt||'').trim();if(w.kind==='none')return {err:'기록하지 않는 파트예요'};if(!t)return {err:'기록을 입력해 주세요'};
-  if(w.kind==='fortime'){let m=t.match(/^(?:캡|cap|c)?\s*\+\s*(\d+)$/i);if(m){const r=Number(m[1]);if(!r||r>9999)return {err:'캡 횟수는 1~9999 사이로 적어 주세요'};return {sort:100000-r,display:'CAP +'+r};}if(/^\+/.test(t))return {err:'캡 횟수는 숫자만 적어 주세요'};
+  if(w.kind==='fortime'){const q=t.match(/^\+@(\d{1,2})\/(\d{1,5})\/(\d{1,5})$/);if(q){const L=+q[1],Dn=+q[2],T=+q[3];const x=cpLines(w,cpG())[L-1];if(!x||!T)return {err:'멈춘 동작을 골라 주세요'};if(Dn>T)return {err:x.nm+'는 '+T+(x.u==='cal'?' cal':x.u)+'까지예요. 다시 확인해 주세요'};return {sort:100000-(L*1000+Math.floor(Dn/T*999)),display:'CAP · '+x.nm+' '+cpFmt(x,Dn)};}
+    let m=t.match(/^(?:캡|cap|c)?\s*\+\s*(\d+)$/i);if(m){const r=Number(m[1]);if(!r||r>9999)return {err:'캡 횟수는 1~9999 사이로 적어 주세요'};return {sort:100000-r,display:'CAP +'+r};}if(/^\+/.test(t))return {err:'캡 횟수는 숫자만 적어 주세요'};
     m=t.match(/^(\d{1,3})[:.](\d{1,2})$/);if(m&&+m[2]>59)return {err:'초는 0~59로 적어 주세요'};if(m){const x=+m[1]*60+ +m[2];if(x>180*60)return {err:'3시간보다 길어요. 다시 확인해 주세요'};if(x<=0)return {err:'시간을 입력해 주세요'};if(w.cap&&x>w.cap*60)return {err:'타임캡('+w.cap+'분)보다 길어요. [⏱ 타임캡]을 누르고 캡까지 한 횟수를 적어 주세요'};return {sort:x,display:fmtSec(x)};}
     return {err:'분 · 초를 입력해 주세요'};}
   if(w.kind==='amrap'){const m=t.match(/^(\d+)\s*(?:\+|r|R|라운드)?\s*(\d+)?$/);if(!m)return {err:'라운드와 횟수는 숫자만 적어 주세요'};const r=+m[1],p=+(m[2]||0);if(!r&&!p)return {err:'라운드와 횟수를 입력해 주세요'};if(r>999||p>999)return {err:'라운드 · 횟수는 각각 999까지예요. 다시 확인해 주세요'};return {sort:-(r*1000+p),display:r+'R'+(p?'+'+p:'')};}
@@ -806,15 +808,27 @@ function parseResult(w,txt){const t=String(txt||'').trim();if(w.kind==='none')re
   if(w.kind==='emom'){const m=t.match(/^(\d+)$/);if(!m||!+m[1])return {err:'완료 라운드 수는 1 이상 숫자만 적어 주세요'};if(+m[1]>999)return {err:'라운드 수가 너무 커요'};return {sort:-(+m[1]),display:m[1]+'R'};}
   return {sort:0,display:t.slice(0,20)};}
 function recParts(w,raw){raw=String(raw||'').trim();const o={};
- if(w.kind==='fortime'){let m=raw.match(/^(?:캡|cap|c)?\s*\+\s*(\d+)$/i);if(m){o.cap=true;o.reps=m[1];}else{m=raw.match(/^(\d{1,2})[:.](\d{1,2})$/);if(m){o.mm=+m[1];o.ss=pad2(+m[2]);}}}
+ if(w.kind==='fortime'){const q=raw.match(/^\+@(\d{1,2})\/(\d{1,5})\/(\d{1,5})$/);if(q){o.cap=true;o.cpL=+q[1];o.cpD=q[2];return o;}let m=raw.match(/^(?:캡|cap|c)?\s*\+\s*(\d+)$/i);if(m){o.cap=true;o.reps=m[1];}else{m=raw.match(/^(\d{1,2})[:.](\d{1,2})$/);if(m){o.mm=+m[1];o.ss=pad2(+m[2]);}}}
  else if(w.kind==='amrap'){const m=raw.match(/^(\d+)\s*(?:\+|r|R|라운드)?\s*(\d+)?$/);if(m){o.r=+m[1];o.p=+(m[2]||0);}}
  else if(w.kind==='weight'||w.kind==='emom'||w.kind==='reps'){const m=raw.match(/^(\d+(?:\.\d+)?)\s*(kg|lb)?/i);if(m){o.v=+m[1];if(m[2])o.u=m[2].toLowerCase();}}
  else o.txt=raw;return o;}
 const dv0=(id,v)=>ui.draft[id]!=null?ui.draft[id]:(v??'');
 function unit(id,val,label,step,dis){return `<div class="u"><div><button data-a="stp" data-v="${id}|-${step}" aria-label="${label} 빼기" ${dis}>−</button><input id="${id}" inputmode="${step<1?'decimal':'numeric'}" autocomplete="off" value="${esc(dv0(id,val))}" placeholder="0" aria-label="${label}" ${dis}><button data-a="stp" data-v="${id}|${step}" aria-label="${label} 더하기" ${dis}>+</button></div><span>${label}</span></div>`;}
+/* 12/30 타임캡 「어디까지 했나요?」: WOD 줄마다 버튼 · 멈춘 동작 + 그 동작에서 한 양 → raw '+@줄/한 양/전체' · 표시 'CAP · Toes to Bar 50/80'
+   순위: 끝낸 사람 → 더 뒤 동작까지 간 사람 → 같은 동작이면 많이 한 사람 · 라운드 WOD(3RFT 등)는 지금처럼 「캡까지 한 횟수」 */
+const CP_HEAD=/^(for\s*time|amrap|emom|rft|time\s*cap|cap\b|타임캡|buy\s*in|cash\s*out|\*|-|\()/i;
+function cpLines(w,g){const ls=String((w&&w.descr)||'').split('\n').map(x=>x.trim()).filter(Boolean);if(ls.some(l=>/\b\d+\s*(rft|rounds?)\b|라운드/i.test(l)))return [];
+ const out=[];ls.forEach(l=>{if(CP_HEAD.test(l))return;const re=/(\d[\d,]*)(?:\s*\/\s*(\d[\d,]*))?\s*(km|m|cals?|calories)?(?![a-z])/i;const m=l.match(re);if(!m)return;
+  const n=x=>x==null?null:Number(String(x).replace(/,/g,''));const u=m[3]?(/^k/i.test(m[3])?'km':/^c/i.test(m[3])?'cal':'m'):'';const k=u==='km'?1000:1;
+  const tm=n(m[1])*k,tf=(m[2]!=null?n(m[2]):n(m[1]))*k;const nm=l.replace(m[0],' ').replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim()||l;if(!tm)return;
+  out.push({nm:nm.slice(0,24),u:u==='km'?'m':u,t:(g==='f'?tf:tm)});});return out.length>=2?out:[];}
+const cpG=()=>SBX.v&&SBX.v.g==='f'?'f':'m';
+const cpFmt=(x,D)=>D+'/'+x.t+(x.u==='cal'?' cal':x.u);
 function recInput(w,r,locked){const o=recParts(w,r&&r.raw);const dis=locked?'disabled':'';
  if(w.kind==='fortime'){const cap=ui.capOn!=null?ui.capOn:!!o.cap;
-  return (cap?`<div class="stp">${unit('r-reps',o.reps,'캡까지 한 횟수',1,dis)}</div>`:`<div class="stp">${unit('r-mm',o.mm,'분',1,dis)}<span class="colon">:</span>${unit('r-ss',o.ss,'초',1,dis)}</div>`)+
+  const CL=cap?cpLines(w,cpG()):[];if(cap&&CL.length&&SBX.v===null&&!SBX.busy)subLoad();const L=ui.cpL!=null?ui.cpL:(o.cpL||0);const X=CL[L-1];
+  const cpB=`<div class="cpb"><b class="sbq">⏱ 어디까지 했나요?</b><div class="sub">멈춘 동작을 눌러 주세요 · 그 앞 동작은 다 한 것으로 봐요</div><div class="sbc">${CL.map((x,i)=>`<button class="${i+1===L?'on':''} ${L&&i+1<L?'dim':''}" data-a="cpl" data-v="${i+1}" ${dis}>${i+1}. ${esc(x.nm)} <span>${esc(x.t+(x.u==='cal'?' cal':x.u))}</span></button>`).join('')}</div>${X?`<div class="stp">${unit('r-cpd',o.cpL===L?o.cpD:'',esc(X.nm)+' · '+X.t+(X.u==='cal'?' cal':X.u)+' 중',1,dis)}</div>`:''}</div>`;
+  return (cap&&CL.length?cpB:cap?`<div class="stp">${unit('r-reps',o.reps,'캡까지 한 횟수',1,dis)}</div>`:`<div class="stp">${unit('r-mm',o.mm,'분',1,dis)}<span class="colon">:</span>${unit('r-ss',o.ss,'초',1,dis)}</div>`)+
    `<button class="chk ${cap?'on':''}" data-a="capt" ${dis} aria-pressed="${cap}"><i>${cap?'✓':''}</i>⏱ 타임캡${w.cap?' ('+w.cap+'분)':''}</button>`;}
  if(w.kind==='amrap')return `<div class="stp">${unit('r-r',o.r,'라운드',1,dis)}<span class="colon">+</span>${unit('r-p',o.p,'횟수',1,dis)}</div>`;
  if(w.kind==='weight'){const u=ui.unit[w.p]||o.u||w.unit||'kg';return `<div class="stp">${unit('r-v',o.v,u,u==='lb'?5:2.5,dis)}</div><div class="seg" role="group" aria-label="단위" style="width:140px">${['kg','lb'].map(x=>`<button class="${u===x?'on':''}" data-a="unit" data-v="${x}" ${dis}>${x}</button>`).join('')}</div>`;}
@@ -823,7 +837,7 @@ function recInput(w,r,locked){const o=recParts(w,r&&r.raw);const dis=locked?'dis
  if(w.kind==='emom')return `<div class="stp">${unit('r-v',o.v,'완료 라운드',1,dis)}</div>`;
  return `<div class="fld"><label for="r-txt">기록</label><input class="f" id="r-txt" autocomplete="off" placeholder="메모" value="${esc(dv0('r-txt',o.txt))}" ${dis}></div>`;}
 function recRaw(w){const g=id=>{const e=document.getElementById(id);return e?String(e.value).trim():'';};
- if(w.kind==='fortime'){const cap=document.querySelector('[data-a="capt"]');if(cap&&cap.classList.contains('on'))return g('r-reps')?'+'+g('r-reps'):'';const mm=g('r-mm'),ss=g('r-ss');if(!mm&&!ss)return '';return (mm||'0')+':'+(/^\d$/.test(ss)?'0'+ss:(ss||'00'));}
+ if(w.kind==='fortime'){const cap=document.querySelector('[data-a="capt"]');if(cap&&cap.classList.contains('on')){const CL=cpLines(w,cpG());if(CL.length){const L=ui.cpL!=null?ui.cpL:(recParts(w,w.rec&&w.rec.raw).cpL||0);const X=CL[L-1];if(!X)return '+@0/0/0';return '+@'+L+'/'+(g('r-cpd')||'0')+'/'+X.t;}return g('r-reps')?'+'+g('r-reps'):'';}const mm=g('r-mm'),ss=g('r-ss');if(!mm&&!ss)return '';return (mm||'0')+':'+(/^\d$/.test(ss)?'0'+ss:(ss||'00'));}
  if(w.kind==='amrap'){const r=g('r-r'),p=g('r-p');if(!r&&!p)return '';return (r||'0')+'+'+(p||'0');}
  if(w.kind==='weight'){const v=g('r-v');return v?v+(ui.unit[w.p]||w.unit||'kg'):'';}
  if(w.kind==='emom'||w.kind==='reps')return g('r-v');return g('r-txt');}
@@ -1109,9 +1123,15 @@ function subLine(line){const s=String(line||'');/* 12/30 「800m Run/Ski」처�
  const n=x=>x==null?null:Number(String(x).replace(/,/g,''));const u=/^k/i.test(m[3])?'km':/^c/i.test(m[3])?'cal':'m';const k=u==='km'?1000:1;
  const am=n(m[1])*k,af=(m[2]!=null?n(m[2]):n(m[1]))*k;if(!am||!af)return null;return {from:hit[0],alt,nm:alt.join('/'),unit:u==='cal'?'cal':'m',a:{m:am,f:af}};}
 const subRound=v=>v>=1000?Math.round(v/50)*50:Math.round(v/10)*10;
-function subConv(t,from,to,unit,g,a){if(from===to||!t)return null;
- if(unit==='m'){const X=t.d&&t.d[from]&&t.d[from][g],Y=t.d&&t.d[to]&&t.d[to][g];if(!X||!Y)return null;let i=0,best=Infinity;X.forEach((x,j)=>{const d=Math.abs(Number(x)-a);if(Number(x)>0&&d<best){best=d;i=j;}});const x=Number(X[i]),y=Number(Y[i]);if(!(x>0)||!(y>0))return null;return subRound(a*y/x);}
- const cx=t.c&&t.c[from]&&Number(t.c[from][g]),cy=t.c&&t.c[to]&&Number(t.c[to][g]);if(!(cx>0)||!(cy>0))return null;return Math.max(1,Math.round(a*cy/cx));}
+/* 12/30 거리 표의 Assault Bike 칸 = 같은 줄 거리에 해당하는 칼로리 (cal) · 나머지 칸은 m
+   · 줄 단위가 그 머신 칸 단위와 같으면 거리 표로 (Run 800m → Assault Bike 40 cal · 48 cal AAB → Row 1,000m)
+   · 그 밖의 칼로리 줄(예: 15 cal Row)은 칼로리 표로 · 결과는 {v, u} */
+const SUB_CU=k=>k==='Assault Bike'?'cal':'m';
+function subConv(tbl,from,to,unit,g,a){if(from===to||!tbl)return null;const Dd=tbl.d||{};
+  if(unit===SUB_CU(from)){const X=Dd[from]&&Dd[from][g],Y=Dd[to]&&Dd[to][g];if(X&&Y){let i=-1,best=Infinity;X.forEach((x,j)=>{const d=Math.abs(Number(x)-a);if(Number(x)>0&&Number(Y[j])>0&&d<best){best=d;i=j;}});
+    if(i>=0){const v=a*Number(Y[i])/Number(X[i]);return SUB_CU(to)==='cal'?{v:Math.max(1,Math.round(v)),u:'cal'}:{v:subRound(v),u:'m'};}}}
+  if(unit==='cal'){const cx=tbl.c&&tbl.c[from]&&Number(tbl.c[from][g]),cy=tbl.c&&tbl.c[to]&&Number(tbl.c[to][g]);if(cx>0&&cy>0)return {v:Math.max(1,Math.round(a*cy/cx)),u:'cal'};}
+  return null;}
 const subFmt=(v,u)=>u==='cal'?v+' cal':Number(v).toLocaleString('en-US')+'m';
 /* 12/30 한 기록에 대체 여러 개 · 저장 'Ski>Row Run>C2Bike' · 예전 'Ski>C2 Bike'도 읽음 */
 const SUB_NM='(Run|Row|Ski|C2 ?Bike|Assault ?Bike)';
@@ -1123,12 +1143,12 @@ const subEnc=o=>Object.keys(o).filter(k=>o[k]).map(k=>k.replace(/\s+/g,'')+'>'+o
 const subTo=s=>{const o=subPairs(s);return Object.keys(o).map(k=>o[k]).join(' · ');};
 const subTag=x=>x&&x.sub&&subTo(x.sub)?` <i class="sbt">🔁 ${esc(subTo(x.sub))}</i>`:'';
 function subOpts(P){const v=SBX.v;if(!v||!v.tbl||!v.tbl.d)return [];const g=v.g==='f'?'f':'m';const off=(v.tbl.off||{})[(RD.d||D.now.slice(0,10))+'|'+P.p]||[];
- return subKeys(String(P.descr||'').split('\n').map(subLine).filter(Boolean)).map(L=>({...L,am:L.a[g],opts:SUB_ALL.filter(k=>!L.alt.includes(k)&&!off.includes(k)).map(k=>({k,v:subConv(v.tbl,L.from,k,L.unit,g,L.a[g])})).filter(o=>o.v!=null)})).filter(L=>L.opts.length);}
+ return subKeys(String(P.descr||'').split('\n').map(subLine).filter(Boolean)).map(L=>({...L,am:L.a[g],opts:SUB_ALL.filter(k=>!L.alt.includes(k)&&!off.includes(k)).map(k=>{const r=subConv(v.tbl,L.from,k,L.unit,g,L.a[g]);return {k,v:r&&r.v,u:r&&r.u};}).filter(o=>o.v!=null)})).filter(L=>L.opts.length);}
 function subCur(P){ui.sub=ui.sub||{};const k=(RD.d||'')+'|'+P.p;if(ui.sub[k]!==undefined)return ui.sub[k];const me=(P.rank_br||[]).find(x=>x.me)||(P.rank_all||[]).find(x=>x.me);return me&&me.sub||'';}
 function subPick(P,locked){if(P.kind==='none'||P.kind==='weight')return '';if(SBX.v===null||(Date.now()-SBX.at>600000&&!SBX.busy)){if(!SBX.busy)subLoad();if(SBX.v===null)return '';}
  const ls=subOpts(P);if(!ls.length)return '';const cur=subPairs(subCur(P));
  if(locked){const t=Object.keys(cur).map(k=>k+' → '+cur[k]).join(' · ');return t?`<div class="sbx"><div class="sub">🔁 ${esc(t)}</div></div>`:'';}
- return `<div class="sbx">${ls.map(L=>{const v=cur[L.key]||'';return `<b class="sbq">🔁 ${esc(L.nm)} ${esc(subFmt(L.am,L.unit))}, 무엇으로 했나요?</b><div class="sbc"><button class="${v?'':'on'}" data-a="sbp" data-v="${esc(P.p)}|${esc(L.key)}|">${esc(L.nm)} 그대로</button>${L.opts.map(o=>`<button class="${v===o.k?'on':''}" data-a="sbp" data-v="${esc(P.p)}|${esc(L.key)}|${esc(o.k)}">${esc(o.k)} ${esc(subFmt(o.v,L.unit))}</button>`).join('')}</div>`;}).join('')}<div class="sub">바꿔서 해도 같은 Rx 순위예요 · 순위에 「🔁 ${esc(subTo(subEnc(cur))||'Row')}」처럼 보여요</div></div>`;}
+ return `<div class="sbx">${ls.map(L=>{const v=cur[L.key]||'';return `<b class="sbq">🔁 ${esc(L.nm)} ${esc(subFmt(L.am,L.unit))}, 무엇으로 했나요?</b><div class="sbc"><button class="${v?'':'on'}" data-a="sbp" data-v="${esc(P.p)}|${esc(L.key)}|">${esc(L.nm)} 그대로</button>${L.opts.map(o=>`<button class="${v===o.k?'on':''}" data-a="sbp" data-v="${esc(P.p)}|${esc(L.key)}|${esc(o.k)}">${esc(o.k)} ${esc(subFmt(o.v,o.u))}</button>`).join('')}</div>`;}).join('')}<div class="sub">바꿔서 해도 같은 Rx 순위예요 · 순위에 「🔁 ${esc(subTo(subEnc(cur))||'Row')}」처럼 보여요</div></div>`;}
 async function subSave(P){if(!subOpts(P).length)return;const k=(RD.d||'')+'|'+P.p;if(!ui.sub||ui.sub[k]===undefined)return;const args={p_token:L.token,p_part:P.p,p_sub:ui.sub[k]||''};if(RD.d)args.p_d=RD.d;
  try{await rpc('m_record_sub',args);}catch(e){if(ui.sub[k])toast('대체 머신은 저장하지 못했어요 · 잠시 뒤 다시 저장해 주세요');}}
 function vWodPast(){const ps=curParts();if(!ps.length)return `${rdBar()}<div class="card"><b>${md(RD.d)}에는 WOD가 없어요</b></div>`;
@@ -1139,7 +1159,7 @@ function vWodPast(){const ps=curParts();if(!ps.length)return `${rdBar()}<div cla
  ${P.kind==='none'?'<div class="card"><div class="sub">이 파트는 기록하지 않아요.</div></div>':`<section class="card"><div class="row"><h2>${multi?pLab(P.p)+' · ':''}내 기록</h2><span class="sp"></span>${r?`<span class="chip">${r.st==='ok'?'확정':'다음 날까지 수정 가능'}</span>`:''}</div>
   ${subPick(P,locked)}${recInput(P,r,locked)}<div class="err" id="res-err" role="alert">${esc(ui.err)}</div>
   <div class="seg" role="group" aria-label="강도"><button class="${rx?'on':''}" data-a="scale" data-v="Rx" ${locked?'disabled':''}>Rx</button><button class="${!rx?'on':''}" data-a="scale" data-v="Scaled" ${locked?'disabled':''}>Scaled</button></div>${scPick(P,locked,rx)}
-  ${locked?'<div class="sub">확정된 기록이에요 (기록한 다음 날까지만 수정). 고치려면 코치에게 말해 주세요.</div>':!RD.data.ok?'<div class="note">이 날 예약 · 출석한 수업이 없어 기록할 수 없어요.</div>':`<button class="btn pri" data-a="save-rec" ${ui.busy?'disabled':''}>${multi?pLab(P.p)+' ':''}${r?'기록 수정':'기록 저장'}</button>${r?'<button class="btn line sm" data-a="del-rec" style="align-self:flex-start">내 기록 지우기</button>':''}<div class="sub">팀 기록은 당일에만 함께 넣을 수 있어요. 지난 기록은 나만 저장돼요.</div>`}</section>`}`;}
+  ${locked?'<div class="sub">확정된 기록이에요 (기록한 다음 날까지만 수정). 고치려면 코치에게 말해 주세요.</div>':!RD.data.ok?'<div class="note">이 날 예약 · 출석한 수업이 없어 기록할 수 없어요.</div>':`<button class="btn pri" data-a="save-rec" ${ui.busy?'disabled':''}>${multi?pLab(P.p)+' ':''}${r?'기록 수정':'기록 저장'}</button>${r?'<button class="btn line sm" data-a="del-rec" style="align-self:flex-start">내 기록 지우기</button>':''}<div class="sub">팀 기록은 당일에만 함께 넣을 수 있어요. 지난 기록은 나만 저장돼요.</div>`}</section>${P.rank_br||P.rank_all?rankHTML(P):''}`}`;}
 function curPart(){const ps=curParts();return ps.find(x=>x.p===ui.part)||ps.find(x=>x.kind!=='none')||ps[0];}
 function teamHTML(P,locked){if(!P.team)return '';const sel=ui.team[P.p]||(ui.team[P.p]=new Set((P.rec&&P.rec.mates)||[]));const mates=D.mates||[];const max=P.team-1;
  return `<div class="lbl">팀원 (${P.team}인 팀 · 오늘 같은 수업 회원 중 ${max}명)</div><div class="fl" role="group" aria-label="팀원 고르기"><span class="pp me">나 · ${esc(D.me.disp||D.me.nick||D.me.name)}</span>${mates.length?mates.map(x=>`<button class="${sel.has(x.id)?'on':''}" data-a="mate" data-v="${x.id}" ${locked?'disabled':''} aria-pressed="${sel.has(x.id)}">${esc(x.nm)}${sel.has(x.id)?' ✓':''}</button>`).join(''):'<span class="sub">같은 수업 예약 회원이 없어요 (혼자 기록돼요)</span>'}</div>
@@ -1167,7 +1187,7 @@ function rankHTML(P){ui.rx='rx';const base=(ui.rk==='all'?P.rank_all:P.rank_br)|
  const rest=usePod?rows.filter(x=>!(x.n&&x.n<=3)):rows;const all=ui.rk==='all';const me=rows.find(x=>x.me);
  const cheer=x=>x.id==null?'':x.me?(x.ch?`<span class="cheer mine" aria-label="받은 응원 ${x.ch}">👏 ${x.ch}</span>`:''):`<button class="cheer ${x.mc?'on':''}" data-a="cheer" data-v="${x.id}" aria-pressed="${x.mc}" aria-label="${esc(x.nm)} 응원${x.mc?' 취소':''}">👏 ${x.ch||'응원'}</button>`;
  const fl=(k,v,l)=>`<button class="${ui[k]===v?'on':''}" data-a="rkf" data-v="${k}|${v}">${l}</button>`;
- return `<div class="row"><h2>${curParts().length>1?pLab(P.p)+' · ':''}${ctOfP(P.p)?esc(ctOfP(P.p))+' ':''}오늘 순위${P.team?' <span class="sub" style="font-size:13px">팀</span>':''}</h2><span class="sp"></span>${me&&rows.length>5?'<button class="btn line sm" data-a="myrank">내 순위로</button>':''}</div>
+ return `<div class="row"><h2>${curParts().length>1?pLab(P.p)+' · ':''}${ctOfP(P.p)?esc(ctOfP(P.p))+' ':''}${RD.d?esc(ko(RD.d))+' 순위':'오늘 순위'}${P.team?' <span class="sub" style="font-size:13px">팀</span>':''}</h2><span class="sp"></span>${me&&rows.length>5?'<button class="btn line sm" data-a="myrank">내 순위로</button>':''}</div>
  ${me&&me.ch?`<div class="cheerme">👏 내 기록에 응원 <b>${me.ch}</b>개를 받았어요</div>`:''}${rows.some(x=>!x.me&&x.id!=null)?'<div class="sub" style="margin:-4px 0 2px">다른 회원 기록의 <b style="color:var(--ink)">👏</b>를 누르면 응원 알림이 가요 · 한 번 더 누르면 취소</div>':''}
  <div class="fl" role="group" aria-label="순위 필터">${fl('rk','all','전 지점')}${fl('rk','br',esc(D.me.branch))}<span class="sub" style="align-self:center;margin-left:4px">RX 기록만</span></div>
  ${hasG?`<div class="fl gdf" role="group" aria-label="성별">${fl('gd','all','전체')}${fl('gd','남','남자')}${fl('gd','여','여자')}${myR?`<span class="sp"></span><span class="sub myr">내 순위 ${myR}</span>`:''}</div>`:''}
@@ -1715,6 +1735,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
   case 'myrank':{const el=document.getElementById('myrank');if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('hot');void el.offsetWidth;el.classList.add('hot');}break;}
   case 'cheer':await act('m_cheer',{p_rid:+v});break;
   case 'capt':ui.capOn=!el.classList.contains('on');keepDraft();render();break;
+  case 'cpl':keepDraft();ui.cpL=+v;delete ui.draft['r-cpd'];render();break;
   case 'stp':{const [id,dl]=v.split('|');const inp=document.getElementById(id);if(!inp||inp.disabled)break;const d=+dl;let x=(parseFloat(inp.value)||0)+d;x=Math.max(0,x);if(id==='r-ss'){x=(x+60)%60;if(d<0&&!(parseFloat(inp.value)>0))x=59;}if(id==='r-mm')x=Math.min(99,x);
    inp.value=id==='r-ss'?pad2(Math.round(x)):(Math.round(x*10)/10);ui.draft[id]=inp.value;break;}
   case 'np':{const was=!!D.me.np[v];if(v==='desk')IB.desk=!was;const okk=await act('m_notify',{p_key:v,p_on:!was},was?'이 알림을 껐어요':'이 알림을 켰어요');if(!okk&&v==='desk'){IB.desk=was;D.me.np.desk=was;render();}break;}
@@ -1793,13 +1814,13 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
    const rx=P.rec&&P.rec.st!=='ok'?P.rec.rx!==false:ui.scale==='Rx';const tm=P.team?[...(ui.team[P.p]||[])]:null;
    const args={p_sort:x.sort,p_display:x.display,p_raw:raw.trim(),p_rx:rx};if(curParts().length>1||P.p!=='A')args.p_part=P.p;if(P.team&&!RD.d)args.p_team=tm;if(RD.d)args.p_d=RD.d;
    if(!rx)scGrab(P);
-   if(await act('m_record',args,tm&&tm.length&&!RD.d?'팀 기록 저장 · 팀원에게도 들어갔어요':'기록 저장 · 순위에 올라갔어요')){await scSave(P,rx);await subSave(P);ui.draft={};ui.draftBy[P.p]={};ui.capOn=null;if(RD.d){await rdLoad(RD.d);rdDays().then(render);}mrLoad();render();rmShow(P,RD.d||D.now.slice(0,10));}break;}
+   if(await act('m_record',args,tm&&tm.length&&!RD.d?'팀 기록 저장 · 팀원에게도 들어갔어요':'기록 저장 · 순위에 올라갔어요')){await scSave(P,rx);await subSave(P);ui.draft={};ui.draftBy[P.p]={};ui.capOn=null;ui.cpL=null;if(RD.d){await rdLoad(RD.d);rdDays().then(render);}mrLoad();render();rmShow(P,RD.d||D.now.slice(0,10));}break;}
   case 'sbp':{keepDraft();const P=curPart();const [,fr,to]=v.split('|');ui.sub=ui.sub||{};const k=(RD.d||'')+'|'+P.p;const o=subPairs(subCur(P));if(to)o[fr]=to;else delete o[fr];ui.sub[k]=subEnc(o);render();break;}
   case 'sce':{keepDraft();const P=curPart();const st=scGrab(P);ui.scLineV=null;st.at=+v;render();setTimeout(()=>{const e=document.getElementById('sc-line');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}},30);break;}
   case 'sco':{keepDraft();const P=curPart();const st=scGrab(P);ui.scLineV=null;st.at=null;render();break;}
   case 'scr':{keepDraft();const P=curPart();const st=scState(P);delete st.ed[+v];st.at=null;ui.scLineV=null;render();break;}
   case 'scq':{keepDraft();const P=curPart();const st=scState(P);const e=document.getElementById('sc-line');if(e)e.value=v;scGrab(P);st.at=null;ui.scLineV=null;render();break;}
-  case 'part':{keepDraft();const old=curPart();if(old)ui.draftBy[old.p]=ui.draft;ui.part=v;ui.draft=ui.draftBy[v]||{};ui.capOn=null;ui.err='';render();break;}
+  case 'part':{keepDraft();const old=curPart();if(old)ui.draftBy[old.p]=ui.draft;ui.part=v;ui.draft=ui.draftBy[v]||{};ui.capOn=null;ui.cpL=null;ui.err='';render();break;}
   case 'unit':{keepDraft();const P=curPart();ui.unit[P.p]=v;render();break;}
   case 'mate':{keepDraft();const P=curPart();const sel=ui.team[P.p]||(ui.team[P.p]=new Set());const id=+v;if(sel.has(id))sel.delete(id);else{if(sel.size>=P.team-1){toast(`${P.team}인 팀이라 ${P.team-1}명까지 고를 수 있어요`);break;}sel.add(id);}render();break;}
   case 'install':ui.sheet='install';render();break;
