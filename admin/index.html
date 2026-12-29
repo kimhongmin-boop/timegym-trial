@@ -1111,6 +1111,20 @@ tr.mfx-g td{background:#f8f9fa;font-weight:700;font-size:12px;padding:6px 10px}
 
 .cpm-seg{display:inline-flex;margin-left:10px;border:1px solid var(--line,#dee2e6);border-radius:8px;overflow:hidden;vertical-align:middle}.cpm-seg button{border:0;background:#fff;padding:4px 12px;font-size:13px;cursor:pointer}.cpm-seg button.on{background:#212529;color:#fff}
 .cpm-card{margin:12px 16px}.cpm-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cpm-h h3{margin:0}.cpm-t{width:100%;margin-top:8px}.cpm-t .b{background:#f1f3f5}.cpm-sum{margin-top:10px;background:#f8f9fa;border-radius:8px;padding:8px 12px;font-size:13px}
+/* 12/29 머신 대체 */
+.rsb-l{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0}
+.rsb-f{min-width:110px}
+.rsb-ar{color:#868e96}
+.rsb-c{border-radius:99px;padding:4px 10px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid #74c0fc;background:#e7f5ff;color:#1864ab}
+.rsb-c.off{background:#f1f3f5;color:#868e96;border-color:#dee2e6;text-decoration:line-through}
+.rsb-c:disabled{cursor:default;opacity:.7}
+.rsb-h{font-weight:700;margin:4px 0}
+.rsb-t{border-collapse:collapse}
+.rsb-t th{font-size:12.5px;color:#495057;padding:3px 4px;text-align:center}
+.rsb-t td{padding:2px 3px}
+.rsb-in{width:68px!important;height:30px;text-align:right;padding:0 6px!important}
+.bd-sub{margin-left:.7vw;font-size:.85em;font-weight:700;color:#74c0fc;vertical-align:middle}
+#modal .modal:has(#rsb-box){width:min(860px,96vw);max-width:96vw}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1187,7 +1201,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.240';
+const APP_VERSION = '0.1.241';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -3423,7 +3437,7 @@ function scrimDown(el){return !_scrimPD||_scrimPD===el;}
 function wodTomb(bid,date){S.wodDel=(S.wodDel||[]).filter(x=>!(x.b===bid&&x.d===date)&&x.d>=D.add(D.realToday(),-30));if(!dayWods(bid,date).length)S.wodDel.push({b:bid,d:date,at:new Date().toISOString()});}
 /* ===== WOD · 기록 · 순위 · 타이머 · 회원용 화면 ===== */
 const WOD_TYPES={fortime:'For Time',amrap:'AMRAP',emom:'EMOM',weight:'중량',reps:'총 횟수',other:'기타',none:'기록 안 함'};
-const WOD_HINT={fortime:'04:12 · 캡에 걸리면 +12',amrap:'6+12 (라운드+횟수)',emom:'완료 라운드 수',weight:'185 (lb) · 84kg',reps:'42 (개)',other:'메모',none:''};
+const WOD_HINT={fortime:'04:12 · 타임캡이면 +한 횟수',amrap:'6+12 (라운드+횟수)',emom:'완료 라운드 수',weight:'185 (lb) · 84kg',reps:'42 (개)',other:'메모',none:''};
 function ensureWod(){S.wods=S.wods||[];S.records=S.records||[];S.timers=S.timers||{};}
 /* 한 날의 WOD = 파트 A · B · C · D (파트마다 WOD 1개로 저장: 기록 · 순위 · PR이 파트별로 따로) */
 const PART_IDS=['A','B','C','D'];
@@ -3460,7 +3474,7 @@ function parseResult(w,txt){
   const t=String(txt||'').trim();if(!t)return null;
   if(w.type==='fortime'){
     let m=t.match(/^(?:캡|cap|c)?\s*\+\s*(\d+)$/i);if(m){const reps=Number(m[1]);if(!reps||reps>9999)return {err:'캡 횟수는 1~9999입니다'};return {sort:100000-reps,display:'CAP +'+reps,capped:true};}
-    m=t.match(/^(\d{1,3})[:.](\d{1,2})$/);if(m){const s=Number(m[1])*60+Number(m[2]);if(Number(m[2])>59||!s||s>180*60)return {err:'시간은 0:01 ~ 180:00 사이로 적어 주세요'};if(w.cap&&s>w.cap*60)return {err:'타임캡('+w.cap+'분)보다 깁니다. 못 끝냈으면 +횟수로 적어 주세요'};return {sort:s,display:fmtSec(s),capped:false};}
+    m=t.match(/^(\d{1,3})[:.](\d{1,2})$/);if(m){const s=Number(m[1])*60+Number(m[2]);if(Number(m[2])>59||!s||s>180*60)return {err:'시간은 0:01 ~ 180:00 사이로 적어 주세요'};if(w.cap&&s>w.cap*60)return {err:'타임캡('+w.cap+'분)보다 깁니다. 타임캡이 끝났을 때까지 한 횟수를 +로 적어 주세요 (예: +12)'};return {sort:s,display:fmtSec(s),capped:false};}
     m=t.match(/^(\d+)$/);if(m&&Number(m[1])<60*60){const s=Number(m[1]);return {sort:s,display:fmtSec(s),capped:false};}
     return {err:'시간은 04:12처럼, 캡은 +12처럼 적어 주세요'};}
   if(w.type==='amrap'){const m=t.match(/^(\d+)\s*(?:\+|r|R|라운드)?\s*(\d+)?$/);if(!m)return {err:'6+12처럼 라운드+횟수로 적어 주세요'};const r=Number(m[1]),p=Number(m[2]||0);if(r>999||p>999||(!r&&!p))return {err:'라운드 · 횟수는 각각 0~999입니다'};return {sort:-(r*1000+p),display:r+'R'+(p?'+'+p:''),capped:false};}
@@ -3555,7 +3569,7 @@ function rankHTML(w){
    <span class="seg"><button class="${all?'on':''}" data-a="w-f" data-k="all" data-v="true" ${grp?'':'disabled'}>전 지점</button><button class="${all?'':'on'}" data-a="w-f" data-k="all" data-v="false">${brName(w.branchId)}</button></span></div>
    ${grp?'':'<div class="sub" style="margin:-4px 0 10px">이 WOD는 이 지점에만 등록돼 있어 전 지점 순위가 없어요 · 다른 지점에 같은 WOD를 복사하면 전 지점 순위가 생겨요</div>'}
    ${list.length?`<table class="t fixed"><colgroup><col style="width:10%"><col style="width:36%"><col class="hide-m" style="width:16%"><col style="width:22%"><col style="width:16%"></colgroup><thead><tr><th>순위</th><th>이름 (순위 표시)</th><th class="hide-m">수업·지점</th><th class="num">기록</th><th></th></tr></thead><tbody>${list.map(x=>{const {r,rank}=x;const m=member(r.memberId);const c=S.classes.find(y=>y.id===r.classId);
-     return `<tr><td><b class="rk rk${rank}">${rank??'-'}</b></td><td><div class="who"><b class="nm">${esc(x.names||pubName(m))}</b>${all?brChip(r.branchId):''}<span class="sub">${x.names?x.r._team.map(id=>esc((member(id)||{}).name||'')).join(' · '):m?esc(m.name):''}</span></div></td><td class="hide-m sub">${c?c.time:''}${all?' · '+brName(r.branchId).replace('점',''):''}</td><td class="num"><b>${esc(r.display)}</b> ${r.rx?'':badge('Sc','')}</td><td>${isPR(r)?badge('PR','ok'):''}</td></tr>`;}).join('')}</tbody></table>`:'<div class="empty">아직 기록이 없습니다. 수업 명단의 [기록] 탭에서 입력하세요.</div>'}
+     return `<tr><td><b class="rk rk${rank}">${rank??'-'}</b></td><td><div class="who"><b class="nm">${esc(x.names||pubName(m))}</b>${all?brChip(r.branchId):''}<span class="sub">${x.names?x.r._team.map(id=>esc((member(id)||{}).name||'')).join(' · '):m?esc(m.name):''}</span></div></td><td class="hide-m sub">${c?c.time:''}${all?' · '+brName(r.branchId).replace('점',''):''}</td><td class="num"><b>${esc(r.display)}</b> ${r.rx?'':badge('Sc','')}${r.sub&&typeof subTo==='function'?' '+badge('🔁 '+subTo(r.sub),'blue'):''}</td><td>${isPR(r)?badge('PR','ok'):''}</td></tr>`;}).join('')}</tbody></table>`:'<div class="empty">아직 기록이 없습니다. 수업 명단의 [기록] 탭에서 입력하세요.</div>'}
    <div class="sub" style="margin-top:12px">TV 보드 · 회원 앱에는 별명(없으면 '김○○')만 나오고, 실명은 이 관리 화면에만 보입니다.</div>`;
 }
 function recsHTML(w,edit){
@@ -3818,7 +3832,7 @@ function renderBoard(){
   else if(views.length){
     const vw=views[BOARD.view%views.length];const list=ranking(vw.w,{rx:vw.rx,all:vw.all,gender:vw.g||'all'});
     const top=list.slice(0,3),rest=list.slice(3);const per=5;const pages=Math.max(1,Math.ceil(rest.length/per));const pg=BOARD.page%pages;const restShow=rest.slice(pg*per,pg*per+per);
-    const row=(x,big)=>{const {r,rank}=x;return `<div class="bd-row ${big?'big rk'+rank:''} ${BOARD.flash.has(r.id)?'flash':''}"><b class="bd-rk">${rank}</b><span class="bd-nm">${esc(rankName(x))}${isPR(r)?'<span class="bd-pr">PR</span>':''}${vw.all?`<span class="bd-br">${brName(r.branchId).replace('점','')}</span>`:''}</span><b class="bd-res">${esc(r.display)}</b></div>`;};
+    const row=(x,big)=>{const {r,rank}=x;return `<div class="bd-row ${big?'big rk'+rank:''} ${BOARD.flash.has(r.id)?'flash':''}"><b class="bd-rk">${rank}</b><span class="bd-nm">${esc(rankName(x))}${typeof subTag==='function'?subTag(r):''}${isPR(r)?'<span class="bd-pr">PR</span>':''}${vw.all?`<span class="bd-br">${brName(r.branchId).replace('점','')}</span>`:''}</span><b class="bd-res">${esc(r.display)}</b></div>`;};
     const vi=BOARD.view%views.length;const multiP=new Set(views.map(x=>x.w.id)).size>1||parts.filter(x=>x.type!=='none').length>1;const nxt=views.length>1?views[(vi+1)%views.length]:null;
     const vName=x=>(x.oth?ctName(x.oth)+' · ':'')+(multiP?partOf(x.w)+' · ':'')+bdTitle(wodTitle(x.w));const gL=x=>x.g==='남'?' · MEN':x.g==='여'?' · WOMEN':'';const vBadge=x=>(x.all?'전 지점 · '+(x.rx==='rx'?'RX':'SCALED'):(x.rx==='rx'?'RX':'SCALED'))+gL(x);
     right=`<div class="bd-panel"><div class="bd-lh"><span class="bd-label">${timerOn&&tv.phase==='done'&&tv.doneAgo<900?'<b style="color:#7cc98f">DONE · 수고하셨습니다</b> · ':''}LEADERBOARD${oth?' · <b class="bd-oth">오늘 다른 WOD</b>':''}</span><span style="flex:1"></span>${views.length>1?`<span class="bd-dots">${views.map((x,i)=>`<i class="${i===vi?'on':''}"></i>`).join('')}</span>`:''}</div>
@@ -10920,6 +10934,113 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="cpm-"
   if(a==='cpm-tog'){if(cpIsCoach())return;const b=(ui.cpm||{}).b;const k=el.dataset.v;const st=S.settings;if(!st.coachPerm)st.coachPerm={};const o=st.coachPerm[b]=Object.assign({},st.coachPerm[b]||{});o[k]=!cpCfg(b)[k];
     const it=CP_ITEMS.find(x=>x[0]===k);commit('코치 권한',`${brName(b)} · ${it?it[2]:k} ${o[k]?'켬':'끔'}`);render();toast(`${brName(b)} 코치: ${it?it[2]:k} ${o[k]?'켬':'끔'}`,'ok');}},true);
 document.addEventListener('change',e=>{if(e.target&&e.target.dataset&&e.target.dataset.c==='cpm-br'){ui.cpm=ui.cpm||{};ui.cpm.b=e.target.value;render();}},true);
+
+/* 12/29 머신 대체(RxD) · CrossFit 「CAP Machine Conversion Chart」 기본표
+   · 기본표: Run · Row · Ski · C2 Bike = 거리(남/여) · Assault Bike = 칼로리만 · 칼로리는 처음에 비움
+   · 관리자(본사 · 지점 관리자)가 지점별로 고침 · 본사는 공통 표 + 전 지점에 똑같이 적용
+   · WOD 설명에서 「Ski 500m」 「15/12 Cal AAB」 같은 줄을 찾아 대체 칩 · WOD마다 머신 끄기(w.subOff)
+   · 기록 r.sub = 'Ski>Row' (WOD 동작 > 실제로 한 머신) · 대체해도 같은 Rx 순위 · 리그 · 배지 계산은 그대로
+   · 서버: v31(기록 sub · 순위 sub) · v32(지점 표 → 회원 앱) — 서버에 없으면 조용히 넘어감 */
+const SUB_D=['Run','Row','Ski','C2 Bike'];
+const SUB_C=['Row','Ski','C2 Bike','Assault Bike'];
+const SUB_ALL=['Run','Row','Ski','C2 Bike','Assault Bike'];
+const SUB_KO={Run:'달리기',Row:'로잉',Ski:'스키에르그','C2 Bike':'바이크에르그','Assault Bike':'어썰트바이크'};
+function subCap(){const run=[200,400,800,1600,5000,10000];const rw={m:[250,500,1000,2000,5000,10000],f:[200,400,800,1600,4000,8000]};
+  return {d:{Run:{m:run.slice(),f:run.slice()},Row:JSON.parse(JSON.stringify(rw)),Ski:JSON.parse(JSON.stringify(rw)),'C2 Bike':{m:[500,1000,2000,4000,10000,20000],f:[400,800,1600,3200,8000,16000]}},
+    c:{Row:{m:null,f:null},Ski:{m:null,f:null},'C2 Bike':{m:null,f:null},'Assault Bike':{m:null,f:null}}};}
+function subCfg(){const st=S.settings;if(!st.subTbl||typeof st.subTbl!=='object'||!st.subTbl.common)st.subTbl={v:1,common:subCap(),br:{}};if(!st.subTbl.br)st.subTbl.br={};return st.subTbl;}
+function subTbl(bid){const c=subCfg();return c.br[bid]||c.common;}
+/* WOD 설명 한 줄 → {from, unit:'m'|'cal', a:{m,f}} · 거리(m · km) 또는 칼로리가 있어야 함 (예: 「21 bent-over rows」는 아님) */
+const SUB_RX=[['C2 Bike',/\b(c2\s*bike|bike\s*-?\s*erg)\b/i],['Assault Bike',/\b(assault(\s*bike)?|aab|air\s*bike)\b/i],['Ski',/\bski(\s*-?\s*erg)?\b/i],['Row',/\b(c2\s*)?row(ing)?\b/i],['Run',/\brun(ning)?\b/i]];
+function subLine(line){const s=String(line||'');const hit=SUB_RX.find(([,re])=>re.test(s));if(!hit)return null;
+  const m=s.match(/(\d[\d,]*(?:\.\d+)?)\s*(?:\/\s*(\d[\d,]*(?:\.\d+)?))?\s*(km|m|cals?|calories)\b/i);if(!m)return null;
+  const n=x=>x==null?null:Number(String(x).replace(/,/g,''));const u=/^k/i.test(m[3])?'km':/^c/i.test(m[3])?'cal':'m';const k=u==='km'?1000:1;
+  const am=n(m[1])*k,af=(m[2]!=null?n(m[2]):n(m[1]))*k;if(!am||!af)return null;
+  return {from:hit[0],unit:u==='cal'?'cal':'m',a:{m:am,f:af},line:s.trim()};}
+function subParse(desc){return String(desc||'').split('\n').map(subLine).filter(Boolean);}
+const subRound=v=>v>=1000?Math.round(v/50)*50:Math.round(v/10)*10;
+/* a(그 성별 WOD 양)를 to 머신으로 · 거리는 같은 줄(가장 가까운 줄) 비율 · 칼로리는 칼로리 칸 비율 (빈 칸이면 null) */
+function subConv(tbl,from,to,unit,g,a){if(from===to||!tbl)return null;
+  if(unit==='m'){const X=tbl.d&&tbl.d[from]&&tbl.d[from][g],Y=tbl.d&&tbl.d[to]&&tbl.d[to][g];if(!X||!Y)return null;
+    let i=0,best=Infinity;X.forEach((x,j)=>{const d=Math.abs(Number(x)-a);if(Number(x)>0&&d<best){best=d;i=j;}});const x=Number(X[i]),y=Number(Y[i]);if(!(x>0)||!(y>0))return null;return subRound(a*y/x);}
+  const cx=tbl.c&&tbl.c[from]&&Number(tbl.c[from][g]),cy=tbl.c&&tbl.c[to]&&Number(tbl.c[to][g]);if(!(cx>0)||!(cy>0))return null;return Math.max(1,Math.round(a*cy/cx));}
+const subFmt=(v,u)=>u==='cal'?v+' cal':Number(v).toLocaleString('en-US')+'m';
+/* 그 WOD의 대체 줄과 고를 수 있는 머신 (g: 'm' | 'f') · off=true면 꺼 둔 머신도 포함(관리자 화면용) */
+function subOpts(bid,w,g,withOff){if(!w)return [];const tbl=subTbl(bid);const off=w.subOff||[];
+  return subParse(w.desc).map(L=>({...L,opts:SUB_ALL.filter(k=>k!==L.from).map(k=>({k,v:subConv(tbl,L.from,k,L.unit,g,L.a[g]),off:off.includes(k)})).filter(o=>o.v!=null&&(withOff||!o.off))})).filter(L=>L.opts.length);}
+const subTo=s=>String(s||'').split('>')[1]||'';
+const subTag=r=>r&&r.sub&&subTo(r.sub)?`<span class="bd-sub" title="머신 대체 · 같은 Rx 순위">🔁 ${esc(subTo(r.sub))}</span>`:'';
+const subCanTbl=()=>{const u=me();return u.role==='hq'||u.role==='branch';};
+const subTblBrs=()=>{const u=me();return u.role==='hq'?BRANCHES.map(b=>b.id):(u.manages||[]);};
+
+/* ----- WOD 화면: 대체 칩 ----- */
+function subCard(bid,date){const ps=partsOf(bid,date).filter(w=>w.type!=='none');const edit=canEditWod(bid);
+  const blocks=ps.map(w=>{const ls=subOpts(bid,w,'m',true);if(!ls.length)return '';
+    return ls.map(L=>`<div class="rsb-l"><b class="rsb-f">${ps.length>1?esc(partOf(w))+' · ':''}${esc(L.from)} ${esc(subFmt(L.a.m,L.unit))}</b><span class="rsb-ar">→</span>${L.opts.map(o=>`<button class="rsb-c ${o.off?'off':'on'}" data-a="rsb-tog" data-v="${esc(w.id)}|${esc(o.k)}" ${edit?'':'disabled'} title="${o.off?'눌러서 켜기':'눌러서 이 WOD에서만 끄기'}">${o.off?'':'✓ '}${esc(o.k)} ${esc(subFmt(o.v,L.unit))}</button>`).join('')}</div>`).join('');}).join('');
+  const calMiss=ps.some(w=>subParse(w.desc).some(L=>L.unit==='cal'))&&!SUB_C.some(k=>{const c=subTbl(bid).c[k];return c&&Number(c.m)>0;});
+  if(!blocks&&!calMiss)return '';
+  return `<div class="card rsb-card" style="margin:0;padding:12px 14px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b>🔁 머신 대체</b><span class="sub">WOD에서 자동으로 찾았어요</span><span style="flex:1"></span>${subCanTbl()?`<button class="btn sm" data-a="rsb-tbl" data-v="${bid}">기본표 고치기</button>`:''}</div>
+   ${blocks}${calMiss?`<div class="sub" style="margin-top:4px">칼로리 WOD는 기본표의 칼로리 칸을 채우면 대체 칩이 나와요${subCanTbl()?' · [기본표 고치기]':''}</div>`:''}
+   <div class="sub" style="margin-top:6px">남자 기준 숫자 · 여자 회원 앱에는 여자 칸 숫자로 보여요 · 칩을 누르면 이 WOD에서만 끄기 · 회원은 기록할 때 「무엇으로 했나요?」에서 골라요 · 대체해도 같은 Rx 순위</div></div>`;}
+const _wodForm4=wodForm;wodForm=function(bid,date,w,edit){const h=_wodForm4(bid,date,w,edit);const c=subCard(bid,date);if(!c)return h;
+  const k='<div style="max-width:760px;display:flex;flex-direction:column;gap:12px">';return h.replace(k,k+c);};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a="rsb-tog"]');if(!el)return;e.preventDefault();e.stopPropagation();
+  const [wid,k]=el.dataset.v.split('|');const w=(S.wods||[]).find(x=>x.id===wid);if(!w||!canEditWod(w.branchId))return;const off=new Set(w.subOff||[]);
+  if(off.has(k))off.delete(k);else off.add(k);if(off.size)w.subOff=[...off];else delete w.subOff;commit(off.has(k)?'머신 대체 끄기':'머신 대체 켜기',`${brName(w.branchId)} ${w.date} ${w.title||''} · ${k}`);render();subSync();},true);
+
+/* ----- 기본표 고치기 ----- */
+let subEd=null;
+function subTblBody(){const bid=subEd.bid;const t=subEd.t;const inp=(id,v,ph)=>`<input class="f rsb-in" id="${id}" inputmode="numeric" value="${v==null||v===''?'':esc(String(v))}" placeholder="${ph||''}">`;
+  const brs=subTblBrs();const hq=me().role==='hq';
+  const sel=`<select class="f" id="rsb-br" style="width:auto">${hq?`<option value="" ${bid===''?'selected':''}>공통 (지점 표가 없는 지점)</option>`:''}${brs.map(b=>`<option value="${b}" ${b===bid?'selected':''}>${esc(brName(b))}${subCfg().br[b]?'':' · 공통 표 씀'}</option>`).join('')}</select>`;
+  const D6=[0,1,2,3,4,5];
+  return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">${sel}<span style="flex:1"></span></div>
+   <div class="sub" style="margin-bottom:10px">CrossFit 「CAP Machine Conversion Chart」 기본값 · 같은 줄 = 같은 강도 · 남/여 따로</div>
+   <div class="rsb-h">거리 (m)</div>
+   <div style="overflow-x:auto"><table class="rsb-t"><tr><th>Run</th>${SUB_D.slice(1).map(k=>`<th colspan="2">${k}</th>`).join('')}</tr><tr><th></th>${SUB_D.slice(1).map(()=>'<th>남</th><th>여</th>').join('')}</tr>
+   ${D6.map(i=>`<tr><td>${inp('rsb-d-Run-m-'+i,t.d.Run.m[i])}</td>${SUB_D.slice(1).map(k=>`<td>${inp(`rsb-d-${k}-m-${i}`,t.d[k].m[i])}</td><td>${inp(`rsb-d-${k}-f-${i}`,t.d[k].f[i])}</td>`).join('')}</tr>`).join('')}</table></div>
+   <div class="rsb-h" style="margin-top:12px">칼로리 (Cal) <span class="sub">비워 두면 칼로리 WOD는 대체 칩이 안 나와요 · Assault Bike는 칼로리로만 대체</span></div>
+   <div style="overflow-x:auto"><table class="rsb-t"><tr>${SUB_C.map(k=>`<th colspan="2">${k}</th>`).join('')}</tr><tr>${SUB_C.map(()=>'<th>남</th><th>여</th>').join('')}</tr>
+   <tr>${SUB_C.map(k=>`<td>${inp(`rsb-c-${k}-m`,t.c[k].m,'—')}</td><td>${inp(`rsb-c-${k}-f`,t.c[k].f,'—')}</td>`).join('')}</tr></table></div>
+   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center"><button class="btn sm" data-a="rsb-reset">CAP 기본값으로 되돌리기</button>${hq&&bid===''?'<label class="sub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="rsb-all"> 전 지점에 똑같이 적용 (지점 표 지우기)</label>':''}</div>
+   <div class="err" id="rsb-err"></div>`;}
+function subTblOpen(bid){if(!subCanTbl())return;const brs=subTblBrs();if(me().role!=='hq'&&!brs.includes(bid))bid=brs[0];
+  const c=subCfg();subEd={bid,t:JSON.parse(JSON.stringify(bid===''?c.common:(c.br[bid]||c.common)))};
+  modal({title:'머신 대체 기본표',body:`<div id="rsb-box">${subTblBody()}</div>`,ok:'저장',collect:subTblCollect,onOk:subTblSave});}
+function subTblCollect(){const g=id=>{const e=document.getElementById(id);return e?String(e.value).replace(/,/g,'').trim():'';};const t=subCap();const err=document.getElementById('rsb-err');
+  for(let i=0;i<6;i++){const r=Number(g('rsb-d-Run-m-'+i));if(!(r>0)){err.textContent='거리 칸은 0보다 큰 숫자로 채워 주세요 (Run '+(i+1)+'번째 줄)';return null;}t.d.Run.m[i]=r;t.d.Run.f[i]=r;
+    for(const k of SUB_D.slice(1))for(const s of ['m','f']){const v=Number(g(`rsb-d-${k}-${s}-${i}`));if(!(v>0)){err.textContent=`거리 칸은 0보다 큰 숫자로 채워 주세요 (${k} ${s==='m'?'남':'여'} ${i+1}번째 줄)`;return null;}t.d[k][s][i]=v;}}
+  for(const k of SUB_C)for(const s of ['m','f']){const v=g(`rsb-c-${k}-${s}`);if(v===''){t.c[k][s]=null;continue;}const n=Number(v);if(!(n>0)){err.textContent=`칼로리는 비워 두거나 0보다 큰 숫자로 (${k})`;return null;}t.c[k][s]=n;}
+  const all=document.getElementById('rsb-all');return {bid:subEd.bid,t,all:!!(all&&all.checked)};}
+function subTblSave(o){const c=subCfg();if(o.bid===''){c.common=o.t;if(o.all)c.br={};}else c.br[o.bid]=o.t;
+  commit('머신 대체 기본표 저장',o.bid===''?('공통'+(o.all?' · 전 지점에 적용':'')):brName(o.bid));subEd=null;render();subSync();toast('기본표를 저장했어요');}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a="rsb-tbl"],[data-a="rsb-reset"]');if(!el)return;e.preventDefault();e.stopPropagation();
+  if(el.dataset.a==='rsb-tbl'){subTblOpen(el.dataset.v);return;}
+  if(subEd){subEd.t=subCap();const b=document.getElementById('rsb-box');if(b)b.innerHTML=subTblBody();}},true);
+document.addEventListener('change',e=>{if(!e.target||e.target.id!=='rsb-br'||!subEd)return;const c=subCfg();const bid=e.target.value;subEd={bid,t:JSON.parse(JSON.stringify(bid===''?c.common:(c.br[bid]||c.common)))};const b=document.getElementById('rsb-box');if(b)b.innerHTML=subTblBody();});
+
+/* ----- 코치 입력(수업 명단 [기록]): 대체 머신 고르기 ----- */
+function subSel(w,mid,dis){const m=member(mid);const g=m&&m.gender==='여'?'f':'m';const ls=subOpts(w.branchId,w,g);if(!ls.length)return '';const r=S.records.find(x=>x.wodId===w.id&&x.memberId===mid);const cur=r&&r.sub||'';
+  const o=[['','대체 없음']];ls.forEach(L=>L.opts.forEach(x=>o.push([L.from+'>'+x.k,'🔁 '+x.k+' '+subFmt(x.v,L.unit)])));if(cur&&!o.some(x=>x[0]===cur))o.push([cur,'🔁 '+subTo(cur)]);
+  return `<td style="width:150px"><select class="f wsub" data-mid="${esc(mid)}" data-pid="${esc(w.id)}" ${dis?'disabled':''} style="padding:4px 6px" title="머신 대체 (같은 Rx 순위)">${o.map(([v,l])=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(l)}</option>`).join('')}</select></td>`;}
+const _rosterRec5=rosterRecHTML;rosterRecHTML=function(c,date,bs,can){const h=_rosterRec5(c,date,bs,can);
+  return h.replace(/(<td style="width:120px"><input class="f wrec" data-mid="([^"]+)" data-pid="([^"]+)"[^>]*><\/td>)/g,(all,td,mid,pid)=>{const w=(S.wods||[]).find(x=>x.id===pid);return w?td+subSel(w,mid,!can):td;});};
+document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.classList.contains('wsub'))return;const r=S.records.find(x=>x.wodId===t.dataset.pid&&x.memberId===t.dataset.mid);
+  if(!r){toast('먼저 기록을 입력해 주세요','bad');t.value='';return;}if(t.value)r.sub=t.value;else delete r.sub;commit('머신 대체',`${(member(r.memberId)||{}).name||''} · ${t.value?subTo(t.value):'대체 없음'}`);render();});
+
+/* ----- 서버 동기화 (v31 · v32) ----- */
+function subPayload(){const from=D.add(D.realToday(),-14),to=D.add(D.realToday(),7);const out={};
+  BRANCHES.forEach(b=>{const off={};(S.wods||[]).filter(w=>w.branchId===b.id&&w.date>=from&&w.date<=to&&(w.subOff||[]).length).forEach(w=>{off[w.date+'|'+partKey(w)]=w.subOff.slice();});out[b.name]={v:1,d:subTbl(b.id).d,c:subTbl(b.id).c,off};});return out;}
+async function subSync(){if(typeof syOn!=='function'||!syOn())return;try{await syRpc('a_sync_subtbl',{p:subPayload()});}catch(_){}}
+const _syWodPush5=syWodPush;syWodPush=async function(){await _syWodPush5();await subSync();};
+const _syApply5=syApplyRecs;syApplyRecs=function(list){(list||[]).forEach(x=>{if(x&&x.st!=='no')(sy.subIds=sy.subIds||[]).push(x.id);});return _syApply5(list);};
+async function syRecSub(){const ids=[...new Set(sy.subIds||[])];sy.subIds=[];if(!ids.length)return;
+  try{const l=await syRpc('a_rec_sub',{p_ids:ids})||[];let ch=0;l.forEach(x=>{const r=(S.records||[]).find(k=>k.srvId===x.id);if(!r)return;const s=x.sub||null;if((r.sub||null)!==s){if(s)r.sub=s;else delete r.sub;ch++;}});
+    if(ch){commit('머신 대체 반영',ch+'건');if(ui.tab==='wod'||ui.tab==='classes')render();}}catch(_){}}
+const _syRecSc5=syRecSc;syRecSc=async function(){await _syRecSc5();await syRecSub();};
+const _syRecFlush5=syRecFlush;syRecFlush=async function(){await _syRecFlush5();if(!syOn())return;const c=syCfg();c.subSent=c.subSent||{};c.recSent=c.recSent||{};const from=D.add(D.realToday(),-14);
+  const out=(S.records||[]).filter(r=>r.src!=='app'&&r.date>=from&&c.recSent[r.id]&&(r.sub||'')!==(c.subSent[r.id]||'')).map(r=>({ext:r.id,sub:r.sub||''}));if(!out.length)return;
+  try{await syRpc('a_rec_sub_set',{p:out});out.forEach(x=>{if(x.sub)c.subSent[x.ext]=x.sub;else delete c.subSent[x.ext];});save();}catch(_){}};
 
 /* ===== 12/23 관리자 툴 위쪽 탭 정리: 14개 → 8개 묶음 + 묶음 안의 작은 탭 =====
    · 화면(ui.tab) 이름은 그대로 · 위쪽은 묶음, 그 아래 줄에 작은 탭 (버튼은 예전처럼 data-a="tab")
