@@ -1100,6 +1100,8 @@ tr.mfx-g td{background:#f8f9fa;font-weight:700;font-size:12px;padding:6px 10px}
 .tb-ref{margin:10px 0 12px;padding:12px 14px;border:1px solid #f5d76e;border-radius:12px;background:#fffdf3;font-size:13px;line-height:1.7}.tb-rh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tb-rh i{font-style:normal;font-size:11px;padding:1px 8px;border-radius:10px;background:#e7f5ff;color:#1864ab}.tb-rh i.few{background:#fff4e6;color:#d9480f}.tb-rt{width:100%;border-collapse:collapse;margin:6px 0}.tb-rt td{padding:2px 0}.tb-rt td+td{text-align:right}.tb-rt tr.sum td{border-top:1px solid #e9ecef;padding-top:4px}.tb-rr{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed #e9ecef}.tb-rr span{flex:1}.tb-flash{box-shadow:0 0 0 3px #ffe066;transition:box-shadow .3s}
 
 .xf-back{background:#e7f5ff;border:1px solid #a5d8ff;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:13px;line-height:1.7}
+
+#xf-box .fld input,#xf-box .fld select{width:100%;height:38px;box-sizing:border-box;padding:0 10px;font-size:14px}#xf-box .fld input[type=date]{padding:0 8px}#xf-box .fld>.sub,#xf-box .fld>.xf-note{margin-top:4px;line-height:1.5}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1176,7 +1178,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.235';
+const APP_VERSION = '0.1.236';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -3344,9 +3346,9 @@ document.addEventListener('click',e=>{
     case 'import-file':pickFile('.xlsx,.csv',f=>importExcel(f,document.getElementById('imp-branch').value));break;
     case 'import-apply':confirmBackup('엑셀 가져오기',applyImport);break;
     case 'export-csv':exportCSV(v);break;
-    case 'modal-x':if(e.target===el||el.tagName==='BUTTON')closeModal();break;
+    case 'modal-x':if(el.tagName==='BUTTON'||(e.target===el&&scrimDown(el)))closeModal();break;
     case 'modal-ok':modalOk();break;
-    case 'drawer-x':if(e.target===el||el.tagName==='BUTTON')closeDrawer();break;
+    case 'drawer-x':if(el.tagName==='BUTTON'||(e.target===el&&scrimDown(el)))closeDrawer();break;
   }
 });
 document.addEventListener('change',e=>{
@@ -3403,6 +3405,10 @@ window.addEventListener('blur',()=>moneyHide());
 
 // 새 수업 정원 기본값: 그 지점 지금 수업에서 가장 많이 쓰는 정원 (없으면 12)
 function capDefault(bid){const t=today();const n={};S.classes.filter(c=>!c.deleted&&c.branchId===bid&&(!c.to||c.to>=t)).forEach(c=>n[c.capacity]=(n[c.capacity]||0)+1);const k=Object.keys(n).sort((x,y)=>n[y]-n[x])[0];return k?Number(k):12;}
+
+/* 12/29 (0.1.236) 입력칸에서 드래그해 창 밖에서 놓으면 창이 닫히던 문제: 누른 곳 · 놓은 곳이 모두 바깥 배경일 때만 닫음 */
+let _scrimPD=null;document.addEventListener('pointerdown',e=>{_scrimPD=e.target;},true);document.addEventListener('click',()=>{setTimeout(()=>{_scrimPD=null;},0);},true);
+function scrimDown(el){return !_scrimPD||_scrimPD===el;}
 
 /* 12/11 WOD 지움 표시: 서버는 「목록에 없다」는 이유로는 지우지 않고, 툴에서 실제로 지운 날만 지움 (오래된 기기가 남의 WOD를 지우던 사고 방지) */
 function wodTomb(bid,date){S.wodDel=(S.wodDel||[]).filter(x=>!(x.b===bid&&x.d===date)&&x.d>=D.add(D.realToday(),-30));if(!dayWods(bid,date).length)S.wodDel.push({b:bid,d:date,at:new Date().toISOString()});}
