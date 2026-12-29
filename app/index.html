@@ -497,7 +497,7 @@ function elSend(msg,detail){try{msg=String(msg||'').slice(0,300);if(!msg||EL.n>=
   fetch(SB+'/rest/v1/rpc/e_log',{method:'POST',headers:{'apikey':SBKEY,'Content-Type':'application/json'},body:JSON.stringify({p:{src:'member',token:tk,ver:VER,screen:(()=>{try{return ui.tab||''}catch(_){return ''}})(),msg,detail:String(detail||'').slice(0,1500),ua:navigator.userAgent}})}).catch(()=>{});}catch(_){}}
 window.addEventListener('error',e=>{if(!e.message)return;elSend(e.message,String(e.filename||'').split('/').pop()+':'+(e.lineno||'')+':'+(e.colno||'')+'\n'+((e.error&&e.error.stack)||'').slice(0,1200));});
 window.addEventListener('unhandledrejection',e=>{const r=e.reason;const m=String((r&&r.message)||r);if(m==='NET'||/Failed to fetch|Load failed|NetworkError/.test(m))return;elSend('Promise: '+m,(r&&r.stack)||'');});
-const VER='link-3.89',VER_DATE='2026-12-29';const PROD='1'==='1';
+const VER='link-3.90',VER_DATE='2026-12-29';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -1103,24 +1103,32 @@ const SUB_ALL=['Run','Row','Ski','C2 Bike','Assault Bike'];
 const SUB_RX=[['C2 Bike',/\b(c2\s*bike|bike\s*-?\s*erg)\b/i],['Assault Bike',/\b(assault(\s*bike)?|aab|air\s*bike)\b/i],['Ski',/\bski(\s*-?\s*erg)?\b/i],['Row',/\b(c2\s*)?row(ing)?\b/i],['Run',/\brun(ning)?\b/i]];
 let SBX={v:null,busy:false,at:0};
 async function subLoad(){SBX.busy=true;try{SBX.v=await rpc('m_subtbl',{p_token:L.token})||{};}catch(e){SBX.v={};}SBX.busy=false;SBX.at=Date.now();render();}
-function subLine(line){const s=String(line||'');const hit=SUB_RX.find(([,re])=>re.test(s));if(!hit)return null;
+function subLine(line){const s=String(line||'');/* 12/30 「800m Run/Ski」처럼 한 줄에 머신 여러 개 → 적힌 순서대로 · 적힌 머신은 모두 「그대로」 */
+  const hits=SUB_RX.map(([k,re])=>{const m=s.match(re);return m?[k,m.index]:null;}).filter(Boolean).sort((x,y)=>x[1]-y[1]);if(!hits.length)return null;const hit=hits[0];const alt=hits.map(h=>h[0]);
  const m=s.match(/(\d[\d,]*(?:\.\d+)?)\s*(?:\/\s*(\d[\d,]*(?:\.\d+)?))?\s*(km|m|cals?|calories)\b/i);if(!m)return null;
  const n=x=>x==null?null:Number(String(x).replace(/,/g,''));const u=/^k/i.test(m[3])?'km':/^c/i.test(m[3])?'cal':'m';const k=u==='km'?1000:1;
- const am=n(m[1])*k,af=(m[2]!=null?n(m[2]):n(m[1]))*k;if(!am||!af)return null;return {from:hit[0],unit:u==='cal'?'cal':'m',a:{m:am,f:af}};}
+ const am=n(m[1])*k,af=(m[2]!=null?n(m[2]):n(m[1]))*k;if(!am||!af)return null;return {from:hit[0],alt,nm:alt.join('/'),unit:u==='cal'?'cal':'m',a:{m:am,f:af}};}
 const subRound=v=>v>=1000?Math.round(v/50)*50:Math.round(v/10)*10;
 function subConv(t,from,to,unit,g,a){if(from===to||!t)return null;
  if(unit==='m'){const X=t.d&&t.d[from]&&t.d[from][g],Y=t.d&&t.d[to]&&t.d[to][g];if(!X||!Y)return null;let i=0,best=Infinity;X.forEach((x,j)=>{const d=Math.abs(Number(x)-a);if(Number(x)>0&&d<best){best=d;i=j;}});const x=Number(X[i]),y=Number(Y[i]);if(!(x>0)||!(y>0))return null;return subRound(a*y/x);}
  const cx=t.c&&t.c[from]&&Number(t.c[from][g]),cy=t.c&&t.c[to]&&Number(t.c[to][g]);if(!(cx>0)||!(cy>0))return null;return Math.max(1,Math.round(a*cy/cx));}
 const subFmt=(v,u)=>u==='cal'?v+' cal':Number(v).toLocaleString('en-US')+'m';
-const subTo=s=>String(s||'').split('>')[1]||'';
+/* 12/30 한 기록에 대체 여러 개 · 저장 'Ski>Row Run>C2Bike' · 예전 'Ski>C2 Bike'도 읽음 */
+const SUB_NM='(Run|Row|Ski|C2 ?Bike|Assault ?Bike)';
+const subNorm=x=>{const k=String(x).replace(/\s+/g,'').toLowerCase();return SUB_ALL.find(n=>n.replace(/\s+/g,'').toLowerCase()===k)||null;};
+/* 같은 머신 줄이 둘이면 두 번째부터 Run2 · Run3 */
+function subPairs(s){const out={};const re=new RegExp(SUB_NM+'(\\d?)>'+SUB_NM,'gi');let m;while((m=re.exec(String(s||''))))if(subNorm(m[1])&&subNorm(m[3]))out[subNorm(m[1])+m[2]]=subNorm(m[3]);return out;}
+function subKeys(ls){const n={};ls.forEach(L=>{n[L.from]=(n[L.from]||0)+1;L.key=L.from+(n[L.from]>1?n[L.from]:'');});return ls;}
+const subEnc=o=>Object.keys(o).filter(k=>o[k]).map(k=>k.replace(/\s+/g,'')+'>'+o[k].replace(/\s+/g,'')).join(' ');
+const subTo=s=>{const o=subPairs(s);return Object.keys(o).map(k=>o[k]).join(' · ');};
 const subTag=x=>x&&x.sub&&subTo(x.sub)?` <i class="sbt">🔁 ${esc(subTo(x.sub))}</i>`:'';
 function subOpts(P){const v=SBX.v;if(!v||!v.tbl||!v.tbl.d)return [];const g=v.g==='f'?'f':'m';const off=(v.tbl.off||{})[(RD.d||D.now.slice(0,10))+'|'+P.p]||[];
- return String(P.descr||'').split('\n').map(subLine).filter(Boolean).map(L=>({...L,am:L.a[g],opts:SUB_ALL.filter(k=>k!==L.from&&!off.includes(k)).map(k=>({k,v:subConv(v.tbl,L.from,k,L.unit,g,L.a[g])})).filter(o=>o.v!=null)})).filter(L=>L.opts.length);}
+ return subKeys(String(P.descr||'').split('\n').map(subLine).filter(Boolean)).map(L=>({...L,am:L.a[g],opts:SUB_ALL.filter(k=>!L.alt.includes(k)&&!off.includes(k)).map(k=>({k,v:subConv(v.tbl,L.from,k,L.unit,g,L.a[g])})).filter(o=>o.v!=null)})).filter(L=>L.opts.length);}
 function subCur(P){ui.sub=ui.sub||{};const k=(RD.d||'')+'|'+P.p;if(ui.sub[k]!==undefined)return ui.sub[k];const me=(P.rank_br||[]).find(x=>x.me)||(P.rank_all||[]).find(x=>x.me);return me&&me.sub||'';}
 function subPick(P,locked){if(P.kind==='none'||P.kind==='weight')return '';if(SBX.v===null||(Date.now()-SBX.at>600000&&!SBX.busy)){if(!SBX.busy)subLoad();if(SBX.v===null)return '';}
- const ls=subOpts(P);if(!ls.length)return '';const cur=subCur(P);
- if(locked)return cur?`<div class="sbx"><div class="sub">🔁 ${esc(cur.replace('>',' → '))}</div></div>`:'';
- return `<div class="sbx">${ls.map(L=>{const none=!cur||!cur.startsWith(L.from+'>');return `<b class="sbq">🔁 ${esc(L.from)} ${esc(subFmt(L.am,L.unit))}, 무엇으로 했나요?</b><div class="sbc"><button class="${none?'on':''}" data-a="sbp" data-v="${esc(P.p)}|">${esc(L.from)} 그대로</button>${L.opts.map(o=>{const val=L.from+'>'+o.k;return `<button class="${cur===val?'on':''}" data-a="sbp" data-v="${esc(P.p)}|${esc(val)}">${esc(o.k)} ${esc(subFmt(o.v,L.unit))}</button>`;}).join('')}</div>`;}).join('')}<div class="sub">바꿔서 해도 같은 Rx 순위예요 · 순위에 「🔁 ${esc(cur?subTo(cur):'Row')}」처럼 보여요</div></div>`;}
+ const ls=subOpts(P);if(!ls.length)return '';const cur=subPairs(subCur(P));
+ if(locked){const t=Object.keys(cur).map(k=>k+' → '+cur[k]).join(' · ');return t?`<div class="sbx"><div class="sub">🔁 ${esc(t)}</div></div>`:'';}
+ return `<div class="sbx">${ls.map(L=>{const v=cur[L.key]||'';return `<b class="sbq">🔁 ${esc(L.nm)} ${esc(subFmt(L.am,L.unit))}, 무엇으로 했나요?</b><div class="sbc"><button class="${v?'':'on'}" data-a="sbp" data-v="${esc(P.p)}|${esc(L.key)}|">${esc(L.nm)} 그대로</button>${L.opts.map(o=>`<button class="${v===o.k?'on':''}" data-a="sbp" data-v="${esc(P.p)}|${esc(L.key)}|${esc(o.k)}">${esc(o.k)} ${esc(subFmt(o.v,L.unit))}</button>`).join('')}</div>`;}).join('')}<div class="sub">바꿔서 해도 같은 Rx 순위예요 · 순위에 「🔁 ${esc(subTo(subEnc(cur))||'Row')}」처럼 보여요</div></div>`;}
 async function subSave(P){if(!subOpts(P).length)return;const k=(RD.d||'')+'|'+P.p;if(!ui.sub||ui.sub[k]===undefined)return;const args={p_token:L.token,p_part:P.p,p_sub:ui.sub[k]||''};if(RD.d)args.p_d=RD.d;
  try{await rpc('m_record_sub',args);}catch(e){if(ui.sub[k])toast('대체 머신은 저장하지 못했어요 · 잠시 뒤 다시 저장해 주세요');}}
 function vWodPast(){const ps=curParts();if(!ps.length)return `${rdBar()}<div class="card"><b>${md(RD.d)}에는 WOD가 없어요</b></div>`;
@@ -1786,7 +1794,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
    const args={p_sort:x.sort,p_display:x.display,p_raw:raw.trim(),p_rx:rx};if(curParts().length>1||P.p!=='A')args.p_part=P.p;if(P.team&&!RD.d)args.p_team=tm;if(RD.d)args.p_d=RD.d;
    if(!rx)scGrab(P);
    if(await act('m_record',args,tm&&tm.length&&!RD.d?'팀 기록 저장 · 팀원에게도 들어갔어요':'기록 저장 · 순위에 올라갔어요')){await scSave(P,rx);await subSave(P);ui.draft={};ui.draftBy[P.p]={};ui.capOn=null;if(RD.d){await rdLoad(RD.d);rdDays().then(render);}mrLoad();render();rmShow(P,RD.d||D.now.slice(0,10));}break;}
-  case 'sbp':{keepDraft();const P=curPart();const i=v.indexOf('|');ui.sub=ui.sub||{};ui.sub[(RD.d||'')+'|'+P.p]=v.slice(i+1);render();break;}
+  case 'sbp':{keepDraft();const P=curPart();const [,fr,to]=v.split('|');ui.sub=ui.sub||{};const k=(RD.d||'')+'|'+P.p;const o=subPairs(subCur(P));if(to)o[fr]=to;else delete o[fr];ui.sub[k]=subEnc(o);render();break;}
   case 'sce':{keepDraft();const P=curPart();const st=scGrab(P);ui.scLineV=null;st.at=+v;render();setTimeout(()=>{const e=document.getElementById('sc-line');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}},30);break;}
   case 'sco':{keepDraft();const P=curPart();const st=scGrab(P);ui.scLineV=null;st.at=null;render();break;}
   case 'scr':{keepDraft();const P=curPart();const st=scState(P);delete st.ed[+v];st.at=null;ui.scLineV=null;render();break;}
