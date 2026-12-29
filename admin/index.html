@@ -476,6 +476,8 @@ input[type=date]{min-width:0;max-width:100%;box-sizing:border-box}
 .bd-dots{display:flex;gap:.5vw;align-items:center}.bd-dots i{width:.6vw;height:.6vw;border-radius:.3vw;background:#3a414a;display:inline-block;transition:width .3s}.bd-dots i.on{width:1.8vw;background:#f4f5f6}
 .bd-vh{display:flex;align-items:baseline;gap:1vw;margin:.4vh 0 1vh;min-width:0}.bd-vt{font-size:2.3vw;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .bd-vb{flex:none;font-size:1.05vw;font-weight:800;color:#0b0d10;background:#f4f5f6;border-radius:99px;padding:.2vh .9vw}
+.bd-oth{color:#ffd43b;font-weight:800}
+.bd-othn{font-size:1.05vw;color:#ffd43b;opacity:.85;margin:.6vh 0 1vh;line-height:1.45}
 .bd-notes{font-size:calc(1.05vw*var(--k,1));color:#7d8791;margin-top:.6vh}
 .bd-chip1{margin-left:auto}
 .bd-empty-s{font-size:1.1vw;color:#6b737c;margin-top:1.4vh;font-weight:400}
@@ -1185,7 +1187,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.239';
+const APP_VERSION = '0.1.240';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -3762,7 +3764,7 @@ function boardCt(bid){const t=today();const n=new Date();const mins=n.getHours()
   const has=k=>partsOf(bid,t,k,false).some(w=>ctOf(w)===k);const k0=ctOfClass(c);if(!cs.length||has(k0)||dayCts(bid,t).includes(''))return k0; /* 공통 WOD(종류 없음)가 있으면 그걸 씀 */
   const i=cs.indexOf(c);const order=[...cs.slice(i+1),...cs.slice(0,i).reverse()];for(const x of order){const k=ctOfClass(x);if(k!==k0&&has(k))return k;}
   const any=dayCts(bid,t);return any.find(k=>k&&has(k))||(any.includes('')?'':k0);}
-function boardViews(bid,t){const ps=scoredParts(bid,t,boardCt(bid),false).filter(w=>w.type!=='other');const multi=ps.length>1;const v=[];
+function boardViews(bid,t,k){const ps=scoredParts(bid,t,k===undefined?boardCt(bid):k,false).filter(w=>w.type!=='other');const multi=ps.length>1;const v=[];
   /* 12/21 RX 순위를 전체 → 남자 → 여자 순서로 번갈아 (그 성별 기록이 있을 때만) */
   const gs=(w,all)=>['all','남','여'].filter(g=>g==='all'||ranking(w,{rx:'rx',all,gender:g}).length);
   ps.forEach(w=>{const p=multi?partOf(w)+' ':'';gs(w,false).forEach(g=>v.push({w,rx:'rx',all:false,g,label:p+'RX · '+brName(bid).replace('점','')}));if(groupWods(w).length>1)gs(w,true).forEach(g=>v.push({w,rx:'rx',all:true,g,label:p+'RX · 전 지점'}));});return v;}
@@ -3792,7 +3794,9 @@ function bdChip(p){const T={fortime:'FOR TIME',amrap:'AMRAP',emom:'EMOM',weight:
   return [p.cap?(p.type==='fortime'?'캡 '+p.cap+'분':(T[p.type]&&p.type!=='reps'?T[p.type]+' ':'')+p.cap+'분'):T[p.type],p.cap&&p.type==='reps'?'총 횟수':'',p.team?p.team+'인 팀':''].filter(Boolean).join(' · ');}
 function bdDesc(desc){const d=parseDesc(desc);const notes=[];if(d.moves[0]&&!d.moves[0].load&&/(AMRAP|E\d?MOM|For\s*Time|RFT|Tabata|\d+\s*Min)/i.test(d.moves[0].name)&&!/^\d+\s+[A-Za-z가-힣]/.test(d.moves[0].name.replace(/^\d+\s*(IN|RFT|Rounds?)\b/i,'')))notes.push(d.moves.shift().name);const DT=/^@?\s*\d{4}[-./]\d{1,2}[-./]\d{1,2}([\s,·~]+\d{4}[-./]\d{1,2}[-./]\d{1,2})*\s*$/;const moves=d.moves.filter(m=>{const s=m.name+(m.load?' '+m.load:'');if(/^@/.test(m.name)||DT.test(s)){notes.push(s.replace(/^@\s*/,''));return false;}return true;}); // 12/4: '@날짜' · 날짜만 있는 줄 = 메모(지난 실시일) — 동작에서 뺌
   return {scheme:d.scheme,moves,notes};}
-function bdViewsLive(bid,t){return boardViews(bid,t).filter(v=>{const l=ranking(v.w,{rx:v.rx,all:v.all,gender:v.g||'all'});if(!l.length)return false;
+/* 12/29 지금 수업 WOD에 기록이 없으면 그날 다른 종류 WOD 중 기록 있는 순위를 돌려 보기 (oth = 그 수업 종류) */
+function bdOtherViews(bid,t){const k0=boardCt(bid);const v=[];[...new Set(dayWods(bid,t).map(ctOf))].filter(k=>k!==k0).forEach(k=>bdViewsLive(bid,t,k).forEach(x=>{x.oth=k;v.push(x);}));return v;}
+function bdViewsLive(bid,t,k){return boardViews(bid,t,k).filter(v=>{const l=ranking(v.w,{rx:v.rx,all:v.all,gender:v.g||'all'});if(!l.length)return false;
   if(v.all)return l.some(x=>x.r.branchId!==bid);return true;});}
 function renderBoard(){
   ensureWod();const bid=BOARD.bid;const t=today();const bct=boardCt(bid);const parts=partsOf(bid,t,bct,false);const w=parts[0];const now=new Date();const qs=boardQrState(bid);const qr=BOARD.qr&&qs?BOARD.qr:null;
@@ -3803,7 +3807,7 @@ function renderBoard(){
   const nowS=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
   const next=S.classes.filter(c=>c.branchId===bid&&classOn(c,t)&&c.time>nowS).sort((a,b)=>a.time<b.time?-1:1)[0];
   const prN=parts.reduce((n,p)=>n+ranking(p,{rx:'all'}).filter(x=>isPR(x.r)).length,0);
-  const views=bdViewsLive(bid,t);
+  let views=bdViewsLive(bid,t);const oth=!views.length&&!!w&&(views=bdOtherViews(bid,t)).length>0;
   let right='';
   if(tRun){right=boardTimerPanel(bid,tm,tv,qs,qr);}
   else if(qr&&qs.mode==='big'){const nm=x=>esc(pubName(member(x.memberId)));const fresh=x=>x.attAt&&Date.now()-x.attAt<60000;
@@ -3816,9 +3820,9 @@ function renderBoard(){
     const top=list.slice(0,3),rest=list.slice(3);const per=5;const pages=Math.max(1,Math.ceil(rest.length/per));const pg=BOARD.page%pages;const restShow=rest.slice(pg*per,pg*per+per);
     const row=(x,big)=>{const {r,rank}=x;return `<div class="bd-row ${big?'big rk'+rank:''} ${BOARD.flash.has(r.id)?'flash':''}"><b class="bd-rk">${rank}</b><span class="bd-nm">${esc(rankName(x))}${isPR(r)?'<span class="bd-pr">PR</span>':''}${vw.all?`<span class="bd-br">${brName(r.branchId).replace('점','')}</span>`:''}</span><b class="bd-res">${esc(r.display)}</b></div>`;};
     const vi=BOARD.view%views.length;const multiP=new Set(views.map(x=>x.w.id)).size>1||parts.filter(x=>x.type!=='none').length>1;const nxt=views.length>1?views[(vi+1)%views.length]:null;
-    const vName=x=>(multiP?partOf(x.w)+' · ':'')+bdTitle(wodTitle(x.w));const gL=x=>x.g==='남'?' · MEN':x.g==='여'?' · WOMEN':'';const vBadge=x=>(x.all?'전 지점 · '+(x.rx==='rx'?'RX':'SCALED'):(x.rx==='rx'?'RX':'SCALED'))+gL(x);
-    right=`<div class="bd-panel"><div class="bd-lh"><span class="bd-label">${timerOn&&tv.phase==='done'&&tv.doneAgo<900?'<b style="color:#7cc98f">DONE · 수고하셨습니다</b> · ':''}LEADERBOARD</span><span style="flex:1"></span>${views.length>1?`<span class="bd-dots">${views.map((x,i)=>`<i class="${i===vi?'on':''}"></i>`).join('')}</span>`:''}</div>
-      <div class="bd-vh"><b class="bd-vt">${esc(vName(vw))}</b><span class="bd-vb">${vBadge(vw)}</span></div><div class="bd-prog"><i id="bd-prog" style="width:${bdProgW()}"></i></div>
+    const vName=x=>(x.oth?ctName(x.oth)+' · ':'')+(multiP?partOf(x.w)+' · ':'')+bdTitle(wodTitle(x.w));const gL=x=>x.g==='남'?' · MEN':x.g==='여'?' · WOMEN':'';const vBadge=x=>(x.all?'전 지점 · '+(x.rx==='rx'?'RX':'SCALED'):(x.rx==='rx'?'RX':'SCALED'))+gL(x);
+    right=`<div class="bd-panel"><div class="bd-lh"><span class="bd-label">${timerOn&&tv.phase==='done'&&tv.doneAgo<900?'<b style="color:#7cc98f">DONE · 수고하셨습니다</b> · ':''}LEADERBOARD${oth?' · <b class="bd-oth">오늘 다른 WOD</b>':''}</span><span style="flex:1"></span>${views.length>1?`<span class="bd-dots">${views.map((x,i)=>`<i class="${i===vi?'on':''}"></i>`).join('')}</span>`:''}</div>
+      <div class="bd-vh"><b class="bd-vt">${esc(vName(vw))}</b><span class="bd-vb">${vBadge(vw)}</span></div><div class="bd-prog"><i id="bd-prog" style="width:${bdProgW()}"></i></div>${oth?`<div class="bd-othn">${esc(ctName(bct))}는 아직 기록이 없어 오늘 다른 WOD 순위를 보여 줘요 · 첫 기록이 올라오면 ${esc(ctName(bct))}로 바뀌어요</div>`:''}
       ${list.length?top.map(x=>row(x,true)).join('')+(restShow.length?`<div class="bd-rest">${restShow.map(x=>row(x,false)).join('')}</div>`:''):`<div class="bd-empty">첫 기록을 기다리는 중</div>`}
       <div class="bd-foot"><span>기록 ${list.length}${vw.w.team?'팀':'명'}${nxt?' · 다음: '+esc(vName(nxt))+' '+vBadge(nxt):''}</span><span style="flex:1"></span>${pages>1?`<span>${pg+1} / ${pages}</span>`:''}</div></div>`;
   } else if(w&&boardViews(bid,t).length){
