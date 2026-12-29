@@ -1201,7 +1201,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.241';
+const APP_VERSION = '0.1.242';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -10939,7 +10939,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.dataset&&e.target.d
    · 기본표: Run · Row · Ski · C2 Bike = 거리(남/여) · Assault Bike = 칼로리만 · 칼로리는 처음에 비움
    · 관리자(본사 · 지점 관리자)가 지점별로 고침 · 본사는 공통 표 + 전 지점에 똑같이 적용
    · WOD 설명에서 「Ski 500m」 「15/12 Cal AAB」 같은 줄을 찾아 대체 칩 · WOD마다 머신 끄기(w.subOff)
-   · 기록 r.sub = 'Ski>Row' (WOD 동작 > 실제로 한 머신) · 대체해도 같은 Rx 순위 · 리그 · 배지 계산은 그대로
+   · 기록 r.sub = 'Ski>Row Run>C2Bike' (WOD 동작 > 실제로 한 머신 · 여러 개) · 대체해도 같은 Rx 순위 · 리그 · 배지 계산은 그대로
    · 서버: v31(기록 sub · 순위 sub) · v32(지점 표 → 회원 앱) — 서버에 없으면 조용히 넘어감 */
 const SUB_D=['Run','Row','Ski','C2 Bike'];
 const SUB_C=['Row','Ski','C2 Bike','Assault Bike'];
@@ -10952,12 +10952,13 @@ function subCfg(){const st=S.settings;if(!st.subTbl||typeof st.subTbl!=='object'
 function subTbl(bid){const c=subCfg();return c.br[bid]||c.common;}
 /* WOD 설명 한 줄 → {from, unit:'m'|'cal', a:{m,f}} · 거리(m · km) 또는 칼로리가 있어야 함 (예: 「21 bent-over rows」는 아님) */
 const SUB_RX=[['C2 Bike',/\b(c2\s*bike|bike\s*-?\s*erg)\b/i],['Assault Bike',/\b(assault(\s*bike)?|aab|air\s*bike)\b/i],['Ski',/\bski(\s*-?\s*erg)?\b/i],['Row',/\b(c2\s*)?row(ing)?\b/i],['Run',/\brun(ning)?\b/i]];
-function subLine(line){const s=String(line||'');const hit=SUB_RX.find(([,re])=>re.test(s));if(!hit)return null;
+function subLine(line){const s=String(line||'');/* 12/30 「800m Run/Ski」처럼 한 줄에 머신 여러 개 → 적힌 순서대로 · 적힌 머신은 모두 「그대로」 */
+  const hits=SUB_RX.map(([k,re])=>{const m=s.match(re);return m?[k,m.index]:null;}).filter(Boolean).sort((x,y)=>x[1]-y[1]);if(!hits.length)return null;const hit=hits[0];const alt=hits.map(h=>h[0]);
   const m=s.match(/(\d[\d,]*(?:\.\d+)?)\s*(?:\/\s*(\d[\d,]*(?:\.\d+)?))?\s*(km|m|cals?|calories)\b/i);if(!m)return null;
   const n=x=>x==null?null:Number(String(x).replace(/,/g,''));const u=/^k/i.test(m[3])?'km':/^c/i.test(m[3])?'cal':'m';const k=u==='km'?1000:1;
   const am=n(m[1])*k,af=(m[2]!=null?n(m[2]):n(m[1]))*k;if(!am||!af)return null;
-  return {from:hit[0],unit:u==='cal'?'cal':'m',a:{m:am,f:af},line:s.trim()};}
-function subParse(desc){return String(desc||'').split('\n').map(subLine).filter(Boolean);}
+  return {from:hit[0],alt,nm:alt.join('/'),unit:u==='cal'?'cal':'m',a:{m:am,f:af},line:s.trim()};}
+function subParse(desc){return subKeys(String(desc||'').split('\n').map(subLine).filter(Boolean));}
 const subRound=v=>v>=1000?Math.round(v/50)*50:Math.round(v/10)*10;
 /* a(그 성별 WOD 양)를 to 머신으로 · 거리는 같은 줄(가장 가까운 줄) 비율 · 칼로리는 칼로리 칸 비율 (빈 칸이면 null) */
 function subConv(tbl,from,to,unit,g,a){if(from===to||!tbl)return null;
@@ -10967,8 +10968,16 @@ function subConv(tbl,from,to,unit,g,a){if(from===to||!tbl)return null;
 const subFmt=(v,u)=>u==='cal'?v+' cal':Number(v).toLocaleString('en-US')+'m';
 /* 그 WOD의 대체 줄과 고를 수 있는 머신 (g: 'm' | 'f') · off=true면 꺼 둔 머신도 포함(관리자 화면용) */
 function subOpts(bid,w,g,withOff){if(!w)return [];const tbl=subTbl(bid);const off=w.subOff||[];
-  return subParse(w.desc).map(L=>({...L,opts:SUB_ALL.filter(k=>k!==L.from).map(k=>({k,v:subConv(tbl,L.from,k,L.unit,g,L.a[g]),off:off.includes(k)})).filter(o=>o.v!=null&&(withOff||!o.off))})).filter(L=>L.opts.length);}
-const subTo=s=>String(s||'').split('>')[1]||'';
+  return subParse(w.desc).map(L=>({...L,opts:SUB_ALL.filter(k=>!L.alt.includes(k)).map(k=>({k,v:subConv(tbl,L.from,k,L.unit,g,L.a[g]),off:off.includes(k)})).filter(o=>o.v!=null&&(withOff||!o.off))})).filter(L=>L.opts.length);}
+/* 12/30 한 기록에 대체 여러 개 (예: Ski → Row, Run → C2 Bike) · 저장 형식 'Ski>Row Run>C2Bike' (머신 이름 띄어쓰기 없이 · 한 칸으로 구분)
+   · 예전 형식 'Ski>C2 Bike'(하나)도 그대로 읽음 */
+const SUB_NM='(Run|Row|Ski|C2 ?Bike|Assault ?Bike)';
+const subNorm=x=>{const k=String(x).replace(/\s+/g,'').toLowerCase();return SUB_ALL.find(n=>n.replace(/\s+/g,'').toLowerCase()===k)||null;};
+/* 같은 머신 줄이 둘이면 두 번째부터 Run2 · Run3 */
+function subPairs(s){const out={};const re=new RegExp(SUB_NM+'(\\d?)>'+SUB_NM,'gi');let m;while((m=re.exec(String(s||''))))if(subNorm(m[1])&&subNorm(m[3]))out[subNorm(m[1])+m[2]]=subNorm(m[3]);return out;}
+function subKeys(ls){const n={};ls.forEach(L=>{n[L.from]=(n[L.from]||0)+1;L.key=L.from+(n[L.from]>1?n[L.from]:'');});return ls;}
+const subEnc=o=>Object.keys(o).filter(k=>o[k]).map(k=>k.replace(/\s+/g,'')+'>'+o[k].replace(/\s+/g,'')).join(' ');
+const subTo=s=>{const o=subPairs(s);return Object.keys(o).map(k=>o[k]).join(' · ');};
 const subTag=r=>r&&r.sub&&subTo(r.sub)?`<span class="bd-sub" title="머신 대체 · 같은 Rx 순위">🔁 ${esc(subTo(r.sub))}</span>`:'';
 const subCanTbl=()=>{const u=me();return u.role==='hq'||u.role==='branch';};
 const subTblBrs=()=>{const u=me();return u.role==='hq'?BRANCHES.map(b=>b.id):(u.manages||[]);};
@@ -10976,7 +10985,7 @@ const subTblBrs=()=>{const u=me();return u.role==='hq'?BRANCHES.map(b=>b.id):(u.
 /* ----- WOD 화면: 대체 칩 ----- */
 function subCard(bid,date){const ps=partsOf(bid,date).filter(w=>w.type!=='none');const edit=canEditWod(bid);
   const blocks=ps.map(w=>{const ls=subOpts(bid,w,'m',true);if(!ls.length)return '';
-    return ls.map(L=>`<div class="rsb-l"><b class="rsb-f">${ps.length>1?esc(partOf(w))+' · ':''}${esc(L.from)} ${esc(subFmt(L.a.m,L.unit))}</b><span class="rsb-ar">→</span>${L.opts.map(o=>`<button class="rsb-c ${o.off?'off':'on'}" data-a="rsb-tog" data-v="${esc(w.id)}|${esc(o.k)}" ${edit?'':'disabled'} title="${o.off?'눌러서 켜기':'눌러서 이 WOD에서만 끄기'}">${o.off?'':'✓ '}${esc(o.k)} ${esc(subFmt(o.v,L.unit))}</button>`).join('')}</div>`).join('');}).join('');
+    return ls.map(L=>`<div class="rsb-l"><b class="rsb-f">${ps.length>1?esc(partOf(w))+' · ':''}${esc(L.nm)} ${esc(subFmt(L.a.m,L.unit))}</b><span class="rsb-ar">→</span>${L.opts.map(o=>`<button class="rsb-c ${o.off?'off':'on'}" data-a="rsb-tog" data-v="${esc(w.id)}|${esc(o.k)}" ${edit?'':'disabled'} title="${o.off?'눌러서 켜기':'눌러서 이 WOD에서만 끄기'}">${o.off?'':'✓ '}${esc(o.k)} ${esc(subFmt(o.v,L.unit))}</button>`).join('')}</div>`).join('');}).join('');
   const calMiss=ps.some(w=>subParse(w.desc).some(L=>L.unit==='cal'))&&!SUB_C.some(k=>{const c=subTbl(bid).c[k];return c&&Number(c.m)>0;});
   if(!blocks&&!calMiss)return '';
   return `<div class="card rsb-card" style="margin:0;padding:12px 14px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b>🔁 머신 대체</b><span class="sub">WOD에서 자동으로 찾았어요</span><span style="flex:1"></span>${subCanTbl()?`<button class="btn sm" data-a="rsb-tbl" data-v="${bid}">기본표 고치기</button>`:''}</div>
@@ -11020,13 +11029,13 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a="rsb-tb
 document.addEventListener('change',e=>{if(!e.target||e.target.id!=='rsb-br'||!subEd)return;const c=subCfg();const bid=e.target.value;subEd={bid,t:JSON.parse(JSON.stringify(bid===''?c.common:(c.br[bid]||c.common)))};const b=document.getElementById('rsb-box');if(b)b.innerHTML=subTblBody();});
 
 /* ----- 코치 입력(수업 명단 [기록]): 대체 머신 고르기 ----- */
-function subSel(w,mid,dis){const m=member(mid);const g=m&&m.gender==='여'?'f':'m';const ls=subOpts(w.branchId,w,g);if(!ls.length)return '';const r=S.records.find(x=>x.wodId===w.id&&x.memberId===mid);const cur=r&&r.sub||'';
-  const o=[['','대체 없음']];ls.forEach(L=>L.opts.forEach(x=>o.push([L.from+'>'+x.k,'🔁 '+x.k+' '+subFmt(x.v,L.unit)])));if(cur&&!o.some(x=>x[0]===cur))o.push([cur,'🔁 '+subTo(cur)]);
-  return `<td style="width:150px"><select class="f wsub" data-mid="${esc(mid)}" data-pid="${esc(w.id)}" ${dis?'disabled':''} style="padding:4px 6px" title="머신 대체 (같은 Rx 순위)">${o.map(([v,l])=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(l)}</option>`).join('')}</select></td>`;}
+function subSel(w,mid,dis){const m=member(mid);const g=m&&m.gender==='여'?'f':'m';const ls=subOpts(w.branchId,w,g);if(!ls.length)return '';const r=S.records.find(x=>x.wodId===w.id&&x.memberId===mid);const cur=subPairs(r&&r.sub);
+  return `<td style="width:160px">${ls.map(L=>{const v=cur[L.key]||'';const o=[['',L.nm+' 그대로']].concat(L.opts.map(x=>[x.k,'🔁 '+x.k+' '+subFmt(x.v,L.unit)]));if(v&&!o.some(x=>x[0]===v))o.push([v,'🔁 '+v]);
+    return `<select class="f wsub" data-mid="${esc(mid)}" data-pid="${esc(w.id)}" data-from="${esc(L.key)}" ${dis?'disabled':''} style="padding:4px 6px;margin:1px 0" title="머신 대체 (같은 Rx 순위)">${o.map(([k,l])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;}).join('')}</td>`;}
 const _rosterRec5=rosterRecHTML;rosterRecHTML=function(c,date,bs,can){const h=_rosterRec5(c,date,bs,can);
   return h.replace(/(<td style="width:120px"><input class="f wrec" data-mid="([^"]+)" data-pid="([^"]+)"[^>]*><\/td>)/g,(all,td,mid,pid)=>{const w=(S.wods||[]).find(x=>x.id===pid);return w?td+subSel(w,mid,!can):td;});};
 document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.classList.contains('wsub'))return;const r=S.records.find(x=>x.wodId===t.dataset.pid&&x.memberId===t.dataset.mid);
-  if(!r){toast('먼저 기록을 입력해 주세요','bad');t.value='';return;}if(t.value)r.sub=t.value;else delete r.sub;commit('머신 대체',`${(member(r.memberId)||{}).name||''} · ${t.value?subTo(t.value):'대체 없음'}`);render();});
+  if(!r){toast('먼저 기록을 입력해 주세요','bad');t.value='';return;}const o=subPairs(r.sub);if(t.value)o[t.dataset.from]=t.value;else delete o[t.dataset.from];const enc=subEnc(o);if(enc)r.sub=enc;else delete r.sub;commit('머신 대체',`${(member(r.memberId)||{}).name||''} · ${t.dataset.from} → ${t.value||'그대로'}`);render();});
 
 /* ----- 서버 동기화 (v31 · v32) ----- */
 function subPayload(){const from=D.add(D.realToday(),-14),to=D.add(D.realToday(),7);const out={};
