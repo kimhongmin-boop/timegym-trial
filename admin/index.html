@@ -1106,6 +1106,9 @@ tr.mfx-g td{background:#f8f9fa;font-weight:700;font-size:12px;padding:6px 10px}
 .lbm-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.lq-khint{margin-top:6px;background:#f8f9fa;border-radius:8px;padding:6px 10px}
 
 .lq-ic.used{position:relative}.lq-ic.used .lq-img{opacity:.5}.lq-icu{display:block;font-size:10px;line-height:1.3;color:#d9480f;background:#fff4e6;border-radius:6px;padding:1px 3px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.lq-icw{background:#fff9db;border:1px solid #ffe066;border-radius:8px;padding:8px 10px;font-size:13px;margin:4px 0 8px}
+
+.cpm-seg{display:inline-flex;margin-left:10px;border:1px solid var(--line,#dee2e6);border-radius:8px;overflow:hidden;vertical-align:middle}.cpm-seg button{border:0;background:#fff;padding:4px 12px;font-size:13px;cursor:pointer}.cpm-seg button.on{background:#212529;color:#fff}
+.cpm-card{margin:12px 16px}.cpm-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cpm-h h3{margin:0}.cpm-t{width:100%;margin-top:8px}.cpm-t .b{background:#f1f3f5}.cpm-sum{margin-top:10px;background:#f8f9fa;border-radius:8px;padding:8px 12px;font-size:13px}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1182,7 +1185,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.238';
+const APP_VERSION = '0.1.239';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -1817,7 +1820,7 @@ function _render(){
   saveScroll();navRecord();
   const root=document.getElementById('root');
   const u=me();
-  const tabs=isAdmin()?[['home','홈'],['members','회원'],['sales','매출'],['products','상품'],['classes','수업'],['wod','WOD'],['expiry','만료'],['holds','휴회'],['staff','직원'],['app','앱 운영'],['comms','소통'],['tools','도구'],['policy','정책 질문'],['league','리그 · 포인트']]:[['home','오늘 할 일'],['myclasses','내 수업'],['comms','소통'],['wod','WOD']];
+  const tabs=isAdmin()?[['home','홈'],['members','회원'],['sales','매출'],['products','상품'],['classes','수업'],['wod','WOD'],['expiry','만료'],['holds','휴회'],['staff','직원'],['app','앱 운영'],['comms','소통'],['tools','도구'],['policy','정책 질문'],['league','리그 · 포인트']]:[['home','오늘 할 일'],['myclasses','수업']].concat(cpMemTab()?[['members','회원']]:[]).concat([['comms','소통'],['wod','WOD']]);
   if(!tabs.some(t=>t[0]===ui.tab)) ui.tab='home';
   const pend=S.holds.filter(h=>h.status==='requested'&&inScope(h.branchId)).length;
   const active=S.members.filter(m=>inScope(m.branchId)&&!m.test&&!m.staff&&['active','near'].includes(memberState(m).k)).length;
@@ -2148,7 +2151,7 @@ function detailTab(m){
 function bkBadge(b){if(b.source==='auto'&&b.status==='booked'&&!b.promotedAt)return badge('주 이용','ok');if(b.source==='regular')return badge('예약 없이 출석','');if(b.source==='extra')return badge('다른 시간 출석','blue');return b.status==='booked'?(b.promotedAt?badge('승격 확정','blue'):badge('예약','ok')):b.status==='waiting'?badge('대기','warn'):b.status==='auto_cancelled'?badge('자동 취소','bad'):badge('취소','');}
 
 /* ===== 결제 테이블 ===== */
-function payTable(list,showMember){
+function payTable(list,showMember){const won=me().role==='coach'?(()=>'<span class="mask" title="매출 금액은 관리자만">••••</span>'):cpWon;
   return `<table class="t"><thead><tr><th>결제일</th>${showMember?'<th>지점</th><th>회원</th>':''}<th>항목</th><th class="num">정가</th><th class="num">할인</th><th class="num">실결제</th><th>수단</th><th>할인 사유</th><th>상태</th><th></th></tr></thead><tbody>${list.map(p=>{const m=p.memberId?member(p.memberId):null;const refunded=S.payments.filter(r=>r.refOf===p.id&&r.status==='ok').reduce((a,r)=>a-r.paid,0);
    return `<tr class="${p.status==='cancelled'?'void':''}"><td class="nowrap">${p.date}</td>${showMember?`<td>${brChip(p.branchId)}</td><td>${m?`<a href="#" data-a="member-go" data-v="${m.id}">${esc(m.name)}</a>`:'<span class="muted">비회원</span>'}</td>`:''}<td>${esc(p.item)}${p.type==='etc'?' '+badge('기타'):p.type==='refund'?' '+badge('환불','bad'):''}</td><td class="num amt">${p.type==='refund'?'':won(p.list)}</td><td class="num amt">${p.discount?'-'+won(p.discount):''}</td><td class="num amt"><b>${won(p.paid)}</b></td><td>${p.splits&&p.splits.length>1?`<span title="${esc(methodLabel(p))}">${esc(methodLabel(p,false))} <span class="b">분할</span></span>`:METHODS[p.method]||''}</td><td>${esc(p.reason||'')}</td><td>${p.edits&&p.edits.length?`<a href="#" class="b edl" data-a="pay-hist" data-v="${p.id}" title="눌러서 수정 기록 보기">수정됨 ${p.edits.length}</a> `:''}${p.status==='cancelled'?`${badge('취소','bad')} <span class="sub" title="${esc(p.cancelReason)}">${esc(p.cancelReason)}</span>`:refunded?badge('부분 환불 '+won(refunded),'warn'):badge('정상','ok')}</td>
    <td class="num nowrap">${p.status==='ok'&&p.type!=='refund'&&isAdmin()?`<button class="btn sm ghost" data-a="pay-edit" data-v="${p.id}">수정</button><button class="btn sm ghost" data-a="pay-cancel" data-v="${p.id}">취소</button>${p.type==='membership'?`<button class="btn sm ghost" data-a="refund" data-v="${p.id}">환불</button>`:''}`:''}</td></tr>`;}).join('')}</tbody></table>`;
@@ -2220,7 +2223,7 @@ function pageClasses(){
   const coach=me().role==='coach';const bid=coach?null:classBranch();
   if(!ui.cls.week) ui.cls.week=D.weekStart(today());
   const ws=ui.cls.week;const days=[...Array(7)].map((_,i)=>D.add(ws,i));
-  let cls=S.classes.filter(c=>!c.deleted&&(coach?(c.coachId===me().id||days.some(d=>clsCoach(c,d)===me().id)):c.branchId===bid));
+  const cpAll=coach&&cpAllView();let cls=S.classes.filter(c=>!c.deleted&&(coach?(cpAll?scopeIds().includes(c.branchId):(c.coachId===me().id||days.some(d=>clsCoach(c,d)===me().id))):c.branchId===bid));
   if(coach){}  else if(ui.cls.coach) cls=cls.filter(c=>c.coachId===ui.cls.coach||days.some(d=>clsCoach(c,d)===ui.cls.coach));
   if(ui.cls.ctype) cls=cls.filter(c=>ui.cls.ctype==='__old'?!ctNames().includes(c.type):c.type===ui.cls.ctype);
   const cby=clsColorBy();
@@ -2229,14 +2232,14 @@ function pageClasses(){
   const coaches=coach?[]:instructors(bid);
   const multi=scopeIds().length>1;
   const regN={};S.members.filter(m=>coach?scopeIds().includes(m.branchId):m.branchId===bid).forEach(m=>{const k=memberState(m).k;if(k==='active'||k==='near')regN[m.slot]=(regN[m.slot]||0)+1;});
-  return `<section class="pane fill master"><div class="phead" style="flex-wrap:wrap"><h3>${coach?'내 수업':'주간 시간표'}</h3>
+  return `<section class="pane fill master"><div class="phead" style="flex-wrap:wrap"><h3>${coach?'수업':'주간 시간표'}</h3>${coach?cpViewSeg():''}
    ${!coach&&multi?`<select class="f" style="width:110px" data-c="clsbranch">${scopeIds().map(b=>`<option value="${b}" ${b===bid?'selected':''}>${brName(b)}</option>`).join('')}</select>`:`<span class="meta">${coach?esc(me().teachAt.map(brName).join(' · ')):brName(bid)}</span>`}
    <span class="sp"></span><button class="icon" data-a="week" data-v="-7" title="이전 주">‹</button><span class="meta">${D.md(ws)} ~ ${D.md(days[6])}</span><button class="icon" data-a="week" data-v="7" title="다음 주">›</button><button class="btn sm" data-a="week" data-v="0">이번 주</button>
    ${!coach?`<button class="btn" data-a="ev-cal" title="정기 휴무 · 다가오는 이벤트">📅 운영 달력</button><button class="btn ev-btn" data-a="ev-new">★ 이벤트 등록</button>`:''}${!coach?'<button class="btn pri" data-a="class-new">수업 등록</button>':''}</div>
    ${!coach?ctChipsHTML(bid,days):''}
    ${!coach?`<div class="cchips">${coaches.map(c=>{const n=S.classes.filter(x=>x.coachId===c.id&&!x.deleted&&days.some(d=>classOn(x,d))).length;return `<button class="cchip ${ui.cls.coach===c.id?'on':''} ${ui.cls.coach&&ui.cls.coach!==c.id?'dim':''}" data-a="cchip" data-v="${c.id}" style="--cc:${coachColor(c.id)}"><i></i>${esc(c.name)}${c.home&&c.home!==bid?' <span class="sub">'+brName(c.home).replace('점','')+' 지원</span>':''} <span class="muted">${n}</span></button>`;}).join('')}<span class="sub">${ui.cls.coach?'다시 누르면 전체 보기':'칩을 누르면 그 코치만 보기'}</span></div>`:''}
    <div class="pbody"><div class="week"><div class="h"></div>${days.map(d=>`<div class="h ${d===t?'today':''} ${clsDayClosed(coach,bid,d)?'closed':''}" ${!coach&&isAdmin()&&d>=t&&BRANCHES.some(x=>x.id===bid)?`data-a="dop-menu" data-b="${bid}" data-d="${d}" title="이날 운영 바꾸기"`:''}>${'일월화수목금토'[D.dow(d)]} ${D.md(d)}${clsDayLabel(coach,bid,d)}</div>`).join('')}
-   ${times.length?times.map(tm=>`<div class="tm">${tm}</div>`+days.map(d=>{const here=cls.filter(c=>c.time===tm&&classOn(c,d)&&(!coach||clsCoach(c,d)===me().id));const cz=clsDayClosed(coach,bid,d);const blank=!here.length&&!coach&&isAdmin()&&d>=t&&!cz;return `<div class="c ${d===t?'today':''} ${blank?'blank':''} ${cz?'closed':''}" ${blank?`data-a="cell-new" data-d="${d}" data-t="${tm}" title="${D.md(d)} ${tm} 수업 등록"`:''}>${here.map(c=>{const s=occStats(c,d);const si=seatInfo(c,d,regN[slotOfClass(c)]||0);const full=si.total>=c.capacity;return `<div class="cls ${sel&&sel.id===c.id&&sel.date===d?'sel':''} ${c.event?'ev':ctNames().includes(c.type)?'':'ct-old'}" style="--cc:${cby==='coach'?coachColor(clsCoach(c,d)):ctColor(c.type)};--tc:${ctColor(c.type)}" data-a="open-class" data-v="${c.id}" data-d="${d}"><div class="ct"><span class="ctn">${c.event?'★ 이벤트':ctNames().includes(c.type)?esc(c.type):'종류 미지정'}</span><span class="sp"></span>${full?badge('마감','red'):''}${clsCoach(c,d)!==c.coachId?' <span class="b sub-b">대타</span>':''}</div><div class="cnm">${coach&&me().teachAt.length>1?brName(c.branchId).replace('점','')+' · ':''}${esc(clsName(c))}</div><div class="cm">${esc((staff(clsCoach(c,d))||{}).name||'')}${clsCoach(c,d)!==c.coachId?' (← '+esc((staff(c.coachId)||{}).name||'')+')':''}${(staff(c.coachId)||{}).home&&staff(c.coachId).home!==c.branchId?' (지원)':''} · ${!c.event&&nowStamp()>=classStartStamp(c,d)?'<b class="cm-att" style="color:var(--ok)">출석 '+s.att+'/'+c.capacity+'</b>':'<b>예약 '+si.total+'/'+c.capacity+'</b>'+(s.att&&!c.event?' · <b style="color:var(--ok)">출석 '+s.att+'</b>':'')}${s.waiting?' · 대기 '+s.waiting:''}</div></div>`;}).join('')}${blank?'<span class="addc">+ 수업 등록</span>':''}</div>`;}).join('')).join(''):`<div style="grid-column:1/-1" class="empty">등록된 수업이 없습니다.</div>`}
+   ${times.length?times.map(tm=>`<div class="tm">${tm}</div>`+days.map(d=>{const here=cls.filter(c=>c.time===tm&&classOn(c,d)&&(!coach||cpAll||clsCoach(c,d)===me().id));const cz=clsDayClosed(coach,bid,d);const blank=!here.length&&!coach&&isAdmin()&&d>=t&&!cz;return `<div class="c ${d===t?'today':''} ${blank?'blank':''} ${cz?'closed':''}" ${blank?`data-a="cell-new" data-d="${d}" data-t="${tm}" title="${D.md(d)} ${tm} 수업 등록"`:''}>${here.map(c=>{const s=occStats(c,d);const si=seatInfo(c,d,regN[slotOfClass(c)]||0);const full=si.total>=c.capacity;return `<div class="cls ${sel&&sel.id===c.id&&sel.date===d?'sel':''} ${c.event?'ev':ctNames().includes(c.type)?'':'ct-old'}" style="--cc:${cby==='coach'?coachColor(clsCoach(c,d)):ctColor(c.type)};--tc:${ctColor(c.type)}" data-a="open-class" data-v="${c.id}" data-d="${d}"><div class="ct"><span class="ctn">${c.event?'★ 이벤트':ctNames().includes(c.type)?esc(c.type):'종류 미지정'}</span><span class="sp"></span>${full?badge('마감','red'):''}${clsCoach(c,d)!==c.coachId?' <span class="b sub-b">대타</span>':''}</div><div class="cnm">${coach&&me().teachAt.length>1?brName(c.branchId).replace('점','')+' · ':''}${esc(clsName(c))}</div><div class="cm">${esc((staff(clsCoach(c,d))||{}).name||'')}${clsCoach(c,d)!==c.coachId?' (← '+esc((staff(c.coachId)||{}).name||'')+')':''}${(staff(c.coachId)||{}).home&&staff(c.coachId).home!==c.branchId?' (지원)':''} · ${!c.event&&nowStamp()>=classStartStamp(c,d)?'<b class="cm-att" style="color:var(--ok)">출석 '+s.att+'/'+c.capacity+'</b>':'<b>예약 '+si.total+'/'+c.capacity+'</b>'+(s.att&&!c.event?' · <b style="color:var(--ok)">출석 '+s.att+'</b>':'')}${s.waiting?' · 대기 '+s.waiting:''}</div></div>`;}).join('')}${blank?'<span class="addc">+ 수업 등록</span>':''}</div>`;}).join('')).join(''):`<div style="grid-column:1/-1" class="empty">등록된 수업이 없습니다.</div>`}
    </div></div></section>
    <section class="pane detail" style="width:400px;flex:none">${sel?rosterHTML():'<div class="empty">시간표에서 수업을 선택하면 예약 명단과 출석을 볼 수 있습니다.</div>'}</section>`;
 }
@@ -2247,7 +2250,7 @@ function rosterHTML(){
   const waiting=bs.filter(b=>b.status==='waiting').sort((a,b)=>a.createdAt<b.createdAt?-1:1);
   const gone=bs.filter(b=>b.status==='cancelled'||b.status==='auto_cancelled');
   const started=nowStamp()>=classStartStamp(c,date);const canAtt=date<=today();
-  const coach=me().role==='coach';const mine=clsCoach(c,date)===me().id;const can=canAtt&&(mine||!coach);
+  const coach=me().role==='coach';const mine=clsCoach(c,date)===me().id;const can=canAtt&&cpAttOK(c,date);
   const slot=slotOfClass(c);
   const entryOf=mid=>bs.find(b=>b.memberId===mid&&b.status==='booked');
   const recent=mid=>S.bookings.filter(b=>b.memberId===mid&&b.att&&b.att!=='absent'&&b.att!=='noshow'&&b.date<=today()&&b.date>D.add(today(),-14)).length;
@@ -3078,7 +3081,7 @@ function cancelBooking(id){
 }
 function setAttendance(id,k,noRender){
   const b=S.bookings.find(x=>x.id===id);const c=S.classes.find(x=>x.id===b.classId);
-  if(me().role==='coach'&&clsCoach(c,b.date)!==me().id){toast('본인 담당 수업만 출석 처리할 수 있습니다','bad');return;}
+  if(!cpAttOK(c,b.date)){toast(cpAttWhy(c,b.date),'bad');return;}
   if(b.date>today()){toast('수업일 이후에 출석을 처리할 수 있습니다','bad');return;}
   /* 12/17 차감은 attDeduct 한 곳에서 (횟수권만 · PT 제외 · 먼저 끝나는 것부터) */
   const before=b.att;b.att=b.att===k?null:k;b.attBy=me().id;b.attAt=nowStamp();attDeduct(b,before);
@@ -3087,7 +3090,7 @@ function setAttendance(id,k,noRender){
   if(!noRender)render();
 }
 function attendAll(classId,date){
-  const c=S.classes.find(x=>x.id===classId);if(me().role==='coach'&&clsCoach(c,date)!==me().id)return;
+  const c=S.classes.find(x=>x.id===classId);if(!cpAttOK(c,date))return;
   const list=occBookings(classId,date).filter(b=>b.status==='booked'&&!b.att&&!isWalk(b));list.forEach(b=>{const pa=b.att;b.att='present';b.attBy=me().id;b.attAt=nowStamp();attDeduct(b,pa);});
   commit('일괄 출석',`${D.md(date)} ${c.time} · ${list.length}명`);if(me().role==='coach'&&list.length)mark('4b');render();toast(list.length+'명 출석 처리했습니다');
 }
@@ -3129,7 +3132,7 @@ function saveContact(mid){if(me().role==='coach')mark('7b');S.contacts.push({id:
 /* ===== 고정 회원 출석 · 시간 이동 ===== */
 function markRegular(classId,date,mid,k,source){
   const c=S.classes.find(x=>x.id===classId);
-  if(me().role==='coach'&&clsCoach(c,date)!==me().id){toast('본인 담당 수업만 출석 처리할 수 있습니다','bad');return;}
+  if(!cpAttOK(c,date)){toast(cpAttWhy(c,date),'bad');return;}
   if(date>today()){toast('수업일 이후에 출석을 처리할 수 있습니다','bad');return;}
   let e=S.bookings.find(b=>b.classId===classId&&b.date===date&&b.memberId===mid&&b.status==='booked');
   if(!e){
@@ -3252,7 +3255,7 @@ document.addEventListener('click',e=>{
       const pane=document.querySelector('.pane.detail'),main=document.getElementById('main');
       if(ui.tab==='members'&&pane&&main){document.querySelectorAll('#mlist tr.sel').forEach(r=>r.classList.remove('sel'));el.classList.add('sel');pane.innerHTML=memberDetail(member(v));main.classList.add('has-detail');restoreScroll();navRecord();refreshNavButtons();const rc=document.querySelector('.recent');if(rc)rc.outerHTML=recentHTML();}
       else render();break;}
-    case 'member-go':if(!isAdmin()){drawer('mcard',{memberId:v});mark('7a');break;}ui.from=ui.tab!=='members'?fromLabel():null;pushRecent(v);forgetScroll('detail');ui.tab='members';ui.memberId=v;ui.q='';mfApply({tab:mfCfg().tab==='all'?'all':'active'});if(ui.dtab==='info')ui.dtab='ms';closeDrawer();render();break;
+    case 'member-go':if(!isAdmin()&&!cpMem(member(v))){drawer('mcard',{memberId:v});mark('7a');break;}ui.from=ui.tab!=='members'?fromLabel():null;pushRecent(v);forgetScroll('detail');ui.tab='members';ui.memberId=v;ui.q='';mfApply({tab:mfCfg().tab==='all'?'all':'active'});if(ui.dtab==='info')ui.dtab='ms';closeDrawer();render();break;
     case 'member-close':ui.memberId=null;ui.from=null;render();break;
     case 'nav-back':if(navIdx>0)history.back();else toast('첫 화면입니다');break;
     case 'nav-fwd':if(navIdx<navStack.length-1)history.forward();break;
@@ -3627,7 +3630,7 @@ function rosterRecHTML(c,date,bs,can){
 }
 function saveRecord(c,date,mid,raw,rxForce,wid){
   ensureWod();const w=wid?S.wods.find(x=>x.id===wid):(scoredParts(c.branchId,date,ctOfClass(c),false)[0]||wodOf(c.branchId,date,ctOfClass(c),false));if(!w)return false;
-  if(me().role==='coach'&&c.coachId!==me().id){toast('본인 담당 수업만 기록할 수 있습니다','bad');return false;}
+  if(me().role==='coach'&&c.coachId!==me().id&&clsCoach(c,date)!==me().id&&!cpOn('wod',c.branchId)){toast('이 수업은 기록 권한이 없어요 (관리자 › 코치 권한)','bad');return false;}
   let r=S.records.find(x=>x.wodId===w.id&&x.memberId===mid);
   const mates=w.team&&(w.teams||{})[mid]?Object.keys(w.teams).filter(x=>x!==mid&&String(w.teams[x])===String(w.teams[mid])):[];
   if(raw!=null&&!String(raw).trim()){if(r){const gone=[r,...S.records.filter(x=>x.wodId===w.id&&r.team&&x.team===r.team&&x!==r)];recGone(gone);S.records=S.records.filter(x=>!gone.includes(x));commit('WOD 기록 삭제',member(mid).name+(gone.length>1?' 외 팀원 '+(gone.length-1)+'명':''));}return true;}
@@ -6999,7 +7002,7 @@ function amOneOpen(mid){if(!syOn()){toast('서버 연동을 켜야 보낼 수 �
   const m=member(mid);am.one={ids:[mid],head:m.name+' 님에게 알림',hist:mid,info:null,title:'',body:'',tpl:null};amOneRender();
   (async()=>{try{await syFlush();const r=await syRpc('a_msg_member',{p_ext:mid});if(am.one){am.one.info=r;am.reach[mid]=r.reach;}}catch(e){am.one&&(am.one.info={reach:'missing',list:[],err:e.message});}if(am.one)amOneRender();})();}
 function amClassOpen(cid,date){if(!syOn()){toast('서버 연동을 켜야 보낼 수 있습니다','bad');return;}const c=S.classes.find(x=>x.id===cid);if(!c)return;
-  if(me().role==='coach'&&c.coachId!==me().id){toast('코치는 내 수업 회원에게만 보낼 수 있습니다','bad');return;}
+  if(me().role==='coach'&&c.coachId!==me().id&&!cpOn('msg',c.branchId)){toast('코치는 내 수업 회원에게만 보낼 수 있습니다','bad');return;}
   const ids=[...new Set(occBookings(cid,date).filter(b=>(b.status==='booked'||b.status==='waiting')&&!isWalk(b)).map(b=>b.memberId))];
   if(!ids.length){toast('이 수업에 예약한 회원이 없습니다','bad');return;}
   am.one={ids,head:`${D.ko(date)} ${c.time} ${c.type} · 예약 ${ids.length}명에게 알림`,hist:null,info:{},title:'',body:'',tpl:null};amOneRender();amReach(ids);}
@@ -7050,7 +7053,7 @@ const _amPageApp=pageApp;pageApp=function(){const h=_amPageApp();if(!syOn())retu
 const _amDetail=memberDetail;memberDetail=function(m){const h=_amDetail(m);if(!syOn()||!amCan(m.id))return h;
   return h.replace('<button class="btn" data-a="contact-new"',`<button class="btn" data-a="am-msg-one" data-v="${m.id}" title="회원 앱으로 알림 보내기">🔔 알림</button><button class="btn" data-a="contact-new"`);};
 const _amRoster=rosterHTML;rosterHTML=function(){const h=_amRoster();if(!syOn()||!ui.cls||!ui.cls.sel)return h;const {id,date}=ui.cls.sel;const c=S.classes.find(x=>x.id===id);if(!c)return h;
-  if(me().role==='coach'&&c.coachId!==me().id)return h;const n=new Set(occBookings(id,date).filter(b=>(b.status==='booked'||b.status==='waiting')&&!isWalk(b)).map(b=>b.memberId)).size;if(!n)return h;
+  if(me().role==='coach'&&c.coachId!==me().id&&!cpOn('msg',c.branchId))return h;const n=new Set(occBookings(id,date).filter(b=>(b.status==='booked'||b.status==='waiting')&&!isWalk(b)).map(b=>b.memberId)).size;if(!n)return h;
   return `<div style="display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line)"><span class="sub" style="flex:1">수업 시간 변경 · 분실물 같은 안내를 회원 앱으로</span><button class="btn sm" data-a="am-class" data-v="${id}" data-d="${date}">🔔 예약 ${n}명에게 알림</button></div>`+h;};
 
 /* ===== 회원 의견 (회원 앱 '의견 보내기' → 여기로) ===== */
@@ -7538,7 +7541,7 @@ const moCoach=()=>me().role==='coach';
 const moMask=p=>{const d=normPhone(p);return d.length>=8?d.slice(0,3)+'-****-'+d.slice(-4):'—';};
 const MO_DOW='일월화수목금토';
 function moClassesToday(){const t=today();let l=S.classes.filter(c=>inScope(c.branchId)&&classOn(c,t));
-  if(moCoach())l=l.filter(c=>clsCoach(c,t)===me().id);return l.sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:a.branchId<b.branchId?-1:1);}
+  if(moCoach()&&!cpOn('att',me().branchId))l=l.filter(c=>clsCoach(c,t)===me().id);return l.sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:a.branchId<b.branchId?-1:1);}
 function moAttN(c,d){return S.bookings.filter(b=>b.classId===c.id&&b.date===d&&(b.att==='present'||b.att==='late')).length;}
 function moRoster(c,d){const slot=slotOfClass(c);const bs=occBookings(c.id,d);const out=[];const seen=new Set();
   const okOn=m=>(canClass(m.id,d))&&!approvedHoldOn(S,m.id,d);
@@ -7602,7 +7605,7 @@ function moCls(){const t=today();if(ui.mo.cls){const c=S.classes.find(x=>x.id===
   const l=moClassesToday();
   return `${moHead(moCoach()?'내 수업':'오늘 수업')}<main class="mo-main"><div class="mo-sub2" style="padding:0 4px">${D.md(t)} (${MO_DOW[D.dow(t)]}) · ${l.length}개 수업</div>
    <section class="mo-card" style="padding:4px 12px">${l.length?l.map(c=>moClsRow(c,t)).join(''):'<div class="mo-sub2" style="padding:10px 0">오늘 수업이 없습니다.</div>'}</section></main>`;}
-function moClsDetail(c,d){const r=moRoster(c,d);const co=S.staff.find(s=>s.id===clsCoach(c,d));const coach=moCoach();const can=d<=today()&&(!coach||clsCoach(c,d)===me().id);
+function moClsDetail(c,d){const r=moRoster(c,d);const co=S.staff.find(s=>s.id===clsCoach(c,d));const coach=moCoach();const can=d<=today()&&cpAttOK(c,d);
   const wait=occBookings(c.id,d).filter(b=>b.status==='waiting');const si=seatInfo(c,d,regularsOf(c));
   const att=(m,e,k)=>`<button class="mo-att ${e&&e.att===k?'on '+k:''}" data-a="mo-att" data-c="${c.id}" data-m="${m.id}" data-k="${k}" ${can?'':'disabled'}>${ATT[k][0]}</button>`;
   return `${moHead(c.time+' '+c.type,true)}<main class="mo-main"><div class="mo-sub2" style="padding:0 4px">${D.md(d)} (${MO_DOW[D.dow(d)]}) · ${esc(brName(c.branchId))}${co?' · '+esc(co.name)+' 코치':''}${' · '+Math.max(si.total,r.filter(x=>!x.extra).length)+'/'+c.capacity+'명'} · 출석 <b>${moAttN(c,d)}</b></div>
@@ -10819,7 +10822,7 @@ function abData(c,date){const bs=occBookings(c.id,date);const slot=slotOfClass(c
   const waitBk=g1.concat(g2).filter(x=>!att(x));
   return {bs,slot,booked,waiting,gone,g1,g2,g3,g4,hid,all,came,miss,waitBk,yet:all.filter(x=>!att(x)).length};}
 function abSheet(c,date){const A=abData(c,date);const started=nowStamp()>=classStartStamp(c,date);const canAtt=date<=today();
-  const coach=me().role==='coach';const mine=clsCoach(c,date)===me().id;const can=canAtt&&(mine||!coach);
+  const coach=me().role==='coach';const mine=clsCoach(c,date)===me().id;const can=canAtt&&cpAttOK(c,date);
   const recent=mid=>S.bookings.filter(b=>b.memberId===mid&&b.att&&b.att!=='absent'&&b.att!=='noshow'&&b.date<=today()&&b.date>D.add(today(),-14)).length;
   const tracked=S.bookings.some(b=>b.classId===c.id&&b.att&&b.date<today()&&b.date>=D.add(today(),-14));
   const absent2w=m=>tracked&&recent(m.id)===0&&(currentMembership(S,m.id,today())||{start:today()}).start<=D.add(today(),-14);
@@ -10865,7 +10868,7 @@ function abHead(c,date){const A=abData(c,date);const started=nowStamp()>=classSt
     if(sheet)tabs=tabs.replace(/class="dtab on" data-a="rtab" data-v="extra"/,'class="dtab" data-a="rtab" data-v="extra"');h=h.slice(0,j1)+tabs+h.slice(j2);}
   if(sheet){const p='<div class="pbody" data-sk="roster">';const q=h.indexOf(p);if(q>=0){const end=h.lastIndexOf('</div>');h=h.slice(0,q+p.length)+abSheet(c,date)+h.slice(end);}}
   return h;};}
-function abBulk(k){const sel=ui.cls.sel;const c=S.classes.find(x=>x.id===sel.id);if(!c)return;if(me().role==='coach'&&clsCoach(c,sel.date)!==me().id){toast('본인 담당 수업만 처리할 수 있습니다','bad');return;}
+function abBulk(k){const sel=ui.cls.sel;const c=S.classes.find(x=>x.id===sel.id);if(!c)return;if(!cpAttOK(c,sel.date)){toast(cpAttWhy(c,sel.date),'bad');return;}
   const L=abData(c,sel.date).waitBk.map(x=>x.b);if(!L.length)return;
   L.forEach(b=>{const pa=b.att;b.att=k;b.attBy=me().id;b.attAt=nowStamp();attDeduct(b,pa);});
   commit('일괄 '+ATT[k][0],`${D.md(sel.date)} ${c.time} · ${L.length}명`);render();toast(`${L.length}명을 ${ATT[k][0]}(으)로 처리했습니다`,'ok');}
@@ -10876,6 +10879,43 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a="ab-bul
   const k='<section class="mo-card" style="padding:4px 12px">';const i=h.indexOf(k);return i<0?h:h.slice(0,i)+line+h.slice(i);};}
 {const _abMR=moRoster;moRoster=function(c,d){const r=_abMR.apply(this,arguments);const slot=slotOfClass(c);
   const g=x=>x.extra?2:x.reg?0:1;return r.sort((a,b)=>(g(a)-g(b))||a.m.name.localeCompare(b.m.name,'ko'));};}
+
+/* ===== 12/29 코치 권한 (관리자 0.1.239) =====
+   · 코치 = 배정 지점의 회원 관리 담당: 다른 코치 · 담당 미정 수업 출석(오늘 · 지난 7일) · 출석 회원 WOD 기록 · 회원 전체 상세 · 정보 수정 · 컨택 · 알림 · 결제
+   · 관리자만: 매출 금액 · 합계(코치는 켤 수 없음) · 무상 제공 · 기간 수정 · 양도 · 환불 · 결제 취소 · 삭제 · 테스트 회원 · 리그 · 포인트 설정
+   · 지점마다 항목별로 켜고 끄기: S.settings.coachPerm[지점] = {att:true, ...} · 처음엔 모두 켬
+   · 처리한 일은 변경 기록(S.log)에 「(코치)」로 남고, 직원 › 코치 권한 카드에 오늘 처리한 일 요약 */
+const CP_ITEMS=[['att','수업','다른 코치 · 담당 미정 수업 출석 처리','같은 지점 · 오늘과 지난 7일'],['wod','수업','출석한 회원 WOD 기록 입력 · 수정','같은 지점 수업'],
+  ['mem','회원','회원 탭 · 회원 전체 상세 보기','같은 지점 회원 · 매출 금액은 가림'],['msg','회원','알림 보내기','같은 지점 수업 회원 전체']];
+const CP_DAYS=7;
+function cpWon(n){return won(n);}
+function cpCfg(bid){const st=S.settings;if(!st.coachPerm||typeof st.coachPerm!=='object')st.coachPerm={};const o=st.coachPerm[bid]||{};const r={};CP_ITEMS.forEach(([k])=>{r[k]=o[k]!==false;});return r;}
+function cpIsCoach(){return me().role==='coach';}
+function cpOn(k,bid){if(!cpIsCoach())return true;const ids=scopeIds();const b=bid||ids[0];if(!ids.includes(b))return false;return cpCfg(b)[k]!==false;}
+function cpAttOK(c,date){if(!cpIsCoach())return true;if(!c)return false;if(clsCoach(c,date)===me().id)return true;return cpOn('att',c.branchId)&&date>=D.add(today(),-CP_DAYS);}
+function cpAttWhy(c,date){if(c&&!scopeIds().includes(c.branchId))return '배정되지 않은 지점 수업이에요';if(c&&cpCfg(c.branchId).att&&date<D.add(today(),-CP_DAYS))return `지난 ${CP_DAYS}일 안의 수업만 출석을 고칠 수 있어요 · 그 전은 관리자에게 요청해 주세요`;return '이 수업은 출석 처리 권한이 없어요 (관리자 › 직원 › 코치 권한)';}
+function cpMem(m){return cpIsCoach()&&!!m&&cpOn('mem',m.branchId);}
+function cpMemTab(){return cpIsCoach()&&scopeIds().some(b=>cpOn('mem',b));}
+function cpAllView(){return !(ui.cls&&ui.cls.cpMine)&&scopeIds().some(b=>cpOn('att',b));}
+function cpViewSeg(){if(!scopeIds().some(b=>cpOn('att',b)))return '';const all=cpAllView();const nm=scopeIds().length>1?'지점 전체':brName(scopeIds()[0])+' 전체';
+  return `<span class="cpm-seg"><button class="${all?'':'on'}" data-a="cpm-view" data-v="mine">내 수업</button><button class="${all?'on':''}" data-a="cpm-view" data-v="all">${esc(nm)}</button></span>`;}
+/* 오늘 코치가 처리한 일 (변경 기록 기준) */
+function cpToday(bid){const t=today();const nm=new Set(S.staff.filter(s=>s.role==='coach'&&(!bid||(s.teachAt||[]).includes(bid)||s.branchId===bid)).map(s=>s.name));
+  const L=(S.log||[]).filter(x=>x.vdate===t&&/\(코치\)/.test(x.who||'')&&nm.has(String(x.who).replace(/ \(.*$/,'')));const k=re=>L.filter(x=>re.test(x.act)).length;
+  return {n:L.length,att:k(/출석|지각|결석|노쇼/),rec:k(/WOD 기록/),edit:k(/정보|메모|주 이용|연락처|컨택/),pay:k(/결제|등록/),list:L.slice(0,8)};}
+function cpCard(){if(cpIsCoach())return '';const ids=scopeIds();if(!ids.length)return '';ui.cpm=ui.cpm||{};if(!ids.includes(ui.cpm.b))ui.cpm.b=ids[0];const b=ui.cpm.b;const c=cpCfg(b);const s=cpToday(b);
+  return `<div class="card cpm-card"><div class="cpm-h"><h3>코치 권한</h3>${ids.length>1?`<select class="f" style="width:auto" data-c="cpm-br">${ids.map(x=>`<option value="${x}" ${x===b?'selected':''}>${brName(x)}</option>`).join('')}</select>`:`<b>${esc(brName(b))}</b>`}<span class="sub">지점마다 켜고 끌 수 있어요 · 처음엔 모두 켜져 있어요</span></div>
+   <table class="t cpm-t"><tbody>${CP_ITEMS.map(([k,g,t,sub])=>`<tr><td><span class="b">${g}</span></td><td><b>${t}</b><div class="sub">${sub}</div></td><td style="text-align:right"><span class="tg ${c[k]?'on':''}" data-a="cpm-tog" data-v="${k}" role="switch" aria-checked="${c[k]}" title="${t}"><i></i></span></td></tr>`).join('')}
+   <tr><td><span class="b">기본</span></td><td><b>내 수업 출석 · 방문 접수 · 결제 · 재결제 · 할인 · 컨택 기록 · 운동 메모</b><div class="sub">지금처럼 늘 가능</div></td><td style="text-align:right"><span class="sub">항상 켬</span></td></tr>
+   <tr><td><span class="b">관리자만</span></td><td><b>매출 금액 · 합계 보기</b><div class="sub">코치는 켤 수 없음 · 결제 내역의 금액도 가림</div></td><td style="text-align:right"><span class="sub">🔒 관리자만</span></td></tr>
+   <tr><td><span class="b">관리자만</span></td><td><b>무상 제공 · 기간 수정 · 양도 · 환불 · 결제 취소 · 삭제 · 테스트 회원</b><div class="sub">바꿀 수 없음</div></td><td style="text-align:right"><span class="sub">🔒 관리자만</span></td></tr></tbody></table>
+   <div class="cpm-sum">📋 <b>오늘 코치가 처리한 일</b> · ${s.n?`출석 ${s.att}건 · WOD 기록 ${s.rec}건 · 정보 · 컨택 ${s.edit}건 · 결제 · 등록 ${s.pay}건`:'아직 없어요'}${s.list.length?`<div class="sub" style="margin-top:4px">${s.list.map(x=>`${esc(String(x.ts).slice(11,16))} ${esc(String(x.who).replace(/ \(.*$/,''))} · ${esc(x.act)}${x.detail?' · '+esc(String(x.detail).slice(0,40)):''}`).join('<br>')}</div>`:''}</div></div>`;}
+const _cpPageStaff=pageStaff;pageStaff=function(){const h=_cpPageStaff.apply(this,arguments);const c=cpCard();if(!c)return h;const k=h.indexOf('<div class="pbody');if(k<0)return c+h;const e=h.indexOf('>',k)+1;return h.slice(0,e)+c+h.slice(e);};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="cpm-"]');if(!el)return;const a=el.dataset.a;e.preventDefault();e.stopPropagation();
+  if(a==='cpm-view'){ui.cls=ui.cls||{};ui.cls.cpMine=el.dataset.v==='mine';render();return;}
+  if(a==='cpm-tog'){if(cpIsCoach())return;const b=(ui.cpm||{}).b;const k=el.dataset.v;const st=S.settings;if(!st.coachPerm)st.coachPerm={};const o=st.coachPerm[b]=Object.assign({},st.coachPerm[b]||{});o[k]=!cpCfg(b)[k];
+    const it=CP_ITEMS.find(x=>x[0]===k);commit('코치 권한',`${brName(b)} · ${it?it[2]:k} ${o[k]?'켬':'끔'}`);render();toast(`${brName(b)} 코치: ${it?it[2]:k} ${o[k]?'켬':'끔'}`,'ok');}},true);
+document.addEventListener('change',e=>{if(e.target&&e.target.dataset&&e.target.dataset.c==='cpm-br'){ui.cpm=ui.cpm||{};ui.cpm.b=e.target.value;render();}},true);
 
 /* ===== 12/23 관리자 툴 위쪽 탭 정리: 14개 → 8개 묶음 + 묶음 안의 작은 탭 =====
    · 화면(ui.tab) 이름은 그대로 · 위쪽은 묶음, 그 아래 줄에 작은 탭 (버튼은 예전처럼 data-a="tab")
