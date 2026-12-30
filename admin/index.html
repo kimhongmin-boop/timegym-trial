@@ -1159,6 +1159,17 @@ tr.mfx-g td{background:#f8f9fa;font-weight:700;font-size:12px;padding:6px 10px}
 .ab-fb{all:unset;cursor:pointer;color:#666;font-size:12px;padding:4px 2px;display:block;width:100%}.ab-fb:focus-visible{outline:2px solid #339af0}
 .ab-t tr.ab-fr td{background:#fafafa}
 .ab-lg b{color:#666}.ab-lg b.ab-lg1{color:#2b8a3e}.ab-lg i{color:#bbb;font-style:normal;margin:0 4px}.ab-lgs{color:#999}
+
+/* 12/30 신발장 */
+.shl-ns{display:flex;gap:8px;margin-bottom:10px}.shl-n{flex:1;background:#f8f9fa;border-radius:10px;padding:8px 12px}.shl-n b{font-size:22px}
+.shl-set{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#fffbe6;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:13px}.shl-set .f{display:inline-block;padding:3px 6px}
+.shl-w{background:#fff5f5;color:#c92a2a;border-radius:8px;padding:6px 10px;margin-bottom:8px;font-size:13px}
+.shl-g{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px}
+.shl-c{all:unset;box-sizing:border-box;border-radius:6px;padding:3px 0;text-align:center;font-size:11px;line-height:1.25;border:1px solid #dee2e6;background:#fff;color:#aaa;min-width:0}
+button.shl-c{cursor:pointer}.shl-c:focus-visible{outline:2px solid #339af0}
+.shl-c b{display:block}.shl-c span{display:block;font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.shl-c.u{background:#e7f5ff;color:#1864ab;border-color:#d0ebff}.shl-c.x{background:#fff4e6;color:#d9480f;border-color:#ffd8a8}.shl-c.d{background:#fff5f5;color:#c92a2a;border-color:#ffc9c9}.shl-c.r{outline:2px solid #f5b400}
+.shl-lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:8px 0 4px}.shl-lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;border:1px solid #dee2e6}.shl-lg i.u{background:#e7f5ff}.shl-lg i.x{background:#fff4e6}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1235,7 +1246,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.246';
+const APP_VERSION = '0.1.248';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -1870,7 +1881,7 @@ function _render(){
   saveScroll();navRecord();
   const root=document.getElementById('root');
   const u=me();
-  const tabs=isAdmin()?[['home','홈'],['members','회원'],['sales','매출'],['products','상품'],['classes','수업'],['wod','WOD'],['expiry','만료'],['holds','휴회'],['staff','직원'],['app','앱 운영'],['comms','소통'],['tools','도구'],['policy','정책 질문'],['league','리그 · 포인트']]:[['home','오늘 할 일'],['myclasses','수업']].concat(cpMemTab()?[['members','회원']]:[]).concat([['comms','소통'],['wod','WOD']]);
+  const tabs=isAdmin()?[['home','홈'],['members','회원'],['sales','매출'],['products','상품'],['classes','수업'],['wod','WOD'],['expiry','만료'],['holds','휴회'],['staff','직원'],['app','앱 운영'],['comms','소통'],['tools','도구'],['policy','정책 질문'],['league','리그 · 포인트'],['lockers','신발장']]:[['home','오늘 할 일'],['myclasses','수업']].concat(cpMemTab()?[['members','회원']]:[]).concat([['comms','소통'],['wod','WOD']]);
   if(!tabs.some(t=>t[0]===ui.tab)) ui.tab='home';
   const pend=S.holds.filter(h=>h.status==='requested'&&inScope(h.branchId)).length;
   const active=S.members.filter(m=>inScope(m.branchId)&&!m.test&&!m.staff&&['active','near'].includes(memberState(m).k)).length;
@@ -10996,6 +11007,8 @@ document.addEventListener('change',e=>{if(e.target&&e.target.dataset&&e.target.d
 const SUB_D=['Run','Row','Ski','C2 Bike'];
 const SUB_C=['Row','Ski','C2 Bike','Assault Bike'];
 const SUB_ALL=['Run','Row','Ski','C2 Bike','Assault Bike'];
+/* 12/30 화면 이름: C2 Bike → Erg Bike (저장 이름 · 기본표 키는 그대로) */
+const subLb=s=>String(s==null?'':s).replace(/C2 ?Bike/g,'Erg Bike');
 const SUB_KO={Run:'달리기',Row:'로잉',Ski:'스키에르그','C2 Bike':'바이크에르그','Assault Bike':'어썰트바이크'};
 function subCap(){const run=[200,400,800,1600,5000,10000];const rw={m:[250,500,1000,2000,5000,10000],f:[200,400,800,1600,4000,8000]};
   return {d:{Run:{m:run.slice(),f:run.slice()},Row:JSON.parse(JSON.stringify(rw)),Ski:JSON.parse(JSON.stringify(rw)),'C2 Bike':{m:[500,1000,2000,4000,10000,20000],f:[400,800,1600,3200,8000,16000]},'Assault Bike':{m:[null,null,null,null,null,null],f:[null,null,null,null,null,null]}},
@@ -11007,7 +11020,7 @@ function subCfgR(){const t=S.settings&&S.settings.subTbl;return t&&typeof t==='o
 const subTbl0=t=>t&&t.d&&!t.d['Assault Bike']?{...t,d:{...t.d,'Assault Bike':SUB_AB0()}}:t;
 function subTbl(bid){const c=subCfgR();const t=c.br[bid]||c.common;return t&&t.d&&!t.d['Assault Bike']?{...t,d:{...t.d,'Assault Bike':SUB_AB0()}}:t;}
 /* WOD 설명 한 줄 → {from, unit:'m'|'cal', a:{m,f}} · 거리(m · km) 또는 칼로리가 있어야 함 (예: 「21 bent-over rows」는 아님) */
-const SUB_RX=[['C2 Bike',/\b(c2\s*bike|bike\s*-?\s*erg)\b/i],['Assault Bike',/\b(assault(\s*bike)?|aab|air\s*bike)\b/i],['Ski',/\bski(\s*-?\s*erg)?\b/i],['Row',/\b(c2\s*)?row(ing)?\b/i],['Run',/\brun(ning)?\b/i]];
+const SUB_RX=[['C2 Bike',/\b(c2\s*bike|bike\s*-?\s*erg|erg\s*-?\s*bike)\b/i],['Assault Bike',/\b(assault(\s*bike)?|aab|air\s*bike)\b/i],['Ski',/\bski(\s*-?\s*erg)?\b/i],['Row',/\b(c2\s*)?row(ing)?\b/i],['Run',/\brun(ning)?\b/i]];
 function subLine(line){const s=String(line||'');/* 12/30 「800m Run/Ski」처럼 한 줄에 머신 여러 개 → 적힌 순서대로 · 적힌 머신은 모두 「그대로」 */
   const hits=SUB_RX.map(([k,re])=>{const m=s.match(re);return m?[k,m.index]:null;}).filter(Boolean).sort((x,y)=>x[1]-y[1]);if(!hits.length)return null;const hit=hits[0];const alt=hits.map(h=>h[0]);
   const m=s.match(/(\d[\d,]*(?:\.\d+)?)\s*(?:\/\s*(\d[\d,]*(?:\.\d+)?))?\s*(km|m|cals?|calories)\b/i);if(!m)return null;
@@ -11039,14 +11052,14 @@ function subPairs(s){const out={};const re=new RegExp(SUB_NM+'(\\d?)>'+SUB_NM,'g
 function subKeys(ls){const n={};ls.forEach(L=>{n[L.from]=(n[L.from]||0)+1;L.key=L.from+(n[L.from]>1?n[L.from]:'');});return ls;}
 const subEnc=o=>Object.keys(o).filter(k=>o[k]).map(k=>k.replace(/\s+/g,'')+'>'+o[k].replace(/\s+/g,'')).join(' ');
 const subTo=s=>{const o=subPairs(s);return Object.keys(o).map(k=>o[k]).join(' · ');};
-const subTag=r=>r&&r.sub&&subTo(r.sub)?`<span class="bd-sub" title="머신 대체 · 같은 Rx 순위">🔁 ${esc(subTo(r.sub))}</span>`:'';
+const subTag=r=>r&&r.sub&&subTo(r.sub)?`<span class="bd-sub" title="머신 대체 · 같은 Rx 순위">🔁 ${esc(subLb(subTo(r.sub)))}</span>`:'';
 const subCanTbl=()=>{const u=me();return u.role==='hq'||u.role==='branch';};
 const subTblBrs=()=>{const u=me();return u.role==='hq'?BRANCHES.map(b=>b.id):(u.manages||[]);};
 
 /* ----- WOD 화면: 대체 칩 ----- */
 function subCard(bid,date){const ps=partsOf(bid,date).filter(w=>w.type!=='none');const edit=canEditWod(bid);
   const blocks=ps.map(w=>{const ls=subOpts(bid,w,'m',true);if(!ls.length)return '';
-    return ls.map(L=>`<div class="rsb-l"><b class="rsb-f">${ps.length>1?esc(partOf(w))+' · ':''}${esc(L.nm)} ${esc(subFmt(L.a.m,L.unit))}</b><span class="rsb-ar">→</span>${L.opts.map(o=>`<button class="rsb-c ${o.off?'off':'on'}" data-a="rsb-tog" data-v="${esc(w.id)}|${esc(o.k)}" ${edit?'':'disabled'} title="${o.off?'눌러서 켜기':'눌러서 이 WOD에서만 끄기'}">${o.off?'':'✓ '}${esc(o.k)} ${esc(subFmt(o.v,o.u))}</button>`).join('')}</div>`).join('');}).join('');
+    return ls.map(L=>`<div class="rsb-l"><b class="rsb-f">${ps.length>1?esc(partOf(w))+' · ':''}${esc(subLb(L.nm))} ${esc(subFmt(L.a.m,L.unit))}</b><span class="rsb-ar">→</span>${L.opts.map(o=>`<button class="rsb-c ${o.off?'off':'on'}" data-a="rsb-tog" data-v="${esc(w.id)}|${esc(o.k)}" ${edit?'':'disabled'} title="${o.off?'눌러서 켜기':'눌러서 이 WOD에서만 끄기'}">${o.off?'':'✓ '}${esc(subLb(o.k))} ${esc(subFmt(o.v,o.u))}</button>`).join('')}</div>`).join('');}).join('');
   const calMiss=ps.some(w=>{const ok=new Set(subOpts(bid,w,'m',true).map(L=>L.key));return subParse(w.desc).some(L=>L.unit==='cal'&&!ok.has(L.key));});
   if(!blocks&&!calMiss)return '';
   return `<div class="card rsb-card" style="margin:0;padding:12px 14px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b>🔁 머신 대체</b><span class="sub">WOD에서 자동으로 찾았어요</span><span style="flex:1"></span>${subCanTbl()?`<button class="btn sm" data-a="rsb-tbl" data-v="${bid}">기본표 고치기</button>`:''}</div>
@@ -11067,10 +11080,10 @@ function subTblBody(){const bid=subEd.bid;const t=subEd.t;const inp=(id,v,ph)=>`
   return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">${sel}<span style="flex:1"></span></div>
    <div class="sub" style="margin-bottom:10px">CrossFit 「CAP Machine Conversion Chart」 기본값 · 같은 줄 = 같은 강도 · 남/여 따로 · Assault Bike 칸은 그 거리에 해당하는 칼로리 (비워 두면 Assault Bike 칩이 안 나와요)</div>
    <div class="rsb-h">거리 (m)</div>
-   <div style="overflow-x:auto"><table class="rsb-t"><tr><th>Run</th>${SUB_D.slice(1).map(k=>`<th colspan="2">${k}</th>`).join('')}<th colspan="2" class="rsb-ab">Assault Bike <span class="sub">(cal)</span></th></tr><tr><th></th>${SUB_D.slice(1).map(()=>'<th>남</th><th>여</th>').join('')}<th class="rsb-ab">남</th><th>여</th></tr>
+   <div style="overflow-x:auto"><table class="rsb-t"><tr><th>Run</th>${SUB_D.slice(1).map(k=>`<th colspan="2">${subLb(k)}</th>`).join('')}<th colspan="2" class="rsb-ab">Assault Bike<div class="sub" style="font-weight:400">칼로리</div></th></tr><tr><th></th>${SUB_D.slice(1).map(()=>'<th>남</th><th>여</th>').join('')}<th class="rsb-ab">남</th><th>여</th></tr>
    ${D6.map(i=>`<tr><td>${inp('rsb-d-Run-m-'+i,t.d.Run.m[i])}</td>${SUB_D.slice(1).map(k=>`<td>${inp(`rsb-d-${k}-m-${i}`,t.d[k].m[i])}</td><td>${inp(`rsb-d-${k}-f-${i}`,t.d[k].f[i])}</td>`).join('')}<td class="rsb-ab">${inp(`rsb-d-Assault Bike-m-${i}`,(t.d['Assault Bike']||{m:[]}).m[i],'—')}</td><td>${inp(`rsb-d-Assault Bike-f-${i}`,(t.d['Assault Bike']||{f:[]}).f[i],'—')}</td></tr>`).join('')}</table></div>
    <div class="rsb-h" style="margin-top:12px">칼로리 (Cal) <span class="sub">칼로리끼리 바꿀 때 (예: 15 cal Row → Ski) · 비워 두면 그 칩은 안 나와요</span></div>
-   <div style="overflow-x:auto"><table class="rsb-t"><tr>${SUB_C.map(k=>`<th colspan="2">${k}</th>`).join('')}</tr><tr>${SUB_C.map(()=>'<th>남</th><th>여</th>').join('')}</tr>
+   <div style="overflow-x:auto"><table class="rsb-t"><tr>${SUB_C.map(k=>`<th colspan="2">${subLb(k)}</th>`).join('')}</tr><tr>${SUB_C.map(()=>'<th>남</th><th>여</th>').join('')}</tr>
    <tr>${SUB_C.map(k=>`<td>${inp(`rsb-c-${k}-m`,t.c[k].m,'—')}</td><td>${inp(`rsb-c-${k}-f`,t.c[k].f,'—')}</td>`).join('')}</tr></table></div>
    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center"><button class="btn sm" data-a="rsb-reset">CAP 기본값으로 되돌리기</button>${hq&&bid===''?'<label class="sub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="rsb-all"> 전 지점에 똑같이 적용 (지점 표 지우기)</label>':''}</div>
    <div class="err" id="rsb-err"></div>`;}
@@ -11080,8 +11093,8 @@ function subTblOpen(bid){if(!subCanTbl())return;const brs=subTblBrs();if(me().ro
 function subTblCollect(){const g=id=>{const e=document.getElementById(id);return e?String(e.value).replace(/,/g,'').trim():'';};const t=subCap();const err=document.getElementById('rsb-err');
   for(let i=0;i<6;i++){const r=Number(g('rsb-d-Run-m-'+i));if(!(r>0)){err.textContent='거리 칸은 0보다 큰 숫자로 채워 주세요 (Run '+(i+1)+'번째 줄)';return null;}t.d.Run.m[i]=r;t.d.Run.f[i]=r;
     for(const s of ['m','f']){const v=g(`rsb-d-Assault Bike-${s}-${i}`);if(v===''){t.d['Assault Bike'][s][i]=null;}else{const n=Number(v);if(!(n>0)){err.textContent=`Assault Bike 칸은 비워 두거나 0보다 큰 칼로리로 (${i+1}번째 줄)`;return null;}t.d['Assault Bike'][s][i]=n;}}
-    for(const k of SUB_D.slice(1))for(const s of ['m','f']){const v=Number(g(`rsb-d-${k}-${s}-${i}`));if(!(v>0)){err.textContent=`거리 칸은 0보다 큰 숫자로 채워 주세요 (${k} ${s==='m'?'남':'여'} ${i+1}번째 줄)`;return null;}t.d[k][s][i]=v;}}
-  for(const k of SUB_C)for(const s of ['m','f']){const v=g(`rsb-c-${k}-${s}`);if(v===''){t.c[k][s]=null;continue;}const n=Number(v);if(!(n>0)){err.textContent=`칼로리는 비워 두거나 0보다 큰 숫자로 (${k})`;return null;}t.c[k][s]=n;}
+    for(const k of SUB_D.slice(1))for(const s of ['m','f']){const v=Number(g(`rsb-d-${k}-${s}-${i}`));if(!(v>0)){err.textContent=`거리 칸은 0보다 큰 숫자로 채워 주세요 (${subLb(k)} ${s==='m'?'남':'여'} ${i+1}번째 줄)`;return null;}t.d[k][s][i]=v;}}
+  for(const k of SUB_C)for(const s of ['m','f']){const v=g(`rsb-c-${k}-${s}`);if(v===''){t.c[k][s]=null;continue;}const n=Number(v);if(!(n>0)){err.textContent=`칼로리는 비워 두거나 0보다 큰 숫자로 (${subLb(k)})`;return null;}t.c[k][s]=n;}
   const all=document.getElementById('rsb-all');return {bid:subEd.bid,t,all:!!(all&&all.checked)};}
 function subTblSave(o){const c=subCfg();if(o.bid===''){c.common=o.t;if(o.all)c.br={};}else c.br[o.bid]=o.t;
   commit('머신 대체 기본표 저장',o.bid===''?('공통'+(o.all?' · 전 지점에 적용':'')):brName(o.bid));subEd=null;render();subSync();toast('기본표를 저장했어요');}
@@ -11092,7 +11105,7 @@ document.addEventListener('change',e=>{if(!e.target||e.target.id!=='rsb-br'||!su
 
 /* ----- 코치 입력(수업 명단 [기록]): 대체 머신 고르기 ----- */
 function subSel(w,mid,dis){const m=member(mid);const g=m&&m.gender==='여'?'f':'m';const ls=subOpts(w.branchId,w,g);if(!ls.length)return '';const r=S.records.find(x=>x.wodId===w.id&&x.memberId===mid);const cur=subPairs(r&&r.sub);
-  return `<td style="width:160px">${ls.map(L=>{const v=cur[L.key]||'';const o=[['',L.nm+' 그대로']].concat(L.opts.map(x=>[x.k,'🔁 '+x.k+' '+subFmt(x.v,x.u)]));if(v&&!o.some(x=>x[0]===v))o.push([v,'🔁 '+v]);
+  return `<td style="width:160px">${ls.map(L=>{const v=cur[L.key]||'';const o=[['',subLb(L.nm)+' 그대로']].concat(L.opts.map(x=>[x.k,'🔁 '+subLb(x.k)+' '+subFmt(x.v,x.u)]));if(v&&!o.some(x=>x[0]===v))o.push([v,'🔁 '+subLb(v)]);
     return `<select class="f wsub" data-mid="${esc(mid)}" data-pid="${esc(w.id)}" data-from="${esc(L.key)}" ${dis?'disabled':''} style="padding:4px 6px;margin:1px 0" title="머신 대체 (같은 Rx 순위)">${o.map(([k,l])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;}).join('')}</td>`;}
 const _rosterRec5=rosterRecHTML;rosterRecHTML=function(c,date,bs,can){const h=_rosterRec5(c,date,bs,can);
   return h.replace(/(<td style="width:120px"><input class="f wrec" data-mid="([^"]+)" data-pid="([^"]+)"[^>]*><\/td>)/g,(all,td,mid,pid)=>{const w=(S.wods||[]).find(x=>x.id===pid);return w?td+subSel(w,mid,!can):td;});};
@@ -11122,16 +11135,16 @@ function cpLinesA(w,g){const ls=String((w&&w.desc)||'').split('\n').map(x=>x.tri
   out.push({nm:nm.slice(0,24),u:u==='km'?'m':u,t:(g==='f'?tf:tm)});});return out.length>=2?out:[];}
 
 /* 12/30 WOD 작성 점검 · 작성 가이드 (동작 설명 칸 아래) — 저장은 막지 않고 알려 주기만
-   · ⚠️ 「Erg」만 적힌 줄 → [BikeErg로] [Row로] [SkiErg로] 누르면 그 줄만 고침
+   · ⚠️ 「Erg」만 적힌 줄 → [Erg Bike로] [Row로] [Ski로] 누르면 그 줄만 고침
    · ⚠️ 칼로리 줄인데 기본표 칸이 비어 대체 칩이 없음 → [기본표 고치기]
    · ✅ 대체 칩이 나오는 줄 · 타임캡 「어디까지」 동작 수 */
-const WCK_FIX=['BikeErg','Row','SkiErg'];
+const WCK_FIX=['Erg Bike','Row','Ski'];
 function wckHTML(bid,desc,type,i){const lines=String(desc||'').split('\n');const out=[];const w={desc:String(desc||''),subOff:[]};
   lines.forEach((l,n)=>{const t=l.trim();if(!t)return;if(/\berg\b/i.test(t)&&!subLine(t)&&/\d/.test(t))out.push(`<div class="wck-r warn"><span>⚠️</span><b>「${esc(t)}」 · Erg는 어떤 머신인지 알 수 없어요 → 대체 칩 · 순위 표시가 안 나와요</b><span class="wck-b">${WCK_FIX.map(k=>`<button class="btn sm" data-a="wck-fix" data-v="${i}|${n}|${k}">${k}로</button>`).join('')}</span></div>`);});
   const ok=new Set(subOpts(bid,w,'m',true).map(L=>L.key));const ls=subParse(w.desc);
-  ls.filter(L=>L.unit==='cal'&&!ok.has(L.key)).forEach(L=>out.push(`<div class="wck-r warn"><span>⚠️</span><b>「${esc(L.line)}」 · 기본표 ${L.from==='Assault Bike'?'Assault Bike (cal) 칸':'칼로리 칸'}이 비어 있어 대체 칩이 안 나와요</b>${subCanTbl()?`<span class="wck-b"><button class="btn sm" data-a="rsb-tbl" data-v="${bid}">기본표 고치기</button></span>`:''}</div>`));
+  ls.filter(L=>L.unit==='cal'&&!ok.has(L.key)).forEach(L=>out.push(`<div class="wck-r warn"><span>⚠️</span><b>「${esc(L.line)}」 · 기본표 ${L.from==='Assault Bike'?'Assault Bike 칸(칼로리)':'칼로리 칸'}이 비어 있어 대체 칩이 안 나와요</b>${subCanTbl()?`<span class="wck-b"><button class="btn sm" data-a="rsb-tbl" data-v="${bid}">기본표 고치기</button></span>`:''}</div>`));
   const good=ls.filter(L=>ok.has(L.key));
-  if(good.length){const ms=[...new Set(subOpts(bid,w,'m',false).flatMap(L=>L.opts.map(o=>o.k)))];out.push(`<div class="wck-r ok"><span>✅</span><b>${good.map(L=>'「'+esc(L.line)+'」').join(' · ')} → 대체 칩${ms.length?' ('+ms.map(esc).join(' · ')+')':''}</b></div>`);}
+  if(good.length){const ms=[...new Set(subOpts(bid,w,'m',false).flatMap(L=>L.opts.map(o=>o.k)))];out.push(`<div class="wck-r ok"><span>✅</span><b>${good.map(L=>'「'+esc(L.line)+'」').join(' · ')} → 대체 칩${ms.length?' ('+ms.map(x=>esc(subLb(x))).join(' · ')+')':''}</b></div>`);}
   if(type==='fortime'){const n=cpLinesA(w).length;if(n)out.push(`<div class="wck-r ok"><span>✅</span><b>타임캡 「어디까지 했나요?」 동작 ${n}개 · 남/여 숫자 따로</b></div>`);}
   if(!out.length)return '';
   return `<div class="wck-h"><b>📝 작성 점검</b><span class="sub">회원 앱에서 이렇게 보여요 · 저장은 그대로 돼요</span><span style="flex:1"></span><button class="btn sm" data-a="wck-guide">📘 작성 가이드</button></div>${out.join('')}`;}
@@ -11145,7 +11158,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a="wck-fi
   if(el.dataset.a==='wck-guide'){wckGuide();return;}
   const [i,n,k]=el.dataset.v.split('|');const ta=document.getElementById('wp-desc-'+i);if(!ta||ta.disabled)return;const ls=ta.value.split('\n');if(ls[+n]==null)return;
   ls[+n]=ls[+n].replace(/\berg\b/i,k);ta.value=ls.join('\n');ta.dispatchEvent(new Event('input',{bubbles:true}));wckRefresh();toast(`「${ls[+n].trim()}」로 고쳤어요 · 저장해야 반영돼요`);},true);
-const WCK_GUIDE=[['첫 줄은 형식','For Time · AMRAP 20 · 3RFT',''],['한 줄에 한 동작: 숫자 + 단위 + 동작','80 Toes to Bar','Toes to Bar 80개 하고 Row'],['남녀가 다르면 남/여','2000/1600m · 48/36 Cal','2000m(여 1600)'],['머신은 정해진 이름으로','Run · Row · SkiErg · BikeErg · AAB','Erg · 자전거 · 바이크'],['단위는 m · km · Cal','1000/800m Row · 15 Cal AAB','1키로 Row'],['둘 중 하나는 /','800m Run/Ski','800m Run or Ski'],['무게는 괄호 · 타임캡은 타임캡 칸','Walking Lunge(30/20kg)','설명 안에 「캡 30분」'],['인터벌은 Every 시간 x 세트','Every 2:30 x 5 Sets','2분 30초마다 5번']];
+const WCK_GUIDE=[['첫 줄은 형식','For Time · AMRAP 20 · 3RFT',''],['한 줄에 한 동작: 숫자 + 단위 + 동작','80 Toes to Bar','Toes to Bar 80개 하고 Row'],['남녀가 다르면 남/여','2000/1600m · 48/36 Cal','2000m(여 1600)'],['머신은 정해진 이름으로','Run · Row · Ski · Erg Bike · Assault Bike','Erg · 자전거 · 바이크'],['단위는 m · km · Cal','1000/800m Row · 15 Cal Assault Bike','1키로 Row'],['둘 중 하나는 /','800m Run/Ski','800m Run or Ski'],['무게는 괄호 · 타임캡은 타임캡 칸','Walking Lunge(30/20kg)','설명 안에 「캡 30분」'],['인터벌은 Every 시간 x 세트','Every 2:30 x 5 Sets','2분 30초마다 5번']];
 function wckGuide(){modal({title:'📘 WOD 작성 가이드',body:`<div class="sub" style="margin-bottom:10px">이렇게 쓰면 회원 앱에서 대체 칩 · 타임캡 「어디까지」 · 순위가 바로 나와요</div><table class="wck-t"><tr><th>#</th><th>규칙</th><th>좋은 예</th><th>못 알아보는 예</th></tr>${WCK_GUIDE.map((r,i)=>`<tr><td>${i+1}</td><td><b>${r[0]}</b></td><td class="g">${r[1]}</td><td class="b">${r[2]}</td></tr>`).join('')}</table><div id="wck-gd"></div>`,ok:'닫기',onOk:()=>{}});}
 
 /* ===== 12/23 관리자 툴 위쪽 탭 정리: 14개 → 8개 묶음 + 묶음 안의 작은 탭 =====
@@ -11161,6 +11174,82 @@ function nvRibbon(pend){const cur=nvGrpOf(ui.tab);nvLast[cur[0]]=ui.tab;
     return `<button class="rtab ${g===cur?'on':''}" data-a="tab" data-v="${to}">${g[1]}${n?`<span class="cnt">${n}</span>`:''}</button>`;}).join('');}
 function nvSub(){const g=nvGrpOf(ui.tab);if(g[2].length<2)return '';const pend=S.holds.filter(h=>h.status==='requested'&&inScope(h.branchId)).length;
   return `<div class="nvsub">${g[2].map(t=>{const n=nvCnt(t,pend);return `<button class="nvs ${ui.tab===t?'on':''}" data-a="tab" data-v="${t}">${NV_LAB[t]||t}${n?` <span class="cnt">${n}</span>`:''}</button>`;}).join('')}</div>`;}
+
+/* ===== 12/30 신발장 =====
+   · 회원 정보 m.locker = 번호 (지점마다 따로 · 같은 지점 안에서 겹치지 않게)
+   · 지점 설정 S.settings.shl.br[지점] = {cap: 개수(모르면 null), days: 정리 기준 일수(기본 30)}
+   · 회원 › 🔑 신발장: 숫자 4개 · 설정 · 번호판 · 정리 목록 · 명단에서 한꺼번에 입력
+   · 정리 필요 = 회원권이 끝나고 정리 기준 일수가 지났거나 탈퇴한 회원의 번호 */
+const SHL_DAYS0=30;
+function shlCfgR(bid){const s=(S.settings&&S.settings.shl&&S.settings.shl.br&&S.settings.shl.br[bid])||{};return {cap:s.cap>0?+s.cap:null,days:s.days>0?+s.days:SHL_DAYS0};}
+function shlCfgSet(bid,o){S.settings.shl=S.settings.shl||{br:{}};S.settings.shl.br=S.settings.shl.br||{};S.settings.shl.br[bid]=Object.assign({},S.settings.shl.br[bid]||{},o);}
+const shlNum=v=>{const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return n>0?n:null;};
+function shlOwners(bid){return S.members.filter(m=>m.branchId===bid&&shlNum(m.locker));}
+function shlWho(bid,n,except){return shlOwners(bid).find(m=>shlNum(m.locker)===n&&m.id!==except)||null;}
+function shlOld(m,days){const st=memberState(m);if(st.k==='gone')return true;if(st.k!=='expired')return false;const last=lastPeriodMembership(m.id);if(!last||!last.end)return false;return D.add(last.end,days)<today();}
+function shlEnd(m){const l=lastPeriodMembership(m.id);return l&&l.end||'';}
+function shlData(bid){const c=shlCfgR(bid);const own=shlOwners(bid);const by={};own.forEach(m=>{const n=shlNum(m.locker);(by[n]=by[n]||[]).push(m);});
+  const maxUsed=own.reduce((a,m)=>Math.max(a,shlNum(m.locker)),0);const size=c.cap||Math.max(maxUsed,1);
+  const old=own.filter(m=>shlOld(m,c.days));const oldSet=new Set(old.map(m=>m.id));
+  const empty=[];for(let i=1;i<=size;i++)if(!by[i])empty.push(i);
+  const dup=Object.keys(by).filter(k=>by[k].length>1).map(Number);const over=c.cap?own.filter(m=>shlNum(m.locker)>c.cap):[];
+  return {c,own,by,size,old,oldSet,empty,dup,over,use:own.length-old.length};}
+function shlSuggest(bid){const d=shlData(bid);if(d.empty.length)return d.empty[0];return d.c.cap?null:d.size+1;}
+function shlBr(){const ids=typeof scopeIds==='function'?scopeIds():BRANCHES.map(b=>b.id);ui.shl=ui.shl||{};if(!ui.shl.br||!ids.includes(ui.shl.br))ui.shl.br=ids[0]||'JG';return ui.shl.br;}
+function shlPage(){const bid=shlBr();const d=shlData(bid);const ids=typeof scopeIds==='function'?scopeIds():BRANCHES.map(b=>b.id);const sug=shlSuggest(bid);
+  const num=(l,v,c)=>`<div class="shl-n"><div class="sub">${l}</div><b style="${c?'color:'+c:''}">${v}</b></div>`;
+  const cell=i=>{const ms=d.by[i]||[];const m=ms[0];const k=!m?'e':ms.length>1?'d':d.oldSet.has(m.id)?'x':'u';
+    return m?`<button class="shl-c ${k}${i===sug?' r':''}" data-a="member-go" data-v="${m.id}" title="${i}번 · ${esc(ms.map(z=>z.name).join(', '))}${k==='x'?' · 정리 필요':''}${k==='d'?' · 번호 겹침':''}"><b>${i}</b><span>${esc(ms.length>1?ms.length+'명 겹침':m.name)}</span></button>`
+     :`<div class="shl-c e${i===sug?' r':''}" title="${i}번 빈 칸${i===sug?' · 다음 추천 번호':''}"><b>${i}</b><span>빈 칸</span></div>`;};
+  let g='';for(let i=1;i<=d.size;i++)g+=cell(i);
+  const olist=d.old.slice().sort((a,b)=>shlNum(a.locker)-shlNum(b.locker)).map(m=>{const e=shlEnd(m);const st=memberState(m);return `<tr><td style="width:70px"><b>${shlNum(m.locker)}번</b></td><td><a href="#" data-a="member-go" data-v="${m.id}">${esc(m.name)}</a></td><td class="sub">${st.k==='gone'?'탈퇴':'회원권 끝 '+(e?D.md(e)+' · '+D.diff(e,today())+'일 지남':'')}</td><td class="num"><button class="btn sm ghost" data-a="shl-clr" data-v="${m.id}">비우기</button></td></tr>`;}).join('');
+  const warn=(d.dup.length?`<div class="shl-w">⚠️ 번호가 겹쳐요: ${d.dup.map(n=>n+'번 ('+d.by[n].map(m=>esc(m.name)).join(', ')+')').join(' · ')}</div>`:'')+(d.over.length?`<div class="shl-w">⚠️ 개수(${d.c.cap})보다 큰 번호: ${d.over.map(m=>shlNum(m.locker)+'번 '+esc(m.name)).join(' · ')}</div>`:'');
+  return `<div class="card shl" style="margin:12px;padding:16px">
+   <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap"><b style="font-size:17px">🔑 신발장</b>${ids.length>1?`<select class="f" id="shl-br" style="width:auto">${ids.map(b=>`<option value="${b}" ${b===bid?'selected':''}>${esc(brName(b))}</option>`).join('')}</select>`:`<span class="sub">${esc(brName(bid))}</span>`}<span style="flex:1"></span><button class="btn sm" data-a="shl-bulk">명단에서 한꺼번에 입력</button></div>
+   <div class="shl-ns">${num('전체',d.c.cap||'—')}${num('사용 중',d.use,'#1864ab')}${num('빈 칸',d.c.cap?d.empty.length:'—')}${num('정리 필요',d.old.length,d.old.length?'#d9480f':'')}</div>
+   <div class="shl-set"><span>신발장 개수 <input class="f" id="shl-cap" inputmode="numeric" value="${d.c.cap||''}" placeholder="모름" style="width:72px"> 개 <span class="sub">(비우면 입력된 가장 큰 번호 ${d.size}번까지)</span></span><span>정리 기준: 회원권 끝나고 <input class="f" id="shl-days" inputmode="numeric" value="${d.c.days}" style="width:56px"> 일 지나면 「정리 필요」</span><button class="btn sm" data-a="shl-set">저장</button></div>
+   ${warn}
+   <div class="shl-g">${g}</div>
+   <div class="shl-lg sub"><span><i class="u"></i>사용 중</span><span><i class="x"></i>정리 필요</span><span><i class="e"></i>빈 칸</span>${sug?`<span>노란 테두리 = 다음 추천 번호 (${sug}번)</span>`:''}<span>칸을 누르면 회원 정보로</span></div>
+   <div class="sect" style="padding:10px 0 6px">정리 필요 ${d.old.length}명 <span class="sub">회원권이 끝나고 ${d.c.days}일 지났거나 탈퇴한 회원의 번호</span></div>
+   ${olist?`<table class="t"><tbody>${olist}</tbody></table><div style="margin-top:8px"><button class="btn sm" data-a="shl-clrall">정리 필요 ${d.old.length}개 모두 비우기</button></div>`:'<div class="sub">없음</div>'}
+  </div>`;}
+/* 회원 한 명: 번호 정하기 창 */
+function shlEdit(mid){const m=member(mid);if(!m)return;const bid=m.branchId;const cur=shlNum(m.locker);const sug=shlSuggest(bid);
+  modal({title:'신발장 번호 · '+m.name,body:`<div class="fld"><label>${esc(brName(bid))} 신발장 번호</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input class="f" id="shl-in" inputmode="numeric" value="${cur||''}" placeholder="번호" style="width:90px">${sug?`<button class="btn sm" data-a="shl-sug" data-v="${sug}">빈 칸 추천 → ${sug}번</button>`:''}</div><div class="err" id="shl-err"></div><div class="sub" style="margin-top:6px">비우고 저장하면 번호를 비워요 · 같은 지점에서 다른 회원이 쓰는 번호는 저장 안 돼요</div></div>`,
+   ok:'저장',collect:()=>{const v=document.getElementById('shl-in').value.trim();const err=document.getElementById('shl-err');if(!v)return {n:null};const n=shlNum(v);if(!n){err.textContent='번호는 1 이상의 숫자로 적어 주세요';return null;}
+     const w=shlWho(bid,n,mid);if(w){err.textContent=`${n}번은 이미 ${w.name} 회원이 쓰는 번호예요`;return null;}const c=shlCfgR(bid);if(c.cap&&n>c.cap){err.textContent=`${brName(bid)} 신발장은 ${c.cap}번까지예요 (신발장 화면에서 개수를 바꿀 수 있어요)`;return null;}return {n};},
+   onOk:r=>{const before=shlNum(m.locker);if((before||null)===(r.n||null))return;if(r.n)m.locker=r.n;else delete m.locker;commit('신발장',`${m.name} · ${before?before+'번':'없음'} → ${r.n?r.n+'번':'비움'}`);render();toast(r.n?`${m.name} 신발장 ${r.n}번`:`${m.name} 신발장 번호를 비웠어요`,'ok');}});}
+/* 명단에서 한꺼번에 입력 */
+function shlBulk(){const bid=shlBr();const list=S.members.filter(m=>m.branchId===bid&&!m.withdrawn&&(shlNum(m.locker)||['active','hold','future'].includes(memberState(m).k)||(memberState(m).k==='expired'&&shlEnd(m)>=D.add(today(),-30)))).sort((a,b)=>(shlNum(a.locker)||1e9)-(shlNum(b.locker)||1e9)||a.name.localeCompare(b.name,'ko'));
+  modal({title:'신발장 번호 한꺼번에 입력 · '+brName(bid),body:`<div class="sub" style="margin-bottom:8px">번호가 있는 회원이 위, 없는 회원이 아래 · 비우면 번호 없음 · 저장할 때 겹치는 번호를 알려 줘요</div><div style="max-height:52vh;overflow:auto"><table class="t"><tbody>${list.map(m=>`<tr><td>${esc(m.name)} <span class="sub">${esc(memberState(m).label)}${m.slot?' · '+esc(slotLabel(m.slot,m.branchId)):''}</span></td><td class="num" style="width:110px"><input class="f shl-bi" data-v="${m.id}" inputmode="numeric" value="${shlNum(m.locker)||''}" style="width:80px;padding:3px 6px"></td></tr>`).join('')}</tbody></table></div><div class="err" id="shl-berr"></div>`,
+   ok:'저장',collect:()=>{const err=document.getElementById('shl-berr');const rows=[...document.querySelectorAll('.shl-bi')].map(i=>({id:i.dataset.v,v:i.value.trim()}));const out={};
+     for(const r of rows){if(!r.v){out[r.id]=null;continue;}const n=shlNum(r.v);if(!n){err.textContent='번호는 1 이상의 숫자로 적어 주세요 ('+member(r.id).name+')';return null;}out[r.id]=n;}
+     const keep=S.members.filter(m=>m.branchId===bid&&!(m.id in out)&&shlNum(m.locker)).map(m=>[m.id,shlNum(m.locker)]);const all=Object.entries(out).filter(x=>x[1]).concat(keep);const seen={};
+     for(const [id,n] of all){if(seen[n]){err.textContent=`${n}번이 겹쳐요: ${member(seen[n]).name} · ${member(id).name}`;return null;}seen[n]=id;}
+     const c=shlCfgR(bid);const big=all.find(x=>c.cap&&x[1]>c.cap);if(big){err.textContent=`${member(big[0]).name} ${big[1]}번 · 신발장은 ${c.cap}번까지예요`;return null;}return out;},
+   onOk:out=>{let n=0;Object.entries(out).forEach(([id,v])=>{const m=member(id);if(!m)return;const b=shlNum(m.locker);if((b||null)===(v||null))return;if(v)m.locker=v;else delete m.locker;n++;});if(n){commit('신발장 한꺼번에 입력',`${brName(bid)} · ${n}명`);}render();toast(n?`${n}명 신발장 번호를 저장했어요`:'바뀐 번호가 없어요','ok');}});}
+function shlClear(ids,why){let n=0;ids.forEach(id=>{const m=member(id);if(m&&shlNum(m.locker)){delete m.locker;n++;}});if(n){commit('신발장 비우기',`${brName(shlBr())} · ${n}개${why?' · '+why:''}`);}render();toast(`${n}개 비웠어요`,'ok');}
+/* 회원 상세: 이름 옆 알약 · 기본 정보 칸 */
+const shlPill=m=>{const n=shlNum(m.locker);return `<button class="btn sm slotpill shl-p" data-a="shl-edit" data-v="${m.id}" title="신발장 번호">🔑 신발장 <b>${n?n+'번':'없음'}</b> · ${n?'바꾸기':'정하기'}</button>`;};
+{const _shlMD=memberDetail;memberDetail=function(m){let h=_shlMD.apply(this,arguments);if(!m||!isAdmin())return h;const k='data-a="slot-move" data-v="'+m.id+'" title="주 이용 시간 바꾸기">';const i=h.indexOf(k);if(i<0)return h;const j=h.indexOf('</button>',i);if(j<0)return h;return h.slice(0,j+9)+' · '+shlPill(m)+h.slice(j+9);};}
+{const _shlDT=detailTab;detailTab=function(m){let h=_shlDT.apply(this,arguments);if(!m||ui.dtab!=='info')return h;const k='<dt>회원 구분</dt>';const i=h.indexOf(k);if(i<0)return h;const n=shlNum(m.locker);
+  return h.slice(0,i)+`<dt>신발장</dt><dd>${n?`<b>${n}번</b>`:'<span class="muted">없음</span>'} ${isAdmin()?`<a href="#" data-a="shl-edit" data-v="${m.id}">${n?'바꾸기':'정하기'}</a>`:''}</dd>`+h.slice(i);};}
+/* 위쪽 메뉴: 회원 › 🔑 신발장 */
+(function(){const g=NV_GRP.find(x=>x[0]==='mem');if(g&&!g[2].includes('lockers'))g[2].push('lockers');NV_LAB.lockers='🔑 신발장';})();
+{const _shlPg=page;page=function(){if(ui.tab==='lockers')return isAdmin()?shlPage():'<div class="empty" style="padding:16px">관리자만 볼 수 있어요</div>';return _shlPg.apply(this,arguments);};}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="shl-"]');if(!el)return;e.preventDefault();e.stopPropagation();const a=el.dataset.a,v=el.dataset.v;
+  if(a==='shl-edit')return shlEdit(v);
+  if(a==='shl-sug'){const i=document.getElementById('shl-in');if(i){i.value=v;i.focus();}const er=document.getElementById('shl-err');if(er)er.textContent='';return;}
+  if(a==='shl-bulk')return shlBulk();
+  if(a==='shl-set'){const bid=shlBr();const cv=document.getElementById('shl-cap').value.trim(),dv=document.getElementById('shl-days').value.trim();const cap=cv?shlNum(cv):null,days=shlNum(dv);
+    if(cv&&!cap){toast('개수는 숫자로 적거나 비워 두세요','bad');return;}if(!days){toast('정리 기준 일수는 1 이상의 숫자로 적어 주세요','bad');return;}
+    const d=shlData(bid);const big=cap?d.own.filter(m=>shlNum(m.locker)>cap):[];if(big.length){toast(`${cap}번보다 큰 번호를 쓰는 회원이 ${big.length}명 있어요 (${big.slice(0,3).map(m=>shlNum(m.locker)+'번').join(', ')}) · 먼저 번호를 바꿔 주세요`,'bad');return;}
+    shlCfgSet(bid,{cap,days});commit('신발장 설정',`${brName(bid)} · 개수 ${cap||'모름'} · 정리 기준 ${days}일`);render();toast('신발장 설정을 저장했어요','ok');return;}
+  if(a==='shl-clr'){const m=member(v);if(!m)return;modal({title:'신발장 비우기',body:`<b>${esc(m.name)}</b> 회원의 <b>${shlNum(m.locker)}번</b>을 비웁니다. 신발장에 남은 물건이 있는지 먼저 확인해 주세요.`,ok:'비우기',onOk:()=>shlClear([v],'정리')});return;}
+  if(a==='shl-clrall'){const d=shlData(shlBr());const ids=d.old.map(m=>m.id);if(!ids.length)return;modal({title:'정리 필요 모두 비우기',body:`${esc(brName(shlBr()))} 정리 필요 <b>${ids.length}개</b>(${d.old.map(m=>shlNum(m.locker)+'번').join(', ')})를 비웁니다. 신발장에 남은 물건이 있는지 먼저 확인해 주세요.`,ok:'모두 비우기',onOk:()=>shlClear(ids,'정리 필요 모두')});return;}
+},true);
+document.addEventListener('change',e=>{if(e.target.id==='shl-br'){ui.shl=ui.shl||{};ui.shl.br=e.target.value;render();}});
 
 kvInit().then(()=>boot());
 </script></body></html>
