@@ -45,7 +45,7 @@ a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
 .pane{background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;min-height:0;min-width:0}
 .pane.left{width:380px;flex:none}
 .pane.fill{flex:1}
-.phead{display:flex;align-items:center;gap:8px;padding:8px 16px;min-height:40px}
+.phead{display:flex;align-items:center;gap:8px;padding:8px 16px;min-height:48px} /* 12/31 칸 제목줄 높이 48px 통일 */
 .phead h3{margin:0;font-size:13px;font-weight:700}
 .phead .meta{color:var(--tx2);font-size:12px}
 .phead .sp{flex:1}
@@ -657,7 +657,7 @@ html.mo-on .webver{margin-top:env(safe-area-inset-top)}
 .pc-inst{margin-bottom:12px;border:1px solid #c9d8ee;background:#f4f8fe}.pc-inst-in{display:flex;gap:12px;align-items:center;padding:12px 16px}.pc-inst img{border-radius:10px;border:1px solid var(--line)}
 
 /* 12/3 PC 소통 2단 */
-.cm-l{width:400px}
+.cm-l{width:380px}
 .cm-pcl{display:flex;flex-direction:column;gap:10px;padding:12px}
 .cm-pcl .cm-sum button{padding:6px 4px}.cm-pcl .cm-sum button b{font-size:17px}
 .cm-pcr{display:flex;flex-direction:column;gap:10px;padding:16px 20px 24px;max-width:860px}
@@ -820,7 +820,7 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.75}
 .hw-rk{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:12.5px;border-top:1px dashed var(--line2,#eceef1);padding-top:8px;margin-top:4px}
 
 /* 12/4 상품 화면 반응형: 창 폭 · 글씨 크기 · 가이드 패널에 따라 자동 배치 (고정 폭 없음) */
-.pane.px-pane{width:clamp(260px,34%,400px)}
+.pane.px-pane{width:380px;flex:none} /* 12/31 왼쪽 칸 380px 통일 */
 .px-pane .phead{flex-wrap:wrap;gap:6px}
 .px-list .nm{overflow-wrap:anywhere}.px-list .who{flex-wrap:wrap;row-gap:2px}
 .px-dpane{min-width:0}.px-dpane .pbody{overflow-x:hidden}
@@ -1347,7 +1347,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.259';
+const APP_VERSION = '0.1.260';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -3658,7 +3658,7 @@ function pageWod(){
   ensureWod();const bid=wodBranch();ui.wod.week=ui.wod.week||D.weekStart(today());ui.wod.date=ui.wod.date||today();ui.wod.tab=ui.wod.tab||'wod';if(ui.wod.ct===undefined){const l=dayCts(bid,ui.wod.date);ui.wod.ct=l.find(k=>k)||(l.includes('')?'':WCTS[0]);}if(evOnly(bid,ui.wod.date))ui.wod.ct=EVCT;else if(ui.wod.ct===EVCT&&!evCls(bid,ui.wod.date).length&&!partsOf(bid,ui.wod.date,EVCT,true).length)ui.wod.ct=dayCts(bid,ui.wod.date).find(k=>k)||WCTS[0];
   const days=[...Array(7)].map((_,i)=>D.add(ui.wod.week,i));const u=me();const ids=u.role==='coach'?u.teachAt:scopeIds();
   const w=wodOf(bid,ui.wod.date);const edit=canEditWod(bid);
-  const left=`<section class="pane left master" style="width:280px"><div class="phead"><h3>WOD</h3>${ids.length>1?`<select class="f" style="width:100px" data-c="wodbranch">${ids.map(b=>`<option value="${b}" ${b===bid?'selected':''}>${brName(b)}</option>`).join('')}</select>`:`<span class="meta">${brName(bid)}</span>`}<span class="sp"></span><button class="icon" data-a="w-week" data-v="-7">‹</button><button class="icon" data-a="w-week" data-v="7">›</button></div>
+  const left=`<section class="pane left master"><div class="phead"><h3>WOD</h3>${ids.length>1?`<select class="f" style="width:100px" data-c="wodbranch">${ids.map(b=>`<option value="${b}" ${b===bid?'selected':''}>${brName(b)}</option>`).join('')}</select>`:`<span class="meta">${brName(bid)}</span>`}<span class="sp"></span><button class="icon" data-a="w-week" data-v="-7">‹</button><button class="icon" data-a="w-week" data-v="7">›</button></div>
    <div class="pbody">${days.map(d=>{const x=wodOf(bid,d);const n=x?recsOf(x).length:0;return `<div class="wday ${d===ui.wod.date?'on':''} ${d===today()?'today':''}" data-a="w-day" data-v="${d}"><span class="wd">${'일월화수목금토'[D.dow(d)]} ${D.md(d)}</span><span class="wt">${dayCts(bid,d).length?dayCts(bid,d).map(k=>`<span class="wct-l" style="color:${WCT_COL[k]}">${k?esc(k.replace('Fat Burning','Fat')):'공통'}</span> ${partsOf(bid,d,k,true).map(p=>esc(p.title||WOD_TYPES[p.type])).join(' · ')}`).join('<br>'):`<span style="color:var(--red)">미등록${edit?' +':''}</span>`}</span><span class="sub">${x?(n?n+'명':'')+(x.group?' · 전 지점':''):''}</span></div>`;}).join('')}
    <div class="tvcard"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ff8a7a" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg><b>${esc(brName(bid))} TV 보드</b><span>WOD · 순위 · 출석 QR을<br>체육관 TV에 띄워요</span><button class="btn tvbtn" data-a="w-board" data-v="${bid}">TV 보드 열기</button><small>새 창 → TV로 옮기고 F11</small></div>
    ${timerCanSet(bid)?`<div class="tvtm"><div><b>TV 타이머</b><div class="sub">켜면 [타이머] 탭 · TV 큰 타이머</div></div><span class="tg ${timerEnabled(bid)?'on':''}" data-a="tm-onoff" data-v="${bid}" title="${brName(bid)} 타이머 켜기 · 끄기"><i></i></span></div>`:''}</div></section>`;
@@ -9149,7 +9149,7 @@ const _tePage=pageClasses;pageClasses=function(){
   return `<section class="pane fill master"><div class="phead" style="flex-wrap:wrap"><h3>시간표 편집</h3><span class="meta">${brName(T.bid)} · 매주 반복</span><span class="sp"></span>
    <button class="btn sm" data-a="ted-trow">＋ 시간 줄</button><button class="btn sm" data-a="tc-copy">다른 지점으로 복사</button><button class="btn sm ghost" data-a="bk-wipe" style="color:var(--red)">시간표 전체 지우기</button><button class="btn blue" data-a="ted-off">편집 끝내기</button></div>
    <div id="ted-bar">${teBar()}</div><div class="pbody"><div id="ted-grid">${teGrid()}</div></div></section>
-   <section class="pane detail ted-side" id="ted-side" style="width:360px;flex:none">${teSide()}</section>`;};
+   <section class="pane detail ted-side" id="ted-side" style="width:400px;flex:none">${teSide()}</section>`;};
 
 /* --- 칠하기 · 고르기 --- */
 function teDelEnt(e){if(e.orig)e.del=true;else ui.te.ents=ui.te.ents.filter(x=>x!==e);}
