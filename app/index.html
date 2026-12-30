@@ -174,7 +174,7 @@ html[data-theme=light] .vf.bc-JG{background:#e1ebfb;color:#1d4f9c}html[data-them
 .fl{display:flex;gap:6px;flex-wrap:wrap}.fl button{min-height:34px;border-radius:17px;border:1px solid var(--line);background:transparent;color:var(--sub);font-size:13px;padding:0 12px}
 .fl button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
 .cheer{border:1px solid var(--line);background:transparent;border-radius:16px;min-height:32px;padding:0 10px;font-size:12px;color:var(--sub);flex:none}
-.cheer.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+.cheer.on{background:#2b8a3e;border-color:#2b8a3e;color:#fff!important;font-weight:700} /* 12/30 응원한 버튼: 초록 + 흰 글씨 (숫자가 안 보이던 문제) */
 .cheer{font-size:13px!important;color:var(--ink)!important;min-height:34px!important}.cheer.mine{display:inline-flex;align-items:center;border-color:transparent;background:rgba(63,138,85,.18)}
 .cheerme{background:rgba(63,138,85,.15);border-radius:12px;padding:10px 12px;font-size:14px}
 .rk.hot{animation:hot 1.6s}@keyframes hot{0%,40%{box-shadow:0 0 0 3px var(--brand2)}}
@@ -500,7 +500,7 @@ function elSend(msg,detail){try{msg=String(msg||'').slice(0,300);if(!msg||EL.n>=
   fetch(SB+'/rest/v1/rpc/e_log',{method:'POST',headers:{'apikey':SBKEY,'Content-Type':'application/json'},body:JSON.stringify({p:{src:'member',token:tk,ver:VER,screen:(()=>{try{return ui.tab||''}catch(_){return ''}})(),msg,detail:String(detail||'').slice(0,1500),ua:navigator.userAgent}})}).catch(()=>{});}catch(_){}}
 window.addEventListener('error',e=>{if(!e.message)return;elSend(e.message,String(e.filename||'').split('/').pop()+':'+(e.lineno||'')+':'+(e.colno||'')+'\n'+((e.error&&e.error.stack)||'').slice(0,1200));});
 window.addEventListener('unhandledrejection',e=>{const r=e.reason;const m=String((r&&r.message)||r);if(m==='NET'||/Failed to fetch|Load failed|NetworkError/.test(m))return;elSend('Promise: '+m,(r&&r.stack)||'');});
-const VER='link-3.98',VER_DATE='2026-12-29';const PROD='1'==='1';
+const VER='link-3.99',VER_DATE='2026-12-29';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -1204,7 +1204,7 @@ function rankHTML(P){ui.rx='rx';const base=(ui.rk==='all'?P.rank_all:P.rank_br)|
  const myR=meX?(()=>{const all=meA+1;const gi=meX.g?rxAll.filter(x=>x.g===meX.g).findIndex(x=>x.me)+1:0;return ui.gd==='all'?`전체 <b>${all}위</b>${gi?` · ${gN(meX.g)} ${gi}위`:''}`:(meX.g===ui.gd?`${gN(ui.gd)} <b>${gi}위</b> · 전체 ${all}위`:`전체 <b>${all}위</b>`);})():'';
  const rows=list.map(x=>Object.assign({},x,{n:ui.rx==='all'&&!x.rx?null:++n}));const pod=rows.filter(x=>x.n&&x.n<=3);const usePod=pod.length===3;
  const rest=usePod?rows.filter(x=>!(x.n&&x.n<=3)):rows;const all=ui.rk==='all';const me=rows.find(x=>x.me);
- const cheer=x=>x.id==null?'':x.me?(x.ch?`<span class="cheer mine" aria-label="받은 응원 ${x.ch}">👏 ${x.ch}</span>`:''):`<button class="cheer ${x.mc?'on':''}" data-a="cheer" data-v="${x.id}" aria-pressed="${x.mc}" aria-label="${esc(x.nm)} 응원${x.mc?' 취소':''}">👏 ${x.ch||'응원'}</button>`;
+ const cheer=x=>x.id==null?'':x.me?(x.ch?`<span class="cheer mine" aria-label="받은 응원 ${x.ch}">👏 ${x.ch}</span>`:''):`<button class="cheer ${x.mc?'on':''}" data-a="cheer" data-v="${x.id}" aria-pressed="${x.mc}" aria-label="${esc(x.nm)} ${x.mc?'응원함':'응원'}">👏 ${x.mc?(x.ch||1)+' · 응원함':(x.ch||'응원')}</button>`;
  const fl=(k,v,l)=>`<button class="${ui[k]===v?'on':''}" data-a="rkf" data-v="${k}|${v}">${l}</button>`;
  return `<div class="row"><h2>${curParts().length>1?pLab(P.p)+' · ':''}${ctOfP(P.p)?esc(ctOfP(P.p))+' ':''}${RD.d?esc(ko(RD.d))+' 순위':'오늘 순위'}${P.team?' <span class="sub" style="font-size:13px">팀</span>':''}</h2><span class="sp"></span>${me&&rows.length>5?'<button class="btn line sm" data-a="myrank">내 순위로</button>':''}</div>
  ${me&&me.ch?`<div class="cheerme">👏 내 기록에 응원 <b>${me.ch}</b>개를 받았어요</div>`:''}${rows.some(x=>!x.me&&x.id!=null)?'<div class="sub" style="margin:-4px 0 2px">다른 회원 기록의 <b style="color:var(--ink)">👏</b>를 누르면 응원 알림이 가요 · 한 번 더 누르면 취소</div>':''}
@@ -1757,7 +1757,8 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
   case 'wkcell':{const [d,t]=v.split('|');ui.day=d;ui.sheet='wk|'+v;try{history.pushState(null,'','#book');}catch(_){}render();break;}
   case 'vinfo':ui.vtip=!ui.vtip;render();break;
   case 'myrank':{const el=document.getElementById('myrank');if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('hot');void el.offsetWidth;el.classList.add('hot');}break;}
-  case 'cheer':await act('m_cheer',{p_rid:+v});break;
+  case 'cheer':{/* 12/30 누르면 바로 바뀌어 보이고(응원함 · 숫자) 안내 · 지난 날 순위도 다시 받음 · 한 번 응원하면 취소 없음 */const was=el.classList.contains('on');if(was){toast('이미 응원했어요 👏');break;}el.classList.toggle('on',!was);el.disabled=true;
+   if(await act('m_cheer',{p_rid:+v},was?'응원을 취소했어요':'👏 응원했어요')){if(RD.d)await rdLoad(RD.d);}else{el.classList.toggle('on',was);}el.disabled=false;render();break;}
   case 'capt':ui.capOn=!el.classList.contains('on');keepDraft();render();break;
   case 'cpl':keepDraft();ui.cpL=+v;delete ui.draft['r-cpd'];render();break;
   case 'stp':{const [id,dl]=v.split('|');const inp=document.getElementById(id);if(!inp||inp.disabled)break;const d=+dl;let x=(parseFloat(inp.value)||0)+d;x=Math.max(0,x);if(id==='r-ss'){x=(x+60)%60;if(d<0&&!(parseFloat(inp.value)>0))x=59;}if(id==='r-mm')x=Math.min(99,x);
