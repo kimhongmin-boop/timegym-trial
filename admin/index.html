@@ -1250,6 +1250,27 @@ button.shl-c{cursor:pointer}.shl-c:focus-visible{outline:2px solid #339af0}
 .mx-t.cal td:not(.mx-run) input.rsb-in,.mx-t.dist td.g3 input.rsb-in{color:#d9480f;font-weight:600}
 .mx-pv{border-radius:14px;background:#f8f9fa;border:1px solid #e9ecef;padding:12px 16px;font-size:13px;line-height:2}
 .mx-pv .ch{display:inline-block;border-radius:999px;padding:1px 10px;margin:0 2px;font-weight:600;font-size:12px}.mx-pv .m{background:#e6fcf5;color:#087f5b}.mx-pv .cal{background:#fff4e6;color:#d9480f}.mx-pv .src{font-weight:700;color:#212529}
+
+/* 12/31 머신 대체 카드 시안 B (rsx-) */
+.rsx{font-size:11px}.rsx-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}.rsx-h b{font-size:13px}
+.rsx-seg{display:inline-flex;background:#eef1f5;border-radius:8px;padding:2px}.rsx-seg button{border:0;background:transparent;padding:3px 12px;border-radius:6px;font:inherit;font-size:11px;color:#6b7280;cursor:pointer}
+.rsx-seg button[aria-pressed=true]{background:#fff;color:#1f2328;font-weight:700;box-shadow:0 0 0 1px #c9ced6}
+.rsx-k{font-size:11px;color:#8a919c;margin-bottom:5px}
+.rsx-src{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-bottom:10px}
+.rsx-sb{text-align:left;border:1px solid #d8dde4;background:#fff;border-radius:8px;padding:6px 8px;cursor:pointer;font:inherit;font-size:11px;color:#6b7280}
+.rsx-sb b{display:block;font-size:12px;color:#1f2328;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rsx-sb[aria-pressed=true]{border-color:#1f2328;box-shadow:inset 0 0 0 1px #1f2328}
+.rsx-ts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.rsx-tl{display:flex;flex-direction:column;align-items:flex-start;position:relative;text-align:left;border:1px solid #d8dde4;background:#fff;border-radius:10px;padding:9px 8px 7px;overflow:hidden;font:inherit;font-size:11px;color:#6b7280;min-height:78px}
+button.rsx-tl{cursor:pointer}button.rsx-tl:disabled{cursor:default}
+.rsx-tl:before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--rsx-mc)}
+.rsx-nm{display:flex;align-items:center;gap:4px;color:#1f2328;white-space:nowrap}
+.rsx-v{display:block;font-size:16px;font-weight:700;color:#1f2328;margin-top:5px;line-height:1.15}.rsx-v small{font-size:11px;font-weight:400;color:#6b7280;margin-left:2px}
+.rsx-v2{display:block;margin-top:1px}
+.rsx-tag{display:inline-block;margin-top:6px;font-size:10.5px;padding:1px 6px;border-radius:4px;background:#eef1f5;color:#6b7280}
+.rsx-tl.base{background:#f4f6f8}.rsx-tl.base .rsx-tag{background:#1f2328;color:#fff}
+.rsx-tl.none{opacity:.6}.rsx-tl.off{opacity:.42}.rsx-tl.off .rsx-v{text-decoration:line-through}
+.rsx-f{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;color:#6b7280}
+@media(max-width:700px){.rsx-ts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1326,7 +1347,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.258';
+const APP_VERSION = '0.1.259';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -11137,14 +11158,30 @@ const subCanTbl=()=>{const u=me();return u.role==='hq'||u.role==='branch';};
 const subTblBrs=()=>{const u=me();return u.role==='hq'?BRANCHES.map(b=>b.id):(u.manages||[]);};
 
 /* ----- WOD 화면: 대체 칩 ----- */
-function subCard(bid,date){const ps=partsOf(bid,date).filter(w=>w.type!=='none');const edit=canEditWod(bid);
-  const blocks=ps.map(w=>{const ls=subOpts(bid,w,'m',true);if(!ls.length)return '';
-    return ls.map(L=>`<div class="rsb-l"><b class="rsb-f">${ps.length>1?esc(partOf(w))+' · ':''}${esc(subLb(L.nm))} ${esc(subFmt(L.a.m,L.unit))}</b><span class="rsb-ar">→</span>${L.opts.map(o=>`<button class="rsb-c ${o.off?'off':'on'}" data-a="rsb-tog" data-v="${esc(w.id)}|${esc(o.k)}" ${edit?'':'disabled'} title="${o.off?'눌러서 켜기':'눌러서 이 WOD에서만 끄기'}">${o.off?'':'✓ '}${esc(subLb(o.k))} ${esc(subFmtO(o))}</button>`).join('')}</div>`).join('');}).join('');
+/* 12/31 시안 B: WOD 줄 고르기 + 남/여 전환 + 머신 타일 5칸 (Run → Row → Ski → Erg Bike → Assault 고정) · 타일 누르면 이 WOD에서만 그 머신으로 대체 끄기 */
+const RSX_ORD=['Run','Row','Ski','C2 Bike','Assault Bike'];
+const RSX_IC={Run:'🏃',Row:'🚣',Ski:'⛷️','C2 Bike':'🚴','Assault Bike':'🌀'};
+const RSX_MC={Run:'#10b981',Row:'#3b82f6',Ski:'#06b6d4','C2 Bike':'#8b5cf6','Assault Bike':'#f97316'};
+const rsxNm=k=>subLb(k).replace('Assault Bike','Assault');
+const rsxV=(v,u)=>u==='cal'?`${v}<small>cal</small>`:`${Number(v).toLocaleString('en-US')}<small>m</small>`;
+const rsxT=(v,u)=>u==='cal'?v+' cal':Number(v).toLocaleString('en-US')+'m';
+function subCard(bid,date){const ps=partsOf(bid,date).filter(w=>w.type!=='none');const edit=canEditWod(bid);const g=ui.rsxG==='f'?'f':'m';
+  const lines=[];ps.forEach(w=>subOpts(bid,w,g,true).forEach(L=>lines.push({w,L,pre:ps.length>1?partOf(w)+' · ':''})));
   const calMiss=ps.some(w=>{const ok=new Set(subOpts(bid,w,'m',true).map(L=>L.key));return subParse(w.desc).some(L=>L.unit==='cal'&&!ok.has(L.key));});
-  if(!blocks&&!calMiss)return '';
-  return `<div class="card rsb-card" style="margin:0;padding:12px 14px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b>🔁 머신 대체</b><span class="sub">WOD에서 자동으로 찾았어요</span><span style="flex:1"></span>${subCanTbl()?`<button class="btn sm" data-a="rsb-tbl" data-v="${bid}">기본표 고치기</button>`:''}</div>
-   ${blocks}${calMiss?`<div class="sub" style="margin-top:4px">칼로리 줄(예: 20/16 Cal Erg Bike)은 기본표의 🔥 칼로리 표를 채우면 대체 칩이 나와요${subCanTbl()?' · [기본표 고치기]':''}</div>`:''}
-   <div class="sub" style="margin-top:6px">남자 기준 숫자 · 여자 회원 앱에는 여자 칸 숫자로 보여요 · 칩을 누르면 이 WOD에서만 끄기 · 회원은 기록할 때 「무엇으로 했나요?」에서 골라요 · 대체해도 같은 Rx 순위</div></div>`;}
+  if(!lines.length&&!calMiss)return '';
+  const key=bid+'|'+date;let si=ui.rsxSel&&ui.rsxSel.k===key?ui.rsxSel.i:0;if(!(si<lines.length))si=0;const c=lines[si];
+  const src=lines.map((x,i)=>`<button class="rsx-sb" data-a="rsx-sel" data-v="${i}" aria-pressed="${i===si}"><b>${esc(x.pre+rsxNm(x.L.nm))}</b>${esc(rsxT(x.L.a[g],x.L.unit))}</button>`).join('');
+  const tiles=c?RSX_ORD.map(k=>{const st=`style="--rsx-mc:${RSX_MC[k]}"`;const nm=`<span class="rsx-nm">${RSX_IC[k]} ${esc(rsxNm(k))}</span>`;
+    if(c.L.alt.includes(k))return `<div class="rsx-tl base" ${st}>${nm}<span class="rsx-v">${rsxV(c.L.a[g],c.L.unit)}</span><span class="rsx-tag">기준 · WOD</span></div>`;
+    const o=c.L.opts.find(x=>x.k===k);if(!o)return `<div class="rsx-tl none" ${st}>${nm}<span class="rsx-v">–</span><span class="rsx-tag">기본표에 없음</span></div>`;
+    return `<button class="rsx-tl ${o.off?'off':'on'}" ${st} data-a="rsb-tog" data-v="${esc(c.w.id)}|${esc(k)}" aria-pressed="${!o.off}" ${edit?'':'disabled'} title="${o.off?'눌러서 켜기':'눌러서 이 WOD에서만 끄기'}">${nm}<span class="rsx-v">${rsxV(o.v,o.u)}</span>${o.v2!=null?`<span class="rsx-v2">${esc(rsxT(o.v2,o.u2))}</span>`:''}<span class="rsx-tag">${o.off?'대체 꺼짐':'대체 가능'}</span></button>`;}).join(''):'';
+  return `<div class="card rsb-card rsx" style="margin:0;padding:12px 14px"><div class="rsx-h"><b>🔁 머신 대체</b><span class="sub">WOD 줄을 고르면 그 줄 기준으로 보여요</span><span style="flex:1"></span>
+   <span class="rsx-seg" role="group" aria-label="성별 기준"><button data-a="rsx-g" data-v="m" aria-pressed="${g==='m'}">남</button><button data-a="rsx-g" data-v="f" aria-pressed="${g==='f'}">여</button></span>${subCanTbl()?`<button class="btn sm" data-a="rsb-tbl" data-v="${bid}">기본표 고치기</button>`:''}</div>
+   ${c?`<div class="rsx-k">WOD 줄</div><div class="rsx-src">${src}</div><div class="rsx-k" id="rsx-lab">${esc(c.pre+subLb(c.L.nm)+' '+rsxT(c.L.a[g],c.L.unit))} 대신 (${g==='m'?'남자':'여자'} 기준)</div><div class="rsx-ts">${tiles}</div>`:''}
+   ${calMiss?`<div class="sub" style="margin-top:6px">칼로리 줄(예: 20/16 Cal Erg Bike)은 기본표의 🔥 칼로리 표를 채우면 대체 칸이 나와요${subCanTbl()?' · [기본표 고치기]':''}</div>`:''}
+   <div class="rsx-f"><span>m 거리 · cal 칼로리</span><span>타일을 누르면 이 WOD에서만 그 머신으로 대체 끄기</span><span>회원은 기록할 때 「무엇으로 했나요?」에서 골라요 · 같은 Rx 순위</span></div></div>`;}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a="rsx-sel"],[data-a="rsx-g"]');if(!el)return;e.preventDefault();e.stopPropagation();
+  if(el.dataset.a==='rsx-g')ui.rsxG=el.dataset.v==='f'?'f':'m';else{const W=ui.wod||{};ui.rsxSel={k:(W.branch||'')+'|'+(W.date||''),i:+el.dataset.v||0};}render();},true);
 const _wodForm4=wodForm;wodForm=function(bid,date,w,edit){const h=_wodForm4(bid,date,w,edit);const c=subCard(bid,date);if(!c)return h;
   const k='<div style="max-width:760px;display:flex;flex-direction:column;gap:12px">';return h.replace(k,k+c);};
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a="rsb-tog"]');if(!el)return;e.preventDefault();e.stopPropagation();
