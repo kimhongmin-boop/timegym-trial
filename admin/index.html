@@ -1226,6 +1226,8 @@ button.shl-c{cursor:pointer}.shl-c:focus-visible{outline:2px solid #339af0}
 /* 12/30 화면 정리 (2차) */
 .td-adv,.td-pol{grid-column:1/-1}.td-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.td-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px;margin-top:10px}
 .td-b .card{margin:0}.td-band .band{position:static;flex-wrap:wrap;border-radius:8px}.td-nc{font-size:12px}
+.hq-wks{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.hq-wks .btn:disabled{opacity:.4}.hq-wkx{display:inline-flex;align-items:center;gap:4px;border:1px solid #dee2e6;border-radius:8px;padding:0 8px}.hq-wkx input{width:56px;border:0;padding:6px 2px;text-align:right}.hq-wkx:has(input.on){border-color:var(--red,#c92a2a)}
+.f.hq-auto{background:#f1f3f5;color:#495057;pointer-events:none}.hq-spg{background:#f3f0ff;border-radius:8px;padding:10px 12px;margin:6px 0 12px;font-size:13px;line-height:1.6}.hq-spg b:first-child{color:#5f3dc4}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1302,7 +1304,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.256';
+const APP_VERSION = '0.1.257';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -11522,6 +11524,42 @@ document.addEventListener('change',e=>{if(e.target&&(e.target.id==='hq-ss'||e.ta
 /* 서버로: 특별 연기 표시 · 회원권 연기 횟수 */
 {const _hqHP=syHoldsPayload;syHoldsPayload=function(){const r=_hqHP.apply(this,arguments);(r.list||[]).forEach(x=>{const h=S.holds.find(y=>y.id===x.key);if(h&&h.sp){x.sp=true;x.why=h.spk||'';}else x.sp=false;});return r;};}
 {const _hqMP=syMsPayload;syMsPayload=function(){const r=_hqMP.apply(this,arguments);(r.list||[]).forEach(x=>{if(!x.ms)return;const ms=hqMs(x.ext);const n=hqMon(ms);x.ms.hq={n,mon:n};});return r;};}
+
+/* ===== 12/30 데스크 휴회 접수: 기간은 [1주][2주][3주][4주][ __ 주] · 종료일은 자동 (고칠 수 없음)
+   · 규정 밖(남은 횟수 부족 · 더 긴 기간 · 특별 사유)은 [특별 연기 등록 ›] · 사유는 회원 앱과 같은 목록 + ✏️ 직접 입력 */
+const HQ_WHY=['개인 사정','여행(국내)','가벼운 부상','컨디션 회복','업무 · 학업 일정','이사','가족 행사','명절 · 연휴'];
+function hqWk(){return Math.max(1,Math.min(52,+ui.hqWk||1));}
+function hqWkSet(){const s=val('f-hs'),he=document.getElementById('f-he');if(he&&s)he.value=D.add(s,hqWk()*HQ_U-1);}
+{const _hqDH=DRAWERS.hold;DRAWERS.hold=function(a){ui.hqWk=1;const d=_hqDH.apply(this,arguments);if(!d||typeof d.body!=='string')return d;let b=d.body;
+  b=b.replace('<label>종료일 *</label><input class="f" type="date" id="f-he"','<label>종료일 <span class="sub">· 자동</span></label><input class="f hq-auto" type="date" id="f-he" readonly tabindex="-1" title="기간(주)을 고르면 자동으로 정해져요"');
+  const wk=`<div class="fld hq-wkf"><label>기간 * <span class="sub">7일 = 1회</span></label><div class="hq-wks" id="hq-wks">${[1,2,3,4].map(n=>`<button type="button" class="btn ${n===1?'pri':''}" data-a="hq-wk" data-v="${n}">${n}주 · ${n}회</button>`).join('')}<span class="hq-wkx"><input class="f" type="number" min="1" max="52" id="hq-wkx" placeholder="5" aria-label="주 수 직접 입력"> 주</span></div></div>`;
+  const k='<div class="hint" id="h-days"';const i=b.indexOf(k);if(i>=0)b=b.slice(0,i)+wk+b.slice(i);
+  b=b.replace(/<div class="chips" id="f-hr">[\s\S]*?<\/div>/,`<div class="chips" id="f-hr">${HQ_WHY.map((r,i)=>`<span class="chip ${i===0?'on':''}" data-a="chip" data-v="${r}">${r}</span>`).join('')}<span class="chip kl-x" data-a="chip" data-v="__x">✏️ 직접 입력</span></div><input class="f kl-in" id="f-hrx" maxlength="20" placeholder="사유 직접 입력 (20자까지)">`);
+  d.body=b;return d;};}
+/* 기간 버튼 상태 · 안내 상자 (남은 횟수보다 긴 칸은 막힘) */
+{const _hqC2=holdCalc;holdCalc=function(){const h=document.getElementById('h-days');const mid=ui.pickers.hold&&ui.pickers.hold.value;const s=val('f-hs');
+  if(document.getElementById('hq-wks')&&s)hqWkSet();
+  const r=_hqC2.apply(this,arguments);if(!document.getElementById('hq-wks'))return r;
+  const q=mid?hqInfo(mid,null,s||today()):null;const left=q?q.left:99;const w=hqWk();
+  document.querySelectorAll('[data-a="hq-wk"]').forEach(b=>{const n=+b.dataset.v;b.disabled=n>left;b.classList.toggle('pri',n===w&&!ui.hqWkX);});
+  const x=document.getElementById('hq-wkx');if(x){x.max=Math.max(1,Math.min(52,left));x.classList.toggle('on',!!ui.hqWkX);}
+  if(h&&mid){let g=document.getElementById('hq-spg');if(!g){g=document.createElement('div');g.id='hq-spg';g.className='hq-spg';h.after(g);}
+    g.innerHTML=`<b>규정보다 길게 쉬어야 하나요?</b> ${q&&q.left<=0?'<b>남은 일반 연기가 없어요.</b> ':''}남은 횟수가 모자라거나 병가 · 임신 · 군대 · 출장 · 해외여행 등은 <b>특별 연기</b>로 등록해 주세요 (사유 · 서류 확인 · 횟수 차감 안 함)<div style="margin-top:6px"><button type="button" class="btn sm" data-a="hq-sp" data-v="${mid}">특별 연기 등록 ›</button></div>`;}
+  return r;};}
+document.addEventListener('change',e=>{if(!drawerState||drawerState.kind!=='hold')return;if(e.target.id==='f-hs')hqWkSet();},true);
+document.addEventListener('input',e=>{if(e.target.id!=='hq-wkx')return;const n=Math.round(+e.target.value);if(n>=1){ui.hqWk=Math.min(52,n);ui.hqWkX=true;holdCalc();}});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a="hq-wk"]');if(!el)return;e.preventDefault();ui.hqWk=+el.dataset.v;ui.hqWkX=false;const x=document.getElementById('hq-wkx');if(x)x.value='';holdCalc();});
+/* 사유 직접 입력 · 기간은 늘 주 단위(종료일 자동) */
+{const _hqS2=saveHold;saveHold=function(){const on=document.querySelector('#f-hr .on');if(on&&on.dataset.v==='__x'){const t=(val('f-hrx')||'').trim();if(!t){setErr('e-hold','사유를 적어 주세요');return;}on.dataset.v=t;}
+  if(document.getElementById('hq-wks'))hqWkSet();return _hqS2.apply(this,arguments);};}
+
+/* 특별 연기: 사유 ✏️ 직접 입력 */
+{const _hqSO=hqSpOpen;hqSpOpen=function(mid){if(drawerState&&drawerState.kind==='hold')closeDrawer();_hqSO.apply(this,arguments);const k=document.getElementById('hq-spk');if(!k||k.querySelector('.kl-x'))return;
+  k.insertAdjacentHTML('beforeend','<span class="chip kl-x" data-a="chip" data-v="__x">✏️ 직접 입력</span>');k.insertAdjacentHTML('afterend','<input class="f kl-in" id="hq-spkx" maxlength="20" placeholder="사유 직접 입력 (예: 가족 간병)">');};}
+{const _hqSI=hqSpInfo;hqSpInfo=function(mid,k){if(k==='__x')return '<b>직접 입력한 사유</b> · 증빙 서류를 직접 확인해 주세요<br>기간은 서류 · 사정에 맞게 (예: 진단서 · 재직 증명 · 가족관계 확인)';return _hqSI.apply(this,arguments);};}
+/* 등록할 때 직접 입력한 사유로 바꿔 넣음 (modal-ok 전에) */
+document.addEventListener('click',e=>{const ok=e.target.closest('#modal [data-a="modal-ok"]');if(!ok||!document.getElementById('hq-spk'))return;const on=document.querySelector('#hq-spk .on');if(!on||on.dataset.v!=='__x')return;
+  const t=(val('hq-spkx')||'').trim();if(!t){e.preventDefault();e.stopImmediatePropagation();const er=document.getElementById('hq-sperr');if(er)er.textContent='사유를 적어 주세요';return;}on.dataset.v=t;},true);
 
 /* ===== 12/30 회원 변경 기록 (누가 · 언제 · 무엇을 무엇에서 무엇으로) =====
    · S.mh = [{id,at,mid,who,role,dev,k,f,a,b,n}] · 1년 보관 · 추가만 (고치거나 지울 수 없음) · 장부 합치기는 id로 (다른 PC 기록도 같이)
