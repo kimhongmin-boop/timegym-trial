@@ -1110,7 +1110,7 @@ tr.mfx-g td{background:#f8f9fa;font-weight:700;font-size:12px;padding:6px 10px}
 .lq-ic.used{position:relative}.lq-ic.used .lq-img{opacity:.5}.lq-icu{display:block;font-size:10px;line-height:1.3;color:#d9480f;background:#fff4e6;border-radius:6px;padding:1px 3px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.lq-icw{background:#fff9db;border:1px solid #ffe066;border-radius:8px;padding:8px 10px;font-size:13px;margin:4px 0 8px}
 
 .cpm-seg{display:inline-flex;margin-left:10px;border:1px solid var(--line,#dee2e6);border-radius:8px;overflow:hidden;vertical-align:middle}.cpm-seg button{border:0;background:#fff;padding:4px 12px;font-size:13px;cursor:pointer}.cpm-seg button.on{background:#212529;color:#fff}
-.cpm-card{margin:12px 16px}.cpm-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cpm-h h3{margin:0}.cpm-t{width:100%;margin-top:8px}.cpm-t .b{background:#f1f3f5}.cpm-sum{margin-top:10px;background:#f8f9fa;border-radius:8px;padding:8px 12px;font-size:13px}
+.cpm-card{margin:0 0 14px} /* 12/30 다른 카드와 같은 선 */.cpm-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cpm-h h3{margin:0}.cpm-t{width:100%;margin-top:8px}.cpm-t .b{background:#f1f3f5}.cpm-sum{margin-top:10px;background:#f8f9fa;border-radius:8px;padding:8px 12px;font-size:13px}
 /* 12/29 머신 대체 */
 .rsb-l{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0}
 .rsb-f{min-width:110px}
@@ -1199,6 +1199,15 @@ button.shl-c{cursor:pointer}.shl-c:focus-visible{outline:2px solid #339af0}
 .mh-box{padding:14px 18px}.mh-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}.mh-h b{font-size:16px}
 .mh-a{color:#868e96;text-decoration:line-through}.mh-s{padding:14px 16px;margin:0 0 12px}
 .hr-rule{font-size:12px;color:#666;margin-top:2px}.hr-rule.bad{color:#c92a2a;font-weight:600}
+
+/* 12/30 카드 접기 · 직원 탭 선 맞춤 */
+.fdc.folded>:not(.fdh){display:none!important}
+.fdh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fd-t{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 10px;font-size:12px;cursor:pointer;color:#555;white-space:nowrap}.fd-t:hover{background:#f1f3f5}
+.fd-s{font-size:12px}
+.fd-sect{display:flex;align-items:center;gap:8px}
+.cpm-t td:last-child{text-align:right!important;width:140px;padding-right:12px}
+.cpm-t td:last-child .tg{display:inline-flex;vertical-align:middle}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1275,7 +1284,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.251';
+const APP_VERSION = '0.1.252';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -11502,6 +11511,26 @@ function mhSearchHTML(){ui.mh=ui.mh||{};const q=(ui.mh.q||'').trim(),fw=ui.mh.sw
 document.addEventListener('change',e=>{const id=e.target.id;if(!['mh-k','mh-w','mh-sw','mh-sd'].includes(id))return;ui.mh=ui.mh||{};ui.mh[id.slice(3)]=e.target.value;render();});
 document.addEventListener('input',e=>{if(e.target.id!=='mh-q')return;ui.mh=ui.mh||{};ui.mh.q=e.target.value;clearTimeout(window._mhT);window._mhT=setTimeout(()=>{render();const i=document.getElementById('mh-q');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},350);});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a="mh-all"]');if(!el)return;e.preventDefault();e.stopPropagation();ui.mh=ui.mh||{};ui.mh.all=true;render();},true);
+
+/* ===== 12/30 카드 접기 (PC마다 마지막 상태 기억 · localStorage tg.fold.*)
+   · 설정 › 도구: 📞 컨택 시점 · 📜 회원 변경 기록 (기본 접힘 · 접으면 한 줄 요약)
+   · 직원: 코치 권한 · 직원 회원 앱 계정 · 지점별 직원 목록 (기본 펼침)
+   · 카드 첫 줄(제목 줄)에 ▾ / ▸ 버튼 · 나머지 내용만 숨김 */
+const FD_DEF={ctg:true,mh:true};
+function fdIs(k){try{const v=localStorage.getItem('tg.fold.'+k);if(v==='1')return true;if(v==='0')return false;}catch(e){}return !!FD_DEF[k];}
+function fdSet(k,v){try{localStorage.setItem('tg.fold.'+k,v?'1':'0');}catch(e){}}
+function fdSum(k){try{if(k==='ctg'){const b=(ui.ctg&&ui.ctg.br)||(typeof scopeIds==='function'?scopeIds()[0]:'JG');return esc(brName(b))+' · '+ctgSt(b).filter(s=>s.on).map((s,i)=>(CTG_NUM[i]||'')+' '+s.n+(s.k==='miss'?'회':'일')).join(' · ');}
+  if(k==='mh'){const lo=new Date(Date.now()-7*864e5).toISOString();return '최근 7일 '+(S.mh||[]).filter(x=>x.at>=lo).length+'건';}}catch(e){}return '';}
+function fdCard(el,k){if(!el)return;el.classList.add('fdc');const h=el.firstElementChild;if(!h)return;h.classList.add('fdh');let t=h.querySelector(':scope > .fd-t');
+  if(!t){t=document.createElement('button');t.className='fd-t';t.type='button';t.dataset.a='fd-t';t.dataset.k=k;h.appendChild(t);}
+  const f=fdIs(k);el.classList.toggle('folded',f);t.textContent=f?'▸ 펼치기':'▾ 접기';t.setAttribute('aria-expanded',String(!f));
+  let s=h.querySelector(':scope > .fd-s');const sum=f?fdSum(k):'';if(sum){if(!s){s=document.createElement('span');s.className='fd-s sub';h.insertBefore(s,t);}s.innerHTML=sum;}else if(s)s.remove();}
+function fdSect(el,k){/* 직원 지점별 목록: 「장기점 (4)」 줄 + 바로 아래 표 */const tb=el.nextElementSibling;if(!tb||tb.tagName!=='TABLE')return;el.classList.add('fd-sect');let t=el.querySelector('.fd-t');
+  if(!t){t=document.createElement('button');t.className='fd-t';t.type='button';t.dataset.a='fd-t';t.dataset.k=k;el.appendChild(t);}const f=fdIs(k);tb.style.display=f?'none':'';t.textContent=f?'▸ 펼치기':'▾ 접기';t.setAttribute('aria-expanded',String(!f));}
+function fdApply(){if(ui.tab==='tools'){fdCard(document.getElementById('ctg-cfg'),'ctg');fdCard(document.getElementById('mh-s'),'mh');}
+  if(ui.tab==='staff'){fdCard(document.querySelector('.cpm-card'),'cpm');fdCard(document.querySelector('.lq-sc'),'lqsc');document.querySelectorAll('.pane .sect').forEach(s=>{const nm=(s.firstChild&&s.firstChild.textContent||s.textContent).replace(/\s*\(\d+\)\s*$/,'').replace(/[▾▸].*$/,'').trim();if(nm)fdSect(s,'stf-'+nm);});}}
+{const _fdR=_render;_render=function(){const r=_fdR.apply(this,arguments);try{fdApply();}catch(e){}return r;};}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a="fd-t"]');if(!el)return;e.preventDefault();e.stopPropagation();const k=el.dataset.k;fdSet(k,!fdIs(k));fdApply();},true);
 
 kvInit().then(()=>boot());
 </script></body></html>
