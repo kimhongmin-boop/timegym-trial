@@ -1299,7 +1299,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.254';
+const APP_VERSION = '0.1.255';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -1635,7 +1635,6 @@ function normalizeStaff(st){fixPrices(st);if(st.settings&&!st.settings.periodMig
 function syncRole(s){s.role=s.hq?'hq':s.manages.length?'branch':'coach';s.branchId=s.home||s.manages[0]||s.teachAt[0]||null;}
 const teaches=s=>!!(s.teachAt&&s.teachAt.length);
 function instructors(bid,keepId){return S.staff.filter(s=>(s.active!==false||s.id===keepId)&&(s.teachAt||[]).includes(bid));}
-const managesB=(s,b)=>s.hq||(s.manages||[]).includes(b);
 function roleBadges(s){const out=[];if(s.hq)out.push('본사 관리');(s.manages||[]).forEach(b=>out.push(brName(b).replace('점','')+' 관리'));if(teaches(s))out.push('수업 '+s.teachAt.map(b=>brName(b).replace('점','')).join('·'));if(!out.length)out.push('역할 없음');return out;}
 function product(id){return S.products.find(p=>p.id===id);}
 function brName(id){const b=BRANCHES.find(b=>b.id===id);return b?b.name:'전 지점';}
@@ -1807,6 +1806,13 @@ function bkDedupe(st){st=st||S;const live=b=>b.status==='booked'||b.status==='wa
 window.addEventListener('pagehide',()=>{if(saveTimer&&save.w){clearTimeout(saveTimer);saveTimer=null;save.w();}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&saveTimer&&save.w){clearTimeout(saveTimer);saveTimer=null;save.w();}});
 
+/* ===== 12/30 덧댄 코드 정리: 홈 · 회원 상세 · 상세 탭은 기능 파일마다 함수를 덮어쓰지 않고 여기 목록(HK)에 넣음
+   · HK.home / HK.md / HK.dt = 화면 HTML을 받아 고쳐서 돌려주는 함수들 (넣은 순서 = 파일 순서대로 적용)
+   · HK.dtTab[탭] = 그 탭 내용을 통째로 그리는 함수 (변경 기록 · 포인트 · 컨택) */
+const HK={home:[],md:[],dt:[],dtTab:{}};
+function pageHome(){let h=pageHome0.apply(this,arguments);for(const f of HK.home)h=f(h);return h;}
+function memberDetail(m){let h=memberDetail0(m);for(const f of HK.md)h=f(h,m);return h;}
+function detailTab(m){const p=m&&HK.dtTab[ui.dtab];let h=p?p(m):detailTab0(m);for(const f of HK.dt)h=f(h,m);return h;}
 /* ===== 화면 상태 (저장 안 함) ===== */
 const ui={tab:'home',memberId:null,dtab:'ms',q:'',tgNear:false,tgHold:false,tgNoContact:false,tgReview:false,scrollMem:{},collapsed:{},
   sales:{range:'month',from:null,to:null,view:'day',q:''},
@@ -2014,7 +2020,7 @@ function classEnded(c,t){const rt=D.realToday();if(t<rt)return true;if(t>rt)retu
 function classStarted(c,t){const rt=D.realToday();if(t!==rt)return t<rt;const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')>=c.time;}
 function regularsOf(c){const sl=slotOfClass(c);if(!sl)return 0;return S.members.filter(m=>m.branchId===c.branchId&&m.slot===sl&&['active','near'].includes(memberState(m).k)).length;}
 function attOf(c,t){return occBookings(c.id,t).filter(b=>b.att==='present'||b.att==='late').length;}
-function pageHome(){
+function pageHome0(){
   const ids=scopeIds();const t=today();const ym=D.ym(t);
   const pend=S.holds.filter(h=>h.status==='requested'&&ids.includes(h.branchId)).length;
   const nearList=S.members.filter(m=>ids.includes(m.branchId)&&!m.test&&!m.staff).map(m=>[m,memberState(m)]).filter(x=>x[1].k==='near');
@@ -2119,10 +2125,6 @@ function quickResults(){
   return hit.map(m=>{const st=memberState(m);return `<div class="qrow"><div class="who">${ids.length>1?brChip(m.branchId):''}<a class="nm" href="#" data-a="member-go" data-v="${m.id}">${esc(m.name)}</a><span class="sub">${esc(slotLabel(m.slot,m.branchId))} · ${st.left!=null?dday(st.left):esc(st.label)}</span></div><span class="qa">${coach?`<a href="tel:${normPhone(m.phone)}">전화</a><a href="sms:${normPhone(m.phone)}">문자</a><a href="#" data-a="note-add" data-v="${m.id}">메모</a>`:`<a href="#" data-a="pay" data-v="${m.id}">결제</a><a href="#" data-a="q-att" data-v="${m.id}">출석</a><a href="#" data-a="hold-new" data-v="${m.id}">휴회</a><a href="#" data-a="contact-new" data-v="${m.id}">컨택</a>`}</span></div>`;}).join('');
 }
 function todo(n,title,sub,btn,go,hot){return `<div class="todo"><span class="n ${hot?'hot':''}">${n}</span><span class="txt"><b>${esc(title)}</b><span class="sub">${esc(sub)}</span></span><button class="btn sm" data-a="go" data-v="${go}">${esc(btn)}</button></div>`;}
-function todayClassesTable(ids){
-  const t=today();const list=S.classes.filter(c=>ids.includes(c.branchId)&&classOn(c,t)).sort((a,b)=>a.time<b.time?-1:1);
-  return `<div class="sect" style="padding-left:0">오늘 수업</div>${list.length?`<table class="t"><thead><tr><th>시간</th><th>지점</th><th>수업</th><th>코치</th><th class="num">예약/정원</th><th class="num">대기</th><th>출석</th></tr></thead><tbody>${list.map(c=>{const s=occStats(c,t);return `<tr class="row" data-a="open-class" data-v="${c.id}" data-d="${t}"><td>${c.time}</td><td>${brCell(c.branchId)}</td><td>${esc(clsTitle(c))}</td><td>${coachDot(c.coachId)}</td><td class="num">${s.booked}/${c.capacity}</td><td class="num">${s.waiting||''}</td><td>${s.att?dot(s.att+'명 처리','ok'):dot('미처리','gray')}</td></tr>`;}).join('')}</tbody></table>`:'<div class="empty">오늘 수업이 없습니다.</div>'}`;
-}
 function coachMembers(u){const t=today();const my=S.classes.filter(c=>c.coachId===u.id&&(!c.to||c.to>=t));const slots=new Set(my.map(c=>c.branchId+'|'+slotOfClass(c)).filter(x=>!x.endsWith('|null')));
   const bk=new Set(S.bookings.filter(b=>my.some(c=>c.id===b.classId)&&b.date>=D.add(t,-14)).map(b=>b.memberId));
   return S.members.filter(m=>slots.has(m.branchId+'|'+m.slot)||bk.has(m.id));}
@@ -2217,7 +2219,7 @@ function pageMembers(){
    <div id="mbar">${mlistBar()}</div><div class="pbody" id="mlist">${memberListHTML()}</div></section>
    <section class="pane fill detail">${m?memberDetail(m):'<div class="empty">왼쪽 목록에서 회원을 선택하세요.<br><br><button class="btn pri" data-a="member-new">회원 등록</button></div>'}</section>`;
 }
-function memberDetail(m){
+function memberDetail0(m){
   const st=memberState(m);const t=today();
   const tabs=[['ms','회원권'],['pay','결제'],['hold','휴회'],['bk','예약·출석'],['wod','운동 기록'],['ct','컨택'],['info','기본 정보']];
   const lc=lastContact(m.id);
@@ -2232,7 +2234,7 @@ function memberDetail(m){
    ${detailTab(m)}
   </div>`;
 }
-function detailTab(m){
+function detailTab0(m){
   const t=today();
   if(ui.dtab==='ms'){
     const list=S.memberships.filter(x=>x.memberId===m.id).sort((a,b)=>a.start<b.start?1:-1);
@@ -2500,7 +2502,6 @@ function pageHolds(){
 
 /* 12/3: 시간표 — 칸 색 = 수업 종류 (또는 코치) · 코치 = 동그란 이름표 · 종류 칩으로 걸러 보기 · 본사는 종류 추가 · 색 */
 function clsColorBy(v){if(v!==undefined){try{localStorage.setItem('tg.cls.cby',v);}catch(_){}return v;}try{return localStorage.getItem('tg.cls.cby')||'type';}catch(_){return 'type';}}
-function coachAv(id){const s=staff(id);if(!s)return '';const n=(s.name||'').trim();const t=n.length>=3?n.slice(-2):n;return `<b class="cav" style="background:${coachColor(id)}" title="${esc(n)}">${esc(t)}</b>`;}
 function ctChipsHTML(bid,days){const all=S.classes.filter(c=>!c.deleted&&!c.event&&!c.dop&&c.branchId===bid&&days.some(d=>classOn(c,d)));const cnt=n=>all.filter(c=>c.type===n).length;const old=all.filter(c=>!ctNames().includes(c.type)).length;const f=ui.cls.ctype;const cby=clsColorBy();
   return `<div class="cchips ctchips"><span class="sub" style="font-weight:600">수업 종류</span>${ctypes().map(x=>`<button class="cchip ct ${f===x.n?'on':''} ${f&&f!==x.n?'dim':''}" data-a="ctchip" data-v="${esc(x.n)}" style="--cc:${x.c}"><i></i>${esc(x.n)} <span class="muted">${cnt(x.n)}</span></button>`).join('')}${old?`<button class="cchip ${f==='__old'?'on':''}" data-a="ctchip" data-v="__old" style="--cc:#9aa0a6" title="예전 이름(크로스핏 · 새벽반 등) — 수업을 눌러 종류를 바꿔 주세요"><i></i>종류 미지정 <span class="muted">${old}</span></button>`:''}${me().role==='hq'?'<button class="btn sm ghost" data-a="ct-manage">종류 관리</button>':''}
    <span class="sp" style="flex:1"></span><span class="sub">색 기준</span><span class="seg sm"><button class="${cby==='type'?'on':''}" data-a="cls-cby" data-v="type">수업 종류</button><button class="${cby==='coach'?'on':''}" data-a="cls-cby" data-v="coach">코치</button></span></div>`;}
@@ -2545,8 +2546,6 @@ async function ctRevive(){const names=[...document.querySelectorAll('.ctrev-c:ch
   toast(`${names.join(' · ')} 다시 추가했어요`+(dflt.length?` · ${dflt.join(' · ')}은 이전 색을 못 찾아 기본 색 (종류 관리에서 바꿀 수 있어요)`:' · 색도 이전 판에서 가져왔어요'),'ok');}
 
 /* 12/21 회원 목록 성별 필터: [남 n] [여 n] [성별 미입력 n] (하나만 · 다시 누르면 해제) */
-function genderTogs(){const ids=scopeIds();const L=S.members.filter(m=>!m.withdrawn&&ids.includes(m.branchId));const c={남:0,여:0,none:0};L.forEach(m=>{c[m.gender==='남'||m.gender==='여'?m.gender:'none']++;});
-  return [['남','남'],['여','여'],['none','성별 미입력']].map(([k,l])=>`<span class="tg ${ui.tgG===k?'on':''} ${k==='none'&&c.none?'warnt':''}" data-a="mg-g" data-v="${k}" title="${k==='none'?'성별을 아직 안 고른 회원 — 남 · 여 순위에서 빠져요':''}"><i></i>${l} ${c[k]}</span>`).join('');}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a="mg-g"]');if(!t)return;e.preventDefault();e.stopPropagation();ui.tgG=ui.tgG===t.dataset.v?null:t.dataset.v;render();},true);
 /* 12/24 팝업 · 서랍이 열려 있으면 뒤 화면 스크롤 잠금 (휴대폰에서 팝업 위를 밀면 뒤 목록이 같이 움직이던 문제)
    · 팝업 안에서 스크롤할 곳이 없으면 손가락 움직임을 뒤로 넘기지 않음 · 팝업 끝에서도 뒤로 넘치지 않음 */
@@ -2989,11 +2988,10 @@ const DRAWERS={
      <div class="fld"><label>사유 *</label><div class="chips" id="f-hr">${['출장','여행','부상','질병','출산','개인 사정'].map((r,i)=>`<span class="chip ${i===0?'on':''}" data-a="chip" data-v="${r}">${r}</span>`).join('')}</div><input class="f" id="f-hnote" placeholder="상세 사유 (선택)" style="margin-top:8px"></div>
      <div class="err" id="e-hold"></div><div id="h-ov"></div>`,
     foot:'<button class="btn" data-a="drawer-x">취소</button><button class="btn pri" data-a="hold-save">신청 접수</button>',after:holdCalc};},
-  contact:(a)=>{const m=member(a.memberId);const e=a.id?S.contacts.find(x=>x.id===a.id):null;const RES=['재등록 예정','고민 중','연락 안 됨','휴식 예정','이사·이직','다음 주 결제'];if(e&&!RES.includes(e.result))RES.push(e.result);
+  contact:(a)=>{const m=member(a.memberId);const e=a.id?S.contacts.find(x=>x.id===a.id):null;
     return {title:(e?'컨택 수정 · ':'컨택 기록 · ')+esc(m.name),body:`<div class="fld"><label>날짜</label><input class="f" type="date" id="f-cd" value="${e?e.date:today()}"></div>
      <div class="fld"><label>방법</label><div class="chips" id="f-ch">${CHANNELS.map((c,i)=>`<span class="chip ${(e?e.channel===c:i===1)?'on':''}" data-a="chip" data-v="${c}">${c}</span>`).join('')}</div></div>
-     <div class="fld"><label>결과 *</label><div class="chips" id="f-cr">${RES.map((c,i)=>`<span class="chip ${(e?e.result===c:i===0)?'on':''}" data-a="chip" data-v="${esc(c)}">${esc(c)}</span>`).join('')}</div></div>
-     <div class="fld"><label>메모</label><textarea class="f" id="f-cn" placeholder="통화 내용">${e?esc(e.note||''):''}</textarea></div>`,foot:e?`<button class="btn ghost" data-a="contact-del" data-v="${e.id}" style="color:var(--red);margin-right:auto">삭제</button><button class="btn" data-a="drawer-x">취소</button><button class="btn pri" data-a="contact-upd" data-v="${e.id}">저장</button>`:`<button class="btn" data-a="drawer-x">취소</button><button class="btn pri" data-a="contact-save" data-v="${m.id}">저장</button>`};},
+     <div class="fld"><label>결과 *</label></div>` /* 12/30 사유 · 결과 · 메모 칸은 pzct.js 가 채움 */,foot:e?`<button class="btn ghost" data-a="contact-del" data-v="${e.id}" style="color:var(--red);margin-right:auto">삭제</button><button class="btn" data-a="drawer-x">취소</button><button class="btn pri" data-a="contact-upd" data-v="${e.id}">저장</button>`:`<button class="btn" data-a="drawer-x">취소</button><button class="btn pri" data-a="contact-save" data-v="${m.id}">저장</button>`};},
   cls:(a)=>{const c=a.id?S.classes.find(x=>x.id===a.id):null;const bid=c?c.branchId:classBranch();
     const coaches=instructors(bid,c&&c.coachId);
     const d0=c||(typeof teDefaultFor==='function'?teDefaultFor(bid,a):null); /* 12/5 새 수업은 같은 시각(없으면 마지막 등록) 수업 내용으로 채움 */
@@ -3235,7 +3233,6 @@ function saveClass(id,force){
   bkDedupe();
   ui.cls.branch=bid;commit('수업 등록',`${brName(bid)} ${days.map(d=>'일월화수목금토'[d]).join('')} ${time} ${val('f-ct')} · ${staff(coachId).name}`);closeDrawer();render();toast(`주간 반복 수업 ${days.length}개를 등록했습니다`);
 }
-function endClass(id){const c=S.classes.find(x=>x.id===id);modal({title:'수업 종료',body:`${brName(c.branchId)} ${'일월화수목금토'[c.dow]} ${c.time} ${esc(clsTitle(c))} 수업을 오늘 이후로 운영하지 않습니다. 지난 기록은 남습니다.`,ok:'수업 종료',danger:true,onOk:()=>{c.to=D.add(today(),-1);commit('수업 종료',c.time+' '+c.type);closeDrawer();ui.cls.sel=null;render();toast('수업을 종료했습니다');}});}
 function canEditContact(c){return c&&(me().role!=='coach'||c.by===me().name);}
 function updContact(id){const c=S.contacts.find(x=>x.id===id);if(!canEditContact(c))return;const ch=document.querySelector('#f-ch .on'),cr=document.querySelector('#f-cr .on');
   c.date=val('f-cd')||c.date;c.channel=ch?ch.dataset.v:c.channel;c.result=cr?cr.dataset.v:c.result;c.note=val('f-cn');c.editedBy=me().name;c.editedAt=nowStamp();
@@ -3563,7 +3560,6 @@ const LB=0.45359237;
 const BENCH_RE=/^(fran|amanda|helen|grace|isabel|diane|elizabeth|karen|annie|cindy|mary|nancy|jackie|kelly|eva|barbara|chelsea|angie|nicole|linda|lynne|murph|dt|jt|randy|nate|badger|josh|michael|ryan|daniel|holleyman|kalsu|filthy\s*50|fight\s*gone\s*bad|open\s*\d)/i;
 const benchAuto=(type,title)=>type==='weight'||BENCH_RE.test(String(title||'').trim());
 const isBench=w=>w&&w.type!=='none'&&w.type!=='other'&&(w.bench!=null?!!w.bench:true);
-const partLabel=w=>(partsOf(w.branchId,w.date,ctOf(w),true).length>1?partOf(w)+' · ':'')+(w.title||WOD_TYPES[w.type]);
 const pubName=m=>m?(m.nick&&m.nick.trim()?m.nick.trim():m.name.slice(0,1)+'○○'):'?';
 const fmtSec=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
 
@@ -3653,7 +3649,7 @@ function partCard(p,i,n,edit){const dis=edit?'':'disabled';const multi=n>1;const
    <div class="fld" style="margin:0"><label>Scaled 기준</label><input class="f" id="wp-scaled-${i}" value="${esc(p.scaled)}" placeholder="예: Thruster 65/45lb · 밴드 풀업" ${dis}></div></div>`;}
 /* 12/9 WOD 공유 대상: 본사 · 지점 관리자는 전 지점 (남의 지점은 비어 있는 날만 채움) · 코치는 가르치는 지점 */
 function wodShareTo(bid){const u=me();return BRANCHES.filter(b=>b.id!==bid&&(canEditWod(b.id)||u.role==='branch'));}
-function wodFree(b,date){return !dayWods(b,date).length;} /* 그날 WOD가 하나라도 있으면(종류별 포함) 남의 지점은 건드리지 않음 */
+ /* 그날 WOD가 하나라도 있으면(종류별 포함) 남의 지점은 건드리지 않음 */
 function wodForm(bid,date,w,edit){const d=wodDraft(bid,date);const others=wodShareTo(bid);const we=[0,6].includes(D.dow(date));
   const scope=!w&&edit&&others.length?`<div class="card" style="margin:0;padding:12px 14px"><div class="sub" style="margin-bottom:6px">적용 범위 · ${we?'주말이라 지점별이 기본':'평일이라 전 지점 공통이 기본'}</div><span class="seg"><button class="${d.scope==='all'?'on':''}" data-a="w-scope" data-v="all">전 지점 공통 (${[bid,...others.map(b=>b.id)].map(x=>brName(x).replace('점','')).join(' · ')})</button><button class="${d.scope==='one'?'on':''}" data-a="w-scope" data-v="one">${brName(bid)}만</button></span></div>`:'';
   return `<div style="max-width:760px;display:flex;flex-direction:column;gap:12px">${ui.wod.ct===EVCT?`<div class="sub">★ 이벤트 수업 WOD${evCls(bid,date).length?' ('+esc(evCls(bid,date).map(c=>c.time+' '+c.name).join(' · '))+')':''} · 이벤트 수업의 기록 · 순위 · TV · 회원 앱에 쓰여요</div>`:ui.wod.ct?`<div class="sub">${esc(ui.wod.ct)} 수업 WOD · 이 종류 수업의 기록 · 순위 · TV · 회원 앱에 쓰여요</div>`:`<div class="sub">공통 WOD · 종류별 WOD가 없는 수업이 씁니다</div>`}${scope}${d.parts.map((p,i)=>partCard(p,i,d.parts.length,edit)).join('')}
@@ -4945,9 +4941,6 @@ async function syRecMark(id,ok){const r=(S.records||[]).find(k=>k.id===id);if(!r
     if(ok){r.appSt='ok';if(j&&j.at)r.srvAt=j.at;commit('앱 기록 확인',`${m.name} · ${r.display}`);toast('기록을 확인했습니다 · 회원에게 알림','ok');}
     else{S.records=S.records.filter(k=>k!==r);commit('앱 기록 반려',`${m.name} · ${r.display}`);toast('기록을 반려했습니다 · 회원에게 알림');}
     render();}catch(e){toast(e.message,'bad');}}
-function syRecCard(w){if(!w)return '';const ids=partsOf(w.branchId,w.date).map(x=>x.id);const list=(S.records||[]).filter(r=>ids.includes(r.wodId)&&r.src==='app'&&r.appSt==='wait');if(!list.length)return '';
-  return `<div class="card" style="margin-bottom:12px;border-color:#f0dfb2;background:#fffaf0"><b>회원 앱 기록 · 확인 대기 ${list.length}</b><div class="sub" style="margin:4px 0 8px">회원이 앱에서 입력한 기록입니다. 확인하면 회원 앱에 '코치 확인'으로 바뀌고 알림이 갑니다.</div>
-   <table class="t"><tbody>${list.map(r=>{const m=member(r.memberId);return `<tr><td>${esc(m?m.name:'?')}${ids.length>1?' <span class="sub">'+esc(partOf(S.wods.find(x=>x.id===r.wodId)))+'</span>':''}</td><td class="num"><b>${esc(r.display)}</b> ${r.rx?'Rx':'Sc'}${!r.rx&&r.sc?`<div class="sub" style="white-space:normal;text-align:right">${esc(r.sc)}</div>`:''}</td><td class="num nowrap"><button class="btn sm blue" data-a="sy-rec-ok" data-v="${r.id}">확인</button> <button class="btn sm" data-a="sy-rec-no" data-v="${r.id}">반려</button></td></tr>`;}).join('')}</tbody></table></div>`;}
 const _syPageWod=pageWod;pageWod=function(){const h=_syPageWod();const w=wodOf(wodBranch(),ui.wod.date);return h;}; /* 12/22 앱 기록 승인 없앰: 확인 대기 카드 뺌 */
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a="sy-rec-ok"],[data-a="sy-rec-no"]');if(!el)return;e.preventDefault();syRecMark(el.dataset.v,el.dataset.a==='sy-rec-ok');});
 
@@ -4960,12 +4953,6 @@ async function rwLoad(force){if(!syOn()||rw.loading)return;const k=rwBranches().
   try{rw.list=await syRpc('a_records_wait',{p_branches:rwBranches()})||[];rw.err='';}catch(e){rw.err=e.message;}finally{rw.loading=false;rw.at=Date.now();if(ui.tab==='home')render();}}
 /* 12/9 지금 고른 지점(칩)의 기록만 보이고 처리 · 지점을 바꾸면 불러 둔 목록도 그 지점으로 거름 */
 function rwVis(){const bs=rwBranches();return (rw.list||[]).filter(x=>bs.includes(x.branch));}
-function rwCard(){if(!syOn())return '';setTimeout(()=>rwLoad(false),0);const l=rwVis();
-  if(rw.err&&/a_records_wait|function/.test(rw.err))return `<div class="card" style="margin-bottom:12px"><b>회원 앱 기록 확인</b><div class="sub">서버에 v5 SQL을 실행하면 확인 대기 기록이 여기에 모여요.</div></div>`;
-  if(!l.length)return '';
-  return `<div class="card" style="margin-bottom:12px;border-color:#f0dfb2;background:#fffaf0"><div style="display:flex;align-items:center;gap:8px"><b>회원 앱 기록 · 확인 대기 ${l.length}</b><span style="flex:1"></span><button class="btn sm" data-a="rw-load">새로고침</button></div>
-   <div class="sub" style="margin:4px 0 8px">회원이 앱에서 올린 WOD 기록입니다. 확인하면 회원 앱에 '코치 확인'으로 바뀌고 전 지점 순위에도 올라가요. 반려하면 기록이 빠지고 회원에게 알림이 가요.</div>
-   <div class="aprl">${l.slice(0,20).map(x=>{const m=member(x.ext);return `<div class="apr"><div class="apr-m"><b>${m?esc(m.name):esc(x.nm)}</b>${x.team?' <span class="sub">팀</span>':''} <span class="sub nowrap">${esc(x.d.slice(5).replace('-','/'))} · ${esc(String(x.branch).replace('점',''))}</span><div class="sub apr-t">${esc(x.part||'A')} · ${esc(x.title)}</div></div><div class="apr-v"><b>${esc(x.display)}</b> ${x.rx?'Rx':'Sc'}</div><div class="apr-b"><button class="btn sm" data-a="rw-no" data-v="${x.id}">반려</button><button class="btn sm blue" data-a="rw-ok" data-v="${x.id}">확인</button></div></div>`;}).join('')}</div>${l.length>20?`<div class="sub">외 ${l.length-20}건</div>`:''}</div>`;}
 async function rwMark(id,ok){const x=rwVis().find(y=>String(y.id)===String(id));if(!x)return;
   try{const j=await syRpc('a_record_mark',{p_id:x.id,p_ok:ok});const r=(S.records||[]).find(k=>k.srvId===x.id);
     if(r){if(ok){r.appSt='ok';if(j&&j.at)r.srvAt=j.at;}else S.records=S.records.filter(k=>k!==r);}
@@ -4973,7 +4960,7 @@ async function rwMark(id,ok){const x=rwVis().find(y=>String(y.id)===String(id));
     rw.list=rw.list.filter(y=>y!==x);render();toast(ok?'기록을 확인했습니다 · 회원에게 알림':'기록을 반려했습니다 · 회원에게 알림',ok?'ok':'');}catch(e){toast(e.message,'bad');}}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(!a.startsWith('rw-'))return;e.preventDefault();
   if(a==='rw-load')rwLoad(true);else if(a==='rw-ok')rwMark(el.dataset.v,true);else if(a==='rw-no')rwMark(el.dataset.v,false);});
-const _rwHome=pageHome;pageHome=function(){return _rwHome().replace('<div class="pbody home-left">','<div class="pbody home-left">'+dbWarnCard()+regMissCard()+regOverCard());};
+HK.home.push(h=>h.replace('<div class="pbody home-left">','<div class="pbody home-left">'+dbWarnCard()+regMissCard()+regOverCard()));
 const _rwCoachHome=pageCoachHome;pageCoachHome=function(){return _rwCoachHome();}; /* 12/22 앱 기록 승인 없앰 (서버 v18) */
 // WOD 탭의 확인 카드에서 처리해도 홈 목록이 맞게
 const _rwMark=syRecMark;syRecMark=async function(id,ok){await _rwMark(id,ok);rw.at=0;};
@@ -6997,13 +6984,6 @@ document.addEventListener('keydown',e=>{if(!(ui.tab==='wod'&&ui.wod&&ui.wod.tab=
   else if(e.key==='ArrowLeft'&&t.state!=='idle'){e.preventDefault();tmJump(bid,-1);render();}});
 
 /* 회원용 화면(TV): 타이머가 돌면 화면 전체를 타이머로 */
-function boardTimerHTML(bid,t,v,now){const col={pre:'#f2c46d',run:'#ff8a7a',rest:'#6ea8ff',done:'#9aa3ad'}[v.phase]||'#f4f5f6';const bg={pre:'#120f08',rest:'#0b0f16'}[v.phase]||'#0b0d10';
-  const dots=v.sets&&v.sets<=30?`<div class="bt-dots">${[...Array(v.sets)].map((_,k)=>`<i style="background:${k<v.set-(v.phase==='rest'?0:1)?col:k===v.set-1&&v.phase!=='rest'?col:'#2a3139'};${k===v.set-1&&v.phase!=='rest'?'box-shadow:0 0 0 .5vw '+col+'55':'opacity:'+(k<v.set?'.55':'1')}"></i>`).join('')}</div>`:'';
-  const snd=tmSoundWhere()==='board'&&(!TMS.ctx||TMS.ctx.state!=='running')?`<button class="bt-snd" onclick="tmAudio();tmBeep(880,.15);this.remove()">🔈 소리 켜기 (한 번 클릭)</button>`:'';
-  return `<div class="board" style="background:${bg}"><div class="bd-top"><span class="bd-logo">TIME GYM</span><i class="bd-dot"></i><span class="bd-sub">${esc(brName(bid))}${t.title?' · '+esc(t.title):''}</span><span style="flex:1"></span>${v.paused?'<span class="bt-pause">일시정지</span>':''}<span class="bd-clock" id="bd-clock">${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}</span></div>
-   <div class="bt-main"><div class="bt-label" style="color:${col}">${esc(v.label)}</div><div class="bt-num" style="color:${col}">${v.main}</div><div class="bt-sub">${esc(v.sub)}</div>${dots}
-    <div class="bt-bar"><i style="width:${v.ratio!=null?Math.round(v.ratio*100):0}%;background:${col}"></i></div></div>
-   <div class="bd-bottom"><b class="bd-next">NEXT</b><span>${esc(v.next)}</span><span style="flex:1"></span>${isFinite(v.remainAll)&&v.phase!=='done'?`<span>남은 수업 ${tmFmt(v.remainAll)}</span>`:''}</div>${snd}</div>`;}
 
 /* ----- 회원용 화면 안 타이머 (오른쪽 칸) ----- */
 function tmSegPart(g,parts){if(!g)return null;if(g.part)return g.part;const m=String(g.label||'').match(/^([A-D])\s*·/);if(m)return m[1];
@@ -7168,8 +7148,8 @@ function amPrev(){const p=document.querySelector('.am-push');if(!p)return;const 
 
 /* 앱 운영 화면에 카드 추가 · 회원 상세에 버튼 추가 */
 const _amPageApp=pageApp;pageApp=function(){const h=_amPageApp();if(!syOn())return h;const k='<div class="grid2 pad">';const i=h.indexOf(k);return i<0?h:h.slice(0,i+k.length)+apMsgCard()+h.slice(i+k.length);};
-const _amDetail=memberDetail;memberDetail=function(m){const h=_amDetail(m);if(!syOn()||!amCan(m.id))return h;
-  return h.replace('<button class="btn" data-a="contact-new"',`<button class="btn" data-a="am-msg-one" data-v="${m.id}" title="회원 앱으로 알림 보내기">🔔 알림</button><button class="btn" data-a="contact-new"`);};
+HK.md.push(function(h,m){if(!syOn()||!amCan(m.id))return h;
+  return h.replace('<button class="btn" data-a="contact-new"',`<button class="btn" data-a="am-msg-one" data-v="${m.id}" title="회원 앱으로 알림 보내기">🔔 알림</button><button class="btn" data-a="contact-new"`);});
 const _amRoster=rosterHTML;rosterHTML=function(){const h=_amRoster();if(!syOn()||!ui.cls||!ui.cls.sel)return h;const {id,date}=ui.cls.sel;const c=S.classes.find(x=>x.id===id);if(!c)return h;
   if(me().role==='coach'&&c.coachId!==me().id&&!cpOn('msg',c.branchId))return h;const n=new Set(occBookings(id,date).filter(b=>(b.status==='booked'||b.status==='waiting')&&!isWalk(b)).map(b=>b.memberId)).size;if(!n)return h;
   return `<div style="display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line)"><span class="sub" style="flex:1">수업 시간 변경 · 분실물 같은 안내를 회원 앱으로</span><button class="btn sm" data-a="am-class" data-v="${id}" data-d="${date}">🔔 예약 ${n}명에게 알림</button></div>`+h;};
@@ -7298,7 +7278,7 @@ async function hrDecide(id,ok){const x=(hr.list||[]).find(y=>String(y.id)===Stri
   modal({title:'휴회 '+HRK[x.kind]+' 승인',body:`<b>${m?esc(m.name):''}</b> · ${esc(hrDesc(x,h))}<div class="sub" style="margin-top:6px">${x.kind==='cancel'?'자동 취소됐던 예약은 되살리지 않습니다.':'새로 휴회에 들어간 날의 예약은 자동 취소됩니다.'}</div>`,ok:'승인',onOk:go});}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(!a.startsWith('hr-'))return;e.preventDefault();
   if(a==='hr-load')hrLoad(true);else if(a==='hr-ok')hrDecide(el.dataset.v,true);else if(a==='hr-no')hrDecide(el.dataset.v,false);});
-const _hrHome=pageHome;pageHome=function(){return _hrHome().replace('<div class="pbody home-left">','<div class="pbody home-left">'+hrCard());};
+HK.home.push(h=>h.replace('<div class="pbody home-left">','<div class="pbody home-left">'+hrCard()));
 
 /* ---------- B: 배지 관리 (관리자툴이 원본 · 관리자만 지급) ---------- */
 const BG_KIND={att:'출석 · 원형 메달',streak:'꾸준함 · 방패',pr:'기록 · 육각형',special:'특별 · 별'};
@@ -7312,13 +7292,6 @@ function bgPayload(){return {list:bgList().map(b=>({code:b.code,name:b.name,shor
 const BG_COL={bronze:['#B8693A','#6E3818'],silver:['#AEB4BC','#5E646C'],gold:['#D99B1E','#8A5E08'],green:['#245C3F','#123222']};
 function bgIcon(b){const [f,r]=BG_COL[b.tier]||BG_COL.bronze;const sh=b.kind==='streak'?`<path d="M4 3h24v13c0 7-6 11-12 13C10 27 4 23 4 16z" fill="${f}" stroke="${r}" stroke-width="2"/>`:b.kind==='pr'?`<polygon points="16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5" fill="${f}" stroke="${r}" stroke-width="2"/>`:b.kind==='special'?`<polygon points="16,2 20,12 30,12 22,18 25,29 16,22 7,29 10,18 2,12 12,12" fill="${f}" stroke="${r}" stroke-width="1.5"/>`:`<circle cx="16" cy="16" r="13" fill="${f}" stroke="${r}" stroke-width="3"/>`;
   return `<svg width="30" height="30" viewBox="0 0 32 32" style="vertical-align:middle">${sh}${b.kind==='special'?'':`<text x="16" y="17" text-anchor="middle" dominant-baseline="central" font-size="${String(b.short).length>2?8:10}" font-weight="800" fill="${r==='#123222'?'#fff':r}">${esc(b.short)}</text>`}</svg>`;}
-function apBadgeCard(){const l=bgList();const admin=isAdmin();
-  return `<div class="card" style="grid-column:1/-1"><div style="display:flex;align-items:center;gap:8px"><b>배지 관리</b><span class="sub">회원 앱 PR · 배지 화면에 보이는 배지입니다. 자동 배지는 조건을 채우면 앱이 알아서 줍니다.</span><span style="flex:1"></span>${admin?'<button class="btn sm" data-a="bg-new">+ 배지 추가</button>':''}</div>
-   <table class="t" style="margin-top:8px"><thead><tr><th></th><th>이름</th><th>모양 · 색</th><th>조건</th><th>받은 회원</th><th>상태</th><th></th></tr></thead><tbody>${l.map(b=>{const n=b.cond==='manual'?S.badgeGiven.filter(g=>g.code===b.code).length:null;
-     return `<tr style="${b.on?'':'opacity:.5'}"><td>${bgIcon(b)}</td><td><b>${esc(b.name)}</b> <span class="sub">${esc(b.short)}</span></td><td class="sub">${BG_KIND[b.kind]} · ${BG_TIER[b.tier]}</td><td class="sub">${b.cond==='manual'?BG_COND.manual:BG_COND[b.cond].replace('n',b.goal)}</td><td class="num">${n==null?'<span class="sub">자동</span>':n+'명'}</td><td>${b.on?badge('켜짐','ok'):badge('꺼짐','')}</td>
-       <td class="num nowrap">${admin?`${b.cond==='manual'&&b.on?`<button class="btn sm blue" data-a="bg-give" data-v="${b.code}">회원에게 주기</button> `:''}<button class="btn sm" data-a="bg-edit" data-v="${b.code}">수정</button>`:''}</td></tr>`;}).join('')}</tbody></table>
-   ${S.badgeGiven.length?`<details style="margin-top:8px"><summary class="sub">직접 준 배지 ${S.badgeGiven.length}개</summary><table class="t"><tbody>${S.badgeGiven.map((g,i)=>{const b=l.find(x=>x.code===g.code);const m=member(g.memberId);return `<tr><td>${b?bgIcon(b)+' '+esc(b.name):esc(g.code)}</td><td>${m?esc(m.name):'?'}</td><td class="sub">${esc(g.at)}</td><td class="num">${admin?`<button class="btn sm" data-a="bg-take" data-v="${i}">회수</button>`:''}</td></tr>`;}).join('')}</tbody></table></details>`:''}
-   ${syOn()?'':'<div class="sub" style="margin-top:6px">서버 연동을 켜면 회원 앱에 반영됩니다.</div>'}</div>`;}
 function bgForm(b){const o=(m,v)=>Object.entries(m).map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('');
   return `<div class="row2"><div class="fld"><label>이름</label><input class="f" id="bg-name" maxlength="20" value="${esc(b.name||'')}" placeholder="예: 2027 겨울 대회 출전"></div><div class="fld"><label>메달 가운데 글자 (2~3자)</label><input class="f" id="bg-short" maxlength="4" value="${esc(b.short||'')}" placeholder="예: 대회"></div></div>
    <div class="row2"><div class="fld"><label>모양 (종류)</label><select class="f" id="bg-kind">${o(BG_KIND,b.kind||'att')}</select></div><div class="fld"><label>색 (단계)</label><select class="f" id="bg-tier">${o(BG_TIER,b.tier||'bronze')}</select></div></div>
@@ -7459,7 +7432,6 @@ function appIcon(m,big){if(!appOn())return '';const a=appInfo(m.id);if(!a)return
   return `<span class="appic ${on?'on':'old'} ${big?'big':''}" title="${esc(tip)}" aria-label="${esc(tip)}">${APP_SVG}${a.push?BELL_SVG:''}</span>`;}
 function appBase(){return S.members.filter(m=>inScope(m.branchId)&&['active','near'].includes(memberState(m).k));}
 function appYesCount(){return appBase().filter(m=>appInfo(m.id)).length;}
-function appNoCount(){return appBase().filter(m=>!appInfo(m.id)).length;}
 
 /* ===== 12/2 회원권 기간 수정 · 횟수권 사용 체크 · 결제 수정 · 확인 필요 항목별 수정 =====
    · 본사 · 지점 관리자만 · 사유 필수 · 수정 이력(edits)과 작업 기록에 남김
@@ -7909,8 +7881,6 @@ function stDevsOpen(id){const s=staff(id);if(!s)return;const ds=stDevs(id);const
   modal({title:'연결된 기기 · '+s.name,body:ds.length?`<div class="sub" style="margin-bottom:6px">같은 휴대폰으로 다시 연결하면 예전 연결은 자동으로 정리됩니다. 안 쓰는 기기만 골라 끊을 수 있습니다.</div>${ds.map(d=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)"><div style="flex:1"><b>${esc(stUa(d.ua))}</b><div class="sub">연결 ${esc(d.at||'')} · 마지막 사용 ${esc(d.seen||'아직 없음')} · ${d.push?'<span style="color:var(--green)">🔔 알림 켜짐</span>':'🔕 알림 꺼짐'}</div></div>${can?`<button class="btn sm ghost" data-a="st-devx" data-v="${s.id}" data-k="${d.id}">이 기기 끊기</button>`:''}</div>`).join('')}`:'연결된 기기가 없습니다.',ok:''});}
 function stCell(s){if(!stCan()||s.active===false||(me().role!=='hq'&&!stCanFor(s)))return '';const ds=stDevs(s.id),iv=stInv(s.id);
   return `<div class="sub" style="margin-top:2px">${ds.length?`<a href="#" data-a="st-devs" data-v="${s.id}">📱 앱 ${ds.length}대</a> · 마지막 ${esc(ds.map(d=>d.seen||d.at).sort().pop()||'')}${stPushTxt(s)}`:iv?`초대 대기 · ${esc(iv.exp)}까지`:'앱 미연결'}</div>`;}
-function stBtns(s){if(!stCan()||!stCanFor(s))return ''; /* 12/3: 자기 자신은 초대 안 됨 */const ds=stDevs(s.id),iv=stInv(s.id);
-  return `<button class="btn sm ${ds.length||iv?'':'blue'}" data-a="st-invite" data-v="${s.id}">${ds.length||iv?'다시 초대':'앱 초대'}</button> ${ds.length||iv?`<button class="btn sm ghost" data-a="st-revoke" data-v="${s.id}">앱 끊기</button> `:''}`;}
 async function stInvite(id){const s=staff(id);if(!s)return;if(s.id===me().id){toast('자기 자신에게는 초대를 보낼 수 없습니다. 다른 본사 관리자에게 부탁하거나 데스크 계정으로 연결하세요','bad');return;}if(!stCan()){toast('본사 · 지점 관리자, 서버 연동 · 장부 연결이 켜져 있어야 합니다','bad');return;}if(stPlace(s)){toast('담당 미정은 실제 직원이 아니라 초대할 수 없습니다. 담당 코치를 정한 뒤 그 코치에게 보내 주세요','bad');return;}if(!stCanFor(s)){toast('지점 관리자는 맡은 지점의 코치에게만 초대를 보낼 수 있습니다','bad');return;}
   modal({title:'앱 초대 · '+s.name,body:`<b>${esc(s.name)}</b> (${esc(ROLE_NAME[stRole(s)])}) 님에게 <b>TIME 스튜디오</b> 초대 코드와 임시 PIN을 만듭니다.<div class="sub" style="margin-top:8px;line-height:1.7">· 초대 코드는 <b>72시간 안에 한 번</b>만 쓸 수 있습니다<br>· 직원은 장부 비밀번호 · 서버 계정 없이 초대 코드 + PIN만으로 씁니다${normPhone(s.phone||'').length<10?'<br>· <b style="color:var(--red)">전화번호가 없어 [문자로] 버튼이 없습니다.</b> [공유] · [복사]로 보낼 때 <b>받는 사람을 꼭 확인</b>하세요':''}<br>· 이전에 보낸 초대 코드는 더 이상 쓸 수 없게 됩니다${s.pinHash&&!s.pinTemp?`<label class="sub" style="display:flex;gap:6px;align-items:flex-start;margin-top:10px;line-height:1.5"><input type="checkbox" id="st-keep" ${stDevs(s.id).length?'checked':''}> <span><b>지금 쓰는 PIN 그대로</b> (PC · 휴대폰을 하나 더 연결할 때)<br>끄면 새 임시 PIN을 만듭니다 (PIN을 잊었을 때)</span></label>`:''}<br>· 같은 휴대폰으로 다시 연결하면 예전 연결은 자동으로 정리됩니다</div>${stDevs(s.id).length?`<label class="sub" style="display:flex;gap:6px;align-items:flex-start;margin-top:10px;line-height:1.5"><input type="checkbox" id="st-drop"> <span>지금 연결된 기기 <b>${stDevs(s.id).length}대</b>도 끊기 (휴대폰을 바꿨거나 잃어버렸을 때)<br>${stDevs(s.id).map(d=>esc(stUa(d.ua))).join(' · ')}</span></label>`:''}`,ok:'만들기',collect:()=>({drop:!!(document.getElementById('st-drop')||{}).checked,keep:!!(document.getElementById('st-keep')||{}).checked}),onOk:async(pl)=>{const drop=!!(pl&&pl.drop);const keep=!!(pl&&pl.keep);
     try{const key=await lgKeyLoad();if(!key)throw new Error('이 PC에 장부 열쇠가 없습니다. 설정 › 도구 › 장부에서 다시 연결해 주세요.');
@@ -8627,7 +8597,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
   if(webPc.evt){const ev=webPc.evt;webPc.evt=null;try{await ev.prompt();const r=await ev.userChoice;if(r&&r.outcome==='accepted'){webPc.done=true;}}catch(_){webPcGuide();}render();}
   else webPcGuide();},true);
 /* PC 홈 맨 위 · 도구에 항상 */
-if(WEB){const _ph=pageHome;pageHome=function(){return webPcCard()+_ph.apply(this,arguments);};
+if(WEB){HK.home.push(h=>webPcCard()+h);
   const _pt2=pageTools;pageTools=function(){const h=_pt2.apply(this,arguments);if(webPcIsPhone()||webPcInstalled())return h;return toolsIns(h,`<div class="card"><b>바탕화면에 설치</b><div class="sub" style="margin:8px 0">PC 바탕화면 · 작업 표시줄 아이콘으로 바로 열기 · 새 버전도 자동</div><button class="btn pri" data-a="pc-inst">바탕화면에 설치</button></div>`);};}
 
 /* 12/20 서버가 옛 버전이라고 거절(E_OLDAPP)하면: 웹은 새 버전 안내 화면 · PC에 저장한 HTML 파일은 웹 주소 안내 (모두 저장 · 동기화 멈춤) */
@@ -9357,7 +9327,7 @@ async function rrDecide(id,ok,reason){const x=rrVis().find(y=>String(y.id)===Str
   else commit('주 이용 변경 요청 반려',`${m?m.name:x.name||''} · ${x.to_t}${reason?' · '+reason:''}`);
   try{await syRpc('a_reg_req_mark',{p_id:x.id,p_ok:ok,p_reason:reason||null});}catch(e){toast('서버에 결정을 보내지 못했습니다: '+e.message,'bad');}
   rr.list=rr.list.filter(y=>y!==x);if(typeof syRegPush==='function')syRegPush();render();toast(ok?'승인했습니다 · 오늘부터 새 시간 · 회원에게 알림':'반려했습니다 · 회원에게 알림',ok?'ok':'');}
-const _rrHome=pageHome;pageHome=function(){return _rrHome().replace('<div class="pbody home-left">','<div class="pbody home-left">'+rrCard());};
+HK.home.push(h=>h.replace('<div class="pbody home-left">','<div class="pbody home-left">'+rrCard()));
 if(typeof syRegPush==='function'){const _rrPush=syRegPush;syRegPush=async function(){await _rrPush();await syDayLimits();rrLoad(true);};}
 
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(!(a.startsWith('dl-')||a.startsWith('rr-')))return;e.preventDefault();e.stopPropagation();const v=el.dataset.v;
@@ -9759,7 +9729,7 @@ function mvCheckCard0(){const ym=today().slice(0,7);const ids=scopeIds();const b
   return `<div class="card mvcc" style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>이번 달 동작 점검 · ${esc(brName(bid))}</b><span class="sub">${Number(ym.slice(5))}월 WOD ${n}개에서 자동 집계 (WOD 수)</span></div>
    <div style="margin-top:8px">${fam.filter(f=>c[f]).sort((a,b)=>(c[b]||0)-(c[a]||0)).slice(0,8).map(f=>`<div class="mvbar"><span>${esc(f)}</span><i style="width:${Math.round(100*(c[f]||0)/mx)}%"></i><span class="num">${c[f]}회</span></div>`).join('')}</div>
    ${warn.length?`<div class="sub" style="margin-top:6px;color:var(--warn,#854F0B)">⚠ 이번 달 0회: ${warn.map(f=>esc(f)+' (다른 지점 '+others.filter(o=>o.c[f]).map(o=>esc(brName(o.b.id))+' '+o.c[f]+'회').join(' · ')+')').join(' / ')}</div>`:''}</div>`;}
-if(typeof pageHome==='function'){const _mvHome=pageHome;pageHome=function(){const h=_mvHome();if(!isAdmin())return h;const k='<div class="pbody home-left">';return h.includes(k)?h.replace(k,k+mvCheckCard()):h;};}
+HK.home.push(function(h){if(!isAdmin())return h;const k='<div class="pbody home-left">';return h.includes(k)?h.replace(k,k+mvCheckCard()):h;});
 
 /* ===== 12/22 코치 방문 접수 · 결제 · 회원 앱 초대 =====
    · 코치(휴대폰 회원 탭 · PC 오늘 할 일)에서 [＋ 방문 접수 · 신규 등록] → 관리자와 같은 「회원 등록 + 첫 결제」 창
@@ -9814,7 +9784,7 @@ function czAdminCard(){const l=czWait();if(!l.length)return '';
   return `<div class="card cz-card" style="margin-bottom:12px;border-color:#e6c76a;background:#fffaf0"><div style="display:flex;align-items:center;gap:8px"><b>코치 등록 · 결제 확인 ${l.length}</b></div>
    <div class="sub" style="margin:4px 0 8px">코치가 받은 방문 접수 · 결제입니다. 내용을 보고 [확인]하거나, 고칠 점이 있으면 [수정 요청]을 남기세요. (결제 수정 · 취소는 회원 화면에서)</div>
    <div class="aprl">${l.map(x=>`<div class="apr"><div class="apr-m"><div>${x.m?`<a href="#" data-a="member-go" data-v="${x.m.id}"><b>${esc(x.m.name)}</b></a>`:'?'} ${x.m&&scopeIds().length>1?brChip(x.m.branchId):''}</div><div class="sub">${esc(czDesc(x))}</div><div class="sub">${esc(czBy(x.p||x.m))}</div></div><div class="apr-b"><button class="btn sm pri" data-a="cz-ok" data-k="${x.k}" data-v="${x.id}">확인</button><button class="btn sm" data-a="cz-no" data-k="${x.k}" data-v="${x.id}">수정 요청</button></div></div>`).join('')}</div></div>`;}
-{const _czHome=pageHome;pageHome=function(){const h=_czHome.apply(this,arguments);const k='<div class="pbody home-left">';if(!h.includes(k))return h;return h.replace(k,k+(czIsCoach()?czMineCard(false):czAdminCard()));};}
+HK.home.push(function(h){const k='<div class="pbody home-left">';if(!h.includes(k))return h;return h.replace(k,k+(czIsCoach()?czMineCard(false):czAdminCard()));});
 {const _czCHome=pageCoachHome;pageCoachHome=function(){const h=_czCHome.apply(this,arguments);const k='<div class="pbody home-left">';return h.includes(k)?h.replace(k,k+czMineCard(false)):h;};}
 /* 휴대폰: 승인할 일에 코치 등록 · 결제 확인 · 코치 홈 카드 · 회원 탭 버튼 · 회원 상세 버튼 */
 {const _czAp=moApprovals;moApprovals=function(){const out=_czAp.apply(this,arguments);czWait().forEach(x=>out.unshift({k:'cz'+x.k,id:x.id,ok:'cz-ok',no:'cz-no',okL:'확인',noL:'수정 요청',name:x.m?x.m.name:'?',t:'코치 등록 · 결제 확인',d:czDesc(x)+' · '+czBy(x.p||x.m)}));return out;};}
@@ -10052,7 +10022,7 @@ function lqMemberCard(m,mo){const s=lqM[m.id];if(s===undefined){setTimeout(()=>l
    ${gots.length&&isAdmin()?`<details style="margin-top:8px"><summary class="${mo?'mo-sub2':'sub'}">받은 배지 ${gots.length}개 · 잘못 지급된 배지 회수</summary>${gots.map(x=>`<div class="lq-cr"><span style="flex:1">${esc(x.b.n)} <span class="sub">${x.memo?'기념':LQ_TIER[x.ti][0]}${x.b.src==='cert'?' · 인증':''}</span></span><button class="${mo?'mo-btn':'btn sm ghost'}" data-a="lq-rev" data-v="${m.id}" data-k="${x.b.c}" data-n="${esc(x.b.n)}">회수</button></div>`).join('')}</details>`:''}
    <div class="${mo?'mo-sub2':'sub'}" style="margin-top:6px">인증하면 회원 앱에 바로 배지가 가요${isAdmin()?'':' · 잘못 인증하면 지점 관리자가 회수할 수 있어요'}</div></section>`;}
 {const _lqMoDet=moMemDetail;moMemDetail=function(m){const h=_lqMoDet.apply(this,arguments);if(m.withdrawn)return h;const k='<section class="mo-card"';const i0=h.indexOf(k);const i=i0<0?-1:h.indexOf(k,i0+5);return i<0?h.replace('</main>',lqMemberCard(m,true)+'</main>'):h.slice(0,i)+lqMemberCard(m,true)+h.slice(i);};}
-{const _lqDet=memberDetail;memberDetail=function(m){const h=_lqDet.apply(this,arguments);if(!m||m.withdrawn||typeof h!=='string')return h;if(ui.dtab!=='wod')return h;const k='data-sk="detail">';const i=h.indexOf(k);return i<0?h:h.slice(0,i+k.length)+`<div style="margin-bottom:12px">${lqMemberCard(m,false)}</div>`+h.slice(i+k.length);};}
+HK.md.push(function(h,m){if(!m||m.withdrawn||typeof h!=='string')return h;if(ui.dtab!=='wod')return h;const k='data-sk="detail">';const i=h.indexOf(k);return i<0?h:h.slice(0,i+k.length)+`<div style="margin-bottom:12px">${lqMemberCard(m,false)}</div>`+h.slice(i+k.length);});
 function pageLeague(){if(!isAdmin())return '';if(lq.stats===null&&!lq.sl){lq.sl=1;setTimeout(lqLoadStats,0);}
   return `<section class="pane fill"><div class="phead"><h3>리그 · 포인트</h3><span class="meta">TIME GYM 리그 · 기념 배지 · 챌린지 패치 · 포인트</span></div><div class="pbody"><div class="lq-wrap">${typeof pntCard==='function'?pntCard():''}${lqToolCard()}</div><div class="grid2 pad">${typeof xpCardHTML==='function'?xpCardHTML():''}</div></div></section>`;}
 {const _lqPage=page;page=function(){if(ui.tab==='league')return pageLeague();return _lqPage.apply(this,arguments);};}
@@ -10300,12 +10270,12 @@ function pntTab(m){const s=pntM(m);if(!s)return '<div class="empty">포인트가
   return `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${[['남은 포인트',pntN(s.bal)+'P',''],['이번 달','+'+pntN(s.month)+'P',''],['누적 적립',pntN(s.total)+'P','포인트 켠 날부터']].map(([a,b,c])=>`<div class="card" style="padding:10px"><div class="sub">${a}</div><b style="font-size:20px">${b}</b><div class="sub">${c}</div></div>`).join('')}</div>
    <div style="display:flex;gap:6px;align-items:center;margin:14px 0 8px;flex-wrap:wrap">${[['all','전체'],['auto','자동 적립'],['grant','관리자 지급'],['revoke','회수']].map(([k,l])=>`<button class="mfc ${f===k?'on':''}" data-a="pnt-f" data-v="${k}">${l}</button>`).join('')}<span style="flex:1"></span>${can?`<button class="btn sm" data-a="pnt-give" data-v="${m.id}">＋ 지급</button><button class="btn sm ghost" data-a="pnt-rev" data-v="${m.id}">회수</button>`:''}</div>
    ${ms.length?ms.map((g,i)=>{const op=open[g.k]!=null?open[g.k]:i===0;return `<div class="pnt-mh" data-a="pnt-mon" data-v="${g.k}" role="button"><b>${op?'▾':'▸'} ${g.k.slice(0,4)}년 ${+g.k.slice(5)}월</b><span class="sub">${g.l.length}건 · <b style="color:${g.s>=0?'#2b8a3e':'#c92a2a'}">${g.s>=0?'+':''}${pntN(g.s)}P</b></span></div>${op?`<table class="t"><tbody>${g.l.map(pntRow).join('')}</tbody></table>`:''}`;}).join(''):'<div class="sub">아직 포인트 내역이 없어요</div>'}`;}
-{const _pntDet=memberDetail;memberDetail=function(m){let h=_pntDet.apply(this,arguments);if(!m||m.withdrawn||!pntOn()||typeof h!=='string')return h;
+HK.md.push(function(h,m){if(!m||m.withdrawn||!pntOn()||typeof h!=='string')return h;
   const k='data-a="dtab" data-v="info"';const i=h.indexOf(k);if(i>=0){const j=h.lastIndexOf('<button',i);h=h.slice(0,j)+`<button class="dtab ${ui.dtab==='pt'?'on':''}" data-a="dtab" data-v="pt">포인트</button>`+h.slice(j);}
   const s=pnt.m[m.id];if(s===undefined)setTimeout(()=>pntMemberLoad(m.id),0);
   if(s&&s.bal!=null){const n='<span class="nm">'+esc(m.name)+'</span>';const a=h.indexOf(n);if(a>=0)h=h.slice(0,a+n.length)+`<button class="pnt-chip" data-a="dtab" data-v="pt" title="포인트 탭 보기">${pntN(s.bal)}P</button>`+h.slice(a+n.length);}
-  return h;};}
-{const _pntTab=detailTab;detailTab=function(m){if(ui.dtab==='pt')return pntTab(m);return _pntTab.apply(this,arguments);};}
+  return h;});
+HK.dtTab.pt=m=>pntTab(m);
 /* 관리자 앱(휴대폰) 회원 상세: 포인트 카드 (설정은 없음) */
 function pntMoCard(m){const s=pntM(m);if(!s)return '';const can=isAdmin();
   if(s.loading||s.err)return `<section class="mo-card"><h3>포인트</h3><div class="mo-sub2">${s.err?'불러오지 못했어요':'불러오는 중…'}</div></section>`;
@@ -10453,9 +10423,9 @@ function wmList(ids){const t=today();const out=[];
     const k=ctOfClass(c);const ds=dayWods(c.branchId,t).map(ctOf);if(ds.includes(k)||ds.includes(''))return;
     if(!out.some(x=>x.b===c.branchId&&x.k===k))out.push({b:c.branchId,k,time:c.time,name:c.event?(c.name||'이벤트'):(k||c.type)});});
   return out;}
-{const _ph=pageHome;pageHome=function(){const h=_ph.apply(this,arguments);if(!isAdmin())return h;const l=wmList(scopeIds());
+HK.home.push(function(h){if(!isAdmin())return h;const l=wmList(scopeIds());
   const row=`<div class="todo wm-todo"><span class="n ${l.length?'hot':''}">${l.length}</span><span class="txt"><b>오늘 WOD 빠진 수업</b><span class="sub">${l.length?l.slice(0,3).map(x=>x.time+' '+brName(x.b)+' '+esc(x.name)).join(' · ')+(l.length>3?' 외 '+(l.length-3):'')+' · 비어 있으면 TV에 COMING SOON':'오늘 남은 수업은 WOD가 모두 있어요'}</span></span>${l.length?`<button class="btn sm" data-a="w-goto" data-v="${l[0].b}|${today()}|${esc(l[0].k)}">WOD 넣기</button>`:''}</div>`;
-  const i=h.indexOf('<div class="todo">');return i<0?h:h.slice(0,i)+row+h.slice(i);};}
+  const i=h.indexOf('<div class="todo">');return i<0?h:h.slice(0,i)+row+h.slice(i);});
 
 /* ===== 12/25 회원권 정리 =====
    · 결제 없이 등록된 회원권(연결된 결제가 없거나 모두 취소)은 [취소]로 바로 무효 (기록은 남음 · 「결제 없이 등록 취소」)
@@ -10679,7 +10649,6 @@ function dopGroups(b,d){const t=d||today();const has=w=>!closedDows(b).includes(
   return DOP_FIX.filter(ws=>has(ws[0])).map(ws=>({k:'w'+ws[0],dows:ws,nm:ws.map(w=>'일월화수목금토'[w]).join('·')+' 수업',go:ws.map(w=>'일월화수목금토'[w]).join('·')+' 수업으로'}));}
 function dopKey(b,w,d){const g=DOP_FIX.find(ws=>ws.includes(w));return g?'w'+g[0]:'w'+w;}
 function dopNm(b,m,d){const w=dopW(m);if(w==null)return '';const g=DOP_FIX.find(ws=>ws.includes(w))||[w];return g.map(x=>'일월화수목금토'[x]).join('·')+' 수업';}
-const DOP_G=new Proxy({},{get:(o,k)=>dopW(k)});
 function dopMap(){const st=S.settings||{};return st.dayOp&&typeof st.dayOp==='object'?st.dayOp:{};}
 function dopHolRun(b){const r=((S.settings||{}).holRun||{})[b];return r==='off'?'off':'wk';}
 /* 그날 운영: 'orig' 평소 · 'off' 휴무 · base/wed/wk 묶음 · null 정해진 것 없음(기존 휴무일 규칙) */
@@ -11077,7 +11046,6 @@ const SUB_C=['Row','Ski','C2 Bike','Assault Bike'];
 const SUB_ALL=['Run','Row','Ski','C2 Bike','Assault Bike'];
 /* 12/30 화면 이름: C2 Bike → Erg Bike (저장 이름 · 기본표 키는 그대로) */
 const subLb=s=>String(s==null?'':s).replace(/C2 ?Bike/g,'Erg Bike');
-const SUB_KO={Run:'달리기',Row:'로잉',Ski:'스키에르그','C2 Bike':'바이크에르그','Assault Bike':'어썰트바이크'};
 function subCap(){const run=[200,400,800,1600,5000,10000];const rw={m:[250,500,1000,2000,5000,10000],f:[200,400,800,1600,4000,8000]};
   return {d:{Run:{m:run.slice(),f:run.slice()},Row:JSON.parse(JSON.stringify(rw)),Ski:JSON.parse(JSON.stringify(rw)),'C2 Bike':{m:[500,1000,2000,4000,10000,20000],f:[400,800,1600,3200,8000,16000]},'Assault Bike':{m:[null,null,null,null,null,null],f:[null,null,null,null,null,null]}},
     c:{Row:{m:null,f:null},Ski:{m:null,f:null},'C2 Bike':{m:null,f:null},'Assault Bike':{m:null,f:null}}};}
@@ -11330,9 +11298,9 @@ function shlBulk(){const bid=shlBr();const list=S.members.filter(m=>m.branchId==
 function shlClear(ids,why){let n=0;ids.forEach(id=>{const m=member(id);if(m&&shlNum(m.locker)){delete m.locker;n++;}});if(n){commit('신발장 비우기',`${brName(shlBr())} · ${n}개${why?' · '+why:''}`);}render();toast(`${n}개 비웠어요`,'ok');}
 /* 회원 상세: 이름 옆 알약 · 기본 정보 칸 */
 const shlPill=m=>{const n=shlNum(m.locker);return `<button class="btn sm slotpill shl-p" data-a="shl-edit" data-v="${m.id}" title="신발장 번호">🔑 신발장 <b>${n?n+'번':'없음'}</b> · ${n?'바꾸기':'정하기'}</button>`;};
-{const _shlMD=memberDetail;memberDetail=function(m){let h=_shlMD.apply(this,arguments);if(!m||!isAdmin())return h;const k='data-a="slot-move" data-v="'+m.id+'" title="주 이용 시간 바꾸기">';const i=h.indexOf(k);if(i<0)return h;const j=h.indexOf('</button>',i);if(j<0)return h;return h.slice(0,j+9)+' · '+shlPill(m)+h.slice(j+9);};}
-{const _shlDT=detailTab;detailTab=function(m){let h=_shlDT.apply(this,arguments);if(!m||ui.dtab!=='info')return h;const k='<dt>회원 구분</dt>';const i=h.indexOf(k);if(i<0)return h;const n=shlNum(m.locker);
-  return h.slice(0,i)+`<dt>신발장</dt><dd>${n?`<b>${n}번</b>`:'<span class="muted">없음</span>'} ${isAdmin()?`<a href="#" data-a="shl-edit" data-v="${m.id}">${n?'바꾸기':'정하기'}</a>`:''}</dd>`+h.slice(i);};}
+HK.md.push(function(h,m){if(!m||!isAdmin())return h;const k='data-a="slot-move" data-v="'+m.id+'" title="주 이용 시간 바꾸기">';const i=h.indexOf(k);if(i<0)return h;const j=h.indexOf('</button>',i);if(j<0)return h;return h.slice(0,j+9)+' · '+shlPill(m)+h.slice(j+9);});
+HK.dt.push(function(h,m){if(!m||ui.dtab!=='info')return h;const k='<dt>회원 구분</dt>';const i=h.indexOf(k);if(i<0)return h;const n=shlNum(m.locker);
+  return h.slice(0,i)+`<dt>신발장</dt><dd>${n?`<b>${n}번</b>`:'<span class="muted">없음</span>'} ${isAdmin()?`<a href="#" data-a="shl-edit" data-v="${m.id}">${n?'바꾸기':'정하기'}</a>`:''}</dd>`+h.slice(i);});
 /* 위쪽 메뉴: 회원 › 🔑 신발장 */
 (function(){const g=NV_GRP.find(x=>x[0]==='mem');if(g&&!g[2].includes('lockers'))g[2].push('lockers');NV_LAB.lockers='🔑 신발장';})();
 {const _shlPg=page;page=function(){if(ui.tab==='lockers')return isAdmin()?shlPage():'<div class="empty" style="padding:16px">관리자만 볼 수 있어요</div>';return _shlPg.apply(this,arguments);};}
@@ -11406,7 +11374,7 @@ function ctgCard(){const ids=typeof scopeIds==='function'?scopeIds():BRANCHES.ma
 /* 홈 맨 위 */
 function ctgInject(h){const k='<section class="pane left">';const i=h.indexOf(k);if(i<0)return ctgCard()+h;const j=h.indexOf('<div class="pbody',i);const e=j<0?-1:h.indexOf('>',j);const at=e<0?i+k.length:e+1; /* 12/30 스크롤 칸(pbody) 안에 넣어야 아래 할 일이 가려지지 않음 */
   return h.slice(0,at)+ctgCard()+h.slice(at);}
-{const _ctgH=pageHome;pageHome=function(){return ctgInject(_ctgH.apply(this,arguments));};}
+HK.home.push(h=>ctgInject(h));
 {const _ctgC=pageCoachHome;pageCoachHome=function(){return ctgInject(_ctgC.apply(this,arguments));};}
 /* 컨택 창: 단계가 채워짐 · 저장하면 그 단계 기록 */
 {const _ctgD=DRAWERS.contact;DRAWERS.contact=function(a){const d=_ctgD.apply(this,arguments);if(a&&a.ctg!=null&&!a.id){const m=member(a.memberId);const x=m&&ctgOf(m);if(x){const s=x.s;
@@ -11445,7 +11413,7 @@ document.addEventListener('change',e=>{if(e.target.id==='ctg-br'){ui.ctg=ui.ctg|
    · 횟수는 지금 회원권의 대기 · 승인 휴회로 셈 · 특별 연기(h.sp)는 빼고 셈 · 횟수를 다 쓰면 일반 연기 접수 안 됨
    · 규정에 안 맞는 신청은 데스크가 [N일로 맞추기]로 고친 뒤 승인
    · 특별 연기(병가 · 임신 · 군대 · 출장 · 해외여행): 데스크만 · 서류 확인 필수 · 등록 즉시 종료일 연장 · 횟수와 별도 */
-const HOLD_MIN=7,HOLD_MAX=84,HQ_U=7;
+const HQ_U=7;
 const HQ_SP=[
   {k:'병가',doc:'의사 소견서 · 진료 확인증 (기간 적힌 것)',rule:'소견서에 적힌 기간'},
   {k:'임신',doc:'임신 확인증',rule:'15개월 안에서 3개월씩 최대 5회',mon:3,max:5,win:15},
@@ -11500,12 +11468,12 @@ function hqSumHTML(m){const q=hqInfo(m.id);const sp=S.holds.filter(h=>h.memberId
    <div class="sub">기준: ${q.ms?esc(q.ms.name)+' → '+q.n+'회 · 최대 '+(q.n*HQ_U)+'일':'기간형 회원권 없음'}<br>재등록하면 새 회원권 기준으로 다시 계산</div>
    <div><div class="sub">특별 연기</div><b>${sp.length}건</b> <span class="sub">(횟수와 별도)</span></div></div>
    <div class="sub hq-note">일반 연기는 <b>7일 단위</b> · 승인하면 쉰 날만큼 종료일 연장 · 규정에 안 맞는 신청은 <b>[N일로 맞추기]</b> 뒤 승인 · 횟수를 다 쓰면 일반 연기는 접수 안 됨</div>`;}
-{const _hqDT=detailTab;detailTab=function(m){const h=_hqDT.apply(this,arguments);if(!m||ui.dtab!=='hold'||typeof h!=='string')return h;return hqSumHTML(m)+h;};}
+HK.dt.push(function(h,m){if(!m||ui.dtab!=='hold'||typeof h!=='string')return h;return hqSumHTML(m)+h;});
 
 /* 회원 상세 머리줄: [특별 연기] (관리자) */
-{const _hqMD=memberDetail;memberDetail=function(m){let h=_hqMD.apply(this,arguments);if(!m||m.withdrawn||!isAdmin()||typeof h!=='string')return h;
+HK.md.push(function(h,m){if(!m||m.withdrawn||!isAdmin()||typeof h!=='string')return h;
   const k=`data-a="hold-new" data-v="${m.id}">휴회 신청</button>`;const i=h.indexOf(k);if(i<0)return h;
-  return h.slice(0,i+k.length)+`<button class="btn" data-a="hq-sp" data-v="${m.id}">특별 연기</button>`+h.slice(i+k.length);};}
+  return h.slice(0,i+k.length)+`<button class="btn" data-a="hq-sp" data-v="${m.id}">특별 연기</button>`+h.slice(i+k.length);});
 
 /* 특별 연기 등록 */
 function hqSpUsed(mid,k,win){const t=today();const from=win?D.addMonths(t,-win):'0000';return S.holds.filter(h=>h.memberId===mid&&h.sp&&h.spk===k&&h.status==='approved'&&h.start>=from).length;}
@@ -11611,9 +11579,9 @@ function mhTab(m){ui.mh=ui.mh||{};const fk=ui.mh.k||'',fw=ui.mh.w||'';const all=
    <select class="f" id="mh-k" style="width:auto"><option value="">전체 항목</option>${Object.entries(MH_K).map(([k,l])=>`<option value="${k}" ${k===fk?'selected':''}>${l}</option>`).join('')}</select><select class="f" id="mh-w" style="width:auto"><option value="">모든 직원</option>${whos.map(w=>`<option ${w===fw?'selected':''}>${esc(w)}</option>`).join('')}</select></div>
    ${L.length?`<table class="t"><tr><th>일시</th><th>누가</th><th>항목</th><th>바뀐 내용</th></tr>${mhRows(more?L.slice(0,50):L)}</table>${more?`<button class="btn sm ghost" data-a="mh-all" style="margin-top:6px">전체 ${L.length}건 보기</button>`:''}`:`<div class="sub" style="padding:8px 0">${all.length?'조건에 맞는 기록이 없어요':'아직 기록이 없어요 · 오늘(12/30)부터 바뀐 내용이 남아요'}</div>`}
    <div class="sub" style="margin-top:8px">코치도 볼 수 있어요 (읽기만) · 설정 › 도구 「회원 변경 기록」에서 전체 검색</div></div>`;}
-{const _mhMD=memberDetail;memberDetail=function(m){let h=_mhMD.apply(this,arguments);if(!m)return h;const k='<div class="dtabs">';const i=h.indexOf(k);if(i<0)return h;const j=h.indexOf('</div>',i);if(j<0)return h;
-  return h.slice(0,j)+`<button class="dtab ${ui.dtab==='mh'?'on':''}" data-a="dtab" data-v="mh">📜 변경 기록</button>`+h.slice(j);};}
-{const _mhDT=detailTab;detailTab=function(m){if(m&&ui.dtab==='mh')return mhTab(m);return _mhDT.apply(this,arguments);};}
+HK.md.push(function(h,m){if(!m)return h;const k='<div class="dtabs">';const i=h.indexOf(k);if(i<0)return h;const j=h.indexOf('</div>',i);if(j<0)return h;
+  return h.slice(0,j)+`<button class="dtab ${ui.dtab==='mh'?'on':''}" data-a="dtab" data-v="mh">📜 변경 기록</button>`+h.slice(j);});
+HK.dtTab.mh=m=>mhTab(m);
 /* 설정 › 도구: 회원 변경 기록 검색 */
 function mhSearchHTML(){ui.mh=ui.mh||{};const q=(ui.mh.q||'').trim(),fw=ui.mh.sw||'',days=+ui.mh.sd||30;const lo=new Date(Date.now()-days*864e5).toISOString();
   const L=(S.mh||[]).filter(x=>x.at>=lo&&(!fw||x.who===fw)&&(!q||((member(x.mid)||{}).name||'').includes(q))).slice().reverse();const whos=[...new Set((S.mh||[]).map(x=>x.who).filter(Boolean))];
@@ -11694,7 +11662,7 @@ function pzGoOpen(mid){const m=member(mid);if(!m||!m.pause||!isAdmin())return;co
   rb();const ri=document.getElementById('pz-r');if(ri)ri.addEventListener('change',rb);}
 
 /* 회원 상세: 머리줄 버튼 · 컨택 금지 표시 · 정지 카드 */
-{const _pzMD=memberDetail;memberDetail=function(m){let h=_pzMD.apply(this,arguments);if(!m||m.withdrawn||typeof h!=='string')return h;
+HK.md.push(function(h,m){if(!m||m.withdrawn||typeof h!=='string')return h;
   const hk=`<button class="btn" data-a="hold-new" data-v="${m.id}">휴회 신청</button>`;
   if(isAdmin()){if(m.pause)h=h.replace(hk,`<button class="btn pri" data-a="pz-go" data-v="${m.id}">▶ 다시 시작</button>`).replace(`<button class="btn" data-a="hq-sp" data-v="${m.id}">특별 연기</button>`,'');
     else h=h.replace(hk,hk+`<button class="btn" data-a="pz-stop" data-v="${m.id}">⏸ 정지</button>`);}
@@ -11705,7 +11673,7 @@ function pzGoOpen(mid){const m=member(mid);if(!m||!m.pause||!isAdmin())return;co
   if(m.pause){const k='data-sk="detail">';const i=h.indexOf(k);if(i>0){const p=m.pause;const ms=S.memberships.find(x=>x.id===p.msId);
     const card=`<div class="card pz-card"><div><div class="sub">회원권</div><b>${esc(ms?ms.name:'')}</b></div><div><div class="sub">상태</div><b class="pz-st">${pzOn(m)?`정지 중 · ${D.md(p.s)}부터 (${D.diff(p.s,today())+1}일째)`:`${D.md(p.s)}부터 정지 예정`}</b></div><div><div class="sub">보관한 남은 기간</div><b>${p.left}일</b> <span class="sub">· 종료일은 다시 시작할 때 계산</span></div><div><div class="sub">사유</div>${esc(p.why)}${p.note?' · '+esc(p.note):''} <span class="sub">· ${esc(p.by||'')} · ${D.md(p.at)}</span></div>${isAdmin()?`<span style="flex:1"></span><button class="btn sm ghost" data-a="pz-undo" data-v="${m.id}">정지 취소</button>`:''}</div>`;
     h=h.slice(0,i+k.length)+card+h.slice(i+k.length);}}
-  return h;};}
+  return h;});
 
 /* 오늘 컨택: 컨택 금지 제외 · 정지 90일마다 「정지 회원 확인」 */
 {const _pzCO=ctgOf;ctgOf=function(m,t){if(ncOn(m))return null;return _pzCO.apply(this,arguments);};}
@@ -11752,10 +11720,10 @@ function klPre(){const w=klPick('f-cw','f-cwx'),r=klPick('f-cr','f-crx');if(!w){
     const m=member(mid);if(p.r.v==='컨택 원치 않음'&&m&&!ncOn(m))setTimeout(()=>ncOpen(mid,'회원 요청'),60);}}};}
 {const _klU=updContact;updContact=function(id){const p=klPre();if(!p)return;_klU.apply(this,arguments);const c=S.contacts.find(x=>x.id===id);if(c){c.why=p.w.v;if(p.add)klAddTo(p.w,p.r);save();}};}
 /* 회원 상세 컨택 탭: 사유 칸 · 컨택 금지 안내 */
-{const _klDT=detailTab;detailTab=function(m){if(!m||ui.dtab!=='ct')return _klDT.apply(this,arguments);
+HK.dtTab.ct=function(m){
   const list=S.contacts.filter(c=>c.memberId===m.id).sort((a,b)=>a.date<b.date?1:-1);
   const nb=ncOn(m)?`<div class="ncx-ban">🔕 컨택 금지 · ${esc(m.noct.why||'')}${m.noct.until?' · '+D.md(m.noct.until)+'까지':' · 무기한'}${m.noct.memo?' · '+esc(m.noct.memo):''} <span class="sub">· ${esc(m.noct.by||'')} · ${D.md(m.noct.at)}</span></div>`:'';
-  return nb+`<div style="margin-bottom:8px"><button class="btn sm" data-a="contact-new" data-v="${m.id}">＋ 컨택 기록</button></div>`+(list.length?`<table class="t"><thead><tr><th>날짜</th><th>방법</th><th>사유</th><th>결과</th><th>메모</th><th>기록</th><th></th></tr></thead><tbody>${list.map(c=>`<tr><td>${c.date}</td><td>${esc(c.channel)}</td><td>${esc(c.why||c.ctg||'')}</td><td>${esc(c.result)}</td><td>${esc(c.note)}</td><td class="sub">${esc(c.by==='seed'?'—':c.by)}${c.editedBy?' <span class="sub">(수정 '+esc(c.editedBy)+')</span>':''}</td><td class="num nowrap">${canEditContact(c)?`<button class="btn sm" data-a="contact-edit" data-v="${c.id}">수정</button> <button class="btn sm ghost" data-a="contact-del" data-v="${c.id}" style="color:var(--red)">삭제</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">컨택 기록이 없습니다.</div>');};}
+  return nb+`<div style="margin-bottom:8px"><button class="btn sm" data-a="contact-new" data-v="${m.id}">＋ 컨택 기록</button></div>`+(list.length?`<table class="t"><thead><tr><th>날짜</th><th>방법</th><th>사유</th><th>결과</th><th>메모</th><th>기록</th><th></th></tr></thead><tbody>${list.map(c=>`<tr><td>${c.date}</td><td>${esc(c.channel)}</td><td>${esc(c.why||c.ctg||'')}</td><td>${esc(c.result)}</td><td>${esc(c.note)}</td><td class="sub">${esc(c.by==='seed'?'—':c.by)}${c.editedBy?' <span class="sub">(수정 '+esc(c.editedBy)+')</span>':''}</td><td class="num nowrap">${canEditContact(c)?`<button class="btn sm" data-a="contact-edit" data-v="${c.id}">수정</button> <button class="btn sm ghost" data-a="contact-del" data-v="${c.id}" style="color:var(--red)">삭제</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">컨택 기록이 없습니다.</div>');};
 
 /* 설정 › 도구: 📝 컨택 목록 (한 줄에 하나) */
 function klCfgHTML(){const ta=(k,l,h)=>`<div class="kl-col"><b>${l}</b><div class="sub">${h}</div><textarea class="f" id="kl-${k}" rows="8">${esc(klGet(k).join('\n'))}</textarea></div>`;
