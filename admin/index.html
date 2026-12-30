@@ -1142,6 +1142,23 @@ tr.mfx-g td{background:#f8f9fa;font-weight:700;font-size:12px;padding:6px 10px}
 .wck-t td.b{color:#c92a2a}
 #modal .modal:has(#wck-gd){width:min(860px,96vw);max-width:96vw}
 .mvc.q{cursor:pointer;text-decoration:underline dotted}.mvc.q:hover{filter:brightness(.95)}
+
+/* 12/30 한 줄 출석부 */
+.ab-t td{padding-top:6px!important;padding-bottom:6px!important;vertical-align:middle}
+.ab-t .sub.ab-in{display:inline;margin-left:6px;font-size:11px;white-space:nowrap}
+.ab-t td.num{white-space:nowrap!important;position:relative}
+.ab-rt{display:inline-flex;align-items:center;gap:4px;justify-content:flex-end}
+.ab-t .seg button{padding:3px 7px;font-size:12px}
+.ab-t .seg button.ab-x{color:#c4c9ce;background:#f8f9fa;cursor:help}
+.ab-mk{padding:2px 8px!important;line-height:1.2}
+.ab-mw{position:relative;display:inline-block}
+.ab-menu{position:absolute;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.12);z-index:30;min-width:120px;text-align:left;display:flex;flex-direction:column}
+.ab-menu a{padding:7px 12px;font-size:13px;color:inherit;text-decoration:none}.ab-menu a+a{border-top:1px solid var(--line)}.ab-menu a:hover{background:#f1f3f5}
+.ab-tidy{font-size:11px;font-weight:600;margin-left:2px;white-space:nowrap}
+.ab-t tr.ab-fold td{background:#f4f4f4;padding:4px 8px!important}
+.ab-fb{all:unset;cursor:pointer;color:#666;font-size:12px;padding:4px 2px;display:block;width:100%}.ab-fb:focus-visible{outline:2px solid #339af0}
+.ab-t tr.ab-fr td{background:#fafafa}
+.ab-lg b{color:#666}.ab-lg b.ab-lg1{color:#2b8a3e}.ab-lg i{color:#bbb;font-style:normal;margin:0 4px}.ab-lgs{color:#999}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1218,7 +1235,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.245';
+const APP_VERSION = '0.1.246';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -10869,23 +10886,30 @@ function abSheet(c,date){const A=abData(c,date);const started=nowStamp()>=classS
   const nameCell=(m,extra)=>`<a href="#" data-a="${coach?'mcard':'member-go'}" data-v="${m.id}">${esc(m.name)}</a> ${mntWarnTag(m)}${m.branchId!==c.branchId?`<span class="b b-${m.branchId}">${esc(brName(m.branchId).replace('점',''))} 방문</span> `:''}${extra||''}`;
   const tel=m=>`<a class="icon tel" href="tel:${normPhone(m.phone)}" title="${esc(m.phone)} 전화" aria-label="전화">☎</a>`;
   const moveBtn=mid=>`<button class="btn sm ghost" data-a="slot-move" data-v="${mid}" title="주 이용 시간 변경">다른 시간으로</button>`;
+  /* 12/30 한 줄 출석부: ☎ · 다른 시간으로 → [⋯] 메뉴 하나 */
+  const more=m=>`<span class="ab-mw"><button class="btn sm ghost ab-mk" data-a="ab-more" data-v="${m.id}" title="전화 · 다른 시간으로" aria-label="더 보기 (전화 · 다른 시간으로)" aria-expanded="${ui.abMore===m.id}">⋯</button>${ui.abMore===m.id?`<span class="ab-menu" role="menu"><a role="menuitem" href="tel:${normPhone(m.phone)}">☎ 전화</a><a role="menuitem" href="#" data-a="slot-move" data-v="${m.id}">다른 시간으로</a></span>`:''}</span>`;
+  const rt=h=>`<span class="ab-rt">${h}</span>`;
   const seg4=b=>can?`<span class="seg">${Object.entries(ATT).map(([k,v])=>`<button class="${b.att===k?'on':''}" data-a="att" data-v="${b.id}" data-k="${k}">${v[0]}</button>`).join('')}</span>`:(b.att?dot(ATT[b.att][0],ATT[b.att][1]):'');
-  const seg2=(mid,b)=>can?`<span class="seg">${['present','late'].map(k=>`<button class="${b&&b.att===k?'on':''}" data-a="reg-att" data-v="${mid}" data-k="${k}">${ATT[k][0]}</button>`).join('')}</span>`:(b&&b.att?dot(ATT[b.att][0],ATT[b.att][1]):'');
+  const seg2=(mid,b)=>can?`<span class="seg">${['present','late'].map(k=>`<button class="${b&&b.att===k?'on':''}" data-a="reg-att" data-v="${mid}" data-k="${k}">${ATT[k][0]}</button>`).join('')}${['absent','noshow'].map(k=>`<button class="ab-x" data-a="ab-why" data-k="${k}" title="예약이 없어 결석 처리 안 함">${ATT[k][0]}</button>`).join('')}</span>`:(b&&b.att?dot(ATT[b.att][0],ATT[b.att][1]):'');
   const cancel=b=>!coach&&!started?` <button class="btn sm ghost" data-a="bk-cancel" data-v="${b.id}" title="예약 취소">취소</button>`:'';
   const cls=x=>{const a=x.b&&x.b.att;return a==='present'||a==='late'?'ab-came':a==='noshow'?'ab-ns':a==='absent'?'ab-ab':'';};
-  const stBadge=(m,st)=>regPrefBadge(m)+(st&&st.k==='near'?badge('만료 임박 '+dday(st.left),'bad'):'')+(absent2w(m)?' '+badge('2주 미출석','warn'):'');
-  const sub=(m,t)=>`<div class="sub">${t}</div>`;
+  const stBadge=(m,st)=>regPrefBadge(m)+(st&&st.k==='near'?badge('만료 임박 '+dday(st.left),'bad'):'')+(absent2w(m)?' '+badge('2주 미출석','warn')+` <a href="#" class="ab-tidy" data-a="slot-move" data-v="${m.id}" title="주 이용 시간 바꾸기 · 정리">주 이용 정리 ›</a>`:'');
+  const sub=(m,t)=>`<span class="sub ab-in">${t}</span>`;
   const sect=(t,s,n)=>`<tr class="ab-g"><td colspan="2"><b>${t}</b> <span>${n}</span> <span class="sub">${s}</span></td></tr>`;
   const rows=[];
   const regAll=A.g1.map(x=>Object.assign({bk:true},x)).concat(A.g4).sort((p,q)=>p.m.name.localeCompare(q.m.name,'ko'));
-  const noBkTag=m=>m.regAuto===false?'':`<span class="ab-nb">${typeof appInfo==='function'&&!appInfo(m.id)?'앱 미연결':'자동 예약 전'}</span>`;
-  if(regAll.length){rows.push(sect('주 이용 회원',`이 시간 주 이용 · 예약이 없는 ${A.g4.filter(x=>!x.hold).length}명은 [출석][지각]만`,regAll.filter(x=>!x.hold).length));regAll.forEach(x=>rows.push(x.hold?`<tr class="void"><td>${nameCell(x.m,badge('휴회','warn'))}</td><td class="num nowrap">${moveBtn(x.m.id)}</td></tr>`:x.bk?`<tr class="${cls(x)}"><td>${nameCell(x.m,stBadge(x.m,memberState(x.m))+(x.b.promotedAt?badge('승격','blue'):''))}${sub(x.m,'최근 2주 '+recent(x.m.id)+'회')}</td><td class="num nowrap">${tel(x.m)} ${seg4(x.b)} ${moveBtn(x.m.id)}${cancel(x.b)}</td></tr>`:`<tr class="${cls(x)}"><td>${nameCell(x.m,stBadge(x.m,x.st))}${sub(x.m,'최근 2주 '+recent(x.m.id)+'회 '+noBkTag(x.m))}</td><td class="num nowrap">${tel(x.m)} ${seg2(x.m.id,x.b)} ${moveBtn(x.m.id)}</td></tr>`));}
-  if(A.g2.length){rows.push(sect('이번만 예약','다른 시간 주 이용 회원이 앱으로 이 수업 예약',A.g2.length));A.g2.forEach(x=>rows.push(`<tr class="${cls(x)}"><td>${nameCell(x.m,x.b.promotedAt?badge('승격','blue'):'')}${sub(x.m,'주 이용 '+esc(slotLabel(x.m.slot,x.m.branchId)))}</td><td class="num nowrap">${tel(x.m)} ${seg4(x.b)}${cancel(x.b)}</td></tr>`));}
-  if(A.g3.length){rows.push(sect('다른 시간에서 온 회원','예약 없이 오늘만 이 시간에 옴',A.g3.length));A.g3.forEach(x=>rows.push(`<tr class="${cls(x)}"><td>${nameCell(x.m,'')}${sub(x.m,'주 이용 '+esc(slotLabel(x.m.slot,x.m.branchId)))}</td><td class="num nowrap">${tel(x.m)} ${seg2(x.m.id,x.b)} ${moveBtn(x.m.id)}</td></tr>`));}
+  const noBkTag=m=>m.regAuto===false?'':typeof appInfo==='function'&&!appInfo(m.id)?`<span class="ab-nb" title="앱이 연결되지 않아 자동 예약이 없어요 · 오면 [출석]">앱 미연결</span>`:date<=today()?`<span class="ab-nb" title="오늘 자동 예약이 잡히지 않았어요 (정원 · 앱 설정) · 오면 [출석]">오늘 예약 없음</span>`:`<span class="ab-nb" title="예약이 열리면 자동으로 잡혀요">자동 예약 전</span>`;
+  const isFold=x=>!x.hold&&!x.bk&&x.m.regAuto===false&&!(x.b&&x.b.att);
+  if(regAll.length){const fold=regAll.filter(isFold);const main=regAll.filter(x=>!isFold(x));
+    const regRow=x=>x.hold?`<tr class="void"><td>${nameCell(x.m,badge('휴회','warn'))}</td><td class="num">${rt(more(x.m))}</td></tr>`:x.bk?`<tr class="${cls(x)}"><td>${nameCell(x.m,stBadge(x.m,memberState(x.m))+(x.b.promotedAt?badge('승격','blue'):''))}${sub(x.m,'2주 '+recent(x.m.id)+'회')}</td><td class="num">${rt(seg4(x.b)+cancel(x.b)+more(x.m))}</td></tr>`:`<tr class="${cls(x)}${isFold(x)?' ab-fr':''}"><td>${nameCell(x.m,stBadge(x.m,x.st))}${sub(x.m,'2주 '+recent(x.m.id)+'회')}${noBkTag(x.m)}</td><td class="num">${rt(seg2(x.m.id,x.b)+more(x.m))}</td></tr>`;
+    rows.push(sect('주 이용 회원',`이 시간 주 이용 · 예약이 없는 ${A.g4.filter(x=>!x.hold).length}명은 [출석][지각]만`,regAll.filter(x=>!x.hold).length));main.forEach(x=>rows.push(regRow(x)));
+    if(fold.length){const op=!!ui.abFold;rows.push(`<tr class="ab-fold"><td colspan="2"><button class="ab-fb" data-a="ab-fold" aria-expanded="${op}">${op?'▾':'▸'} <b>자동 예약 끔 ${fold.length}명</b> <span>· 오늘 예약 없음 · ${op?'접기':'오면 눌러서 펼친 뒤 [출석]'}</span></button></td></tr>`);if(op)fold.forEach(x=>rows.push(regRow(x)));}}
+  if(A.g2.length){rows.push(sect('이번만 예약','다른 시간 주 이용 회원이 앱으로 이 수업 예약',A.g2.length));A.g2.forEach(x=>rows.push(`<tr class="${cls(x)}"><td>${nameCell(x.m,x.b.promotedAt?badge('승격','blue'):'')}${sub(x.m,'주 이용 '+esc(slotLabel(x.m.slot,x.m.branchId)))}</td><td class="num">${rt(seg4(x.b)+cancel(x.b)+more(x.m))}</td></tr>`));}
+  if(A.g3.length){rows.push(sect('다른 시간에서 온 회원','예약 없이 오늘만 이 시간에 옴',A.g3.length));A.g3.forEach(x=>rows.push(`<tr class="${cls(x)}"><td>${nameCell(x.m,'')}${sub(x.m,'주 이용 '+esc(slotLabel(x.m.slot,x.m.branchId)))}</td><td class="num">${rt(seg2(x.m.id,x.b)+more(x.m))}</td></tr>`));}
   const absentees=A.all.filter(x=>!(x.b&&x.b.att));
   const endBar=can&&started&&A.waitBk.length?`<div class="ab-end"><b>수업 끝 · 예약했는데 아직 ${A.waitBk.length}명</b><span style="flex:1"></span><button class="btn sm" data-a="ab-bulk" data-k="absent">모두 결석으로</button><button class="btn sm ab-nsb" data-a="ab-bulk" data-k="noshow">모두 노쇼로</button></div><div class="sub" style="padding:0 16px 8px">자동으로 바꾸지 않아요 · 한 명씩 고쳐도 돼요${S.settings.noshowDeduct?' · 노쇼는 횟수권 1회 차감':''}</div>`:'';
   return `${!coach&&!started?`<div class="pad" style="padding-bottom:0"><div class="fld" style="margin:0;position:relative"><label>예약 추가 (정원이 차면 대기로 등록)</label>${pickerHTML('bk',c.branchId,'회원 이름 또는 연락처')}</div></div>`:''}
-   <div style="display:flex;align-items:center;gap:8px;padding:8px 16px"><span class="sub" style="flex:1">온 회원만 [출석] · 예약했는데 안 온 회원은 [결석] · [노쇼]${canAtt?'':' (수업일에 출석 처리 가능)'}</span>${absentees.length?`<button class="btn sm" data-a="group-sms" data-v="${absentees.map(x=>x.m.id).join(',')}">${date<=today()?'미출석자':'출석부 회원'} 문자 ${absentees.length}</button>`:''}</div>
+   <div style="display:flex;align-items:center;gap:8px;padding:8px 16px"><span class="sub ab-lg" style="flex:1"><b class="ab-lg1">예약 있음</b> 출석 · 지각 · 결석 · 노쇼 <i>|</i> <b>예약 없음</b> 출석 · 지각만 <span class="ab-lgs">(결석 · 노쇼는 회색 · 예약이 없어 안 온 걸로 남기지 않아요)</span>${canAtt?'':' · 수업일에 출석 처리 가능'}</span>${absentees.length?`<button class="btn sm" data-a="group-sms" data-v="${absentees.map(x=>x.m.id).join(',')}">${date<=today()?'미출석자':'출석부 회원'} 문자 ${absentees.length}</button>`:''}</div>
    ${rows.length?`<table class="t ab-t"><tbody>${rows.join('')}</tbody></table>`:'<div class="empty" style="padding:16px">출석부가 비어 있습니다.</div>'}
    ${A.hid.length?`<div class="sub" style="padding:8px 16px">만료·이용 불가 ${A.hid.length}명은 숨겼습니다. 재결제는 <a href="#" data-a="tab" data-v="expiry">만료 관리</a>에서 할 수 있습니다.</div>`:''}
    ${endBar}
@@ -10912,6 +10936,12 @@ function abBulk(k){const sel=ui.cls.sel;const c=S.classes.find(x=>x.id===sel.id)
   const L=abData(c,sel.date).waitBk.map(x=>x.b);if(!L.length)return;
   L.forEach(b=>{const pa=b.att;b.att=k;b.attBy=me().id;b.attAt=nowStamp();attDeduct(b,pa);});
   commit('일괄 '+ATT[k][0],`${D.md(sel.date)} ${c.time} · ${L.length}명`);render();toast(`${L.length}명을 ${ATT[k][0]}(으)로 처리했습니다`,'ok');}
+document.addEventListener('click',e=>{
+  const mk=e.target.closest('[data-a="ab-more"]');if(mk){e.preventDefault();e.stopPropagation();ui.abMore=ui.abMore===mk.dataset.v?null:mk.dataset.v;render();return;}
+  const fb=e.target.closest('[data-a="ab-fold"]');if(fb){e.preventDefault();e.stopPropagation();ui.abFold=!ui.abFold;render();return;}
+  const wy=e.target.closest('[data-a="ab-why"]');if(wy){e.preventDefault();e.stopPropagation();toast('예약이 없어 결석 처리 안 함 · 온 회원만 [출석] · [지각]을 눌러 주세요','ok');return;}
+  if(ui.abMore){ui.abMore=null;setTimeout(render,0);}
+},true);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a="ab-bulk"]');if(!el)return;e.preventDefault();e.stopPropagation();abBulk(el.dataset.k);},true);
 /* 관리자 앱(휴대폰) 수업 상세: 출석 한 줄 + 같은 3묶음 순서 (이름 옆 태그로 구분) */
 {const _abMo=moClsDetail;moClsDetail=function(c,d){let h=_abMo.apply(this,arguments);if(c.event&&typeof evAtt==='function'&&!evAtt(c))return h;const A=abData(c,d);
