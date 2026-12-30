@@ -1170,6 +1170,22 @@ button.shl-c{cursor:pointer}.shl-c:focus-visible{outline:2px solid #339af0}
 .shl-c b{display:block}.shl-c span{display:block;font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
 .shl-c.u{background:#e7f5ff;color:#1864ab;border-color:#d0ebff}.shl-c.x{background:#fff4e6;color:#d9480f;border-color:#ffd8a8}.shl-c.d{background:#fff5f5;color:#c92a2a;border-color:#ffc9c9}.shl-c.r{outline:2px solid #f5b400}
 .shl-lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:8px 0 4px}.shl-lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;border:1px solid #dee2e6}.shl-lg i.u{background:#e7f5ff}.shl-lg i.x{background:#fff4e6}
+
+/* 12/30 컨택 단계 */
+.ctg-card{background:#fff;border:2px solid #ffe066;border-radius:12px;padding:12px 14px;margin:8px}
+.ctg-h{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}.ctg-h b{font-size:16px}
+.ctg-s{font-weight:700;font-size:13px;padding:6px 0 4px}
+.ctg-b{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px;white-space:nowrap}
+.ctg-w{font-size:11px;color:#c92a2a;font-weight:700}
+.ctg-rest{opacity:.88}
+.ctg-in{background:#fffbe6;border:1px solid #ffe066;border-radius:8px;padding:8px 10px;margin:0 0 12px}
+.ctg-cfg{padding:14px 16px;margin:0 0 12px}
+/* 12/30 신발장 고치기 · 휴회 */
+.shl-del{color:#c92a2a!important;border-color:#ffc9c9!important}
+.shl-mr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)}
+.shl-c.h{background:#f3f0ff;color:#5f3dc4;border-color:#e5dbff}.shl-c .shl-hl{font-size:9px;opacity:.85}
+.shl-lg i.h{background:#f3f0ff}
+.shl-hn{margin-top:8px;background:#f3f0ff;color:#5f3dc4;border-radius:8px;padding:6px 10px;font-size:13px}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1246,7 +1262,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.248';
+const APP_VERSION = '0.1.250';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -11181,45 +11197,75 @@ function nvSub(){const g=nvGrpOf(ui.tab);if(g[2].length<2)return '';const pend=S
    · 회원 › 🔑 신발장: 숫자 4개 · 설정 · 번호판 · 정리 목록 · 명단에서 한꺼번에 입력
    · 정리 필요 = 회원권이 끝나고 정리 기준 일수가 지났거나 탈퇴한 회원의 번호 */
 const SHL_DAYS0=30;
-function shlCfgR(bid){const s=(S.settings&&S.settings.shl&&S.settings.shl.br&&S.settings.shl.br[bid])||{};return {cap:s.cap>0?+s.cap:null,days:s.days>0?+s.days:SHL_DAYS0};}
+function shlCfgR(bid){const s=(S.settings&&S.settings.shl&&S.settings.shl.br&&S.settings.shl.br[bid])||{};return {cap:s.cap>0?+s.cap:null,days:s.days>0?+s.days:SHL_DAYS0,hold:s.hold==='clear'?'clear':'keep',hdays:s.hdays>0?+s.hdays:SHL_HDAYS0};}
+const SHL_HDAYS0=60;
+/* 12/30 휴회: 기본 번호 유지(🟪 휴회 중) · 휴회가 hdays일 넘으면 정리 필요 · 「휴회 시작하면 정리 필요」를 고르면 휴회 첫날부터 정리 필요 */
+function shlHold(m){return approvedHoldOn(S,m.id,today())||null;}
 function shlCfgSet(bid,o){S.settings.shl=S.settings.shl||{br:{}};S.settings.shl.br=S.settings.shl.br||{};S.settings.shl.br[bid]=Object.assign({},S.settings.shl.br[bid]||{},o);}
 const shlNum=v=>{const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return n>0?n:null;};
 function shlOwners(bid){return S.members.filter(m=>m.branchId===bid&&shlNum(m.locker));}
 function shlWho(bid,n,except){return shlOwners(bid).find(m=>shlNum(m.locker)===n&&m.id!==except)||null;}
-function shlOld(m,days){const st=memberState(m);if(st.k==='gone')return true;if(st.k!=='expired')return false;const last=lastPeriodMembership(m.id);if(!last||!last.end)return false;return D.add(last.end,days)<today();}
+function shlOld(m,days,c){const h=shlHold(m);if(h){c=c||shlCfgR(m.branchId);return c.hold==='clear'||D.diff(h.start,today())>=c.hdays;}const st=memberState(m);if(st.k==='gone')return true;if(st.k!=='expired')return false;const last=lastPeriodMembership(m.id);if(!last||!last.end)return false;return D.add(last.end,days)<today();}
 function shlEnd(m){const l=lastPeriodMembership(m.id);return l&&l.end||'';}
 function shlData(bid){const c=shlCfgR(bid);const own=shlOwners(bid);const by={};own.forEach(m=>{const n=shlNum(m.locker);(by[n]=by[n]||[]).push(m);});
   const maxUsed=own.reduce((a,m)=>Math.max(a,shlNum(m.locker)),0);const size=c.cap||Math.max(maxUsed,1);
-  const old=own.filter(m=>shlOld(m,c.days));const oldSet=new Set(old.map(m=>m.id));
+  const old=own.filter(m=>shlOld(m,c.days,c));const hold=own.filter(m=>shlHold(m));const holdSet=new Set(hold.map(m=>m.id));const oldSet=new Set(old.map(m=>m.id));
   const empty=[];for(let i=1;i<=size;i++)if(!by[i])empty.push(i);
   const dup=Object.keys(by).filter(k=>by[k].length>1).map(Number);const over=c.cap?own.filter(m=>shlNum(m.locker)>c.cap):[];
-  return {c,own,by,size,old,oldSet,empty,dup,over,use:own.length-old.length};}
+  return {c,own,by,size,old,oldSet,hold,holdSet,empty,dup,over,use:own.length-old.length};}
 function shlSuggest(bid){const d=shlData(bid);if(d.empty.length)return d.empty[0];return d.c.cap?null:d.size+1;}
 function shlBr(){const ids=typeof scopeIds==='function'?scopeIds():BRANCHES.map(b=>b.id);ui.shl=ui.shl||{};if(!ui.shl.br||!ids.includes(ui.shl.br))ui.shl.br=ids[0]||'JG';return ui.shl.br;}
 function shlPage(){const bid=shlBr();const d=shlData(bid);const ids=typeof scopeIds==='function'?scopeIds():BRANCHES.map(b=>b.id);const sug=shlSuggest(bid);
   const num=(l,v,c)=>`<div class="shl-n"><div class="sub">${l}</div><b style="${c?'color:'+c:''}">${v}</b></div>`;
-  const cell=i=>{const ms=d.by[i]||[];const m=ms[0];const k=!m?'e':ms.length>1?'d':d.oldSet.has(m.id)?'x':'u';
-    return m?`<button class="shl-c ${k}${i===sug?' r':''}" data-a="member-go" data-v="${m.id}" title="${i}번 · ${esc(ms.map(z=>z.name).join(', '))}${k==='x'?' · 정리 필요':''}${k==='d'?' · 번호 겹침':''}"><b>${i}</b><span>${esc(ms.length>1?ms.length+'명 겹침':m.name)}</span></button>`
+  const cell=i=>{const ms=d.by[i]||[];const m=ms[0];const k=!m?'e':ms.length>1?'d':d.oldSet.has(m.id)?'x':d.holdSet.has(m.id)?'h':'u';const hh=m&&d.holdSet.has(m.id)?shlHold(m):null;
+    return m?`<button class="shl-c ${k}${i===sug?' r':''}" data-a="shl-cell" data-v="${i}" title="${i}번 · ${esc(ms.map(z=>z.name).join(', '))}${k==='x'?' · 정리 필요':''}${hh?' · 휴회 '+D.md(hh.start)+'~'+D.md(hh.end):''}${k==='d'?' · 번호 겹침':''}"><b>${i}</b><span>${esc(ms.length>1?ms.length+'명 겹침':m.name)}</span>${hh&&k==='h'?`<span class="shl-hl">휴회 ~${D.md(hh.end)}</span>`:''}</button>`
      :`<div class="shl-c e${i===sug?' r':''}" title="${i}번 빈 칸${i===sug?' · 다음 추천 번호':''}"><b>${i}</b><span>빈 칸</span></div>`;};
   let g='';for(let i=1;i<=d.size;i++)g+=cell(i);
-  const olist=d.old.slice().sort((a,b)=>shlNum(a.locker)-shlNum(b.locker)).map(m=>{const e=shlEnd(m);const st=memberState(m);return `<tr><td style="width:70px"><b>${shlNum(m.locker)}번</b></td><td><a href="#" data-a="member-go" data-v="${m.id}">${esc(m.name)}</a></td><td class="sub">${st.k==='gone'?'탈퇴':'회원권 끝 '+(e?D.md(e)+' · '+D.diff(e,today())+'일 지남':'')}</td><td class="num"><button class="btn sm ghost" data-a="shl-clr" data-v="${m.id}">비우기</button></td></tr>`;}).join('');
+  const olist=d.old.slice().sort((a,b)=>shlNum(a.locker)-shlNum(b.locker)).map(m=>{const e=shlEnd(m);const st=memberState(m);const h=shlHold(m);return `<tr><td style="width:70px"><b>${shlNum(m.locker)}번</b></td><td><a href="#" data-a="member-go" data-v="${m.id}">${esc(m.name)}</a></td><td class="sub">${h?'휴회 '+(D.diff(h.start,today())+1)+'일째 · '+D.md(h.start)+' ~ '+D.md(h.end):st.k==='gone'?'탈퇴':'회원권 끝 '+(e?D.md(e)+' · '+D.diff(e,today())+'일 지남':'')}</td><td class="num"><button class="btn sm ghost" data-a="shl-clr" data-v="${m.id}">비우기</button></td></tr>`;}).join('');
   const warn=(d.dup.length?`<div class="shl-w">⚠️ 번호가 겹쳐요: ${d.dup.map(n=>n+'번 ('+d.by[n].map(m=>esc(m.name)).join(', ')+')').join(' · ')}</div>`:'')+(d.over.length?`<div class="shl-w">⚠️ 개수(${d.c.cap})보다 큰 번호: ${d.over.map(m=>shlNum(m.locker)+'번 '+esc(m.name)).join(' · ')}</div>`:'');
   return `<div class="card shl" style="margin:12px;padding:16px">
    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap"><b style="font-size:17px">🔑 신발장</b>${ids.length>1?`<select class="f" id="shl-br" style="width:auto">${ids.map(b=>`<option value="${b}" ${b===bid?'selected':''}>${esc(brName(b))}</option>`).join('')}</select>`:`<span class="sub">${esc(brName(bid))}</span>`}<span style="flex:1"></span><button class="btn sm" data-a="shl-bulk">명단에서 한꺼번에 입력</button></div>
-   <div class="shl-ns">${num('전체',d.c.cap||'—')}${num('사용 중',d.use,'#1864ab')}${num('빈 칸',d.c.cap?d.empty.length:'—')}${num('정리 필요',d.old.length,d.old.length?'#d9480f':'')}</div>
-   <div class="shl-set"><span>신발장 개수 <input class="f" id="shl-cap" inputmode="numeric" value="${d.c.cap||''}" placeholder="모름" style="width:72px"> 개 <span class="sub">(비우면 입력된 가장 큰 번호 ${d.size}번까지)</span></span><span>정리 기준: 회원권 끝나고 <input class="f" id="shl-days" inputmode="numeric" value="${d.c.days}" style="width:56px"> 일 지나면 「정리 필요」</span><button class="btn sm" data-a="shl-set">저장</button></div>
+   <div class="shl-ns">${num('전체',d.c.cap||'—')}${num('사용 중',d.use,'#1864ab')}${num('빈 칸',d.c.cap?d.empty.length:'—')}${num('정리 필요',d.old.length,d.old.length?'#d9480f':'')}</div>${d.hold.length?`<div class="sub" style="margin:-4px 0 8px">휴회 중 ${d.hold.length}명 (사용 중에 포함 · 번호 유지)</div>`:''}
+   <div class="shl-set"><span>신발장 개수 <input class="f" id="shl-cap" inputmode="numeric" value="${d.c.cap||''}" placeholder="모름" style="width:72px"> 개 <span class="sub">(비우면 입력된 가장 큰 번호 ${d.size}번까지)</span></span><span>정리 기준: 회원권 끝나고 <input class="f" id="shl-days" inputmode="numeric" value="${d.c.days}" style="width:56px"> 일 지나면 「정리 필요」</span><span>휴회 중 신발장 <select class="f" id="shl-hold" style="width:auto;display:inline-block;padding:3px 6px"><option value="keep" ${d.c.hold==='keep'?'selected':''}>번호 유지</option><option value="clear" ${d.c.hold==='clear'?'selected':''}>휴회 시작하면 정리 필요</option></select>${d.c.hold==='keep'?` · 휴회가 <input class="f" id="shl-hdays" inputmode="numeric" value="${d.c.hdays}" style="width:56px"> 일 넘으면 「정리 필요」`:''}</span><button class="btn sm" data-a="shl-set">저장</button></div>
    ${warn}
    <div class="shl-g">${g}</div>
-   <div class="shl-lg sub"><span><i class="u"></i>사용 중</span><span><i class="x"></i>정리 필요</span><span><i class="e"></i>빈 칸</span>${sug?`<span>노란 테두리 = 다음 추천 번호 (${sug}번)</span>`:''}<span>칸을 누르면 회원 정보로</span></div>
-   <div class="sect" style="padding:10px 0 6px">정리 필요 ${d.old.length}명 <span class="sub">회원권이 끝나고 ${d.c.days}일 지났거나 탈퇴한 회원의 번호</span></div>
+   <div class="shl-lg sub"><span><i class="u"></i>사용 중</span><span><i class="x"></i>정리 필요</span><span><i class="h"></i>휴회 중 (번호 유지)</span><span><i class="e"></i>빈 칸</span>${sug?`<span>노란 테두리 = 다음 추천 번호 (${sug}번)</span>`:''}<span>칸을 누르면 회원 정보 · 비우기 · 옮기기</span></div>
+   <div class="sect" style="padding:10px 0 6px">정리 필요 ${d.old.length}명 <span class="sub">회원권이 끝나고 ${d.c.days}일 지났거나 · 탈퇴 · ${d.c.hold==='clear'?'휴회 중':'휴회 '+d.c.hdays+'일 넘은'} 회원의 번호</span></div>
    ${olist?`<table class="t"><tbody>${olist}</tbody></table><div style="margin-top:8px"><button class="btn sm" data-a="shl-clrall">정리 필요 ${d.old.length}개 모두 비우기</button></div>`:'<div class="sub">없음</div>'}
   </div>`;}
 /* 회원 한 명: 번호 정하기 창 */
 function shlEdit(mid){const m=member(mid);if(!m)return;const bid=m.branchId;const cur=shlNum(m.locker);const sug=shlSuggest(bid);
-  modal({title:'신발장 번호 · '+m.name,body:`<div class="fld"><label>${esc(brName(bid))} 신발장 번호</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input class="f" id="shl-in" inputmode="numeric" value="${cur||''}" placeholder="번호" style="width:90px">${sug?`<button class="btn sm" data-a="shl-sug" data-v="${sug}">빈 칸 추천 → ${sug}번</button>`:''}</div><div class="err" id="shl-err"></div><div class="sub" style="margin-top:6px">비우고 저장하면 번호를 비워요 · 같은 지점에서 다른 회원이 쓰는 번호는 저장 안 돼요</div></div>`,
+  modal({title:'신발장 번호 · '+m.name,body:`<div class="fld"><label>${esc(brName(bid))} 신발장 번호</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input class="f" id="shl-in" inputmode="numeric" value="${cur||''}" placeholder="번호" style="width:90px">${sug?`<button class="btn sm" data-a="shl-sug" data-v="${sug}">빈 칸 추천 → ${sug}번</button>`:''}${cur?`<span style="flex:1"></span><button class="btn sm shl-del" data-a="shl-del" data-v="${mid}">번호 비우기</button>`:''}</div><div class="err" id="shl-err"></div><div class="sub" style="margin-top:6px">비우고 저장하면 번호를 비워요 · 같은 지점에서 다른 회원이 쓰는 번호는 저장 안 돼요</div></div>`,
    ok:'저장',collect:()=>{const v=document.getElementById('shl-in').value.trim();const err=document.getElementById('shl-err');if(!v)return {n:null};const n=shlNum(v);if(!n){err.textContent='번호는 1 이상의 숫자로 적어 주세요';return null;}
      const w=shlWho(bid,n,mid);if(w){err.textContent=`${n}번은 이미 ${w.name} 회원이 쓰는 번호예요`;return null;}const c=shlCfgR(bid);if(c.cap&&n>c.cap){err.textContent=`${brName(bid)} 신발장은 ${c.cap}번까지예요 (신발장 화면에서 개수를 바꿀 수 있어요)`;return null;}return {n};},
    onOk:r=>{const before=shlNum(m.locker);if((before||null)===(r.n||null))return;if(r.n)m.locker=r.n;else delete m.locker;commit('신발장',`${m.name} · ${before?before+'번':'없음'} → ${r.n?r.n+'번':'비움'}`);render();toast(r.n?`${m.name} 신발장 ${r.n}번`:`${m.name} 신발장 번호를 비웠어요`,'ok');}});}
+/* 12/30 잘못 넣은 번호 고치기: 비우기 · 다른 번호로 옮기기 · 다른 회원으로 바꾸기 */
+function shlDel(mid){const m=member(mid);const n=m&&shlNum(m.locker);if(!n)return;modal({title:'신발장 번호 비우기',body:`<b>${esc(m.name)}</b> 회원의 <b>${n}번</b>을 비웁니다.<div class="sub" style="margin-top:6px">잘못 넣은 번호를 지울 때 · 변경 기록에 남아요</div>`,ok:'번호 비우기',danger:true,onOk:()=>{delete m.locker;commit('신발장 비우기',`${m.name} · ${n}번 (잘못 입력 정정)`);render();toast(`${m.name} ${n}번을 비웠어요`,'ok');}});}
+function shlCell(bid,n){const ms=(shlData(bid).by[n]||[]);if(!ms.length)return;const m=ms[0];
+  modal({title:`${n}번 · ${m.name}${ms.length>1?' 외 '+(ms.length-1)+'명':''}`,body:`<div class="shl-menu">${ms.map(z=>`<div class="shl-mr"><b>${esc(z.name)}</b> <span class="sub">${esc(memberState(z).label)}</span><span style="flex:1"></span><button class="btn sm" data-a="shl-go" data-v="${z.id}">회원 정보</button><button class="btn sm" data-a="shl-mv" data-v="${z.id}">다른 번호로 옮기기</button><button class="btn sm" data-a="shl-sw" data-v="${z.id}">다른 회원으로 바꾸기</button><button class="btn sm shl-del" data-a="shl-del" data-v="${z.id}">번호 비우기</button></div>`).join('')}</div>`,ok:null});}
+function shlMove(mid){const m=member(mid);if(!m)return;const bid=m.branchId;const cur=shlNum(m.locker);const sug=shlSuggest(bid);
+  modal({title:`다른 번호로 옮기기 · ${m.name}`,body:`<div class="fld"><label>지금 ${cur}번 → 새 번호</label><div style="display:flex;gap:6px;align-items:center"><input class="f" id="shl-in" inputmode="numeric" placeholder="번호" style="width:90px">${sug?`<button class="btn sm" data-a="shl-sug" data-v="${sug}">빈 칸 추천 → ${sug}번</button>`:''}</div><div class="err" id="shl-err"></div></div>`,ok:'옮기기',
+   collect:()=>{const err=document.getElementById('shl-err');const n=shlNum(document.getElementById('shl-in').value);if(!n){err.textContent='번호는 1 이상의 숫자로 적어 주세요';return null;}if(n===cur){err.textContent='지금 번호와 같아요';return null;}const w=shlWho(bid,n,mid);if(w){err.textContent=`${n}번은 이미 ${w.name} 회원이 쓰는 번호예요 · [다른 회원으로 바꾸기]를 쓰세요`;return null;}const c=shlCfgR(bid);if(c.cap&&n>c.cap){err.textContent=`${brName(bid)} 신발장은 ${c.cap}번까지예요`;return null;}return {n};},
+   onOk:r=>{m.locker=r.n;commit('신발장 옮기기',`${m.name} · ${cur}번 → ${r.n}번`);render();toast(`${m.name} ${cur}번 → ${r.n}번`,'ok');}});}
+function shlSwap(mid){const m=member(mid);if(!m)return;const bid=m.branchId;const n=shlNum(m.locker);const L=S.members.filter(x=>x.branchId===bid&&x.id!==mid&&!x.withdrawn).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+  modal({title:`${n}번을 다른 회원으로 바꾸기`,body:`<div class="sub" style="margin-bottom:6px">지금 <b>${esc(m.name)}</b> → 고른 회원에게 ${n}번을 줍니다 · ${esc(m.name)} 회원은 번호 없음</div><input class="f" id="shl-q" placeholder="이름 · 연락처 뒤 4자리" style="margin-bottom:6px"><select class="f" id="shl-to" size="8" style="height:auto">${L.map(x=>`<option value="${x.id}">${esc(x.name)}${x.phone?' · '+esc(String(x.phone).slice(-4)):''}${shlNum(x.locker)?' · 지금 '+shlNum(x.locker)+'번':''}</option>`).join('')}</select><div class="err" id="shl-err"></div>`,ok:'바꾸기',
+   collect:()=>{const v=document.getElementById('shl-to').value;if(!v){document.getElementById('shl-err').textContent='회원을 골라 주세요';return null;}return {to:v};},
+   onOk:r=>{const t=member(r.to);if(!t)return;const old=shlNum(t.locker);t.locker=n;delete m.locker;commit('신발장 바꾸기',`${n}번 · ${m.name} → ${t.name}${old?' ('+t.name+' 예전 '+old+'번은 빈 칸)':''}`);render();toast(`${n}번을 ${t.name} 회원으로 바꿨어요${old?' · 예전 '+old+'번은 빈 칸':''}`,'ok');}});}
+/* 회원 등록 · 정보 수정 창: 신발장 칸 */
+{const _shlDM=DRAWERS.member;DRAWERS.member=function(a){const d=_shlDM.apply(this,arguments);if(!isAdmin())return d;const m=a&&a.id?member(a.id):null;const k='id="h-nick"></div></div>';const i=d.body.indexOf(k);if(i<0)return d;let cut=i+k.length;if(d.body.startsWith('</div>',cut))cut+=6;
+  const f=`<div class="row2 shl-frow"><div class="fld"><label>신발장 번호 <span class="sub">선택</span></label><div style="display:flex;gap:6px;align-items:center"><input class="f" id="f-locker" inputmode="numeric" value="${m&&shlNum(m.locker)||''}" placeholder="번호" style="width:90px"><button class="btn sm" data-a="shl-fsug" type="button">빈 칸 추천</button><button class="btn sm ghost" data-a="shl-fx" type="button" title="신발장 번호 지우기" aria-label="신발장 번호 지우기">✕</button></div><div class="hint" id="h-locker">같은 지점에서 쓰는 번호면 저장 전에 알려 줘요</div></div><div></div></div>`;
+  d.body=d.body.slice(0,cut)+f+d.body.slice(cut);return d;};}
+function shlFormBr(id){if(id)return member(id).branchId;const b=document.getElementById('f-branch');return b?b.value:shlBr();}
+{const _shlSM=saveMember;saveMember=function(id,next){const inp=document.getElementById('f-locker');if(!inp)return _shlSM.apply(this,arguments);
+  const v=inp.value.trim();const bid=shlFormBr(id);const h=document.getElementById('h-locker');let n=null;
+  if(v){n=shlNum(v);const bad=t=>{h.textContent=t;h.style.color='var(--bad)';inp.focus();toast(t,'bad');};if(!n){bad('신발장 번호는 1 이상의 숫자로 적어 주세요');return;}const w=shlWho(bid,n,id);if(w){bad(`${n}번은 이미 ${w.name} 회원이 쓰는 번호예요`);return;}const c=shlCfgR(bid);if(c.cap&&n>c.cap){bad(`${brName(bid)} 신발장은 ${c.cap}번까지예요`);return;}}
+  const cnt=S.members.length;let hit=false;const oc=commit;commit=function(){hit=true;return oc.apply(this,arguments);};try{_shlSM.apply(this,arguments);}finally{commit=oc;}
+  if(!hit)return;const m=id?member(id):(S.members.length>cnt?S.members[S.members.length-1]:null);if(!m)return;const b=shlNum(m.locker);if((b||null)===(n||null))return;
+  if(n)m.locker=n;else delete m.locker;commit('신발장',`${m.name} · ${b?b+'번':'없음'} → ${n?n+'번':'비움'}`);render();};}
+/* 휴회 승인 창: 신발장 안내 한 줄 */
+let shlHoldMid=null;
+{const _shlAH=approveHold;approveHold=function(id){const h=S.holds.find(x=>x.id===id);shlHoldMid=h?h.memberId:null;try{return _shlAH.apply(this,arguments);}finally{shlHoldMid=null;}};}
+{const _shlMo=modal;modal=function(o){if(o&&o.title==='휴회 승인'&&shlHoldMid){const m=member(shlHoldMid);const n=m&&shlNum(m.locker);if(n){const c=shlCfgR(m.branchId);o=Object.assign({},o,{body:(o.body||'')+`<div class="shl-hn">🔑 신발장 ${n}번 · ${c.hold==='clear'?'휴회가 시작되면 「정리 필요」에 올라가요':'휴회 중에도 번호 유지 · '+c.hdays+'일 넘으면 「정리 필요」'}</div>`});}}return _shlMo.call(this,o);};}
 /* 명단에서 한꺼번에 입력 */
 function shlBulk(){const bid=shlBr();const list=S.members.filter(m=>m.branchId===bid&&!m.withdrawn&&(shlNum(m.locker)||['active','hold','future'].includes(memberState(m).k)||(memberState(m).k==='expired'&&shlEnd(m)>=D.add(today(),-30)))).sort((a,b)=>(shlNum(a.locker)||1e9)-(shlNum(b.locker)||1e9)||a.name.localeCompare(b.name,'ko'));
   modal({title:'신발장 번호 한꺼번에 입력 · '+brName(bid),body:`<div class="sub" style="margin-bottom:8px">번호가 있는 회원이 위, 없는 회원이 아래 · 비우면 번호 없음 · 저장할 때 겹치는 번호를 알려 줘요</div><div style="max-height:52vh;overflow:auto"><table class="t"><tbody>${list.map(m=>`<tr><td>${esc(m.name)} <span class="sub">${esc(memberState(m).label)}${m.slot?' · '+esc(slotLabel(m.slot,m.branchId)):''}</span></td><td class="num" style="width:110px"><input class="f shl-bi" data-v="${m.id}" inputmode="numeric" value="${shlNum(m.locker)||''}" style="width:80px;padding:3px 6px"></td></tr>`).join('')}</tbody></table></div><div class="err" id="shl-berr"></div>`,
@@ -11240,16 +11286,106 @@ const shlPill=m=>{const n=shlNum(m.locker);return `<button class="btn sm slotpil
 {const _shlPg=page;page=function(){if(ui.tab==='lockers')return isAdmin()?shlPage():'<div class="empty" style="padding:16px">관리자만 볼 수 있어요</div>';return _shlPg.apply(this,arguments);};}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="shl-"]');if(!el)return;e.preventDefault();e.stopPropagation();const a=el.dataset.a,v=el.dataset.v;
   if(a==='shl-edit')return shlEdit(v);
+  if(a==='shl-del'){closeModal&&closeModal();return shlDel(v);}
+  if(a==='shl-cell')return shlCell(shlBr(),+v);
+  if(a==='shl-go'){closeModal&&closeModal();const m=member(v);if(m){ui.from=null;ui.tab='members';ui.memberId=v;ui.dtab='info';render();}return;}
+  if(a==='shl-mv'){closeModal&&closeModal();return shlMove(v);}
+  if(a==='shl-sw'){closeModal&&closeModal();return shlSwap(v);}
+  if(a==='shl-fsug'){const i=document.getElementById('f-locker');const id=(document.querySelector('[data-a="member-save"]')||{}).dataset?.v||'';const bid=shlFormBr(id||null);const n=shlSuggest(bid);const h=document.getElementById('h-locker');if(!n){if(h){h.textContent=brName(bid)+' 신발장에 빈 칸이 없어요';h.style.color='var(--bad)';}return;}if(i){i.value=n;}if(h){h.textContent=brName(bid)+' 빈 칸 '+n+'번';h.style.color='';}return;}
+  if(a==='shl-fx'){const i=document.getElementById('f-locker');if(i)i.value='';const h=document.getElementById('h-locker');if(h){h.textContent='저장하면 번호를 비워요';h.style.color='';}return;}
   if(a==='shl-sug'){const i=document.getElementById('shl-in');if(i){i.value=v;i.focus();}const er=document.getElementById('shl-err');if(er)er.textContent='';return;}
   if(a==='shl-bulk')return shlBulk();
-  if(a==='shl-set'){const bid=shlBr();const cv=document.getElementById('shl-cap').value.trim(),dv=document.getElementById('shl-days').value.trim();const cap=cv?shlNum(cv):null,days=shlNum(dv);
+  if(a==='shl-set'){const bid=shlBr();const cv=document.getElementById('shl-cap').value.trim(),dv=document.getElementById('shl-days').value.trim();const cap=cv?shlNum(cv):null,days=shlNum(dv);const hold=(document.getElementById('shl-hold')||{}).value==='clear'?'clear':'keep';const hi=document.getElementById('shl-hdays');const hdays=hi?shlNum(hi.value):shlCfgR(bid).hdays;if(!hdays){toast('휴회 일수는 1 이상의 숫자로 적어 주세요','bad');return;}
     if(cv&&!cap){toast('개수는 숫자로 적거나 비워 두세요','bad');return;}if(!days){toast('정리 기준 일수는 1 이상의 숫자로 적어 주세요','bad');return;}
     const d=shlData(bid);const big=cap?d.own.filter(m=>shlNum(m.locker)>cap):[];if(big.length){toast(`${cap}번보다 큰 번호를 쓰는 회원이 ${big.length}명 있어요 (${big.slice(0,3).map(m=>shlNum(m.locker)+'번').join(', ')}) · 먼저 번호를 바꿔 주세요`,'bad');return;}
-    shlCfgSet(bid,{cap,days});commit('신발장 설정',`${brName(bid)} · 개수 ${cap||'모름'} · 정리 기준 ${days}일`);render();toast('신발장 설정을 저장했어요','ok');return;}
+    shlCfgSet(bid,{cap,days,hold,hdays});commit('신발장 설정',`${brName(bid)} · 개수 ${cap||'모름'} · 정리 기준 ${days}일 · 휴회 ${hold==='clear'?'시작하면 정리 필요':'유지 · '+hdays+'일 넘으면 정리 필요'}`);render();toast('신발장 설정을 저장했어요','ok');return;}
   if(a==='shl-clr'){const m=member(v);if(!m)return;modal({title:'신발장 비우기',body:`<b>${esc(m.name)}</b> 회원의 <b>${shlNum(m.locker)}번</b>을 비웁니다. 신발장에 남은 물건이 있는지 먼저 확인해 주세요.`,ok:'비우기',onOk:()=>shlClear([v],'정리')});return;}
   if(a==='shl-clrall'){const d=shlData(shlBr());const ids=d.old.map(m=>m.id);if(!ids.length)return;modal({title:'정리 필요 모두 비우기',body:`${esc(brName(shlBr()))} 정리 필요 <b>${ids.length}개</b>(${d.old.map(m=>shlNum(m.locker)+'번').join(', ')})를 비웁니다. 신발장에 남은 물건이 있는지 먼저 확인해 주세요.`,ok:'모두 비우기',onOk:()=>shlClear(ids,'정리 필요 모두')});return;}
 },true);
-document.addEventListener('change',e=>{if(e.target.id==='shl-br'){ui.shl=ui.shl||{};ui.shl.br=e.target.value;render();}});
+document.addEventListener('change',e=>{if(e.target.id==='shl-br'){ui.shl=ui.shl||{};ui.shl.br=e.target.value;render();}
+  if(e.target.id==='shl-hold'){const hi=document.getElementById('shl-hdays');const sp=e.target.parentNode;if(e.target.value==='keep'&&!hi)sp.insertAdjacentHTML('beforeend',` · 휴회가 <input class="f" id="shl-hdays" inputmode="numeric" value="${shlCfgR(shlBr()).hdays}" style="width:56px"> 일 넘으면 「정리 필요」`);}
+  if(e.target.id==='f-branch'&&document.getElementById('f-locker')){const h=document.getElementById('h-locker');if(h){h.textContent=brName(e.target.value)+' 기준 · [빈 칸 추천]을 다시 눌러 주세요';h.style.color='';}}});
+document.addEventListener('input',e=>{if(e.target.id!=='shl-q')return;const q=e.target.value.trim();const sel=document.getElementById('shl-to');if(!sel)return;[...sel.options].forEach(o=>{o.hidden=!!q&&!o.textContent.includes(q);});});
+
+/* ===== 12/30 출석 저조 회원 컨택 단계 =====
+   · 지점 설정 S.settings.ctg.br[지점].st = [{on,nm,k:'miss'|'gap',n,re,who:'coach'|'admin'}] (설정 › 도구 맨 위에서 입력)
+   · miss = 마지막 출석 뒤 예약하고 안 온 날(결석 · 노쇼) n회 · gap = 마지막 출석 뒤 n일
+   · 오늘 컨택 = 이용 중 회원 중 가장 높은 단계에 닿았고, 그 단계가 시작된 날 이후 컨택 기록이 없는 회원
+     (「연락 안 됨」이면 re일 뒤 다시) · 다시 출석하면 마지막 출석이 바뀌어 처음 단계부터
+   · 홈 맨 위 「📞 오늘 컨택」: 코치는 내 수업 회원 먼저, 아래에 그 외 지점 회원 · [컨택 기록] → 단계가 채워진 컨택 창 */
+const CTG_ST0=[{on:true,nm:'가벼운 안부',k:'miss',n:2,re:2,who:'coach'},{on:true,nm:'관심 연락',k:'miss',n:4,re:2,who:'coach'},{on:true,nm:'1주 공백',k:'gap',n:7,re:2,who:'coach'},{on:true,nm:'2주 공백',k:'gap',n:14,re:3,who:'admin'}];
+const CTG_NUM=['①','②','③','④','⑤','⑥','⑦','⑧'];
+const CTG_COL=[['#1864ab','#e7f5ff'],['#5f3dc4','#f3f0ff'],['#d9480f','#fff4e6'],['#c92a2a','#fff5f5'],['#2b8a3e','#ebfbee'],['#862e9c','#f8f0fc'],['#e67700','#fff9db'],['#495057','#f1f3f5']];
+function ctgSt(bid){const s=S.settings&&S.settings.ctg&&S.settings.ctg.br&&S.settings.ctg.br[bid];return (s&&Array.isArray(s.st)&&s.st.length?s.st:CTG_ST0).map(x=>({on:x.on!==false,nm:String(x.nm||''),k:x.k==='gap'?'gap':'miss',n:Math.max(1,+x.n||1),re:Math.max(1,+x.re||2),who:x.who==='admin'?'admin':'coach'}));}
+function ctgStSet(bid,st){S.settings.ctg=S.settings.ctg||{br:{}};S.settings.ctg.br=S.settings.ctg.br||{};S.settings.ctg.br[bid]={st};}
+const ctgAtt=b=>b.att==='present'||b.att==='late';
+const ctgMissB=b=>b.att==='absent'||b.att==='noshow';
+/* 회원 한 명의 지금 단계 */
+function ctgOf(m,t){t=t||today();const st=memberState(m);if(m.withdrawn||m.test||m.staff||!['active','near'].includes(st.k)||approvedHoldOn(S,m.id,t))return null;
+  const bs=S.bookings.filter(b=>b.memberId===m.id&&b.date<=t);let last='';bs.forEach(b=>{if(ctgAtt(b)&&b.date>last)last=b.date;});
+  let base=last;if(!base){const ms=st.ms||currentMembership(S,m.id,t);base=ms&&ms.start?D.add(ms.start,-1):'';}if(!base)return null;
+  const miss=bs.filter(b=>ctgMissB(b)&&b.date>base).map(b=>b.date).sort();const gap=D.diff(base,t);
+  const L=ctgSt(m.branchId);let hit=-1,from='';
+  L.forEach((s,i)=>{if(!s.on)return;let f='';if(s.k==='miss'){if(miss.length>=s.n)f=miss[s.n-1];}else if(gap>=s.n)f=D.add(base,s.n);if(f&&i>hit){hit=i;from=f;}});
+  if(hit<0)return null;
+  const cs=S.contacts.filter(c=>c.memberId===m.id&&c.date>=from).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);const lc=cs[0];
+  if(lc&&lc.result!=='연락 안 됨')return null;
+  if(lc&&D.add(lc.date,L[hit].re)>t)return null;
+  return {m,i:hit,s:L[hit],from,last,gap,miss:miss.length,retry:!!lc,wait:D.diff(from,t)};}
+function ctgList(bids){const t=today();return S.members.filter(m=>bids.includes(m.branchId)).map(m=>ctgOf(m,t)).filter(Boolean).sort((a,b)=>b.i-a.i||b.wait-a.wait||a.m.name.localeCompare(b.m.name,'ko'));}
+/* 코치의 「내 수업 회원」: 주 이용 시간 수업을 내가 맡음 · 기초반 담당 · 최근 14일 내 수업에 옴 */
+function ctgMine(m){const u=me();if(!u||u.role!=='coach')return false;const t=today();if(m.basicCoach&&m.basicCoach===u.name)return true;
+  if(m.slot&&S.classes.some(c=>c.branchId===m.branchId&&slotOfClass(c)===m.slot&&clsCoach(c,t)===u.id))return true;
+  return S.bookings.some(b=>b.memberId===m.id&&ctgAtt(b)&&b.date>D.add(t,-14)&&b.date<=t&&clsCoach(S.classes.find(c=>c.id===b.classId),b.date)===u.id);}
+const ctgBadge=(i,s)=>`<span class="ctg-b" style="color:${CTG_COL[i%8][0]};background:${CTG_COL[i%8][1]}">${CTG_NUM[i]||i+1} ${esc(s.nm||('단계 '+(i+1)))}</span>`;
+function ctgRow(x){const s=x.s;const why=s.k==='miss'?`결석·노쇼 ${x.miss}회`:`마지막 출석 ${x.last?D.md(x.last)+' ('+x.gap+'일 전)':'없음'}`;
+  return `<tr><td style="width:36%"><a href="#" data-a="member-go" data-v="${x.m.id}">${esc(x.m.name)}</a> ${ctgBadge(x.i,s)}${x.retry?' <span class="ctg-w">다시 연락</span>':x.wait>=1?` <span class="ctg-w">${x.wait}일째</span>`:''}${s.who==='admin'?' <span class="sub">· 관리자 담당</span>':''}</td><td class="sub">${why}${s.k==='miss'&&x.last?' · 마지막 출석 '+D.md(x.last):''} · 주 이용 ${esc(x.m.slot?slotLabel(x.m.slot,x.m.branchId):'없음')}</td><td class="num nowrap"><a class="icon tel" href="tel:${normPhone(x.m.phone)}" title="전화" aria-label="전화">☎</a> <button class="btn sm blue" data-a="ctg-do" data-v="${x.m.id}" data-k="${x.i}">컨택 기록</button></td></tr>`;}
+function ctgCard(){const ids=typeof scopeIds==='function'?scopeIds():BRANCHES.map(b=>b.id);const L=ctgList(ids);const u=me();const coach=u&&u.role==='coach';
+  const cnt={};L.forEach(x=>cnt[x.i]=(cnt[x.i]||0)+1);const head=Object.keys(cnt).sort().map(i=>(CTG_NUM[i]||(+i+1))+' '+cnt[i]).join(' · ');
+  ui.ctg=ui.ctg||{};const more=!!ui.ctg.more;const cut=(a,n)=>more?a:a.slice(0,n);
+  let body='';
+  if(!L.length)body='<div class="sub" style="padding:4px 0">오늘 컨택할 회원이 없어요</div>';
+  else if(coach){const mine=L.filter(x=>ctgMine(x.m)),rest=L.filter(x=>!ctgMine(x.m));
+    body=`<div class="ctg-s">내 수업 회원 ${mine.length}명 <span class="sub">내가 맡은 수업 · 기초반 담당</span></div>${mine.length?`<table class="t"><tbody>${cut(mine,6).map(ctgRow).join('')}</tbody></table>`:'<div class="sub">없음</div>'}
+     ${rest.length?`<div class="ctg-s" style="color:#666;margin-top:10px">그 외 ${esc(ids.length===1?brName(ids[0]):'지점')} ${rest.length}명 <span class="sub">다른 코치 수업 · 같이 챙겨 주세요</span></div><table class="t ctg-rest"><tbody>${cut(rest,4).map(ctgRow).join('')}</tbody></table>`:''}`;}
+  else body=`<table class="t"><tbody>${cut(L,6).map(ctgRow).join('')}</tbody></table>`;
+  const many=coach?(L.filter(x=>ctgMine(x.m)).length>6||L.filter(x=>!ctgMine(x.m)).length>4):L.length>6;
+  return `<section class="ctg-card"><div class="ctg-h"><b>📞 오늘 컨택 ${L.length}명</b>${head?`<span class="sub">${head}</span>`:''}<span style="flex:1"></span><span class="sub">컨택을 기록하면 목록에서 빠져요</span>${isAdmin()?' <a href="#" data-a="ctg-cfg" class="sub">단계 설정</a>':''}</div>${body}${many?`<div style="margin-top:6px"><button class="btn sm ghost" data-a="ctg-more">${more?'접기':'모두 보기'}</button></div>`:''}</section>`;}
+/* 홈 맨 위 */
+function ctgInject(h){const k='<section class="pane left">';const i=h.indexOf(k);if(i<0)return ctgCard()+h;const j=h.indexOf('<div class="pbody',i);const e=j<0?-1:h.indexOf('>',j);const at=e<0?i+k.length:e+1; /* 12/30 스크롤 칸(pbody) 안에 넣어야 아래 할 일이 가려지지 않음 */
+  return h.slice(0,at)+ctgCard()+h.slice(at);}
+{const _ctgH=pageHome;pageHome=function(){return ctgInject(_ctgH.apply(this,arguments));};}
+{const _ctgC=pageCoachHome;pageCoachHome=function(){return ctgInject(_ctgC.apply(this,arguments));};}
+/* 컨택 창: 단계가 채워짐 · 저장하면 그 단계 기록 */
+{const _ctgD=DRAWERS.contact;DRAWERS.contact=function(a){const d=_ctgD.apply(this,arguments);if(a&&a.ctg!=null&&!a.id){const m=member(a.memberId);const x=m&&ctgOf(m);if(x){const s=x.s;
+  d.body=`<div class="ctg-in"><div class="sub">컨택 단계 (자동으로 채워짐)</div>${ctgBadge(x.i,s)} · ${s.k==='miss'?'결석·노쇼 '+x.miss+'회':'마지막 출석 '+(x.last?D.md(x.last)+' ('+x.gap+'일 전)':'없음')} · 주 이용 ${esc(m.slot?slotLabel(m.slot,m.branchId):'없음')}<div class="sub" style="margin-top:4px">저장하면 이 단계는 완료 · 「연락 안 됨」이면 ${s.re}일 뒤 다시 떠요</div></div>`+d.body;}}return d;};}
+{const _ctgS=saveContact;saveContact=function(mid){const a=drawerState&&drawerState.arg;const n=S.contacts.length;_ctgS.apply(this,arguments);if(a&&a.ctg!=null&&S.contacts.length>n){const c=S.contacts[S.contacts.length-1];if(c&&c.memberId===mid){const m=member(mid);const st=m?ctgSt(m.branchId)[a.ctg]:null;c.ctg=st?st.nm:'';}}};}
+/* 설정 › 도구 맨 위: 단계 입력 */
+function ctgCfgHTML(){const ids=typeof scopeIds==='function'?scopeIds():BRANCHES.map(b=>b.id);ui.ctg=ui.ctg||{};if(!ui.ctg.br||!ids.includes(ui.ctg.br))ui.ctg.br=ids[0];const bid=ui.ctg.br;
+  const L=ui.ctg.draft&&ui.ctg.draft.bid===bid?ui.ctg.draft.st:ctgSt(bid);
+  const r=(s,i)=>`<tr data-i="${i}"><td style="width:34px"><input type="checkbox" class="ctg-on" ${s.on?'checked':''} aria-label="${i+1}단계 켜기"></td><td>${CTG_NUM[i]||i+1} <input class="f ctg-nm" value="${esc(s.nm)}" style="width:110px;display:inline-block;padding:3px 6px" aria-label="단계 이름"></td>
+   <td><select class="f ctg-k" style="width:auto;display:inline-block;padding:3px 6px"><option value="miss" ${s.k==='miss'?'selected':''}>예약하고 안 온 날(결석·노쇼)</option><option value="gap" ${s.k==='gap'?'selected':''}>마지막 출석 후</option></select> <input class="f ctg-n" inputmode="numeric" value="${s.n}" style="width:52px;display:inline-block;padding:3px 6px" aria-label="기준 숫자"> ${s.k==='miss'?'회':'일'}</td>
+   <td>연락 안 됨이면 <input class="f ctg-re" inputmode="numeric" value="${s.re}" style="width:46px;display:inline-block;padding:3px 6px" aria-label="다시 띄우는 날"> 일 뒤</td>
+   <td><select class="f ctg-who" style="width:auto;padding:3px 6px"><option value="coach" ${s.who==='coach'?'selected':''}>담당 코치</option><option value="admin" ${s.who==='admin'?'selected':''}>관리자</option></select></td><td><button class="btn sm ghost" data-a="ctg-del" data-v="${i}" title="이 단계 빼기" aria-label="이 단계 빼기">✕</button></td></tr>`;
+  return `<section class="card ctg-cfg" id="ctg-cfg"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap"><b style="font-size:16px">📞 컨택 시점 (단계)</b>${ids.length>1?`<select class="f" id="ctg-br" style="width:auto">${ids.map(b=>`<option value="${b}" ${b===bid?'selected':''}>${esc(brName(b))}</option>`).join('')}</select>`:`<span class="sub">${esc(brName(bid))}</span>`}<span class="sub">지점마다 따로 · 아래 단계일수록 늦은 단계 · 저장하면 바로 적용</span></div>
+   <table class="t"><tr><th></th><th>단계 이름</th><th>기준</th><th>다시 띄우기</th><th>누가</th><th></th></tr>${L.map(r).join('')}</table>
+   <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button class="btn sm" data-a="ctg-add" ${L.length>=8?'disabled':''}>+ 단계 추가</button><button class="btn sm ghost" data-a="ctg-reset">기본값으로</button><span class="sub">휴회 · 회원권 끝난 회원은 빠져요 · 다시 출석하면 처음 단계부터</span><span style="flex:1"></span><button class="btn sm blue" data-a="ctg-save">저장</button></div><div class="err" id="ctg-err"></div></section>`;}
+function ctgRead(){return [...document.querySelectorAll('#ctg-cfg tr[data-i]')].map(tr=>({on:tr.querySelector('.ctg-on').checked,nm:tr.querySelector('.ctg-nm').value.trim(),k:tr.querySelector('.ctg-k').value,n:tr.querySelector('.ctg-n').value.trim(),re:tr.querySelector('.ctg-re').value.trim(),who:tr.querySelector('.ctg-who').value}));}
+{const _ctgPg=page;page=function(){const h=_ctgPg.apply(this,arguments);if(ui.tab!=='tools'||!isAdmin())return h;const k='<section class="pane';const i=h.indexOf(k);const card=ctgCfgHTML();if(i<0)return card+h;const j=h.indexOf('>',i);return h.slice(0,j+1)+card+h.slice(j+1);};}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="ctg-"]');if(!el)return;e.preventDefault();e.stopPropagation();const a=el.dataset.a;ui.ctg=ui.ctg||{};
+  if(a==='ctg-do'){drawer('contact',{memberId:el.dataset.v,ctg:+el.dataset.k});return;}
+  if(a==='ctg-more'){ui.ctg.more=!ui.ctg.more;render();return;}
+  if(a==='ctg-cfg'){ui.tab='tools';ui.from=null;render();setTimeout(()=>{const c=document.getElementById('ctg-cfg');if(c)c.scrollIntoView({block:'start'});},0);return;}
+  const bid=ui.ctg.br;
+  if(a==='ctg-add'){const L=ctgRead();if(L.length>=8)return;const lst=L[L.length-1];L.push({on:true,nm:'새 단계',k:'gap',n:lst&&lst.k==='gap'?(+lst.n||14)+7:21,re:3,who:'admin'});ui.ctg.draft={bid,st:L};render();return;}
+  if(a==='ctg-del'){const L=ctgRead();if(L.length<=1){toast('단계는 1개 이상 있어야 해요 (끄려면 체크를 빼세요)','bad');return;}L.splice(+el.dataset.v,1);ui.ctg.draft={bid,st:L};render();return;}
+  if(a==='ctg-reset'){ui.ctg.draft={bid,st:CTG_ST0.map(x=>Object.assign({},x))};render();toast('기본값을 채웠어요 · [저장]을 눌러야 적용돼요','ok');return;}
+  if(a==='ctg-save'){const L=ctgRead();const err=document.getElementById('ctg-err');
+    for(let i=0;i<L.length;i++){const s=L[i];if(!s.nm){err.textContent=(i+1)+'단계 이름을 적어 주세요';return;}const n=parseInt(s.n,10),re=parseInt(s.re,10);if(!(n>0)||String(n)!==String(s.n).replace(/^0+/,'')){err.textContent=`${i+1}단계 기준은 1 이상의 숫자로 적어 주세요`;return;}if(!(re>0)){err.textContent=`${i+1}단계 다시 띄우는 날은 1 이상의 숫자로 적어 주세요`;return;}s.n=n;s.re=re;}
+    ctgStSet(bid,L);ui.ctg.draft=null;commit('컨택 단계 설정',`${brName(bid)} · `+L.filter(s=>s.on).map(s=>`${s.nm} ${s.n}${s.k==='miss'?'회':'일'}`).join(' · '));render();toast('컨택 단계를 저장했어요','ok');return;}
+},true);
+document.addEventListener('change',e=>{if(e.target.id==='ctg-br'){ui.ctg=ui.ctg||{};ui.ctg.br=e.target.value;ui.ctg.draft=null;render();return;}
+  if(e.target.classList&&e.target.classList.contains('ctg-k')){ui.ctg=ui.ctg||{};ui.ctg.draft={bid:ui.ctg.br,st:ctgRead()};render();}});
 
 kvInit().then(()=>boot());
 </script></body></html>
