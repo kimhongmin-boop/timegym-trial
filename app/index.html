@@ -428,6 +428,7 @@ html[data-theme=dark] .scx .scl.chg,html[data-theme=dark] .scx .scl.ed{color:#1d
 .s-hero .msb{margin:4px 0 0;height:64px;box-sizing:border-box;padding:9px 12px;display:flex;flex-direction:column;justify-content:center;border-radius:10px}.s-hero .msb .dd{font-size:20px}.s-hero .msb .bb{margin-top:6px;height:5px}.s-hero .msb .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.s-hero .msb .btn2{min-height:26px;padding:2px 8px;margin-left:4px;flex:none}
 .cpb{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px;margin-bottom:6px}.cpb .sbc button span{font-weight:500;opacity:.7}.cpb .sbc button.dim{opacity:.5}
 .tpc{padding:10px 12px!important;background:#fff8e6!important;border:1px solid #ffd8a8!important}.tpr{display:flex;align-items:center;gap:8px}.tpt{flex:1;font-size:14px;line-height:1.45}.tpr .btn{flex:none;padding:6px 10px}.tsb{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14px}.fl .tm1{border-style:dashed}.fl .tm1.on{background:#1864ab;border-color:#1864ab;color:#fff}.tm3{font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#1864ab;border-radius:99px;padding:1px 7px;margin-left:4px}
+.sbs-r{display:flex;align-items:center;gap:10px}.sbs-b{flex:none;border:1.5px solid #d0d5d2;background:#fff;border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;color:inherit}.sbs-x{flex:none;border:0;background:none;color:#888;font-size:13px;padding:4px}.sbs-sum{background:#fff8db;border-color:#f5d46b}.sbs-l{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #eef0ef}.sbs-l label{flex:1;min-width:0;font-size:15px}.sbs-l.on label{font-weight:700}.sbs-s{flex:none;max-width:58%;border:1.5px solid #d0d5d2;border-radius:10px;padding:7px 8px;font-size:14px;font-weight:600;background:#fff;color:inherit}.sbs-l.on .sbs-s{border-color:#f5c518;background:#fff8db}
 .sbx{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px}.sbq{font-size:15px}.sbc{display:flex;gap:6px;flex-wrap:wrap}.sbc button{border:1px solid #ced4da;background:#fff;border-radius:10px;padding:9px 12px;font-weight:700;font-size:14px}.sbc button.on{background:var(--red,#b8002e);color:#fff;border-color:transparent}.sbt{font-style:normal;font-size:11px;font-weight:800;color:#1864ab;background:#e7f5ff;border-radius:99px;padding:1px 6px;margin-left:4px}
 .cht{display:inline-block;font-style:normal;font-size:10px;font-weight:900;letter-spacing:.04em;background:#e6b800;color:#111;border-radius:4px;padding:1px 5px;vertical-align:middle;line-height:1.4}
 .lgc .lgpre{background:#fff8e6;color:#7a5a00;border-radius:10px;padding:8px 10px;font-size:13px;margin:6px 0}
@@ -499,7 +500,7 @@ function elSend(msg,detail){try{msg=String(msg||'').slice(0,300);if(!msg||EL.n>=
   fetch(SB+'/rest/v1/rpc/e_log',{method:'POST',headers:{'apikey':SBKEY,'Content-Type':'application/json'},body:JSON.stringify({p:{src:'member',token:tk,ver:VER,screen:(()=>{try{return ui.tab||''}catch(_){return ''}})(),msg,detail:String(detail||'').slice(0,1500),ua:navigator.userAgent}})}).catch(()=>{});}catch(_){}}
 window.addEventListener('error',e=>{if(!e.message)return;elSend(e.message,String(e.filename||'').split('/').pop()+':'+(e.lineno||'')+':'+(e.colno||'')+'\n'+((e.error&&e.error.stack)||'').slice(0,1200));});
 window.addEventListener('unhandledrejection',e=>{const r=e.reason;const m=String((r&&r.message)||r);if(m==='NET'||/Failed to fetch|Load failed|NetworkError/.test(m))return;elSend('Promise: '+m,(r&&r.stack)||'');});
-const VER='link-3.94',VER_DATE='2026-12-29';const PROD='1'==='1';
+const VER='link-3.95',VER_DATE='2026-12-29';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -1114,8 +1115,10 @@ async function scSave(P,rx){if(SC.k!==scKey())return;const st=scGrab(P);st.at=nu
  const args={p_token:L.token,p_part:P.p,p_sc:v};if(RD.d)args.p_d=RD.d;
  try{await rpc('m_record_sc',args);SC.map[P.p]=v||null;}catch(e){if(sum)toast('바꾼 내용은 저장하지 못했어요 · 잠시 뒤 다시 저장해 주세요');}}
 /* 12/29 머신 대체(RxD): 지점 기본표(서버 v32) · WOD 줄에서 Ski 500m 같은 줄을 찾아 「무엇으로 했나요?」 · 기록에 sub(서버 v31) · 같은 Rx 순위 */
+/* 12/30 화면 이름: C2 Bike → Erg Bike (저장 이름 · 기본표 키는 그대로) */
+const subLb=s=>String(s==null?'':s).replace(/C2 ?Bike/g,'Erg Bike');
 const SUB_ALL=['Run','Row','Ski','C2 Bike','Assault Bike'];
-const SUB_RX=[['C2 Bike',/\b(c2\s*bike|bike\s*-?\s*erg)\b/i],['Assault Bike',/\b(assault(\s*bike)?|aab|air\s*bike)\b/i],['Ski',/\bski(\s*-?\s*erg)?\b/i],['Row',/\b(c2\s*)?row(ing)?\b/i],['Run',/\brun(ning)?\b/i]];
+const SUB_RX=[['C2 Bike',/\b(c2\s*bike|bike\s*-?\s*erg|erg\s*-?\s*bike)\b/i],['Assault Bike',/\b(assault(\s*bike)?|aab|air\s*bike)\b/i],['Ski',/\bski(\s*-?\s*erg)?\b/i],['Row',/\b(c2\s*)?row(ing)?\b/i],['Run',/\brun(ning)?\b/i]];
 let SBX={v:null,busy:false,at:0};
 async function subLoad(){SBX.busy=true;try{SBX.v=await rpc('m_subtbl',{p_token:L.token})||{};}catch(e){SBX.v={};}SBX.busy=false;SBX.at=Date.now();render();}
 function subLine(line){const s=String(line||'');/* 12/30 「800m Run/Ski」처럼 한 줄에 머신 여러 개 → 적힌 순서대로 · 적힌 머신은 모두 「그대로」 */
@@ -1142,14 +1145,20 @@ function subPairs(s){const out={};const re=new RegExp(SUB_NM+'(\\d?)>'+SUB_NM,'g
 function subKeys(ls){const n={};ls.forEach(L=>{n[L.from]=(n[L.from]||0)+1;L.key=L.from+(n[L.from]>1?n[L.from]:'');});return ls;}
 const subEnc=o=>Object.keys(o).filter(k=>o[k]).map(k=>k.replace(/\s+/g,'')+'>'+o[k].replace(/\s+/g,'')).join(' ');
 const subTo=s=>{const o=subPairs(s);return Object.keys(o).map(k=>o[k]).join(' · ');};
-const subTag=x=>x&&x.sub&&subTo(x.sub)?` <i class="sbt">🔁 ${esc(subTo(x.sub))}</i>`:'';
+const subTag=x=>x&&x.sub&&subTo(x.sub)?` <i class="sbt">🔁 ${esc(subLb(subTo(x.sub)))}</i>`:'';
 function subOpts(P){const v=SBX.v;if(!v||!v.tbl||!v.tbl.d)return [];const g=v.g==='f'?'f':'m';const off=(v.tbl.off||{})[(RD.d||D.now.slice(0,10))+'|'+P.p]||[];
  return subKeys(String(P.descr||'').split('\n').map(subLine).filter(Boolean)).map(L=>({...L,am:L.a[g],opts:SUB_ALL.filter(k=>!L.alt.includes(k)&&!off.includes(k)).map(k=>{const r=subConv(v.tbl,L.from,k,L.unit,g,L.a[g]);return {k,v:r&&r.v,u:r&&r.u};}).filter(o=>o.v!=null)})).filter(L=>L.opts.length);}
 function subCur(P){ui.sub=ui.sub||{};const k=(RD.d||'')+'|'+P.p;if(ui.sub[k]!==undefined)return ui.sub[k];const me=(P.rank_br||[]).find(x=>x.me)||(P.rank_all||[]).find(x=>x.me);return me&&me.sub||'';}
 function subPick(P,locked){if(P.kind==='none'||P.kind==='weight')return '';if(SBX.v===null||(Date.now()-SBX.at>600000&&!SBX.busy)){if(!SBX.busy)subLoad();if(SBX.v===null)return '';}
  const ls=subOpts(P);if(!ls.length)return '';const cur=subPairs(subCur(P));
  if(locked){const t=Object.keys(cur).map(k=>k+' → '+cur[k]).join(' · ');return t?`<div class="sbx"><div class="sub">🔁 ${esc(t)}</div></div>`:'';}
- return `<div class="sbx">${ls.map(L=>{const v=cur[L.key]||'';return `<b class="sbq">🔁 ${esc(L.nm)} ${esc(subFmt(L.am,L.unit))}, 무엇으로 했나요?</b><div class="sbc"><button class="${v?'':'on'}" data-a="sbp" data-v="${esc(P.p)}|${esc(L.key)}|">${esc(L.nm)} 그대로</button>${L.opts.map(o=>`<button class="${v===o.k?'on':''}" data-a="sbp" data-v="${esc(P.p)}|${esc(L.key)}|${esc(o.k)}">${esc(o.k)} ${esc(subFmt(o.v,o.u))}</button>`).join('')}</div>`;}).join('')}<div class="sub">바꿔서 해도 같은 Rx 순위예요 · 순위에 「🔁 ${esc(subTo(subEnc(cur))||'Row')}」처럼 보여요</div></div>`;}
+ /* 12/30 간단하게: 처음엔 한 칸 → [바꾼 머신 고르기] → 머신 줄당 고르기 상자 한 줄 → 고른 뒤엔 요약 한 줄 + [고치기] */
+ const k=(RD.d||'')+'|'+P.p;ui.sbOpen=ui.sbOpen||{};const open=!!ui.sbOpen[k];
+ const chg=ls.map(L=>{const v=cur[L.key];if(!v)return null;const o=L.opts.find(x=>x.k===v);return esc(L.nm)+' '+esc(subFmt(L.am,L.unit))+' → '+esc(subLb(v))+(o?' '+esc(subFmt(o.v,o.u)):'');}).filter(Boolean);
+ const tag=esc(subLb(subTo(subEnc(cur))));
+ if(!open)return chg.length?`<div class="sbx sbs-sum"><div class="sbs-r"><div style="flex:1;min-width:0"><b class="sbq">🔁 ${chg.join(' · ')}</b><div class="sub">순위에 「🔁 ${tag}」로 보여요 · 같은 Rx 순위</div></div><button class="sbs-b" data-a="sbo" data-v="${esc(P.p)}">고치기</button></div></div>`
+  :`<div class="sbx"><div class="sbs-r"><div style="flex:1;min-width:0"><b class="sbq">🔁 머신을 바꿔서 했나요?</b><div class="sub">WOD 그대로 했으면 안 눌러도 돼요</div></div><button class="sbs-b" data-a="sbo" data-v="${esc(P.p)}">바꾼 머신 고르기</button></div></div>`;
+ return `<div class="sbx"><div class="sbs-r"><b class="sbq" style="flex:1">🔁 바꾼 머신만 고르세요</b><button class="sbs-x" data-a="sbo" data-v="${esc(P.p)}" aria-label="접기">접기 ▴</button></div>${ls.map(L=>{const v=cur[L.key]||'';const id='sbs-'+esc(P.p)+'-'+esc(L.key);return `<div class="sbs-l${v?' on':''}"><label for="${id}">${esc(L.nm)} ${esc(subFmt(L.am,L.unit))}</label><select id="${id}" class="sbs-s" data-c="sbs" data-v="${esc(P.p)}|${esc(L.key)}"><option value="" ${v?'':'selected'}>그대로</option>${L.opts.map(o=>`<option value="${esc(o.k)}" ${v===o.k?'selected':''}>${esc(subLb(o.k))} ${esc(subFmt(o.v,o.u))}</option>`).join('')}</select></div>`;}).join('')}<div class="sub">${chg.length?'🔁 '+chg.join(' · ')+' · ':''}바꿔도 같은 Rx 순위예요</div></div>`;}
 async function subSave(P){if(!subOpts(P).length)return;const k=(RD.d||'')+'|'+P.p;if(!ui.sub||ui.sub[k]===undefined)return;const args={p_token:L.token,p_part:P.p,p_sub:ui.sub[k]||''};if(RD.d)args.p_d=RD.d;
  try{await rpc('m_record_sub',args);}catch(e){if(ui.sub[k])toast('대체 머신은 저장하지 못했어요 · 잠시 뒤 다시 저장해 주세요');}}
 function vWodPast(){const ps=curParts();if(!ps.length)return `${rdBar()}<div class="card"><b>${md(RD.d)}에는 WOD가 없어요</b></div>`;
@@ -1219,7 +1228,7 @@ async function shrMake(r){const W=1080,H=1350,cv=document.createElement('canvas'
   x.fillStyle='#9fdcb0';x.font='700 40px "Noto Sans KR",system-ui,sans-serif';x.fillText(r.tag+' · '+r.d.replace(/-/g,'.'),80,150);
   x.fillStyle='#ffffff';shrFit(x,r.title,920,96,'800');x.fillText(r.title,80,290);
   shrFit(x,r.val,920,190,'800');x.fillText(r.val,80,520);
-  x.fillStyle='#cfd8d2';x.font='500 42px "Noto Sans KR",system-ui,sans-serif';const who=meDisp()||'';x.fillText([who,r.sub].filter(Boolean).join(' · '),80,620);
+  x.fillStyle='#cfd8d2';x.font='500 42px "Noto Sans KR",system-ui,sans-serif';const who=meDisp()||'';x.fillText([who,r.sub&&subLb(subTo(r.sub))].filter(Boolean).join(' · '),80,620);
   x.font='800 46px "Noto Sans KR",system-ui,sans-serif';x.fillStyle='#ffffff';x.fillText('TIME',80,800);const tw=x.measureText('TIME').width;
   x.font='400 30px "Noto Sans KR",system-ui,sans-serif';x.fillStyle='#cfd8d2';x.fillText('C R O S S F I T',80+tw+24,798);
   x.font='500 36px "Noto Sans KR",system-ui,sans-serif';x.fillStyle='#9fb0a5';const br=D.me.branch||'';x.fillText(br,W-80-x.measureText(br).width,798);
@@ -1645,6 +1654,7 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('.pad butto
 /* 12/29 창 안에서 누르고 밖에서 놓으면 창이 닫히던 문제: 누른 곳을 기억해 창 안에서 시작했으면 닫지 않음 */
 document.addEventListener('pointerdown',e=>{window.__pdT=e.target;},true);document.addEventListener('click',()=>{setTimeout(()=>{window.__pdT=null;},0);},true);
 /* ---- 동작 ---- */
+document.addEventListener('change',e=>{const el=e.target.closest('[data-c="sbs"]');if(!el)return;keepDraft();try{el.blur();}catch(_){}const P=curPart();const [,fr]=el.dataset.v.split('|');const to=el.value;ui.sub=ui.sub||{};const k=(RD.d||'')+'|'+P.p;const o=subPairs(subCur(P));if(to)o[fr]=to;else delete o[fr];ui.sub[k]=subEnc(o);render();});
 document.addEventListener('change',e=>{const el=e.target.closest('[data-c="hbr"]');if(!el)return;const v=el.value;ui.br=v===D.me.branch?null:v;if(curBr()&&XB.br!==curBr()){XB.classes=null;XB.br=null;}render();if(curBr())xbLoad();});
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]');if(!el)return;
  if(el.dataset.a==='sheet-x'&&!e.target.closest('button[data-a="sheet-x"]')&&(e.target.closest('[data-stop]')||(window.__pdT&&window.__pdT.closest&&window.__pdT.closest('[data-stop]'))))return;
@@ -1825,6 +1835,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
    const args={p_sort:x.sort,p_display:x.display,p_raw:raw.trim(),p_rx:rx};if(curParts().length>1||P.p!=='A')args.p_part=P.p;if(P.team&&!RD.d)args.p_team=tm;if(RD.d)args.p_d=RD.d;
    if(!rx)scGrab(P);
    if(await act('m_record',args,tm&&tm.length&&!RD.d?'팀 기록 저장 · 팀원에게도 들어갔어요':'기록 저장 · 순위에 올라갔어요')){await scSave(P,rx);await subSave(P);ui.draft={};ui.draftBy[P.p]={};ui.capOn=null;ui.cpL=null;if(RD.d){await rdLoad(RD.d);rdDays().then(render);}mrLoad();render();rmShow(P,RD.d||D.now.slice(0,10));}break;}
+  case 'sbo':{keepDraft();const P=curPart();const k=(RD.d||'')+'|'+P.p;ui.sbOpen=ui.sbOpen||{};ui.sbOpen[k]=!ui.sbOpen[k];render();break;}
   case 'sbp':{keepDraft();const P=curPart();const [,fr,to]=v.split('|');ui.sub=ui.sub||{};const k=(RD.d||'')+'|'+P.p;const o=subPairs(subCur(P));if(to)o[fr]=to;else delete o[fr];ui.sub[k]=subEnc(o);render();break;}
   case 'sce':{keepDraft();const P=curPart();const st=scGrab(P);ui.scLineV=null;st.at=+v;render();setTimeout(()=>{const e=document.getElementById('sc-line');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}},30);break;}
   case 'sco':{keepDraft();const P=curPart();const st=scGrab(P);ui.scLineV=null;st.at=null;render();break;}
