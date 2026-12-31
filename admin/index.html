@@ -1331,6 +1331,8 @@ html.mo-on .lk-bg{display:none}
 .cpz-n{width:84px;text-align:center}
 
 .cpz-rr{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line,#e9ecef)}.cpz-ri{width:38px;height:38px;object-fit:contain;flex:none}.cpz-rm{flex:1;min-width:0}.cpz-r1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cpz-rb{display:flex;gap:6px;flex:none}.cpz-home{margin-bottom:12px}.cpz-md{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-bottom:10px}
+
+.pnt-upr td{padding-top:4px;padding-bottom:4px;border-top:none}.pnt-upn{display:inline-block;padding-left:18px;position:relative;white-space:nowrap;font-size:13px}.pnt-upn::before{content:'';position:absolute;left:6px;top:-2px;width:7px;height:10px;border-left:1.5px solid #ced4da;border-bottom:1.5px solid #ced4da}.pnt-upk{white-space:nowrap}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1407,7 +1409,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.264';
+const APP_VERSION = '0.1.265';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -10511,10 +10513,16 @@ function pntCfg(){const st=S.settings;if(!st.points||typeof st.points!=='object'
   if(P.on==null)P.on=false;if(!P.won)P.won=10;
   if(!P.rules||typeof P.rules!=='object')P.rules={att:{on:true,p:30},w3:{on:true,p:50},first:{on:true,p:50}};
   PNT_RULE.forEach(([k])=>{if(!P.rules[k])P.rules[k]={on:false,p:PNT_DEF[k]||0};});
+  pntUpFix(P.rules.up);
   if(!P.rules.w3.n)P.rules.w3.n=4; /* 12/24 주 3회 → 주 4회 (횟수는 포인트 설정에서 직접 바꿀 수 있음) */
   if(!Array.isArray(P.reasons))P.reasons=[{n:'친구 소개 등록',p:500},{n:'재결제',p:300},{n:'이벤트 참여',p:100}];
   if(!Array.isArray(P.shop))P.shop=[{n:'음료 (아메리카노 · 이온음료)',p:200},{n:'프로틴 바',p:300},{n:'TIME GYM 티셔츠',p:1500},{n:'PT 1회',p:3000}];
   if(P.shop_open==null)P.shop_open=false;return P;}
+/* 12/31 리그 승급 포인트를 단계마다 (서버 v45 · rules.up.t = {"1":브론즈,"2":실버,...}) */
+function pntUpTiers(){return (typeof LQ_TIER!=='undefined'?LQ_TIER:[['아이언'],['브론즈'],['실버'],['골드'],['플래티넘']]).map(t=>t[0]);}
+function pntUpFix(u){if(!u)return;if(!u.t||typeof u.t!=='object')u.t={};const n=pntUpTiers().length;for(let i=1;i<n;i++)if(u.t[i]==null||isNaN(+u.t[i]))u.t[i]=+u.p||0;}
+function pntUpVals(u){const n=pntUpTiers().length;const a=[];for(let i=1;i<n;i++)a.push(+((u.t||{})[i]??u.p)||0);return a;}
+function pntUpTxt(u){const a=pntUpVals(u);const lo=Math.min(...a),hi=Math.max(...a);return lo===hi?pntN(hi)+'P':pntN(lo)+'~'+pntN(hi)+'P';}
 function pntOn(){return !!pntCfg().on;}
 function pntPayload(){const P=pntCfg();return {on:!!P.on,won:P.won,rules:P.rules,shop_open:!!P.shop_open,shop:P.shop};}
 const pnt={h:'',busy:false,at:0,stats:null,m:{},tab:'rules',ed:null};
@@ -10526,13 +10534,13 @@ const pntN=n=>Number(n||0).toLocaleString();
 function pntSw(on,a,v){return `<button type="button" class="pnt-sw ${on?'on':''}" ${a?`data-a="${a}" data-v="${v||''}"`:'disabled'} aria-pressed="${!!on}" aria-label="${on?'켜짐':'꺼짐'}"><i></i></button>`;}
 /* ---------- 리그 · 포인트 탭의 한 줄 요약 ---------- */
 function pntFold(){try{return localStorage.getItem('tg_pntfold')==='1';}catch(e){return false;}}
-function pntSum(P){const on=P.rules;return `적립 규칙 ${PNT_RULE.filter(([k])=>on[k].on).length}개 (${PNT_RULE.filter(([k])=>on[k].on).map(([k,n])=>(k==='w3'?'주 '+(on.w3.n||4)+'회':n.replace('수업 ','').replace('등록 후 ','').replace(' 받기',''))+' '+pntN(on[k].p)+'P').join(' · ')||'없음'}) · 지급 사유 ${P.reasons.length}개 · 사용처 ${P.shop.length}개`;}
+function pntSum(P){const on=P.rules;return `적립 규칙 ${PNT_RULE.filter(([k])=>on[k].on).length}개 (${PNT_RULE.filter(([k])=>on[k].on).map(([k,n])=>(k==='w3'?'주 '+(on.w3.n||4)+'회':n.replace('수업 ','').replace('등록 후 ','').replace(' 받기',''))+' '+(k==='up'?pntUpTxt(on.up):pntN(on[k].p)+'P')).join(' · ')||'없음'}) · 지급 사유 ${P.reasons.length}개 · 사용처 ${P.shop.length}개`;}
 /* 12/28 한 달 예상 적립 (1인) · 1P = won원 */
 function pntEst(){const e=pnt.ed||pntCfg();const r=e.rules;const won=e.won||10;const W=30/7;
   const row=f=>{const att=r.att.on?r.att.p*f*W:0;const w3=r.w3.on&&f>=(r.w3.n||4)?r.w3.p*W:0;const p=Math.round((att+w3)/100)*100;return `<div class="pnt-er"><span>주 ${f}회 회원</span><b>약 ${pntN(p)}P · ${(p*won/10000).toFixed(1).replace(/\.0$/,'')}만 원</b></div>`;};
-  const x=(k,l)=>r[k]&&r[k].on?`<div class="pnt-er"><span>${l}</span><b>${pntN(r[k].p)}P</b></div>`:'';
+  const x=(k,l)=>r[k]&&r[k].on?`<div class="pnt-er"><span>${l}</span><b>${k==='up'?pntUpTxt(r.up):pntN(r[k].p)+'P'}</b></div>`:'';
   return `<b>한 달 예상 적립 (1인 · 출석만)</b>${[2,3,4,5].map(row).join('')}<div class="sub" style="margin-top:6px">1P = ${won}원 · 한 달 30일 기준</div>
-   ${['lg','memo','up'].some(k=>r[k].on)?`<div class="pnt-eh">리그</div>${x('lg','배지 1개')}${x('memo','기념 배지 1개')}${x('up','승급 1번')}`:''}
+   ${['lg','memo','up'].some(k=>r[k].on)?`<div class="pnt-eh">리그</div>${x('lg','배지 1개')}${x('memo','기념 배지 1개')}${x('up','승급 1번 (단계별)')}`:''}
    ${['tb1','tb2','tbme','tball','mis'].some(k=>r[k].on)?`<div class="pnt-eh">팀 대항전 · 미션 (시작 후)</div>${x('tb1','1위 지점')}${x('tb2','2위 지점')}${x('tbme','개인 목표')}${x('tball','전체 목표')}${x('mis','미션 1번')}`:''}
    <div class="pnt-enote">숫자를 바꾸면 바로 다시 계산돼요</div>`;}
 function pntEstUp(){const x=document.getElementById('pnt-est');if(x)x.innerHTML=pntEst();const d=document.getElementById('pnt-dirty');if(d)d.style.display=pnt.dirty?'':'none';const sv=document.querySelector('[data-a="pnt-save"]');if(sv)sv.classList.toggle('pri',!!pnt.dirty);}
@@ -10547,7 +10555,7 @@ function pntCard(){if(!isAdmin())return '';const P=pntCfg();const hq=me().role==
   if(fold)return `<div class="card pnt-card" style="grid-column:1/-1;margin-bottom:14px">${head}<div class="sub" style="margin-top:6px">${pntSum(P)}</div></div>`;
   return `<div class="card pnt-card pnt-in" style="grid-column:1/-1;margin-bottom:14px">${head}
    <div class="pnt-grid"><div id="pnt-box">${pntBody()}</div><div class="pnt-est" id="pnt-est">${pntEst()}</div></div></div>`;}
-function pntCheck(e){if(PNT_RULE.some(([k])=>e.rules[k].p>100000))return '적립 포인트는 100,000P 이하로 적어 주세요.';if(e.reasons.some(x=>!x.n)||e.shop.some(x=>!x.n))return '이름이 빈 줄이 있어요.';return '';}
+function pntCheck(e){if(PNT_RULE.some(([k])=>e.rules[k].p>100000)||pntUpVals(e.rules.up||{}).some(v=>v>100000))return '적립 포인트는 100,000P 이하로 적어 주세요.';if(e.reasons.some(x=>!x.n)||e.shop.some(x=>!x.n))return '이름이 빈 줄이 있어요.';return '';}
 function pntApply(e){const P=pntCfg();const was=P.on;const diff=[];PNT_RULE.forEach(([k,n])=>{const a=P.rules[k],b=e.rules[k];if(a.on!==b.on||a.p!==b.p)diff.push(`${n} ${a.on?a.p+'P':'꺼짐'}→${b.on?b.p+'P':'꺼짐'}`);if(k==='w3'&&(a.n||4)!==(b.n||4))diff.push(`주 ${a.n||4}회 → 주 ${b.n||4}회 출석`);});
   if(was!==e.on)diff.unshift(e.on?'포인트 켜기':'포인트 끄기');if(JSON.stringify(P.reasons)!==JSON.stringify(e.reasons))diff.push('지급 사유');if(JSON.stringify(P.shop)!==JSON.stringify(e.shop)||P.shop_open!==e.shop_open)diff.push('사용처'+(e.shop_open?' · 공개':''));
   Object.assign(P,JSON.parse(JSON.stringify({on:e.on,won:e.won,rules:e.rules,reasons:e.reasons,shop:e.shop,shop_open:e.shop_open})));pnt.ed=null;pnt.dirty=false;
@@ -10558,7 +10566,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closes
 function pntBody(){const e=pnt.ed;const hq=me().role==='hq';const ro=hq?'':'disabled';const t=pnt.tab;
   const tabs=[['rules','적립 규칙'],['give','지급 사유'],['shop','사용처 (교환)'],['sum','합계']];
   let b='';
-  if(t==='rules')b=`<table class="t"><thead><tr><th>켜기</th><th>활동</th><th style="text-align:right">포인트 (직접 입력)</th><th>받는 때</th></tr></thead><tbody>${PNT_RULE.map(([k,n,c,g,later],i)=>(i===0||PNT_RULE[i-1][3]!==g?`<tr class="pnt-gh"><td colspan="4">${g}${later?' <span class="sub">· 팀 대항전 · 미션 기능과 함께 시작해요 (지금 숫자를 넣어 두면 그대로 써요)</span>':''}</td></tr>`:'')+`<tr style="${e.rules[k].on?'':'color:#999'}"><td>${pntSw(e.rules[k].on,hq?'pnt-rk':'',k)}</td><td><b>${k==='w3'?'주 '+(e.rules.w3.n||4)+'회 출석':n}</b></td><td style="text-align:right"><input class="f pnt-rp" data-k="${k}" inputmode="numeric" value="${e.rules[k].p}" style="width:70px;text-align:right" ${ro}> P</td><td class="sub">${k==='w3'?`월~일 한 주에 1번 · <select class="f pnt-wn" style="width:auto;display:inline-block;padding:2px 6px" ${ro}>${[2,3,4,5,6,7].map(x=>`<option value="${x}" ${(e.rules.w3.n||4)===x?'selected':''}>${x}</option>`).join('')}</select>번째 출석한 날`:c}</td></tr>`).join('')}</tbody></table>
+  if(t==='rules')b=`<table class="t"><thead><tr><th>켜기</th><th>활동</th><th style="text-align:right">포인트 (직접 입력)</th><th>받는 때</th></tr></thead><tbody>${PNT_RULE.map(([k,n,c,g,later],i)=>(i===0||PNT_RULE[i-1][3]!==g?`<tr class="pnt-gh"><td colspan="4">${g}${later?' <span class="sub">· 팀 대항전 · 미션 기능과 함께 시작해요 (지금 숫자를 넣어 두면 그대로 써요)</span>':''}</td></tr>`:'')+`<tr style="${e.rules[k].on?'':'color:#999'}"><td>${pntSw(e.rules[k].on,hq?'pnt-rk':'',k)}</td><td><b>${k==='w3'?'주 '+(e.rules.w3.n||4)+'회 출석':n}</b></td><td style="text-align:right">${k==='up'?'<span class="sub pnt-upk">단계별 ↓</span>':`<input class="f pnt-rp" data-k="${k}" inputmode="numeric" value="${e.rules[k].p}" style="width:70px;text-align:right" ${ro}> P`}</td><td class="sub">${k==='up'?'단계마다 아래 포인트 · 소급 없음':k==='w3'?`월~일 한 주에 1번 · <select class="f pnt-wn" style="width:auto;display:inline-block;padding:2px 6px" ${ro}>${[2,3,4,5,6,7].map(x=>`<option value="${x}" ${(e.rules.w3.n||4)===x?'selected':''}>${x}</option>`).join('')}</select>번째 출석한 날`:c}</td></tr>`+(k==='up'?pntUpRows(e,ro):'')).join('')}</tbody></table>
     <div class="sub" style="margin-top:8px;line-height:1.7">숫자를 바꾸면 그 뒤 적립부터 적용 · 이미 받은 포인트는 그대로 · 변경 기록에 남아요<br>예약만 하고 결석하면 적립 안 됨 · 출석을 취소하면 그날 출석 포인트도 빠져요 · 코치(직원 회원)도 적립돼요</div>`;
   else if(t==='give'||t==='shop'){const L=t==='give'?e.reasons:e.shop;b=`<table class="t"><thead><tr><th>${t==='give'?'지급 사유':'상품'}</th><th style="text-align:right">포인트</th><th></th></tr></thead><tbody>${L.map((x,i)=>`<tr><td><input class="f pnt-ln" data-l="${t}" data-i="${i}" value="${esc(x.n)}" ${ro}></td><td style="text-align:right"><input class="f pnt-lp" data-l="${t}" data-i="${i}" inputmode="numeric" value="${x.p}" style="width:80px;text-align:right" ${ro}> P</td><td style="text-align:right">${hq?`<button class="btn sm ghost" data-a="pnt-del" data-v="${t}|${i}">빼기</button>`:''}</td></tr>`).join('')||`<tr><td colspan="4" class="sub">없음</td></tr>`}</tbody></table>
     ${hq?`<button class="btn sm" data-a="pnt-add" data-v="${t}" style="margin-top:6px">＋ ${t==='give'?'사유':'상품'} 추가</button>`:''}
@@ -10567,8 +10575,10 @@ function pntBody(){const e=pnt.ed;const hq=me().role==='hq';const ro=hq?'':'disa
     <table class="t" style="margin-top:10px"><thead><tr><th>지점</th><th style="text-align:right">이번 달 적립</th></tr></thead><tbody>${BRANCHES.map(b0=>{const v=(s.by_branch||{})[b0.name]||0;return `<tr><td>${esc(b0.name)}</td><td style="text-align:right">${pntN(v)}P</td></tr>`;}).join('')}</tbody></table>`:`<div class="sub">${typeof syOn==='function'&&syOn()?'불러오는 중…':'서버 연동을 켜면 합계를 볼 수 있어요'}</div>`;}
   return `<div class="pnt-top">${pntSw(e.on,hq?'pnt-on':'','')}<b>포인트 ${e.on?'켜짐':'꺼짐'}</b><span class="sub" style="flex:1">${e.on?(pntCfg().on?'켜져 있어요 · 출석하면 바로 적립 · 회원 앱에 보임':'<b style="color:#c92a2a">[저장]하면 오늘부터 출석할 때 적립되고 회원 앱에 보여요</b>'):'켜면 그날부터 적립 · 회원 앱에 표시 · 지난 출석 소급 없음'}</span></div>
    <div class="pnt-tabs">${tabs.map(([k,l])=>`<button class="btn sm ${t===k?'pri':'ghost'}" data-a="pnt-tab" data-v="${k}">${l}</button>`).join('')}</div><div class="pnt-body">${b}</div>${hq?'':'<div class="sub" style="margin-top:8px">포인트 설정은 본사만 바꿀 수 있어요</div>'}<div class="err" id="pnt-err"></div>`;}
+function pntUpRows(e,ro){const T=pntUpTiers();const u=e.rules.up;pntUpFix(u);const off=u.on?'':'color:#999';
+  return T.slice(1).map((n,i)=>`<tr class="pnt-upr" style="${off}"><td></td><td><span class="pnt-upn">${esc(n)} 승급</span></td><td style="text-align:right"><input class="f pnt-ut" data-t="${i+1}" inputmode="numeric" value="${u.t[i+1]}" aria-label="${esc(n)} 승급 포인트" style="width:70px;text-align:right" ${ro}> P</td><td class="sub">${esc(T[i])} → ${esc(n)}</td></tr>`).join('');}
 function pntRead(){const e=pnt.ed;if(!e)return;const num=v=>{const n=parseInt(String(v).replace(/[^0-9]/g,''),10);return isNaN(n)?null:n;};
-  document.querySelectorAll('.pnt-rp').forEach(x=>{const n=num(x.value);e.rules[x.dataset.k].p=n==null?0:n;});{const w=document.querySelector('.pnt-wn');if(w)e.rules.w3.n=+w.value||4;}
+  document.querySelectorAll('.pnt-rp').forEach(x=>{const n=num(x.value);e.rules[x.dataset.k].p=n==null?0:n;});{const w=document.querySelector('.pnt-wn');if(w)e.rules.w3.n=+w.value||4;}{const ut=document.querySelectorAll('.pnt-ut');if(ut.length){pntUpFix(e.rules.up);ut.forEach(x=>{const n=num(x.value);e.rules.up.t[x.dataset.t]=n==null?0:n;});const a=pntUpVals(e.rules.up);e.rules.up.p=Math.max(0,...a);}}
   document.querySelectorAll('.pnt-ln').forEach(x=>{const L=x.dataset.l==='give'?e.reasons:e.shop;if(L[+x.dataset.i])L[+x.dataset.i].n=x.value.trim();});
   document.querySelectorAll('.pnt-lp').forEach(x=>{const L=x.dataset.l==='give'?e.reasons:e.shop;const n=num(x.value);if(L[+x.dataset.i])L[+x.dataset.i].p=n==null?0:n;});
 }
