@@ -1337,6 +1337,8 @@ html.mo-on .lk-bg{display:none}
 .tb-mr{font-size:11px;color:#495057;margin-top:1px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.tb-rw{margin-top:10px;padding-top:8px;border-top:1px dashed #dee2e6}.tb-rwh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:2px}.tb-rw .tb-f{margin-top:4px}
 
 .lq-spt th{position:static} /* 12/31 칸 나누기 작은 표: 머리줄이 스크롤 따라 내려와 「공통」 줄을 덮지 않게 */
+
+.pnt-void td{color:#adb5bd}.pnt-vt{font-size:12px;background:#f1f3f5;color:#868e96;border-radius:6px;padding:2px 8px;display:inline-block}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1413,7 +1415,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.267';
+const APP_VERSION = '0.1.268';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -9819,7 +9821,7 @@ function xpCardHTML(){cpzLoad(false);const l=cpzList();const ed=cpzCanEdit();con
        return `<tr class="${ed&&g!=='evt'?'row':''}" ${ed&&g!=='evt'?`data-a="cpz-edit" data-v="${esc(p.code)}" tabindex="0"`:''}><td style="width:60px"><img class="cpz-i" src="${CPZ_IMG+esc(p.code)}_${p.st.length}.webp" alt="" onerror="this.style.visibility='hidden'"></td>
         <td><b>${esc(p.name)}</b>${p.vis==='coach'?' <span class="tag">코치만</span>':''}${!p.on&&g!=='evt'?' <span class="tag">꺼짐</span>':''}<div class="sub">${esc(p.mis)}</div></td><td class="sub">${esc(cpzSt(p))}</td><td class="sub">${g==='evt'?(evl||'올해 해당 회원 없음'):(d||'—')}</td></tr>`;}).join('')}</tbody></table></td></tr>`:''}`;};
   return `<div class="card cpz" style="grid-column:1/-1"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>챌린지 패치</b><span class="sub">${l.length}개 · 9묶음 · 단계마다 그림이 색칠됨 · 모든 지점 공통${ed?'':' · 기준 수정은 본사만'}</span><span style="flex:1"></span>
-   <button class="btn sm" data-a="cpz-mig">기존 패치 옮기기</button>${ed?'<button class="btn sm" data-a="cpz-recalc">다시 계산</button>':''}</div>
+   ${ed?`<button class="btn sm" data-a="cpz-recalc" ${cpzRC.busy?'disabled':''}>${cpzRC.busy?`다시 계산 중 ${cpzRC.done}/${cpzRC.total||'…'}명`:'다시 계산'}</button>`:''}</div>
    ${cpzReqBox(false)}
    <table class="t cpz-t" style="margin-top:8px"><thead><tr><th style="width:150px">묶음</th><th style="width:60px">패치</th><th style="width:200px">인정 방법</th><th>패치 (예시)</th><th style="width:170px">회원 진행</th><th style="width:90px"></th></tr></thead><tbody>${CPZ_G.map(grpRow).join('')}</tbody></table>
    <div class="sub" style="margin-top:6px">회원 앱을 열 때마다 기록(출석 · 수업 WOD · 직접 기록)에서 다시 계산 · 단계는 내려가지 않음 · 패치를 누르면 단계 기준(남 · 여)을 고칠 수 있어요</div></div>`;}
@@ -9852,7 +9854,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a^="cpz-"]
   if(a==='cpz-ok'||a==='cpz-re'){cpzDecide(+v,a==='cpz-ok');return;}if(a==='cpz-grant'){cpzGrant(v);return;}if(a==='cpz-rq-more'){cpzR.all=!cpzR.all;render();return;}
   if(a==='cpz-open'){cpz.open[v]=!cpz.open[v];render();}else if(a==='cpz-edit')cpzEdit(v);else if(a==='cpz-mig'){if(typeof xpLoadStats==='function')xpLoadStats(true);cpzMig();}
   else if(a==='cpz-recalc'){if(!syOn())return toast('서버에 연결된 PC에서만 할 수 있어요','bad');
-    modal({title:'다시 계산',body:'모든 회원의 챌린지 패치 단계를 지금 기준으로 다시 계산해요 · 알림은 보내지 않아요 · 단계는 내려가지 않아요',ok:'다시 계산',onOk:()=>{syRpc('a_cp_recalc',{}).then(r=>{toast('다시 계산했어요 · '+r.n+'명','ok');cpzLoad(true);}).catch(err=>toast('다시 계산하지 못했어요 · '+err.message,'bad'));}});}});
+    modal({title:'다시 계산',body:'모든 회원의 챌린지 패치 단계를 지금 기준으로 다시 계산해요 · 회원 20명씩 나눠서 계산하고 진행률이 버튼에 보여요 · 알림은 보내지 않아요 · 단계는 내려가지 않아요',ok:'다시 계산',onOk:()=>cpzRecalc()});}});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('tr[data-a="cpz-edit"]')){e.preventDefault();cpzEdit(e.target.dataset.v);}});
 /* 서버 연결 PC가 장부를 올릴 때 패치 기준도 함께 (본사가 고친 기준이 서버에 맞춰지게) */
 if(typeof syRegPush==='function'){const _cpzReg=syRegPush;syRegPush=async function(){await _cpzReg();if(Array.isArray(S.settings.cps)&&cpzCanEdit())await cpzSync();};}
@@ -9910,6 +9912,14 @@ function cpzDays(){const lim=D.add(D.realToday(),-60);const out=[];Object.keys(t
 let cpzDT=0;function cpzDaysSync(){if(!syOn())return;clearTimeout(cpzDT);cpzDT=setTimeout(()=>{syRpc('a_sync_cp_days',{p:{days:cpzDays()}}).catch(e=>toast('측정 날을 서버에 올리지 못했어요 · '+e.message,'bad'));},400);}
 document.addEventListener('click',e=>{if(e.target.closest('[data-a="lbm-tog"]'))setTimeout(cpzDaysSync,0);},true);
 if(typeof syRegPush==='function'){const _cpzReg2=syRegPush;syRegPush=async function(){await _cpzReg2();await syRpc('a_sync_cp_days',{p:{days:cpzDays()}}).catch(()=>{});};}
+
+/* 1/1 다시 계산: 회원 20명씩 나눠서 (서버 v52 a_cp_recalc2 · 한 번에 하면 서버 시간 제한에 걸림) · 진행률은 버튼에 */
+const cpzRC={busy:false,done:0,total:0};
+async function cpzRecalc(){if(cpzRC.busy)return;Object.assign(cpzRC,{busy:true,done:0,total:0});render();let last=0,n=0;
+  try{for(let i=0;i<200;i++){const r=await syRpc('a_cp_recalc2',{p_after:last,p_n:20});n+=r.n;last=r.last;cpzRC.done=r.done_cnt;cpzRC.total=r.total;bgRender();if(!r.more)break;}
+    toast('다시 계산했어요 · '+n+'명','ok');cpzLoad(true);}
+  catch(err){toast(/a_cp_recalc2|function|404|PGRST/i.test(err.message)?'서버 업데이트(v52)가 필요해요':'다시 계산하다 멈췄어요 · '+cpzRC.done+'명까지 됐어요 · '+err.message,'bad');}
+  finally{cpzRC.busy=false;render();}}
 
 /* ===== 12/22 동작 인식기 (2단계) · 3단계 통계 =====
    WOD 동작 설명을 줄마다 읽어 「구간 · 반복 · 동작 · 개수 · 단위」로 바꿈 (규칙 + 동작 사전 · 7년치 WOD로 다듬음)
@@ -10602,14 +10612,17 @@ function pntOpen(){pnt.ed=JSON.parse(JSON.stringify(pntCfg()));pnt.tab='rules';i
 async function pntMemberLoad(mid){if(typeof syOn!=='function'||!syOn())return;pnt.m[mid]={loading:true};try{pnt.m[mid]=await syRpc('a_pt_member',{p_ext:mid});}catch(e){pnt.m[mid]={err:e.message};}render();}
 function pntM(m){if(!pntOn())return null;const s=pnt.m[m.id];if(s===undefined)setTimeout(()=>pntMemberLoad(m.id),0);return s||{loading:true};}
 const PNT_KIND={att:'수업 출석',w3:'주간 출석',first:'등록 후 첫 출석',lg:'리그 배지',memo:'기념 배지',up:'리그 승급',grant:'관리자 지급',revoke:'회수'};
-function pntMonths(log){const by={};(log||[]).forEach(x=>{const k=String(x.d).slice(0,7);(by[k]=by[k]||[]).push(x);});return Object.keys(by).sort().reverse().map(k=>({k,l:by[k],s:by[k].reduce((a,x)=>a+x.p,0)}));}
-function pntRow(x){return `<tr><td class="sub" style="width:110px">${String(x.d).slice(5).replace('-','/')}</td><td>${esc(x.memo||PNT_KIND[x.k]||x.k)}${x.by?` <span class="sub">· ${esc(x.by)}</span>`:''}</td><td style="text-align:right;color:${x.p>0?'#2b8a3e':'#c92a2a'}"><b>${x.p>0?'+':''}${pntN(x.p)}P</b></td></tr>`;}
+function pntMonths(log){const by={};(log||[]).forEach(x=>{const k=String(x.d).slice(0,7);(by[k]=by[k]||[]).push(x);});return Object.keys(by).sort().reverse().map(k=>({k,l:by[k],n:by[k].filter(x=>!x.void).length,s:by[k].reduce((a,x)=>a+(x.void?0:x.p),0)}));}
+/* 1/1 지급 취소 (서버 v51): 관리자 지급 · 회수 줄만 · 취소된 줄은 줄 긋고 「취소됨」 (회원 앱에는 안 보임) */
+function pntRow(x,mid){const md=String(x.d).slice(5).replace('-','/');const can=mid&&isAdmin()&&(x.k==='grant'||x.k==='revoke');
+  if(x.void)return `<tr class="pnt-void"><td class="sub" style="width:110px"><s>${md}</s></td><td><s>${esc(x.memo||PNT_KIND[x.k]||x.k)}${x.by?' · '+esc(x.by):''}</s></td><td style="text-align:right"><s>${x.p>0?'+':''}${pntN(x.p)}P</s></td><td style="width:1%;white-space:nowrap"><span class="pnt-vt">취소됨 · ${esc(String(x.vat||'').slice(5).replace('-','/'))} ${esc(x.vby||'')}${x.vmemo?' · '+esc(x.vmemo):''}</span></td></tr>`;
+  return `<tr><td class="sub" style="width:110px">${md}</td><td>${esc(x.memo||PNT_KIND[x.k]||x.k)}${x.by?` <span class="sub">· ${esc(x.by)}</span>`:''}</td><td style="text-align:right;color:${x.p>0?'#2b8a3e':'#c92a2a'}"><b>${x.p>0?'+':''}${pntN(x.p)}P</b></td><td style="width:1%;white-space:nowrap">${can?`<button class="btn sm ghost" data-a="pnt-void" data-v="${mid}|${x.id}">${x.k==='grant'?'지급 취소':'회수 취소'}</button>`:''}</td></tr>`;}
 function pntTab(m){const s=pntM(m);if(!s)return '<div class="empty">포인트가 꺼져 있어요 · 리그 · 포인트 탭에서 켤 수 있어요</div>';
   if(s.loading)return '<div class="empty">불러오는 중…</div>';if(s.err)return `<div class="empty">${/E_NOMEMBER/.test(s.err)?'아직 서버에 올라가지 않은 회원이에요':'불러오지 못했어요'}</div>`;
-  const f=ui.pntF||'all';const log=(s.log||[]).filter(x=>f==='all'||(f==='auto'&&['att','w3','first','lg','memo','up'].includes(x.k))||(f==='grant'&&x.k==='grant')||(f==='revoke'&&x.k==='revoke'));const ms=pntMonths(log);const open=ui.pntOpenM||{};const can=isAdmin();
+  const f=ui.pntF||'all';const log=(s.log||[]).concat((s.void||[]).map(x=>Object.assign({void:1},x))).sort((a,b)=>b.id-a.id).filter(x=>f==='all'||(f==='auto'&&['att','w3','first','lg','memo','up'].includes(x.k))||(f==='grant'&&x.k==='grant')||(f==='revoke'&&x.k==='revoke'));const ms=pntMonths(log);const open=ui.pntOpenM||{};const can=isAdmin();
   return `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${[['남은 포인트',pntN(s.bal)+'P',''],['이번 달','+'+pntN(s.month)+'P',''],['누적 적립',pntN(s.total)+'P','포인트 켠 날부터']].map(([a,b,c])=>`<div class="card" style="padding:10px"><div class="sub">${a}</div><b style="font-size:20px">${b}</b><div class="sub">${c}</div></div>`).join('')}</div>
    <div style="display:flex;gap:6px;align-items:center;margin:14px 0 8px;flex-wrap:wrap">${[['all','전체'],['auto','자동 적립'],['grant','관리자 지급'],['revoke','회수']].map(([k,l])=>`<button class="mfc ${f===k?'on':''}" data-a="pnt-f" data-v="${k}">${l}</button>`).join('')}<span style="flex:1"></span>${can?`<button class="btn sm" data-a="pnt-give" data-v="${m.id}">＋ 지급</button><button class="btn sm ghost" data-a="pnt-rev" data-v="${m.id}">회수</button>`:''}</div>
-   ${ms.length?ms.map((g,i)=>{const op=open[g.k]!=null?open[g.k]:i===0;return `<div class="pnt-mh" data-a="pnt-mon" data-v="${g.k}" role="button"><b>${op?'▾':'▸'} ${g.k.slice(0,4)}년 ${+g.k.slice(5)}월</b><span class="sub">${g.l.length}건 · <b style="color:${g.s>=0?'#2b8a3e':'#c92a2a'}">${g.s>=0?'+':''}${pntN(g.s)}P</b></span></div>${op?`<table class="t"><tbody>${g.l.map(pntRow).join('')}</tbody></table>`:''}`;}).join(''):'<div class="sub">아직 포인트 내역이 없어요</div>'}`;}
+   ${ms.length?ms.map((g,i)=>{const op=open[g.k]!=null?open[g.k]:i===0;return `<div class="pnt-mh" data-a="pnt-mon" data-v="${g.k}" role="button"><b>${op?'▾':'▸'} ${g.k.slice(0,4)}년 ${+g.k.slice(5)}월</b><span class="sub">${g.n}건${g.l.length>g.n?` (취소 ${g.l.length-g.n})`:''} · <b style="color:${g.s>=0?'#2b8a3e':'#c92a2a'}">${g.s>=0?'+':''}${pntN(g.s)}P</b></span></div>${op?`<table class="t"><tbody>${g.l.map(x=>pntRow(x,m.id)).join('')}</tbody></table>`:''}`;}).join(''):'<div class="sub">아직 포인트 내역이 없어요</div>'}`;}
 HK.md.push(function(h,m){if(!m||m.withdrawn||!pntOn()||typeof h!=='string')return h;
   const k='data-a="dtab" data-v="info"';const i=h.indexOf(k);if(i>=0){const j=h.lastIndexOf('<button',i);h=h.slice(0,j)+`<button class="dtab ${ui.dtab==='pt'?'on':''}" data-a="dtab" data-v="pt">포인트</button>`+h.slice(j);}
   const s=pnt.m[m.id];if(s===undefined)setTimeout(()=>pntMemberLoad(m.id),0);
@@ -10631,11 +10644,11 @@ function pntGiveOpen(mid,rev){const m=member(mid);const P=pntCfg();const s=pnt.m
    collect:()=>{const p=parseInt(val('pnt-gp').replace(/[^0-9]/g,''),10);const er=document.getElementById('pnt-gerr');const sel=document.getElementById('pnt-gr');const ri=sel?+sel.value:-1;
      const memo=val('pnt-gm')||(ri>=0&&P.reasons[ri]?P.reasons[ri].n:'');if(!(p>0)){er.textContent='포인트를 숫자로 적어 주세요.';return null;}if(!memo){er.textContent='사유를 적어 주세요.';return null;}
      if(rev&&s.bal!=null&&p>s.bal){er.textContent='남은 포인트보다 많이 회수할 수 없어요.';return null;}return {p,memo};},
-   onOk:async({p,memo})=>{try{pnt.m[mid]=await syRpc('a_pt_add',{p_ext:mid,p_pts:rev?-p:p,p_memo:memo,p_by:me().name});commit(rev?'포인트 회수':'포인트 지급',`${m.name} · ${rev?'-':'+'}${p}P · ${memo}`);render();toast(rev?'회수했어요':'지급했어요 · 회원 앱에 알림이 가요','ok');}
+   onOk:async({p,memo})=>{try{pnt.m[mid]=await syRpc('a_pt_add',{p_ext:mid,p_pts:rev?-p:p,p_memo:memo,p_by:me().name});pnt.stats=null;pnt.sl=0;pntLoadStats(); /* 1/1 지급 · 회수 뒤 합계 다시 받기 (전에는 처음 받은 값이 남음) */commit(rev?'포인트 회수':'포인트 지급',`${m.name} · ${rev?'-':'+'}${p}P · ${memo}`);render();toast(rev?'회수했어요':'지급했어요 · 회원 앱에 알림이 가요','ok');}
      catch(e){toast(/E_BAL/.test(e.message)?'남은 포인트보다 많이 회수할 수 없어요':'실패: '+e.message,'bad');}}});
   setTimeout(()=>{const sel=document.getElementById('pnt-gr');if(sel)sel.onchange=()=>{const i=+sel.value;if(i>=0&&P.reasons[i])document.getElementById('pnt-gp').value=P.reasons[i].p;};},0);}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="pnt-"]');if(!el)return;const a=el.dataset.a,v=el.dataset.v;
-  if(!['pnt-save','pnt-fold','pnt-open','pnt-tab','pnt-on','pnt-rk','pnt-add','pnt-del','pnt-shop','pnt-f','pnt-mon','pnt-give','pnt-rev','pnt-moall'].includes(a))return;e.preventDefault();e.stopPropagation();
+  if(!['pnt-save','pnt-fold','pnt-open','pnt-tab','pnt-on','pnt-rk','pnt-add','pnt-del','pnt-shop','pnt-f','pnt-mon','pnt-give','pnt-rev','pnt-moall','pnt-void'].includes(a))return;e.preventDefault();e.stopPropagation();
   const inl=!!el.closest('.pnt-in');
   if(a==='pnt-save'){pntRead();const m=pntCheck(pnt.ed);if(m){const er=document.getElementById('pnt-err');if(er)er.textContent=m;toast(m,'bad');return;}pntApply(pnt.ed);return;}
   if(a==='pnt-fold'){pntRead();try{localStorage.setItem('tg_pntfold',pntFold()?'0':'1');}catch(_){}render();return;}
@@ -10650,8 +10663,19 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="pnt-"
   else if(a==='pnt-f'){ui.pntF=v;render();}
   else if(a==='pnt-mon'){ui.pntOpenM=ui.pntOpenM||{};const cur=ui.pntOpenM[v];const first=pntMonths((pnt.m[ui.memberId]||{}).log)[0];ui.pntOpenM[v]=cur!=null?!cur:!(first&&first.k===v);render();}
   else if(a==='pnt-give'||a==='pnt-rev')pntGiveOpen(v,a==='pnt-rev');
+  else if(a==='pnt-void')pntVoidOpen(v);
   else if(a==='pnt-moall'){ui.mo.ptAll=!ui.mo.ptAll;render();}
   if(inl)pntEstUp();},true);
+
+function pntVoidOpen(v){const [mid,id]=v.split('|');const m=member(mid);const s=pnt.m[mid];if(!m||!s||!s.log)return;const x=s.log.find(r=>String(r.id)===id);if(!x)return;
+  const g=x.k==='grant';const after=(+s.bal||0)-x.p;
+  modal({title:`포인트 ${g?'지급':'회수'} 취소 · ${m.name}`,body:`<div style="line-height:1.8"><b>${String(x.d).slice(5).replace('-','/')} · ${esc(x.memo||'')} · ${x.p>0?'+':''}${pntN(x.p)}P</b> <span class="sub">(${esc(x.by||'')} ${g?'지급':'회수'})</span>
+    <div class="sub">취소하면 이 줄이 「취소됨」으로 바뀌고 남은 포인트 · 이번 달 · 누적 · 리그 순위에서 빠져요 · 회원 앱 내역에서도 안 보여요</div></div>
+    <div class="fld" style="margin-top:8px"><label>취소 사유 *</label><input class="f" id="pv-m" placeholder="예: 잘못 지급"></div><div class="sub">남은 포인트 ${pntN(s.bal)}P → <b>${pntN(after)}P</b></div>${after<0?'<div class="err">남은 포인트가 모자라요 · 같은 금액을 회수한 줄이 있으면 그 「회수 취소」를 먼저 해 주세요</div>':''}<div class="err" id="pv-err"></div>`,
+   ok:g?'지급 취소':'회수 취소',
+   collect:()=>{const t=(document.getElementById('pv-m').value||'').trim();if(!t){document.getElementById('pv-err').textContent='취소 사유를 적어 주세요';return null;}if(after<0){document.getElementById('pv-err').textContent='남은 포인트가 모자라요';return null;}return t;},
+   onOk:async t=>{try{pnt.m[mid]=await syRpc('a_pt_void',{p_id:+id,p_memo:t,p_by:me().name});pnt.stats=null;pnt.sl=0;pntLoadStats();commit(g?'포인트 지급 취소':'포인트 회수 취소',`${m.name} · ${x.p>0?'+':''}${x.p}P · ${t}`);render();toast(g?'지급을 취소했어요':'회수를 취소했어요','ok');}
+     catch(e){toast(/E_BAL/.test(e.message)?'남은 포인트가 모자라요 · 회수 취소를 먼저 해 주세요':/E_GONE/.test(e.message)?'이미 처리된 줄이에요':'취소하지 못했어요 · '+e.message,'bad');pntMemberLoad(mid);}}});}
 
 /* ===== 12/24 날짜 칸 = 누르면 한국어 달력 (관리자 툴 날짜 칸 전부) =====
    · input[type=date]는 그대로 두고 값만 넣음 (저장 형식 YYYY-MM-DD 그대로 · 키보드로 치는 것도 그대로 됨)
@@ -12046,7 +12070,7 @@ let mhAt=0;document.addEventListener('pointerdown',()=>{const n=Date.now();if(n-
 function mhWho(){const u=me()||{};return {who:u.name||'',role:(typeof ROLE_NAME!=='undefined'&&ROLE_NAME[S.demo.role])||'',dev:typeof lgDevName==='function'?lgDevName():''};}
 const mhCls=id=>S.classes.find(c=>c.id===id);
 const mhMsL=ms=>ms?(ms.name||'회원권')+' '+(ms.start?D.md(ms.start):'')+' ~ '+(ms.end?D.md(ms.end):''):'';
-const MH_HS={requested:'신청',approved:'승인',rejected:'거절',cancelled:'취소'};
+const MH_HS={requested:'신청',approved:'승인',rejected:'거절',cancelled:'취소',withdrawn:'철회 · 승인 취소',expired:'끝남'};
 function mhDiff(){if(!mhSnap)return [];const out=[];const add=(mid,k,f,a,b,n)=>{if(!mid)return;if(String(a||'')===String(b||'')&&!n)return;out.push({mid,k,f,a:a||'',b:b||'',n:n||''});};const P=mhSnap.m,O=mhSnap.objs;
   /* 기본 정보 */
   const cur=new Map((S.members||[]).map(m=>[m.id,m]));
@@ -12066,7 +12090,7 @@ function mhDiff(){if(!mhSnap)return [];const out=[];const add=(mid,k,f,a,b,n)=>{
   /* 휴회 */
   (S.holds||[]).forEach(h=>{const o=O.holds.get(h.id);const r=x=>(x.start?D.md(x.start):'')+' ~ '+(x.end?D.md(x.end):'')+(x.days?' ('+x.days+'일)':'');
     if(!o){add(h.memberId,'hold','휴회 '+(MH_HS[h.status]||'등록'),'',r(h),h.reason||'');return;}if(P.get('holds|'+h.id)===mhJ(h))return;
-    if(o.status!==h.status)add(h.memberId,'hold','휴회 '+(MH_HS[h.status]||h.status),'',r(h),h.reason||'');else if(o.start!==h.start||o.end!==h.end)add(h.memberId,'hold','휴회 기간',r(o),r(h));});
+    if(o.status!==h.status)add(h.memberId,'hold','휴회 '+(MH_HS[h.status]||'상태 변경'),'',r(h),[h.reason,h.note].filter(Boolean).join(' · '));else if(o.start!==h.start||o.end!==h.end)add(h.memberId,'hold','휴회 기간',r(o),r(h));});
   /* 출석 · 예약 */
   const AT=k=>k?(ATT[k]?ATT[k][0]:k):'아직';
   (S.bookings||[]).forEach(b=>{const s=P.get('bookings|'+b.id);const now=(b.memberId||'')+'|'+(b.status||'')+'|'+(b.att||'')+'|'+(b.classId||'')+'|'+(b.date||'');if(s===now)return;const c=mhCls(b.classId);const w=(b.date?D.md(b.date):'')+' '+(c?c.time:'');
@@ -12075,14 +12099,24 @@ function mhDiff(){if(!mhSnap)return [];const out=[];const add=(mid,k,f,a,b,n)=>{
   /* 컨택 */
   (S.contacts||[]).forEach(c=>{if(P.has('contacts|'+c.id))return;add(c.memberId,'ct','컨택','',[c.channel,c.result].filter(Boolean).join(' · '),c.ctg||'');});
   return out;}
-function mhRecord(act){let L=[];try{L=mhDiff();}catch(e){L=[];}if(!L.length)return;const w=mhWho();const at=new Date().toISOString();S.mh=Array.isArray(S.mh)?S.mh:[];
-  L.slice(0,60).forEach(x=>S.mh.push(Object.assign({id:uid('MH'),at,act:act||''},w,x)));
+const mhKey=x=>[x.mid,x.k,x.f,x.a,x.b,x.n].join('|');
+function mhRecord(act,whoOver){let L=[];try{L=mhDiff();}catch(e){L=[];}if(!L.length)return;const w=whoOver||mhWho();const at=new Date().toISOString();S.mh=Array.isArray(S.mh)?S.mh:[];
+  const lo3=new Date(Date.now()-180000).toISOString();const recent=new Set(S.mh.filter(x=>x.at>=lo3).map(mhKey)); /* 12/31 같은 변경은 한 번만 (다른 PC · 장부 합치기로 온 것) */
+  L.slice(0,60).forEach(x=>{if(recent.has(mhKey(x)))return;recent.add(mhKey(x));S.mh.push(Object.assign({id:uid('MH'),at,act:act||''},w,x));});
   const lo=new Date(Date.now()-MH_KEEP*864e5).toISOString();if(S.mh.length&&S.mh[0].at<lo)S.mh=S.mh.filter(x=>x.at>=lo);if(S.mh.length>MH_MAX)S.mh=S.mh.slice(-MH_MAX);}
 {const _mhC=commit;commit=function(act,detail){try{mhRecord(act);}catch(e){}const r=_mhC.apply(this,arguments);try{mhTake();}catch(e){}return r;};}
+/* 12/31 서버에서 받은 회원 앱 변경 = 「회원 앱」 · 다른 PC 장부 합치기 = 그 PC가 이미 남김 (여기서 다시 안 남김) */
+if(typeof syApply==='function'){const _mhSA=syApply;syApply=function(){try{mhTake();}catch(e){}const r=_mhSA.apply(this,arguments);try{mhRecord('서버 받기',{who:'회원 앱',role:'자동 반영',dev:''});mhTake();}catch(e){}return r;};}
+if(typeof lgApply==='function'){const _mhLA=lgApply;lgApply=function(){const r=_mhLA.apply(this,arguments);try{mhTake();}catch(e){}return r;};}
+/* ④ 이미 쌓인 같은 기록(같은 회원 · 항목 · 내용 · 10분 안)은 한 줄로 묶어 보여 줌 (지우지 않음) */
+function mhGroup(L){const asc=L.slice().sort((a,b)=>a.at<b.at?-1:1);const last=new Map();const out=[];
+  asc.forEach(x=>{const k=mhKey(x);const g=last.get(k);if(g&&new Date(x.at)-new Date(g.at)<600000){g.dup=(g.dup||0)+1;if(x.who&&x.who!==g.who)(g.dw=g.dw||new Set()).add(x.who);return;}const y=Object.assign({},x);last.set(k,y);out.push(y);});
+  return out.reverse();}
 /* 회원 상세 › 📜 변경 기록 */
 function mhTime(iso){const t=new Date(iso);return (t.getMonth()+1)+'/'+t.getDate()+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');}
-function mhRows(L){return L.map(x=>`<tr><td class="sub nowrap">${mhTime(x.at)}</td><td class="nowrap"><b>${esc(x.who||'—')}</b> <span class="sub">${esc([x.role,x.dev].filter(Boolean).join(' · '))}</span></td><td><b>${esc(x.f)}</b></td><td>${x.a?`<span class="mh-a">${esc(x.a)}</span> → `:''}<b>${esc(x.b)}</b>${x.n?` <span class="sub">· ${esc(x.n)}</span>`:''}</td></tr>`).join('');}
-function mhTab(m){ui.mh=ui.mh||{};const fk=ui.mh.k||'',fw=ui.mh.w||'';const all=(S.mh||[]).filter(x=>x.mid===m.id).slice().reverse();const whos=[...new Set(all.map(x=>x.who).filter(Boolean))];
+function mhF(f){return String(f||'').replace(/^휴회 withdrawn$/,'휴회 철회 · 승인 취소').replace(/^휴회 expired$/,'휴회 끝남');}
+function mhRows(L){return L.map(x=>`<tr><td class="sub nowrap">${mhTime(x.at)}</td><td class="nowrap"><b>${esc(x.who||'—')}</b> <span class="sub">${esc([x.role,x.dev].filter(Boolean).join(' · '))}</span></td><td><b>${esc(mhF(x.f))}</b></td><td>${x.a?`<span class="mh-a">${esc(x.a)}</span> → `:''}<b>${esc(x.b)}</b>${x.n?` <span class="sub">· ${esc(x.n)}</span>`:''}${x.dup?` <span class="sub mh-dup" title="${esc(x.dw?[...x.dw].join(', ')+' 화면에도 같은 기록':'같은 기록')}">· 같은 기록 ${x.dup}건 더 (다른 PC)</span>`:''}</td></tr>`).join('');}
+function mhTab(m){ui.mh=ui.mh||{};const fk=ui.mh.k||'',fw=ui.mh.w||'';const all=mhGroup((S.mh||[]).filter(x=>x.mid===m.id));const whos=[...new Set(all.map(x=>x.who).filter(Boolean))];
   const L=all.filter(x=>(!fk||x.k===fk)&&(!fw||x.who===fw));const more=!ui.mh.all&&L.length>50;
   return `<div class="mh-box"><div class="mh-h"><b>📜 변경 기록</b><span class="sub">이 회원에 대해 누가 · 언제 · 무엇을 바꿨는지 · ${MH_KEEP===365?'1년':MH_KEEP+'일'} 보관 · 고치거나 지울 수 없음</span><span style="flex:1"></span>
    <select class="f" id="mh-k" style="width:auto"><option value="">전체 항목</option>${Object.entries(MH_K).map(([k,l])=>`<option value="${k}" ${k===fk?'selected':''}>${l}</option>`).join('')}</select><select class="f" id="mh-w" style="width:auto"><option value="">모든 직원</option>${whos.map(w=>`<option ${w===fw?'selected':''}>${esc(w)}</option>`).join('')}</select></div>
@@ -12093,7 +12127,7 @@ HK.md.push(function(h,m){if(!m)return h;const k='<div class="dtabs">';const i=h.
 HK.dtTab.mh=m=>mhTab(m);
 /* 설정 › 도구: 회원 변경 기록 검색 */
 function mhSearchHTML(){ui.mh=ui.mh||{};const q=(ui.mh.q||'').trim(),fw=ui.mh.sw||'',days=+ui.mh.sd||30;const lo=new Date(Date.now()-days*864e5).toISOString();
-  const L=(S.mh||[]).filter(x=>x.at>=lo&&(!fw||x.who===fw)&&(!q||((member(x.mid)||{}).name||'').includes(q))).slice().reverse();const whos=[...new Set((S.mh||[]).map(x=>x.who).filter(Boolean))];
+  const L=mhGroup((S.mh||[]).filter(x=>x.at>=lo&&(!fw||x.who===fw)&&(!q||((member(x.mid)||{}).name||'').includes(q))));const whos=[...new Set((S.mh||[]).map(x=>x.who).filter(Boolean))];
   return `<section class="card mh-s" id="mh-s"><div class="mh-h"><b>📜 회원 변경 기록</b><span class="sub">누가 · 언제 · 무엇을 바꿨는지</span><span style="flex:1"></span>
    <input class="f" id="mh-q" placeholder="회원 이름" value="${esc(q)}" style="width:120px"><select class="f" id="mh-sw" style="width:auto"><option value="">모든 직원</option>${whos.map(w=>`<option ${w===fw?'selected':''}>${esc(w)}</option>`).join('')}</select><select class="f" id="mh-sd" style="width:auto">${[[7,'7일'],[30,'30일'],[90,'90일'],[365,'1년']].map(([v,l])=>`<option value="${v}" ${v===days?'selected':''}>${l}</option>`).join('')}</select></div>
    ${L.length?`<table class="t"><tr><th>일시</th><th>회원</th><th>누가</th><th>항목</th><th>바뀐 내용</th></tr>${L.slice(0,80).map(x=>{const m=member(x.mid);return mhRows([x]).replace('<tr>',`<tr>`).replace('</td><td class="nowrap">',`</td><td>${m?`<a href="#" data-a="member-go" data-v="${m.id}">${esc(m.name)}</a>`:'(삭제된 회원)'}</td><td class="nowrap">`);}).join('')}</table>${L.length>80?`<div class="sub">최근 80건만 보여요 · 회원 이름으로 좁혀 보세요</div>`:''}`:'<div class="sub">기록이 없어요</div>'}</section>`;}
