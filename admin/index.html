@@ -1415,7 +1415,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.268';
+const APP_VERSION = '0.1.269';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -10262,12 +10262,12 @@ function lqCfg(){const st=S.settings;if(!st.league||typeof st.league!=='object')
   if(!Array.isArray(L.common))L.common=LQ_DEF_COMMON.map(r=>r.slice());if(!L.br||typeof L.br!=='object')L.br={};
   BRANCHES.forEach(b=>{if(!Array.isArray(L.br[b.id]))L.br[b.id]=LQ_DEF_BR.map(r=>r.slice());});
   if(L.v3!==1){L.v3=1;L.common=LQ_V3.map(r=>r.slice());L.split=[8,8,8,8,8];BRANCHES.forEach(b=>{L.br[b.id]=[[],[],[],[],[]];});} /* 12/29 v3 판으로 한 번 바꿈 (그 뒤로는 관리자가 바꾼 대로) */
-  if(!Array.isArray(L.custom))L.custom=[];if(!Array.isArray(L.memoOff))L.memoOff=[];if(!Array.isArray(L.memoAdd))L.memoAdd=[];return L;}
+  if(!Array.isArray(L.custom))L.custom=[];if(!Array.isArray(L.memoOff))L.memoOff=[];if(!Array.isArray(L.memoAdd))L.memoAdd=[];if(!Array.isArray(L.memoDel))L.memoDel=[];return L;}
 function lqAp(d){return !!d&&(d.k==='cert'||!!d.ap);}
 function lqApTag(d){return d?(lqAp(d)?'<span class="lq-ap c">코치 승인</span>':'<span class="lq-ap a">자동</span>'):'';}
 function lqLib(){const C=lqCfg();if(!C.libEdit||typeof C.libEdit!=='object')C.libEdit={};return LQ_LIB.map(x=>C.libEdit[x.c]?Object.assign({},x,C.libEdit[x.c]):x).concat(C.custom||[]);}
 function lqDef(c){return lqLib().find(x=>x.c===c)||null;}
-function lqMemoAll(){const L=lqCfg();if(!L.memoEdit||typeof L.memoEdit!=='object')L.memoEdit={};return LQ_MEMO.map(x=>Object.assign({},x,L.memoEdit[x.c]||{})).concat(L.memoAdd);}
+function lqMemoAll(){const L=lqCfg();if(!L.memoEdit||typeof L.memoEdit!=='object')L.memoEdit={};return LQ_MEMO.filter(x=>!(L.memoDel||[]).includes(x.c)).map(x=>Object.assign({},x,L.memoEdit[x.c]||{})).concat(L.memoAdd);}
 function lqMemo(){const L=lqCfg();return lqMemoAll().filter(x=>!L.memoOff.includes(x.c));}
 /* 날짜 표시: 연도까지 · 이어지는 날은 묶기 · 여러 날이면 「중 하루」 */
 function lqDsTxt(d){if(d.k==='ev'){const ds=[...new Set(d.ds||[])].sort();if(!ds.length)return '날짜 없음';const g=[];ds.forEach(x=>{const l=g[g.length-1];if(l&&D.add(l[1],1)===x)l[1]=x;else g.push([x,x]);});
@@ -10310,7 +10310,7 @@ function lqToolCard(){if(!isAdmin())return '';const L=lqCfg();const t=lq.t;const
    ${(()=>{const em=BRANCHES.filter(b=>scopeIds().includes(b.id)).map(b=>[b.id,LQ_TIER.reduce((n,x,ti)=>n+lqSlots(b.id,ti).filter(z=>!z.c).length,0)]).filter(x=>x[1]);return em.length?`<div class="sub" style="color:#b35c00;margin-bottom:6px">빈 칸 ${em.map(x=>brName(x[0])+' '+x[1]+'칸').join(' · ')} · 비어 있으면 회원 앱에 그 칸이 빠져요</div>`:'';})()}
    <div class="lq-grid">${slots.map((s,i)=>{const d=s.c&&lqDef(s.c);const can=s.br||hq;return `<div class="lq-slot ${s.br?'br':''} ${lqAp(d)?'ap':''}">${lqImg(d,t,i,88)}<div class="lq-nm">${d?esc(d.n):'—'}</div>${lqApTag(d)}<div class="sub lq-cd">${d?esc(lqCond(d)):''}</div><div class="sub">${s.br?'지점 칸 · '+esc(brName(bid)):'공통 칸'}${d&&st[d.c]!=null?' · '+st[d.c]+'명':''}</div><div class="lq-mb">${d&&lqCanEdit(d.c)?`<button class="btn sm ghost" data-a="lq-bedit" data-v="${d.c}">수정</button>`:''}${can?`<button class="btn sm ghost" data-a="lq-pick" data-v="${i}">${d?'바꾸기':'고르기'}</button>`:''}</div></div>`;}).join('')}</div>
    <div style="display:flex;align-items:center;gap:8px;margin-top:18px"><b style="font-size:15px">기념 배지</b><span class="sub">승급과 별개 · 공휴일 WOD는 그날 출석(휴무일 이벤트 수업)으로 자동 · 명단 지급은 행사 뒤 체크</span><span style="flex:1"></span><button class="btn sm" data-a="lq-memonew">＋ 기념 배지 만들기</button></div>
-   <div class="lq-memo">${lqMemoAll().map(d=>{const off=L.memoOff.includes(d.c);const own=String(d.c).startsWith('u_m');return `<div class="lq-slot ${off?'off':''}">${lqImg(d,null,0,80,off)}<div class="lq-nm">${esc(d.n)}</div><div class="sub lq-cd">${esc(lqDsTxt(d))}${st[d.c]!=null?' · '+st[d.c]+'명':''}</div><div class="lq-mb"><button class="btn sm ghost" data-a="lq-medit" data-v="${d.c}">수정</button>${!off?`<button class="btn sm ghost" data-a="lq-grant" data-v="${d.c}">명단 지급</button>`:''}<button class="btn sm ghost" data-a="lq-memoff" data-v="${d.c}">${off?'켜기':'끄기'}</button>${own?`<button class="btn sm ghost" data-a="lq-mdel" data-v="${d.c}" style="color:var(--bad)">삭제</button>`:''}</div></div>`;}).join('')}</div>
+   <div class="lq-memo">${lqMemoAll().map(d=>{const off=L.memoOff.includes(d.c);const own=String(d.c).startsWith('u_m');return `<div class="lq-slot ${off?'off':''}">${lqImg(d,null,0,80,off)}<div class="lq-nm">${esc(d.n)}</div><div class="sub lq-cd">${esc(lqDsTxt(d))}${st[d.c]!=null?' · '+st[d.c]+'명':''}</div><div class="lq-mb"><button class="btn sm ghost" data-a="lq-medit" data-v="${d.c}">수정</button>${!off?`<button class="btn sm ghost" data-a="lq-grant" data-v="${d.c}">명단 지급</button>`:''}<button class="btn sm ghost" data-a="lq-memoff" data-v="${d.c}">${off?'켜기':'끄기'}</button><button class="btn sm ghost" data-a="lq-mdel" data-v="${d.c}" style="color:var(--bad)">삭제</button></div></div>`;}).join('')}</div>
    <div class="sub" style="margin-top:10px">배지를 바꿔도 이미 받은 회원의 배지는 그대로예요 · 스킬 배지(코치 인증)는 회원 상세 › TIME GYM 리그에서 인증 · 코치는 자기 배지를 인증할 수 없어요</div></div>`;}
 function lqPickOpen(slot){const L=lqCfg();const bid=lq.br||(scopeIds()[0]||BRANCHES[0].id);const t=lq.t;const s=lqSlots(bid,t)[slot];const used=new Set();
   LQ_TIER.forEach((x,ti)=>lqSlots(bid,ti).forEach(z=>z.c&&used.add(z.c)));
@@ -10451,7 +10451,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="lq-"]
   else if(a==='lq-eddel'){lqMedRead();lq.ed.ds=(lq.ed.ds||[]).filter(x=>x!==v);lqMedRedraw();}
   else if(a==='lq-edadd'){const x=val('lq-edd');if(!/^\d{4}-\d\d-\d\d$/.test(x)){toast('날짜를 골라 주세요','bad');return;}lqMedRead();lq.ed.ds=[...new Set((lq.ed.ds||[]).concat(x))].sort();lqMedRedraw();}
   else if(a==='lq-memhelp')lqMemHelp();
-  else if(a==='lq-mdel'){const L=lqCfg();const d=L.memoAdd.find(x=>x.c===v);if(!d)return;modal({title:'기념 배지 삭제',body:`<b>${esc(d.n)}</b>를 지울까요? 이미 받은 회원의 배지는 남아요.`,ok:'삭제',danger:true,onOk:()=>{L.memoAdd=L.memoAdd.filter(x=>x.c!==v);L.memoOff=L.memoOff.filter(x=>x!==v);commit('기념 배지 삭제',d.n);render();lqSync(false);}});}},true);
+  else if(a==='lq-mdel'){const L=lqCfg();const d=lqMemoAll().find(x=>x.c===v);if(!d)return;const add=L.memoAdd.some(x=>x.c===v); /* 1/1 기본 기념 배지도 삭제 가능 (memoDel 목록 · 다시 생기지 않음) */
+    modal({title:'기념 배지 삭제',body:`<b>${esc(d.n)}</b>를 지울까요?<div class="sub" style="margin-top:6px">목록 · 회원 앱에서 빠지고 앞으로 받을 수 없어요 · 이미 받은 회원의 기록과 포인트는 그대로예요${add?'':' · 기본 배지라 다시 쓰려면 새로 추가해야 해요'}</div>`,ok:'삭제',danger:true,onOk:()=>{if(add)L.memoAdd=L.memoAdd.filter(x=>x.c!==v);else if(!L.memoDel.includes(v))L.memoDel.push(v);L.memoOff=L.memoOff.filter(x=>x!==v);commit('기념 배지 삭제',d.n);render();lqSync(false);}});}},true);
 /* 회원 화면 숫자 · 저장된 보기: 직원 제외 (목록 「전체」에는 COACH로 보임) */
 {const _lqMB=mfBase;mfBase=function(){return _lqMB.apply(this,arguments).filter(x=>!x.m.staff);};}
 {const _lqMM=mfMatch;mfMatch=function(m,s,c,q){if(m&&m.staff&&!q&&c&&c.tab&&c.tab!=='all')return false;return _lqMM.apply(this,arguments);};}
@@ -12094,19 +12095,19 @@ function mhDiff(){if(!mhSnap)return [];const out=[];const add=(mid,k,f,a,b,n)=>{
   /* 출석 · 예약 */
   const AT=k=>k?(ATT[k]?ATT[k][0]:k):'아직';
   (S.bookings||[]).forEach(b=>{const s=P.get('bookings|'+b.id);const now=(b.memberId||'')+'|'+(b.status||'')+'|'+(b.att||'')+'|'+(b.classId||'')+'|'+(b.date||'');if(s===now)return;const c=mhCls(b.classId);const w=(b.date?D.md(b.date):'')+' '+(c?c.time:'');
-    if(s===undefined){if(b.att)add(b.memberId,'bk','출석','',AT(b.att),w);else if(b.status==='booked')add(b.memberId,'bk','예약','',w);else if(b.status==='waiting')add(b.memberId,'bk','대기','',w);return;}
+    if(s===undefined){if(b.att)add(b.memberId,'bk','출석','',AT(b.att),w);else if(b.status==='booked')add(b.memberId,'bk','예약','',w,b.source==='auto'?'주 이용 자동 예약':'');else if(b.status==='waiting')add(b.memberId,'bk','대기','',w);return;}
     const [,st0,at0]=s.split('|');if(at0!==(b.att||''))add(b.memberId,'bk','출석',AT(at0),AT(b.att),w);if(st0!==(b.status||'')&&b.status==='cancelled')add(b.memberId,'bk','예약 취소','',w,b.cancelReason||'');});
   /* 컨택 */
   (S.contacts||[]).forEach(c=>{if(P.has('contacts|'+c.id))return;add(c.memberId,'ct','컨택','',[c.channel,c.result].filter(Boolean).join(' · '),c.ctg||'');});
   return out;}
 const mhKey=x=>[x.mid,x.k,x.f,x.a,x.b,x.n].join('|');
-function mhRecord(act,whoOver){let L=[];try{L=mhDiff();}catch(e){L=[];}if(!L.length)return;const w=whoOver||mhWho();const at=new Date().toISOString();S.mh=Array.isArray(S.mh)?S.mh:[];
+function mhRecord(act,whoOver){let L=[];try{L=mhDiff();}catch(e){L=[];}if(!L.length)return;const w=(typeof whoOver==='object'&&whoOver)||mhWho();const at=new Date().toISOString();S.mh=Array.isArray(S.mh)?S.mh:[];
   const lo3=new Date(Date.now()-180000).toISOString();const recent=new Set(S.mh.filter(x=>x.at>=lo3).map(mhKey)); /* 12/31 같은 변경은 한 번만 (다른 PC · 장부 합치기로 온 것) */
-  L.slice(0,60).forEach(x=>{if(recent.has(mhKey(x)))return;recent.add(mhKey(x));S.mh.push(Object.assign({id:uid('MH'),at,act:act||''},w,x));});
+  L.slice(0,60).forEach(x=>{if(recent.has(mhKey(x)))return;recent.add(mhKey(x));S.mh.push(Object.assign({id:uid('MH'),at,act:act||''},typeof whoOver==='function'?whoOver(x):w,x));});
   const lo=new Date(Date.now()-MH_KEEP*864e5).toISOString();if(S.mh.length&&S.mh[0].at<lo)S.mh=S.mh.filter(x=>x.at>=lo);if(S.mh.length>MH_MAX)S.mh=S.mh.slice(-MH_MAX);}
 {const _mhC=commit;commit=function(act,detail){try{mhRecord(act);}catch(e){}const r=_mhC.apply(this,arguments);try{mhTake();}catch(e){}return r;};}
 /* 12/31 서버에서 받은 회원 앱 변경 = 「회원 앱」 · 다른 PC 장부 합치기 = 그 PC가 이미 남김 (여기서 다시 안 남김) */
-if(typeof syApply==='function'){const _mhSA=syApply;syApply=function(){try{mhTake();}catch(e){}const r=_mhSA.apply(this,arguments);try{mhRecord('서버 받기',{who:'회원 앱',role:'자동 반영',dev:''});mhTake();}catch(e){}return r;};}
+if(typeof syApply==='function'){const _mhSA=syApply;syApply=function(){try{mhTake();}catch(e){}const r=_mhSA.apply(this,arguments);try{mhRecord('서버 받기',x=>/자동|휴강|승격|정리/.test(x.n||'')?{who:'자동 처리',role:'서버 (주 이용 자동 예약 등)',dev:''}:{who:'회원 앱',role:'회원이 앱에서',dev:''});mhTake();}catch(e){}return r;};}
 if(typeof lgApply==='function'){const _mhLA=lgApply;lgApply=function(){const r=_mhLA.apply(this,arguments);try{mhTake();}catch(e){}return r;};}
 /* ④ 이미 쌓인 같은 기록(같은 회원 · 항목 · 내용 · 10분 안)은 한 줄로 묶어 보여 줌 (지우지 않음) */
 function mhGroup(L){const asc=L.slice().sort((a,b)=>a.at<b.at?-1:1);const last=new Map();const out=[];
