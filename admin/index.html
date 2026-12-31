@@ -1330,7 +1330,7 @@ html.mo-on .lk-bg{display:none}
 .cpz-ps{margin:4px 0 0 12px;width:calc(100% - 12px)}.cpz-ps td{vertical-align:middle}.cpz-i{width:52px;height:auto;display:block}
 .cpz-n{width:84px;text-align:center}
 
-.cpz-rq td{vertical-align:middle}.cpz-home{margin-bottom:12px}.cpz-md{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-bottom:10px}
+.cpz-rr{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line,#e9ecef)}.cpz-ri{width:38px;height:38px;object-fit:contain;flex:none}.cpz-rm{flex:1;min-width:0}.cpz-r1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cpz-rb{display:flex;gap:6px;flex:none}.cpz-home{margin-bottom:12px}.cpz-md{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-bottom:10px}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1407,7 +1407,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.263';
+const APP_VERSION = '0.1.264';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -9851,19 +9851,22 @@ const cpzR={list:null,at:0,busy:false,err:null,all:false};
 function cpzReqBr(){return typeof rwBranches==='function'?rwBranches():[];}
 async function cpzReqLoad(force){if(!syOn()||cpzR.busy)return;if(!force&&(cpzR.list||cpzR.err)&&Date.now()-cpzR.at<60000)return;/* 실패해도 1분 뒤에 다시 (화면 그릴 때마다 다시 부르면 멈춤) */cpzR.busy=true;
   try{const r=await syRpc('a_cp_reqs',{p_branches:cpzReqBr()});cpzR.list=Array.isArray(r)?r:[];cpzR.err=null;}catch(e){cpzR.err=e.message;}cpzR.at=Date.now();cpzR.busy=false;render();}
-function cpzReqFmt(q){const n=(q.st||[]).length;const to=q.to>=n?'완성':q.to+'단계';const v=q.kind==='succ'?'성공':q.kind==='bm'?Math.floor(q.val/60)+':'+String(Math.round(q.val%60)).padStart(2,'0'):q.kind==='skill'?Number(q.val).toLocaleString()+(q.unit==='m'?'m':'개'):Number(q.val).toLocaleString()+'lb';return {to,v};}
-function cpzReqRows(l){return l.map(q=>{const f=cpzReqFmt(q);const m=member(q.ext);const src=q.src==='app'?'회원 입력':q.src==='rec'?'기록에서 자동':'코치';
-  return `<tr><td><b>${esc(m?m.name:q.name)}</b><div class="sub">${esc(q.branch||'')}</div></td><td><img class="cpz-i" style="width:34px" src="${CPZ_IMG+esc(q.code)}_${Math.min(q.to,(q.st||[]).length)}.webp" alt="" onerror="this.style.visibility='hidden'"></td>
-   <td><b>${esc(q.pname)}</b><div class="sub">${esc(src)} · ${esc(q.note||'')}</div></td><td>${esc(f.v)}<div class="sub">${q.lv>0?q.lv+'단계 → ':''}${esc(f.to)}</div></td><td class="sub">${esc(String(q.at||'').slice(5,10).replace('-','/'))}</td>
-   <td style="white-space:nowrap"><button class="btn sm pri" data-a="cpz-ok" data-v="${q.id}">확인</button> <button class="btn sm" data-a="cpz-re" data-v="${q.id}">다시 측정</button></td></tr>`;}).join('');}
+function cpzReqFmt(q){const n=(q.st||[]).length;const to=q.to>=n?(q.kind==='succ'?'성공':'완성'):q.to+'단계';const v=q.kind==='succ'?'':q.kind==='bm'?Math.floor(q.val/60)+':'+String(Math.round(q.val%60)).padStart(2,'0'):q.kind==='skill'?Number(q.val).toLocaleString()+(q.unit==='m'?'m':'개'):Number(q.val).toLocaleString()+'lb';return {to,v};}
+function cpzReqWhy(q){return q.src==='coach'?'코치':q.kind==='wt'||q.kind==='wtsum'?'PR 기록':q.kind==='bm'?'RX 완주':q.kind==='skill'?'측정 날 입력':'회원 「성공했어요」';}
+/* 12/31 2줄 카드: 1줄 이름 · 패치 · 기록 / 2줄 근거 · 단계 · 날짜 · 버튼은 오른쪽 (380px 칸에서도 안 잘림) */
+function cpzReqRows(l){return l.map(q=>{const f=cpzReqFmt(q);const m=member(q.ext);
+  return `<div class="cpz-rr"><img class="cpz-ri" src="${CPZ_IMG+esc(q.code)}_${Math.min(q.to,(q.st||[]).length)}.webp" alt="" onerror="this.style.visibility='hidden'">
+   <div class="cpz-rm"><div class="cpz-r1" title="${esc(q.note||'')}"><b>${esc(m?m.name:q.name)}</b> · ${esc(q.pname)}${f.v?' <b>'+esc(f.v)+'</b>':''}</div><div class="sub">${esc(cpzReqWhy(q))} · ${q.lv>0?q.lv+'단계 → ':''}${esc(f.to)} · ${esc(String(q.at||'').slice(5,10).replace('-','/'))}</div></div>
+   <div class="cpz-rb"><button class="btn sm pri" data-a="cpz-ok" data-v="${q.id}">확인</button><button class="btn sm" data-a="cpz-re" data-v="${q.id}">다시 측정</button></div></div>`;}).join('');}
 function cpzReqBox(home){if(!syOn())return home?'':'<div class="sub" style="margin:8px 0">코치 확인 대기는 서버에 연결된 PC에서 보여요</div>';cpzReqLoad(false);
   const l=cpzR.list||[];if(home&&!l.length)return '';
   if(!cpzR.list)return `<div class="sub" style="margin:8px 0">${cpzR.err?'확인 대기를 불러오지 못했어요 · '+esc(cpzR.err):'확인 대기 불러오는 중…'}</div>`;
   const sh=cpzR.all?l:l.slice(0,6);
-  const body=l.length?`<table class="t cpz-rq"><thead><tr><th>회원</th><th style="width:44px"></th><th>패치</th><th style="width:110px">기록</th><th style="width:60px">요청</th><th style="width:150px"></th></tr></thead><tbody>${cpzReqRows(sh)}</tbody></table>${l.length>6?`<button class="fdx" data-a="cpz-rq-more" aria-expanded="${cpzR.all}">${fdx(cpzR.all?'접기':'전체 '+l.length+'건 보기',cpzR.all)}</button>`:''}`:'<div class="sub">확인할 요청이 없어요</div>';
-  if(home)return `<div class="card cpz-home"><div style="display:flex;align-items:center;gap:8px"><b>챌린지 패치 확인 대기</b><span class="tag">${l.length}건</span><span style="flex:1"></span><span class="sub">${esc(cpzReqBr().join(' · '))}</span></div><div class="sub" style="margin:4px 0 6px">스킬(측정 날 입력) · 성공 · 무게 · 벤치마크 · 확인하면 회원 단계가 오르고 알림이 가요</div>${body}</div>`;
-  return `<div class="cpz-rqw" style="margin-top:8px"><b>코치 확인 대기 ${l.length}건</b>${body}</div>`;}
-function cpzDecide(id,ok){const q=(cpzR.list||[]).find(x=>x.id===id);if(!q)return;const f=cpzReqFmt(q);const m=member(q.ext);const nm=m?m.name:q.name;
+  const body=l.length?`<div class="cpz-rl">${cpzReqRows(sh)}</div>${l.length>6?`<button class="fdx" data-a="cpz-rq-more" aria-expanded="${cpzR.all}">${fdx(cpzR.all?'접기':'전체 '+l.length+'건 보기',cpzR.all)}</button>`:''}`:'<div class="sub">확인할 요청이 없어요</div>';
+  const br=cpzReqBr();
+  if(home)return `<div class="card cpz-home"><div style="display:flex;align-items:center;gap:8px"><b>챌린지 패치 확인 대기</b><span class="tag">${l.length}건</span><span style="flex:1"></span><span class="sub">${esc(br.length>2?'전 지점':br.join(' · '))}</span></div><div class="sub" style="margin:4px 0 6px">확인하면 회원 단계가 오르고 알림이 가요</div>${body}</div>`;
+  return `<div class="cpz-rqw" style="margin-top:8px;max-width:620px"><b>코치 확인 대기 ${l.length}건</b>${body}</div>`;}
+function cpzDecide(id,ok){const q=(cpzR.list||[]).find(x=>x.id===id);if(!q)return;const f=cpzReqFmt(q);const m=member(q.ext);const nm=m?m.name:q.name;f.v=f.v||'성공';
   const go=()=>syRpc('a_cp_decide',{p_id:id,p_ok:ok}).then(()=>{toast(ok?`${nm} · 「${q.pname}」 ${f.to} 확인했어요`:`${nm} 회원에게 다시 측정 알림을 보냈어요`,'ok');cpzR.list=(cpzR.list||[]).filter(x=>x.id!==id);render();cpzReqLoad(true);if(ok)cpzLoad(true);})
     .catch(e=>{toast(/E_GONE/.test(e.message)?'이미 처리된 요청이에요':'처리하지 못했어요 · '+e.message,'bad');cpzReqLoad(true);});
   if(ok)return go();
