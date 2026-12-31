@@ -1308,17 +1308,23 @@ a.demo{text-decoration:none;cursor:pointer}a.demo:hover{background:#fff3bf}
 .lk-bg{position:absolute;left:60px;bottom:60px;color:#fff;opacity:.06;pointer-events:none;z-index:0;user-select:none}
 .lk-bg div:first-child{font-size:30px;letter-spacing:.5em;font-weight:800}.lk-bg div:last-child{font-size:72px;font-weight:900;line-height:1;margin-top:6px}
 html.mo-on .lk-bg{display:none}
-.lk-tv{background:#12151a!important;color:#e9ecef!important;border:1px solid #2a2f37;border-radius:18px;padding:26px 28px!important;min-width:380px;gap:0!important}
-.lk-tvh{display:flex;align-items:baseline;justify-content:space-between}.lk-tvd{font-size:13px;color:#74c0fc;font-weight:700}.lk-tvb{font-size:12px;color:#868e96;letter-spacing:.2em}
-.lk-tvc{font-size:84px;font-weight:300;letter-spacing:.04em;line-height:1;margin:10px 0 22px}
-.lk-tvw{display:flex;align-items:center;gap:10px;color:#ff4d6d;font-size:13px;font-weight:800;letter-spacing:.35em}.lk-tvw i{display:inline-block;width:26px;height:2px;background:#ff4d6d}
-.lk-tvt{font-size:34px;font-weight:900;margin-top:8px;line-height:1.05;word-break:keep-all}.lk-tvs{font-size:15px;color:#adb5bd;margin-top:6px}
-.lk-tvn{margin-top:22px;padding-top:14px;border-top:1px solid #2a2f37;display:flex;gap:12px;align-items:baseline}.lk-tvn span:first-child{color:#ff4d6d;font-weight:800;letter-spacing:.25em;font-size:13px}.lk-tvn span:last-child{font-size:16px}
-.lk-tvf{margin-top:14px;font-size:12px;color:#868e96}
+.lk-tv{--k:1;background:#12151a!important;color:#e9ecef!important;border:1px solid #2a2f37;border-radius:18px;padding:30px 34px!important;width:clamp(380px,calc(100vw - 760px),520px)!important;gap:0!important;box-sizing:border-box}
+.lk-tvh{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.lk-tvd{font-size:13px;color:#74c0fc;font-weight:700}.lk-tvb{color:#868e96;font-weight:500;letter-spacing:.2em}
+.lk-tvc{font-size:44px;font-weight:300;letter-spacing:.03em;line-height:1}
+.lk-tvw{display:flex;align-items:center;gap:10px;color:#ff4d6d;font-size:13px;font-weight:800;letter-spacing:.35em;margin-top:16px}.lk-tvw i{display:inline-block;width:26px;height:2px;background:#ff4d6d}
+.lk-tvt{font-size:calc(42px * var(--k));font-weight:900;margin-top:6px;line-height:1.05;word-break:keep-all}
+.lk-tvp{font-size:calc(15px * var(--k));font-weight:800;color:#ced4da;margin-top:calc(14px * var(--k))}
+.lk-tvs{font-size:calc(17px * var(--k));color:#adb5bd;margin-top:4px}
+.lk-tvl{margin-top:calc(10px * var(--k));border-top:1px solid #2a2f37}.lk-tvm{display:flex;justify-content:space-between;gap:12px;padding:calc(12px * var(--k)) 0;border-bottom:1px solid #2a2f37;font-size:calc(21px * var(--k));line-height:1.25}.lk-tvm span+span{color:#adb5bd;font-size:calc(17px * var(--k));white-space:nowrap}
+.lk-tvo{font-size:calc(13px * var(--k));color:#868e96;margin-top:6px}
+.lk-tvn{margin-top:calc(20px * var(--k));display:flex;gap:12px;align-items:baseline}.lk-tvn span:first-child{color:#ff4d6d;font-weight:800;letter-spacing:.25em;font-size:13px}.lk-tvn span:last-child{font-size:17px}
+.lk-tvf{margin-top:12px;font-size:12px;color:#868e96}
 .lk-bad{color:#ff6b6b;font-style:normal;font-weight:700}
 .lk-more{margin-top:12px}.lk-mb{background:transparent;border:0;color:#ced4da;font:inherit;font-size:13px;cursor:pointer;padding:2px 0}.lk-mb:hover{color:#fff}
 .lk-kb{text-align:center;color:#868e96;font-size:12px}
 .lk-tvt.none{font-size:20px;color:#868e96;font-weight:700}
+.lk-tvl.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;column-gap:18px}.lk-tvl.two .lk-tvm{font-size:calc(18px * var(--k))}.lk-tvl.two .lk-tvm span+span{font-size:calc(14px * var(--k))}
+@media (max-height:860px){.lk-bg{display:none}}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1395,7 +1401,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.261';
+const APP_VERSION = '0.1.262';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -3722,6 +3728,8 @@ function ranking(w,{rx='rx',gender='all',all=false}={}){
   if(gender!=='all')list=list.filter(r=>{const m=member(r.memberId);return m&&m.gender===gender;});
   if(w.type==='none')return [];
   if(w.type==='other')return list.map(r=>({r,rank:null}));
+  /* 12/31 한 회원은 한 줄 (혹시 남은 중복이 있으면 가장 늦게 넣은 기록만) */
+  if(!w.team){const g=new Map();list.forEach(r=>{const o=g.get(r.memberId);if(!o||String(r.at||'')>String(o.at||''))g.set(r.memberId,r);});list=[...g.values()];}
   if(w.team){const g=new Map();list.forEach(r=>{const k=r.team||r.id;if(!g.has(k))g.set(k,[]);g.get(k).push(r);});
     list=[...g.values()].map(rs=>{rs.sort((a,b)=>a.at<b.at?-1:1);const r=rs[0];r._team=rs.map(x=>x.memberId);return r;});}
   list.sort((a,b)=>a.sort-b.sort||(a.at<b.at?-1:1));
@@ -4710,14 +4718,23 @@ function lkWhoBtn(x,full){const st=lkState(x),k=st.k;const br=lkBr(x);const role
 /* 12/31 L3 이름을 고르기 전 오른쪽: TV 보드 형식 (날짜 · 지점 · 시계 · 오늘의 WOD · 다음 수업) */
 function lkClock(){const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');}
 function lkTv(){const bid=lkHome()||((BRANCHES[0]||{}).id);const t=today();const n=new Date();const hm=lkClock();
-  let w=null;try{const ps=partsOf(bid,t,'',false);w=ps.find(p=>p.type!=='none')||ps[0]||null;}catch(e){}
+  let ps=[];try{ps=partsOf(bid,t,'',false).filter(p=>p.type!=='none');}catch(e){}
   let nx=null;try{nx=S.classes.filter(c=>c.branchId===bid&&classOn(c,t)&&c.time>hm).sort((a,b)=>a.time<b.time?-1:1)[0]||null;}catch(e){}
-  const kd=w?(WOD_TYPES[w.type]||'')+(w.cap?' · 캡 '+w.cap+'분':''):'';let bk=0;try{bk=nx?occStats(nx,t).booked:0;}catch(e){}
-  return `<section class="lk-right lk-tv"><div class="lk-tvh"><span class="lk-tvd">${n.getMonth()+1}월 ${n.getDate()}일 ${'일월화수목금토'[n.getDay()]}요일</span><span class="lk-tvb">${esc(bid?brName(bid):'')}</span></div>
-   <div class="lk-tvc" id="lk-clk">${hm}</div>
-   <div class="lk-tvw"><i></i>TODAY'S WOD</div><div class="lk-tvt${w?'':' none'}">${w?esc(String(wodTitle(w)).toUpperCase()):'WOD 등록 전'}</div>${kd?`<div class="lk-tvs">${esc(kd)}</div>`:''}
-   ${nx?`<div class="lk-tvn"><span>NEXT</span><span><b>${esc(nx.time)}</b> ${esc(nx.name||'')} · 예약 ${bk}명</span></div>`:''}
+  let bk=0;try{bk=nx?occStats(nx,t).booked:0;}catch(e){}
+  /* 12/31 시안 A: WOD 본문 (TV 보드와 같은 규칙) · 무게는 오른쪽 · 길면 lkFit()이 글자를 줄여 칸에 맞춤 */
+  const mv=m=>{const q=String(m.name).match(/^(.*?)\s*\((.*?)\)\s*$/);return {nm:q?q[1]:m.name,ld:m.load||(q?q[2]:'')};};
+  const part=(p,multi)=>{let d={scheme:'',moves:[],notes:[]};try{d=bdDesc(p.desc);}catch(e){}const head=d.scheme||d.notes[0]||(typeof bdChip==='function'?bdChip(p):'')||WOD_TYPES[p.type]||'';const memo=d.scheme?d.notes:d.notes.slice(1);
+    return `${multi?`<div class="lk-tvp">${esc(partOf(p))} · ${esc(String(wodTitle(p)))}</div>`:''}${head?`<div class="lk-tvs">${esc(head)}</div>`:''}<div class="lk-tvl${d.moves.length>8?' two':''}"${d.moves.length>8?` style="grid-template-rows:repeat(${Math.ceil(d.moves.length/2)},auto)"`:''}>${d.moves.map(m=>{const x=mv(m);return `<div class="lk-tvm"><span>${esc(x.nm)}</span>${x.ld?`<span>${esc(x.ld)}</span>`:''}</div>`;}).join('')}</div>${memo.length?`<div class="lk-tvo">${esc(memo.join(' · '))}</div>`:''}`;};
+  const w=ps[0];
+  return `<section class="lk-right lk-tv" id="lk-tv"><div class="lk-tvh"><span class="lk-tvd">${n.getMonth()+1}월 ${n.getDate()}일 ${'일월화수목금토'[n.getDay()]}요일 · <span class="lk-tvb">${esc(bid?brName(bid):'')}</span></span><span class="lk-tvc" id="lk-clk">${hm}</span></div>
+   <div class="lk-tvw"><i></i>TODAY'S WOD</div><div class="lk-tvt${w?'':' none'}">${w?esc(String(wodTitle(ps.length>1?ps[ps.length-1]:w)).toUpperCase()):'WOD 등록 전'}</div>
+   <div class="lk-tvx">${ps.map(p=>part(p,ps.length>1)).join('')}</div>
+   ${nx?`<div class="lk-tvn"><span>NEXT</span><span><b>${esc(nx.time)}</b> ${esc(nx.name||nx.type||'')} · 예약 ${bk}명</span></div>`:''}
    <div class="lk-tvf">왼쪽에서 이름을 누르면 PIN 칸이 열려요</div></section>`;}
+/* 12/31 WOD가 길면 칸 높이(화면 높이 - 위아래)에 맞을 때까지 글자를 줄임 (TV 보드 bdFit과 같은 방식) */
+function lkFit(){const p=document.getElementById('lk-tv');if(!p)return;const max=Math.max(320,innerHeight-150);let k=1;p.style.setProperty('--k',k);
+  while(p.scrollHeight>max&&k>0.5){k=Math.round((k-0.05)*100)/100;p.style.setProperty('--k',k);}}
+addEventListener('resize',()=>{if(lk.on)lkFit();});
 function lkRender(){if(typeof moIs==='function')document.documentElement.classList.toggle('mo-on',moIs());
   let el=document.getElementById('lock');if(!el){el=document.createElement('div');el.id='lock';el.className='lock';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','잠금 화면');document.body.appendChild(el);}
   document.getElementById('root').setAttribute('aria-hidden','true');
@@ -4748,7 +4765,7 @@ function lkRender(){if(typeof moIs==='function')document.documentElement.classLi
    <div class="lk-bg" aria-hidden="true"><div>TIME CROSSFIT</div><div>BE YOUR<br>OWN HERO</div></div>
    <div class="lk-foot">${Math.round(lkIdle()/60000)}분 동안 조작이 없으면 이 화면으로 돌아옵니다 · PIN은 암호화해 저장되며 숫자는 아무에게도 보이지 않습니다</div>`;
   /* 숫자 키는 화면 전체에서 받음 → 버튼에 미리 포커스를 두지 않음 (예전: '1'에 파란 테두리가 남아 눌린 것처럼 보임) */
-  const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('.lk-pad'))ae.blur();}
+  const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('.lk-pad'))ae.blur();try{lkFit();}catch(e){}}
 function lkWho(s){return `<div class="lk-me"><span class="dotc" style="background:${coachColor(s.id)};width:14px;height:14px"></span><div><b>${esc(s.name)}</b><div class="sub">${esc(roleBadges(s).join(' · '))}</div></div></div>`;}
 
 async function lkKey(v){const s=staff(lk.sel);if(!s)return;
@@ -5080,6 +5097,7 @@ function syApplyRecs(list){let n=0;const msgs=[];
       msgs.push(`${m.name} ${x.display} 기록`);}
     if(x.rx)delete r.sc;else(sy.scIds=sy.scIds||[]).push(x.id); /* 12/17 Scaled 바꾼 내용은 a_rec_sc 로 따로 받음 (서버 v14) */
     Object.assign(r,{wodId:w.id,team:x.team||null,sort:Number(x.sort),display:x.display,raw:x.raw,rx:!!x.rx,capped:/CAP/.test(x.display),by:'회원 앱',at:String(x.updated_at).slice(0,16).replace(' ','T'),appSt:x.st,srvAt:x.updated_at});n++;});
+  n+=recDedupe();
   return {n,msgs};}
 // 기존 동작에 붙이기
 const _syPush2=syPush;syPush=async function(silent){await _syPush2(silent);await syWodPush();};
@@ -5154,6 +5172,22 @@ async function syGender(){if(typeof SYS==='undefined'||!SYS||(typeof web!=='unde
 {const _syPushG=syPush;syPush=async function(){const r=await _syPushG.apply(this,arguments);syGender();return r;};}
 
 /* 12/25 이미 정규 수업에 잘못 붙은 휴무일 이벤트 예약을 열 때 한 번 옮김 (장부로 다른 PC · 휴대폰에도 반영) */
+
+/* 12/31 회원 앱 기록 중복 정리
+   · 서버는 회원 · 날짜 · 파트마다 기록 1개만 둠 (tg_records_one2) → 관리자 툴에 「회원 앱」 기록이 2개 이상이면 서버에서 가장 늦게 바뀐 것만 남김
+     (회원이 [내 기록 지우기] 뒤 다시 기록하면 예전 기록이 관리자 툴에 남아 TV 순위에 2줄로 보이던 문제)
+   · 서버 v42: 회원이 지우기만 한 기록도 a_rec_gone 으로 받아 지움 (서버에 v42가 없으면 조용히 넘어감) */
+function recDedupe(){const g={};let n=0;const wo=id=>(S.wods||[]).find(x=>x.id===id);
+  (S.records||[]).forEach(r=>{if(r.src!=='app')return;const w=wo(r.wodId);const k=r.memberId+'|'+r.date+'|'+(w?partKey(w):'?');(g[k]=g[k]||[]).push(r);});
+  const drop=new Set();Object.values(g).forEach(l=>{if(l.length<2)return;l.sort((a,b)=>String(b.srvAt||'')<String(a.srvAt||'')?-1:1);l.slice(1).forEach(r=>drop.add(r));});
+  if(drop.size){S.records=S.records.filter(r=>!drop.has(r));n=drop.size;}return n;}
+async function syRecGone(){if(!syOn()||sy.goneOff)return;const c=syCfg();
+  try{const r=await syRpc('a_rec_gone',{p_since:c.goneAt||null});const ids=(r&&r.ids)||[];c.goneAt=r&&r.now||c.goneAt;
+    const gone=(S.records||[]).filter(x=>x.srvId!=null&&ids.includes(x.srvId));
+    if(gone.length){S.records=S.records.filter(x=>!gone.includes(x));S.recGone=(S.recGone||[]).concat(gone.map(x=>x.srvId)).slice(-500);commit('회원 앱에서 지운 기록 정리',gone.length+'건');bgRender();}
+    save();}catch(e){if(/a_rec_gone|function|404|PGRST/i.test(String(e&&e.message||e)))sy.goneOff=true;}}
+const _syRecScG=syRecSc;syRecSc=async function(){await _syRecScG();await syRecGone();};
+try{if(typeof S!=='undefined'&&S&&S.records){const n0=recDedupe();if(n0)save();}}catch(e){}
 
 /* ===== QR 코드 만들기 =====
    QRCode for JavaScript · Copyright (c) 2009 Kazuhiko Arase · MIT license (http://www.opensource.org/licenses/mit-license.php)
