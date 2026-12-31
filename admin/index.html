@@ -1335,6 +1335,8 @@ html.mo-on .lk-bg{display:none}
 .pnt-upr td{padding-top:4px;padding-bottom:4px;border-top:none}.pnt-upn{display:inline-block;padding-left:18px;position:relative;white-space:nowrap;font-size:13px}.pnt-upn::before{content:'';position:absolute;left:6px;top:-2px;width:7px;height:10px;border-left:1.5px solid #ced4da;border-bottom:1.5px solid #ced4da}.pnt-upk{white-space:nowrap}
 
 .tb-mr{font-size:11px;color:#495057;margin-top:1px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.tb-rw{margin-top:10px;padding-top:8px;border-top:1px dashed #dee2e6}.tb-rwh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:2px}.tb-rw .tb-f{margin-top:4px}
+
+.lq-spt th{position:static} /* 12/31 칸 나누기 작은 표: 머리줄이 스크롤 따라 내려와 「공통」 줄을 덮지 않게 */
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1411,7 +1413,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.266';
+const APP_VERSION = '0.1.267';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -3908,7 +3910,7 @@ function memberWodHTML(m){
   const best={};recs.forEach(r=>{const w=S.wods.find(x=>x.id===r.wodId);if(!w||w.type==='other')return;const k=w.type+'|'+w.title.trim().toLowerCase()+'|'+r.rx;if(!best[k]||r.sort<best[k].r.sort)best[k]={r,w};});
   const rankOf=r=>{const w=S.wods.find(x=>x.id===r.wodId);const l=ranking(w,{rx:r.rx?'rx':'sc'});const x=l.find(y=>y.r.id===r.id);return x&&x.rank?x.rank+'위 / '+l.length:'';};
   return `<div class="sect" style="padding-left:0">개인 최고 기록</div><table class="t"><tbody>${Object.values(best).map(({r,w})=>`<tr><td>${esc(w.title)} <span class="sub">${WOD_TYPES[w.type]}</span></td><td class="num"><b>${esc(r.display)}</b> ${r.rx?'Rx':'Sc'}</td><td class="sub num">${D.md(r.date)}</td></tr>`).join('')}</tbody></table>
-   <div class="sect" style="padding-left:0">최근 기록</div><table class="t"><tbody>${recs.slice(0,30).map(r=>{const w=S.wods.find(x=>x.id===r.wodId);return `<tr><td>${D.ko(r.date)}</td><td>${w?esc(w.title):''}</td><td class="num"><b>${esc(r.display)}</b> ${r.rx?'Rx':'Sc'}</td><td class="sub num">${rankOf(r)}</td><td>${isPR(r)?badge('PR','ok'):''}${r.src==='app'?' <span class="sub">앱</span>':''}${r.src==='app'&&r.appSt==='wait'?' <span class="sub" title="회원이 다음 날까지 고칠 수 있어요 · 그 뒤 자동 확정 · 승인 필요 없음">'+D.md(D.add(r.date,1))+'까지 수정 가능</span>':''}</td><td class="num"><button class="btn sm ghost" data-a="w-rdel" data-v="${r.id}" style="color:var(--red)">삭제</button></td></tr>`;}).join('')}</tbody></table>
+   <div class="sect" style="padding-left:0">최근 기록</div><table class="t"><tbody>${recs.slice(0,30).map(r=>{const w=S.wods.find(x=>x.id===r.wodId);return `<tr><td>${D.ko(r.date)}</td><td>${w?esc(w.title):''}</td><td class="num"><b>${esc(r.display)}</b> ${r.rx?'Rx':'Sc'}</td><td class="sub num">${rankOf(r)}</td><td>${isPR(r)?badge('PR','ok'):''}${r.src==='app'?' <span class="sub">앱</span>':''}${r.src==='app'&&r.appSt==='wait'?' <span class="sub" title="회원이 다음 날까지 고칠 수 있어요 · 그 뒤 자동 확정 · 승인 필요 없음">'+D.md(r.lockD||D.add(r.date,1))+'까지 수정 가능</span>':''}</td><td class="num"><button class="btn sm ghost" data-a="w-rdel" data-v="${r.id}" style="color:var(--red)">삭제</button></td></tr>`;}).join('')}</tbody></table>
    <div class="sub" style="margin-top:6px">앱에서 올린 기록을 지우면 회원 앱 · 순위 · PR 보관함에서도 지워집니다. 툴에 그 날 WOD가 없는 기록은 소통 · 앱 › 앱 운영 › 앱 기록 찾기에서 지울 수 있습니다.</div>`;
 }
 function memberWodBrief(m){ensureWod();const r=S.records.filter(x=>x.memberId===m.id).sort((a,b)=>a.date<b.date?1:-1).slice(0,3);return r.length?r.map(x=>{const w=S.wods.find(y=>y.id===x.wodId);return `<div>${D.md(x.date)} ${w?esc(w.title):''} <b>${esc(x.display)}</b>${isPR(x)?' '+badge('PR','ok'):''}</div>`;}).join(''):'<span class="muted">없음</span>';}
@@ -5191,12 +5193,19 @@ function recDedupe(){const g={};let n=0;const wo=id=>(S.wods||[]).find(x=>x.id==
   (S.records||[]).forEach(r=>{if(r.src!=='app')return;const w=wo(r.wodId);const k=r.memberId+'|'+r.date+'|'+(w?partKey(w):'?');(g[k]=g[k]||[]).push(r);});
   const drop=new Set();Object.values(g).forEach(l=>{if(l.length<2)return;l.sort((a,b)=>String(b.srvAt||'')<String(a.srvAt||'')?-1:1);l.slice(1).forEach(r=>drop.add(r));});
   if(drop.size){S.records=S.records.filter(r=>!drop.has(r));n=drop.size;}return n;}
-async function syRecGone(){if(!syOn()||sy.goneOff)return;const c=syCfg();
+async function syRecGone(){if(!syOn()||(sy.goneOff&&Date.now()-sy.goneOff<600000))return;sy.goneOff=0; /* 12/31 서버에 v42가 없어도 10분 뒤 다시 물어봄 (새로 고침 안 해도 됨) */const c=syCfg();
   try{const r=await syRpc('a_rec_gone',{p_since:c.goneAt||null});const ids=(r&&r.ids)||[];c.goneAt=r&&r.now||c.goneAt;
     const gone=(S.records||[]).filter(x=>x.srvId!=null&&ids.includes(x.srvId));
     if(gone.length){S.records=S.records.filter(x=>!gone.includes(x));S.recGone=(S.recGone||[]).concat(gone.map(x=>x.srvId)).slice(-500);commit('회원 앱에서 지운 기록 정리',gone.length+'건');bgRender();}
-    save();}catch(e){if(/a_rec_gone|function|404|PGRST/i.test(String(e&&e.message||e)))sy.goneOff=true;}}
-const _syRecScG=syRecSc;syRecSc=async function(){await _syRecScG();await syRecGone();};
+    save();}catch(e){if(/a_rec_gone|function|404|PGRST/i.test(String(e&&e.message||e)))sy.goneOff=Date.now();}}
+/* 12/31 서버 v49: 최근 14일 회원 앱 기록을 서버와 직접 대조 · 서버에 없는 줄은 지움 · 수정 기한은 서버 값(lock_d) */
+async function syRecLive(force){if(!syOn()||(sy.liveOff&&Date.now()-sy.liveOff<600000))return;if(!force&&sy.liveAt&&Date.now()-sy.liveAt<120000)return;sy.liveOff=0;sy.liveAt=Date.now();const from=D.add(D.realToday(),-14);
+  try{const r=await syRpc('a_rec_live',{p_from:from});const L=(r&&r.list)||[];const f=(r&&r.from)||from;const mp=new Map(L.map(x=>[x[0],x]));
+    const gone=(S.records||[]).filter(x=>x.src==='app'&&x.srvId!=null&&x.date>=f&&!mp.has(x.srvId));
+    let ch=0;(S.records||[]).forEach(x=>{const v=x.srvId!=null&&mp.get(x.srvId);if(!v)return;const ld=v[1]||null;if((x.lockD||null)!==ld){x.lockD=ld;ch++;}if(v[2]&&x.appSt!==v[2]){x.appSt=v[2];ch++;}});
+    if(gone.length){S.records=S.records.filter(x=>!gone.includes(x));S.recGone=(S.recGone||[]).concat(gone.map(x=>x.srvId)).slice(-500);commit('서버에 없는 회원 앱 기록 정리',gone.length+'건');}
+    if(gone.length||ch){save();bgRender();}}catch(e){if(/a_rec_live|function|404|PGRST/i.test(String(e&&e.message||e)))sy.liveOff=Date.now();}}
+const _syRecScG=syRecSc;syRecSc=async function(){await _syRecScG();await syRecGone();await syRecLive();};
 try{if(typeof S!=='undefined'&&S&&S.records){const n0=recDedupe();if(n0)save();}}catch(e){}
 
 /* ===== QR 코드 만들기 =====
@@ -10282,7 +10291,7 @@ function lqToolCard(){if(!isAdmin())return '';const L=lqCfg();const t=lq.t;const
   const slots=lqSlots(bid,t);const st=lq.stats||{};
   return `<div class="card lq-card" style="grid-column:1/-1"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:16px">TIME GYM 리그 · 리그판 구성</b><span class="sub">아이언 → 플래티넘 · 단계마다 8칸 · ${L.need}개면 승급 · ${L.start.slice(0,4)}년 ${+L.start.slice(5,7)}월 ${+L.start.slice(8)}일 시작 · 챌린지 패치와 별도</span><span style="flex:1"></span><button class="btn sm" data-a="lq-sync">서버에 올리기</button></div>
    <div style="display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#fff8e6;flex-wrap:wrap"><b style="font-size:13px">칸 나누기</b><span class="sub">공통 칸은 본사 · 지점 칸은 지점 관리자</span>
-    <table class="t" style="width:auto;margin:0"><thead><tr><th></th>${LQ_TIER.map(x=>`<th style="text-align:center">${x[0]}</th>`).join('')}</tr></thead><tbody>
+    <table class="t lq-spt" style="width:auto;margin:0"><thead><tr><th></th>${LQ_TIER.map(x=>`<th style="text-align:center">${x[0]}</th>`).join('')}</tr></thead><tbody>
     <tr><td><b>공통</b></td>${L.split.map((c,i)=>`<td style="text-align:center">${hq?`<button class="btn sm ghost" data-a="lq-split" data-v="${i}" data-d="-1">−</button> `:''}<b>${c}</b>${hq?` <button class="btn sm ghost" data-a="lq-split" data-v="${i}" data-d="1">+</button>`:''}</td>`).join('')}</tr>
     <tr><td><b style="color:#1b7a70">지점</b></td>${L.split.map(c=>`<td style="text-align:center;color:#1b7a70"><b>${8-c}</b></td>`).join('')}</tr></tbody></table>
     <span class="sub">다음 단계 열림</span><select class="f" id="lq-need" style="width:110px" ${hq?'':'disabled'}>${[4,5,6,7,8].map(n=>`<option value="${n}" ${n===L.need?'selected':''}>8개 중 ${n}개</option>`).join('')}</select></div>
