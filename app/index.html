@@ -483,7 +483,7 @@ main .card.lgmini.lgmx,.lgmini.lgmx{flex-wrap:wrap!important}.lgmx .lgmb{flex:0 
 .lgrem{text-align:center;color:#ccc;font-size:13px;margin-top:8px}.lgrem b{color:#ffd43b}.lgup{text-align:center;color:#ffd43b;font-size:20px;font-weight:900;margin:4px 0}
 /* 12/28 팀 대항전 · 리그 2차 */
 .tbm h2{display:flex;align-items:center;gap:8px}.tbm .tbi{font-size:24px}.tbm .tbr{margin-left:auto;background:#fff0f0;color:#c92a2a;border-radius:10px;padding:3px 9px;font-size:12px;font-weight:800;white-space:nowrap}
-.tbb{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:13px}.tbb>span{width:44px}.tbb.me>span{font-weight:800}.tbb>div{flex:1;height:10px;background:#eceef1;border-radius:6px;overflow:hidden}.tbb i{display:block;height:100%;background:#c92a2a}.tbb i.b1{background:#1971c2}.tbb i.b2{background:#2f9e44}.tbb b{min-width:54px;text-align:right}
+.tbz{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px;border-radius:12px;background:var(--soft,#f8f9fa);margin-top:6px}.tbz b{font-size:15px}.tbb{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:13px}.tbb>span{width:44px}.tbb.me>span{font-weight:800}.tbb>div{flex:1;height:10px;background:#eceef1;border-radius:6px;overflow:hidden}.tbb i{display:block;height:100%;background:#c92a2a}.tbb i.b1{background:#1971c2}.tbb i.b2{background:#2f9e44}.tbb b{min-width:54px;text-align:right}
 .tbme{display:flex;justify-content:space-between;margin-top:12px;font-size:13px;background:var(--soft,#f8f9fa);border-radius:10px;padding:9px 11px}.tbme b.p{color:#c92a2a}
 .tbg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.tbg>div{background:var(--soft,#f8f9fa);border-radius:10px;padding:10px;text-align:center}.tbg b{font-size:16px;display:block}
 .tbres>div{background:#14181a!important;color:#fff;text-align:center}.tbres .tbt{color:#ffd43b;font-weight:800;letter-spacing:.12em;font-size:13px}.tbres .tbw{font-size:56px;margin-top:6px}.tbres ol{text-align:left;margin:14px 0;padding-left:22px;line-height:2}
@@ -510,7 +510,7 @@ function elSend(msg,detail){try{msg=String(msg||'').slice(0,300);if(!msg||EL.n>=
   fetch(SB+'/rest/v1/rpc/e_log',{method:'POST',headers:{'apikey':SBKEY,'Content-Type':'application/json'},body:JSON.stringify({p:{src:'member',token:tk,ver:VER,screen:(()=>{try{return ui.tab||''}catch(_){return ''}})(),msg,detail:String(detail||'').slice(0,1500),ua:navigator.userAgent}})}).catch(()=>{});}catch(_){}}
 window.addEventListener('error',e=>{if(!e.message)return;elSend(e.message,String(e.filename||'').split('/').pop()+':'+(e.lineno||'')+':'+(e.colno||'')+'\n'+((e.error&&e.error.stack)||'').slice(0,1200));});
 window.addEventListener('unhandledrejection',e=>{const r=e.reason;const m=String((r&&r.message)||r);if(m==='NET'||/Failed to fetch|Load failed|NetworkError/.test(m))return;elSend('Promise: '+m,(r&&r.stack)||'');});
-const VER='link-4.13',VER_DATE='2026-12-29';const PROD='1'==='1';
+const VER='link-4.14',VER_DATE='2026-12-29';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -2204,17 +2204,26 @@ async function tbmLoad(force){if(!L.token||TBM.busy)return;if(!force&&TBM.d!==nu
  if(!ui.sheet||ui.sheet==='tbres'||ui.sheet==='tb')render();}
 const tbmU=c=>c&&(c.unit==='참여'||c.unit==='명');
 function tbmV(v,c){if(tbmU(c))return Math.round((+v||0)*100)+'%';return (Math.round((+v||0)*10)/10).toLocaleString()+(c&&c.unit?c.unit:'');}
-function tbmBars(c,br){const mx=Math.max(0.0001,...(c.br||[]).map(x=>+x.per||0));return (c.br||[]).map((x,i)=>`<div class="tbb ${x.b===br?'me':''}"><span>${esc(x.b)}</span><div><i class="b${i}" style="width:${Math.round(100*(+x.per||0)/mx)}%"></i></div><b>${tbmV(x.per,c.c)}</b></div>`).join('');}
+/* 1/2 세 지점 모두 0이면 순서 · 막대 대신 안내 (이름순으로 1등처럼 보이던 것) */
+const tbmZero=c=>!(c.br||[]).some(x=>(+x.per||0)>0);
+function tbmBars(c,br){if(tbmZero(c))return `<div class="tbz"><b>아직 기록이 없어요</b><span class="sub">첫 출석이 반영되면 지점 순위가 나와요</span></div>`;const mx=Math.max(0.0001,...(c.br||[]).map(x=>+x.per||0));return (c.br||[]).map((x,i)=>`<div class="tbb ${x.b===br?'me':''}"><span>${esc(x.b)}</span><div><i class="b${i}" style="width:${Math.round(100*(+x.per||0)/mx)}%"></i></div><b>${tbmV(x.per,c.c)}</b></div>`).join('');}
 function tbmCard(){if(TBM.d===null){tbmLoad();return '';}if(Date.now()-TBM.at>120000)tbmLoad();const d=TBM.d||{};
  {const pv=d.prev;let seen='';try{seen=localStorage.getItem('tg_tbseen')||'';}catch(_){}if(pv&&pv.mon&&seen!==pv.mon&&!ui.sheet)setTimeout(()=>{if(!ui.sheet){ui.sheet='tbres';render();}},300);}const c=d.cur;if(!c||!c.c)return '';const rr=(c.br||[]).find(x=>x.b===d.br);const r=rr?(rr.rk||1)-1:-1;const cc=c.c;
  const me=+d.me||0;const goal=+cc.me||0;const left=Math.max(0,goal-me);
- return `<section class="card tbm" data-a="tbm-open" role="button" aria-label="${+c.mon.slice(5)}월 팀 대항전 ${esc(cc.n)}"><h2><span class="tbi">${cc.ic||''}</span><span>${+c.mon.slice(5)}월 팀 대항전 · ${esc(cc.n)}<div class="sub" style="font-weight:400;font-size:12px">${tbmU(cc)?'참여율':'1인당 '+esc(cc.unit||'')} · ${d.days}일 남음</div></span>${r>=0?`<span class="tbr">${esc(d.br)} ${r+1}위</span>`:''}</h2>
+ return `<section class="card tbm" data-a="tbm-open" role="button" aria-label="${+c.mon.slice(5)}월 팀 대항전 ${esc(cc.n)}"><h2><span class="tbi">${cc.ic||''}</span><span>${+c.mon.slice(5)}월 팀 대항전 · ${esc(cc.n)}<div class="sub" style="font-weight:400;font-size:12px">${tbmU(cc)?'참여율':'1인당 '+esc(cc.unit||'')} · ${d.days}일 남음</div></span>${r>=0&&!tbmZero(c)?`<span class="tbr">${esc(d.br)} ${(c.br||[]).filter(x=>(x.rk||1)===r+1).length>1?'공동 ':''}${r+1}위</span>`:''}</h2>
   ${tbmBars(c,d.br)}${goal>0?`<div class="tbme"><span>내 기록 <b>${tbmV(me,cc)}</b> / 개인 목표 ${tbmV(goal,cc)}</span><b class="p">${left>0?(tbmU(cc)?'참여하면 달성':'목표까지 '+tbmV(left,cc)):'개인 목표 달성!'}</b></div>`:''}</section>`;}
+/* 1/2 보상 줄은 실제로 지급되는 것만 (서버 v56 rw · 포인트 숫자는 안 보임) · 서버가 옛 버전이면 예전처럼 */
+function tbmRw(d,c){const cc=c.c;const w=d.rw;const L=[];
+  const t1=!w||w.tb1,t2=!w||w.tb2,me=(!w||w.tbme)&&(+cc.me||0)>0,al=(!w||w.tball)&&cc.all&&!tbmU(cc);
+  if(t1&&t2)L.push('🥇 1위 지점 · 🥈 2위 지점 참여자 전원 포인트');else if(t1)L.push('🥇 1위 지점 참여자 전원 포인트');else if(t2)L.push('🥈 2위 지점 참여자 전원 포인트');
+  if(me)L.push(`🎯 개인 목표 ${tbmV(cc.me,cc)} 달성 포인트`);
+  if(al)L.push(`🤝 세 지점 합계 ${tbmV(cc.all,cc)} 달성 시 전원 포인트 <span style="color:#1971c2">(지금 ${tbmV(c.total,cc)})</span>`);
+  return L.length?`<h2 style="font-size:15px;margin-top:14px">보상</h2><div class="sub tbrw" style="line-height:1.9;color:var(--ink)">${L.join('<br>')}</div>`:'';}
 function tbmSheet(){const d=TBM.d||{};const c=d.cur;if(!c||!c.c)return '';const cc=c.c;const pr=typeof LG!=='undefined'&&LG.d&&LG.d.pt?null:null;
  return `<div class="sheet" data-a="sheet-x"><div data-stop="1" role="dialog" aria-label="팀 대항전"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:34px">${cc.ic||''}</span><div><h2 style="margin:0">${esc(cc.n)}</h2><div class="sub">${+c.mon.slice(5)}월 팀 대항전 · ${esc(String(c.from).slice(5).replace('-','/'))} ~ ${esc(String(c.to).slice(5).replace('-','/'))} · 세 지점</div></div></div>
   <h2 style="font-size:15px;margin-top:14px">지점 순위 <span class="sub" style="font-weight:400">${tbmU(cc)?'참여율 (참여한 회원 ÷ 이달 출석한 회원)':'1인당 (지점 합계 ÷ 이달 출석한 회원)'}</span></h2>${tbmBars(c,d.br)}
-  <h2 style="font-size:15px;margin-top:14px">내 기록</h2><div class="tbg"><div><b>${tbmV(d.me,cc)}</b><span class="sub">내 기록</span></div><div><b>${tbmV(cc.me,cc)}</b><span class="sub">개인 목표</span></div><div><b>${d.rk?esc(String(d.br).replace('점',''))+' '+d.rk+'위':'-'}</b><span class="sub">지점 안 순위</span></div></div>
-  <h2 style="font-size:15px;margin-top:14px">보상</h2><div class="sub" style="line-height:1.9;color:var(--ink)">🥇 1위 지점 · 🥈 2위 지점 참여자 전원 포인트<br>🎯 개인 목표 ${tbmV(cc.me,cc)} 달성 포인트${cc.all&&!tbmU(cc)?`<br>🤝 세 지점 합계 ${tbmV(cc.all,cc)} 달성 시 전원 포인트 <span style="color:#1971c2">(지금 ${tbmV(c.total,cc)})</span>`:''}</div>
+  <h2 style="font-size:15px;margin-top:14px">내 기록</h2><div class="tbg"><div><b>${tbmV(d.me,cc)}</b><span class="sub">내 기록</span></div><div><b>${tbmV(cc.me,cc)}</b><span class="sub">개인 목표</span></div><div><b>${d.rk?esc(String(d.br).replace('점',''))+' '+(d.tie?'공동 ':'')+d.rk+'위':'-'}</b><span class="sub">${d.rk?'지점 안 순위':'기록 후 표시'}</span></div></div>
+  ${tbmRw(d,c)}
   <div class="sub" style="margin-top:12px;background:var(--soft,#f8f9fa);border-radius:10px;padding:10px 12px;line-height:1.7">• ${cc.ty==='mv'?'수업 WOD 기록에서 「'+esc(cc.desc||'')+'」 개수를 셈 · 직접 기록은 제외'+(cc.cap?' · 하루 '+esc(String(cc.cap))+(cc.u==='m'?'m':esc(cc.unit||''))+'까지':''):cc.ty==='att'?'수업 출석만 셈 · 하루 1회':esc(cc.desc||'')}<br>• 말일 자정에 마감 · 다음 달 1일 결과 발표${d.next?`<br>• 다음 달: ${d.next_ic||''} ${esc(d.next)}`:''}</div>
   <div class="btns" style="margin-top:14px"><button class="btn pri" data-a="sheet-x">닫기</button></div></div></div>`;}
 function tbmRes(){const d=TBM.d||{};const p=d.prev;if(!p||!p.c)return '';const cc=p.c;const br=p.br||[];const w=br[0]||{};const win=br.filter(x=>(x.rk||1)===1);
