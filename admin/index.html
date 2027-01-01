@@ -1421,7 +1421,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.270';
+const APP_VERSION = '0.1.271';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -11233,7 +11233,7 @@ function tbCard(){if(!isAdmin())return '';const T=tbCfg();const hq=me().role==='
 {const _tbPL=pageLeague;pageLeague=function(){const h=_tbPL.apply(this,arguments);const c=tbCard();if(!c)return h;const i=h.indexOf('<div class="card lq-card"');return i<0?h.replace('<div class="lq-wrap">','<div class="lq-wrap">'+c):h.slice(0,i)+c+h.slice(i);};}
 /* ---------- 카드 고르기 창 ---------- */
 function tbRwBox(k,o){const lock=tbDoneK(k);const kp=(tb.keep&&tb.keep.rw)||{};const v=x=>kp[x]!=null&&kp[x]!==''?kp[x]:(o.rw&&o.rw[x]!=null?o.rw[x]:'');
-  return `<div class="tb-rw"><div class="tb-rwh"><b>보상 포인트</b><span class="sub">${lock?'정산이 끝난 달이에요 · 바꿀 수 없어요':'이 달 카드에만 적용 · 비우면 포인트 설정 값'}</span></div>
+  return `<div class="tb-rw"><div class="tb-rwh"><b>보상 포인트</b><span class="sub">${lock?'정산이 끝난 달이에요 · 바꿀 수 없어요':'이 달 카드에만 적용 · 비우면 포인트 설정 값 · 0 = 지급 안 함 (회원 앱에 안 보임)'}</span></div>
    ${TB_RW.map(([x,l,h])=>`<div class="tb-f"><label>${l}</label><input class="f tb-rwi" data-k="${x}" inputmode="numeric" value="${esc(String(v(x)))}" placeholder="${tbRwDef(x)}" ${lock?'disabled':''}> <span class="sub">P · ${h}</span></div>`).join('')}</div>`;}
 function tbPickBody(k){const T=tbCfg();const o=T.cal[k]||{};const sel=tb.sel||o.c||'';const q=tb.q.trim().toLowerCase();
   const L=TB_CARDS.filter(c=>(tb.cat==='전체'||c[1]===tb.cat)&&(!q||(c[3]+' '+c[4]).toLowerCase().includes(q))&&(!tb.hide||!tbUsed(c[0],k)||c[0]===sel));
