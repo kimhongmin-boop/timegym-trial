@@ -1345,6 +1345,14 @@ html.mo-on .lk-bg{display:none}
 .pml-box{margin-top:10px;border:1px solid #e9ecef;border-radius:10px;overflow:hidden}.pml-h{display:flex;align-items:center;padding:6px 10px;background:#f8f9fa;font-size:12px;color:#868e96}.pml-h span{flex:1}
 .pml-row{display:flex;align-items:center;gap:8px;padding:9px 10px;border-top:1px solid #e9ecef;cursor:pointer}.pml-row:hover{background:#f8f9fa}.pml-row.on{background:#f1f3f5}.pml-ar{width:12px;color:#868e96}.pml-p{margin-left:auto;color:#2b8a3e}
 .pml-t{margin:0;font-size:12px;background:#fcfcfd}.pml-t td:first-child,.pml-t th:first-child{padding-left:30px}.pml-go{padding:4px 10px 8px 30px;font-size:12px;background:#fcfcfd}
+/* 1/2 회원 앱으로 보기 · 팀 대항전 회원 앱 미리 보기 */
+.mav-b{margin-right:6px}
+#mav-panel{position:fixed;right:16px;top:70px;bottom:16px;width:410px;z-index:900;background:#fff;border:1px solid #dee2e6;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:flex;flex-direction:column}
+#mav-panel .mav-h{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #e9ecef}#mav-panel .mav-h .sub{flex:1}
+#mav-panel .mav-ph{flex:1;padding:10px;background:#f1f3f5;border-radius:0 0 14px 14px}#mav-panel iframe{width:100%;height:100%;border:6px solid #212529;border-radius:22px;background:#fff}
+.tbp{margin-top:12px;border:2px dashed #f5c86b;border-radius:12px;padding:10px}.tbp-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.tbp-ph{max-width:330px;margin:0 auto;border:7px solid #212529;border-radius:24px;padding:14px 12px;font-size:13px;line-height:1.6;background:#fff}.tbp-t{display:flex;gap:10px;align-items:center}
+.tbp-s{margin-top:10px;font-weight:700}.tbp-z{background:#f8f9fa;border-radius:10px;padding:8px;text-align:center;margin-top:4px}.tbp-rw{line-height:1.9}.tbp-n{background:#f8f9fa;border-radius:10px;padding:8px 10px;margin-top:8px;color:#868e96;font-size:12px}
 </style></head>
 <body><div id="root"></div><div id="drawer"></div><div id="modal"></div><div class="toasts" id="toasts"></div>
 <script>window.__TG_WEB__=true;</script>
@@ -1421,7 +1429,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.271';
+const APP_VERSION = '0.1.272';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -2361,7 +2369,7 @@ function memberDetail0(m){
   return `<div class="dtabs">${tabs.map(x=>`<button class="dtab ${ui.dtab===x[0]?'on':''}" data-a="dtab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
   <div class="crumb">${ui.from?`<a href="#" data-a="nav-back">${esc(ui.from.label)}</a> › `:`<a href="#" data-a="member-close">회원</a> › ${esc(slotLabel(m.slot,m.branchId))} › `}<b>${esc(m.name)}</b>${ui.from?`<button class="btn sm" data-a="nav-back" style="margin-left:auto">‹ ${esc(ui.from.short)}으로</button>`:''}</div>
   <div class="dhead"><button class="btn sm mobile-back" data-a="${ui.from?'nav-back':'member-close'}">‹ ${ui.from?esc(ui.from.short):'목록'}</button><span class="nm">${esc(m.name)}</span>${memTypeTags(m.id)}${appIcon(m,true)}${badge(st.label,st.cls)}${m.group!=='일반'?badge(m.group):''}
-   <span class="sub">${m.gender||'<b style="color:var(--bad)">성별 미입력</b>'} · ${age(m.birth)}세 · ${esc(m.phone)} · ${brName(m.branchId)} · <button class="btn sm slotpill" data-a="slot-move" data-v="${m.id}" title="주 이용 시간 바꾸기">주 이용 <b>${esc(slotLabel(m.slot,m.branchId))}</b> · 바꾸기</button>${m.slot&&m.regAuto===false?' · '+badge('앱 자동 예약 끔','warn'):m.slot&&m.regDows&&m.regDows.length?' · '+badge(regPrefText(m)+' 자동','blue'):''}</span><span class="sp" style="flex:1"></span>
+   <span class="sub">${m.gender||'<b style="color:var(--bad)">성별 미입력</b>'} · ${age(m.birth)}세 · ${esc(m.phone)} · ${brName(m.branchId)} · <button class="btn sm slotpill" data-a="slot-move" data-v="${m.id}" title="주 이용 시간 바꾸기">주 이용 <b>${esc(slotLabel(m.slot,m.branchId))}</b> · 바꾸기</button>${m.slot&&m.regAuto===false?' · '+badge('앱 자동 예약 끔','warn'):m.slot&&m.regDows&&m.regDows.length?' · '+badge(regPrefText(m)+' 자동','blue'):''}</span><span class="sp" style="flex:1"></span>${typeof mavBtn==='function'?mavBtn(m):''}
    <button class="btn pri" data-a="pay" data-v="${m.id}">${st.ms?'재결제':'결제'}</button><button class="btn" data-a="hold-new" data-v="${m.id}">휴회 신청</button><button class="btn" data-a="contact-new" data-v="${m.id}">컨택 기록</button>${!syReady()?'':`<button class="btn" data-a="sy-invite" data-v="${m.id}" title="회원 앱 초대 코드 발급">앱 초대${sy.devices&&sy.devices[m.id]?' · 연결됨':''}</button>`}</div>
   <div class="pbody pad" data-sk="detail">
    ${reviewCardHTML(m)}
@@ -3067,6 +3075,7 @@ const DRAWERS={
      <div class="fld"><label>소속 지점 <span class="sub">급여·통계 기준</span></label><select class="f" id="s-home" ${!isHQ&&s&&s.id===u.id?'disabled':''}><option value="">${'없음 (본사 소속)'}</option>${BRANCHES.filter(b=>isHQ||u.manages.includes(b.id)||b.id===home).map(b=>`<option value="${b.id}" ${b.id===home?'selected':''}>${b.name}</option>`).join('')}</select><div class="err" id="e-shome"></div></div>
      <div class="fld"><label>연락처</label><input class="f" id="s-phone" value="${esc(s?.phone||'')}" placeholder="010-0000-0000"></div>
      ${(()=>{const lm=s&&typeof lqStaffM==='function'?lqStaffM(s):null;const g=s?.gender||(lm&&lm.gender)||'';const bd=s?.birth||(lm&&lm.birth)||'';return `<div class="row2"><div class="fld"><label>성별 <span class="sub">회원 앱 배지 · 순위용</span></label><select class="f" id="s-gender"><option value="">선택 안 함</option>${['남','여'].map(x=>`<option ${g===x?'selected':''}>${x}</option>`).join('')}</select></div><div class="fld"><label>생년월일 <span class="sub">선택 · 생일 배지용</span></label>${bdIn('s-birth',bd)}</div></div>`;})()}
+     ${me().role==='hq'?`<div class="fld"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="s-viewapp" ${s?(s.viewApp===true||(s.hq&&s.viewApp!==false)?'checked':''):''}> 회원 앱으로 보기 <span class="sub">회원 상세에서 그 회원의 회원 앱을 보기 전용으로 · 본사 · 지점 관리자만 · 코치는 안 됨</span></label></div>`:''}
      <div class="fld"><label>수업 색 <span class="sub">전 지점에서 한 사람 한 색</span></label><div class="chips" id="s-color">${COACH_COLORS.map(c=>{const ow=colorOwners(c,s);return `<span class="chip ${s&&s.color===c?'on':''}" data-a="chip" data-v="${c}" style="display:inline-flex;align-items:center;gap:6px;${ow.length?'opacity:.45':''}" title="${ow.length?'사용 중: '+ow.map(x=>x.name).join(', '):COLOR_NAME[c]}"><i style="width:12px;height:12px;border-radius:50%;background:${c}"></i>${ow.length?'<span class="sub">'+esc(ow[0].name)+'</span>':''}</span>`;}).join('')}</div><div class="hint">흐린 색은 다른 사람이 쓰는 색입니다 (이름 표시). 고르지 않으면 비어 있는 색을 자동 배정</div><div class="err" id="e-scolor"></div></div>`,
      foot:`<button class="btn" data-a="drawer-x">취소</button><button class="btn pri" data-a="staff-save" ${s?`data-v="${s.id}"`:''}>${s?'저장':'추가'}</button>`};},
   guide:()=>({title:'시나리오 가이드',body:guideHTML(),foot:'<button class="btn" data-a="drawer-x">닫기</button>'}),
@@ -3432,7 +3441,7 @@ function saveStaff(id){
     if(s0.id===me().id&&me().role!=='hq'&&!manages.length&&!hq){setErr('e-shome','자기 관리 역할은 끌 수 없습니다.');return;}}
   if(teachAt.length>=2)mark('10a');
   if(bdBad('s-birth')){toast('생년월일을 확인해 주세요 (숫자 6자리 또는 8자리)','bad');document.getElementById('s-birth').focus();return;}
-  const data={name,hq,manages,teachAt,home,phone:val('s-phone')?fmtPhone(val('s-phone')):'',gender:val('s-gender')||'',birth:bdVal('s-birth'),color:teachAt.length?color:null};
+  const data={name,hq,manages,teachAt,home,phone:val('s-phone')?fmtPhone(val('s-phone')):'',gender:val('s-gender')||'',birth:bdVal('s-birth'),color:teachAt.length?color:null};{const va=document.getElementById('s-viewapp');if(va)data.viewApp=va.checked;}
   if(s0){const oldName=s0.name;Object.assign(s0,data);syncRole(s0);if(teachAt.length&&!color){s0.color=null;coachColor(s0.id);}
     if(oldName!==name)S.members.forEach(m=>{if(m.basicCoach===oldName)m.basicCoach=name;});
     if(S.demo.userId===s0.id&&!hasRole(s0,S.demo.role)){S.demo.role=s0.role;}
@@ -11245,6 +11254,7 @@ function tbPickBody(k){const T=tbCfg();const o=T.cal[k]||{};const sel=tb.sel||o.
     <div class="tb-f"><label>개인 목표</label><input class="f" id="tb-me" inputmode="decimal" value="${s.me??''}"> <span>${esc(d[9])} → 개인 목표 포인트 · 배지</span></div>
     <div class="tb-f"><label>전체 목표</label><input class="f" id="tb-all" inputmode="decimal" value="${s.all??''}"> <span>${esc(d[9])} (세 지점 합계) → 전원 포인트</span></div>
     ${tbRwBox(k,o.c===sel?o:{})}
+    <div id="tb-prev">${typeof tbPrevHTML==='function'?tbPrevHTML(k,sel):''}</div>
     ${d[5]==='join'?`<div class="tb-f"><label>대상 WOD</label><input class="f" id="tb-t" placeholder="예: Fran" value="${esc(s.t||'')}"></div><div class="tb-f"><label>측정 기간</label><input class="f" id="tb-from" type="date" value="${esc(s.from||'')}"> ~ <input class="f" id="tb-to" type="date" value="${esc(s.to||'')}"></div><div class="sub">비우면 그달 전체 · WOD 이름이 들어간 기록을 셈</div>`:''}
     ${d[0]==='mix'?`<div class="tb-f"><label>주마다 동작</label><span>${(s.weeks||[]).concat(['','','','','']).slice(0,5).map((w,i)=>`<input class="f tb-wk" placeholder="${i+1}주" value="${esc(w)}" style="width:96px">`).join(' ')}</span></div>`:''}
     ${d[0]==='relay'?`<div class="tb-f"><label>릴레이 날</label><input class="f" id="tb-day" type="date" value="${esc(s.day||'')}"></div>`:''}
@@ -12364,6 +12374,56 @@ FD_DEF.adv=true;
 function iclWarn(root){if(!root||!/\u26a0/.test(root.textContent||''))return 0;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>/\u26a0/.test(n.nodeValue)&&!n.parentElement.closest('textarea,input,select,option,script,style,svg,[contenteditable]')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
   const ns=[];while(w.nextNode())ns.push(w.currentNode);ns.forEach(n=>{const sp=document.createElement('span');sp.className='icl-w';sp.innerHTML=n.nodeValue.split(/\u26a0\ufe0f?/).map(x=>esc(x)).join(icl('warn'));n.replaceWith(sp);});return ns.length;}
 {const _icR=_render;_render=function(){const r=_icR.apply(this,arguments);try{iclWarn(document.getElementById('root'));}catch(e){}return r;};}
+
+/* ===== 1/2 회원 앱으로 보기 (서버 v57) · 회원 상세 [📱 회원 앱으로 보기] → 옆에 그 회원의 회원 앱을 보기 전용으로 (30분)
+   · 권한: 본사는 기본 켬 · 지점 관리자는 본사가 직원 정보에서 켠 사람만 · 코치는 없음
+   · 본사가 아닌 사람이 보면 그 회원 변경 기록에 「회원 앱 보기」로 남김 (본사는 남기지 않음)
+   · 팀 대항전 카드 고르기 창 옆에 회원 앱 미리 보기 (입력하면 바로 바뀜) ===== */
+function mavStaff(){return typeof staff==='function'?staff(S.demo.userId):null;}
+function mavCan(){if(!isAdmin())return false;const s=mavStaff();const r=me().role;if(r==='hq')return !s||s.viewApp!==false;if(r==='coach')return false;return !!(s&&s.viewApp===true);}
+function mavBtn(m){if(!mavCan()||!m)return '';return `<button class="btn sm mav-b" data-a="mav-open" data-v="${esc(m.id)}" title="이 회원의 회원 앱을 보기 전용으로 봐요 (30분)">📱 회원 앱으로 보기</button>`;}
+const mav={busy:false,mid:null,url:'',exp:0};
+function mavAppUrl(){return typeof AP_APP_URL==='function'?AP_APP_URL():'https://kimhongmin-boop.github.io/timegym-trial/app/';}
+function mavLog(m){S.mh=Array.isArray(S.mh)?S.mh:[];const w=typeof mhWho==='function'?mhWho():{who:me().name,role:'',dev:''};
+  S.mh.push(Object.assign({id:uid('MH'),at:new Date().toISOString(),act:'회원 앱 보기'},w,{mid:m.id,k:'info',f:'회원 앱 보기',a:'',b:'보기 전용 30분',n:''}));
+  commit('회원 앱 보기',m.name+' · 보기 전용 30분');}
+async function mavOpen(mid){const m=member(mid);if(!m)return;
+  if(!mavCan()){toast('회원 앱 보기 권한이 없어요 · 본사에 요청해 주세요','bad');return;}
+  if(typeof syOn!=='function'||!syOn()){toast('서버에 연결하면 회원 앱을 볼 수 있어요','bad');return;}
+  if(mav.busy)return;mav.busy=true;
+  try{const r=await syRpc('a_view_start',{p_ext:mid,p_by:me().name});if(!r||!r.token)throw new Error('열쇠를 받지 못했어요');
+    if(me().role!=='hq')mavLog(m);
+    mav.mid=mid;mav.url=mavAppUrl()+'?view='+encodeURIComponent(r.token);mav.exp=Date.now()+30*60000;mavPanel();}
+  catch(e){toast(/E_NOMEMBER/.test(e.message)?'서버에 아직 없는 회원이에요 · 서버 장부를 올린 뒤 다시 해 주세요':'회원 앱을 열지 못했어요: '+e.message,'bad');}
+  finally{mav.busy=false;}}
+function mavPanel(){let p=document.getElementById('mav-panel');if(!p){p=document.createElement('div');p.id='mav-panel';document.body.appendChild(p);}
+  const m=member(mav.mid);const left=Math.max(0,Math.round((mav.exp-Date.now())/60000));
+  p.innerHTML=`<div class="mav-h"><b>📱 ${esc(m?m.name:'')}님의 회원 앱</b><span class="sub">보기 전용 · ${left}분 남음</span><button class="btn sm ghost" data-a="mav-reload" title="새로 고침">↻</button><button class="btn sm" data-a="mav-close">닫기</button></div><div class="mav-ph"><iframe src="${esc(mav.url)}" title="회원 앱 보기 전용" referrerpolicy="no-referrer"></iframe></div>`;}
+function mavClose(){const p=document.getElementById('mav-panel');if(p)p.remove();mav.mid=null;mav.url='';}
+setInterval(()=>{if(!mav.mid)return;if(Date.now()>mav.exp){mavClose();toast('회원 앱 보기 시간이 끝났어요');return;}const s=document.querySelector('#mav-panel .mav-h .sub');if(s)s.textContent='보기 전용 · '+Math.max(0,Math.round((mav.exp-Date.now())/60000))+'분 남음';},30000);
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a^="mav-"]');if(!el)return;const a=el.dataset.a;if(!['mav-open','mav-close','mav-reload'].includes(a))return;e.preventDefault();e.stopPropagation();
+  if(a==='mav-open')mavOpen(el.dataset.v);else if(a==='mav-close')mavClose();else if(a==='mav-reload'){const f=document.querySelector('#mav-panel iframe');if(f)f.src=mav.url;}});
+
+/* ---------- 팀 대항전 카드 고르기 · 회원 앱 미리 보기 (회원 앱 link-4.14 와 같은 규칙 · 포인트 숫자는 안 보임) ---------- */
+function tbPrevOn(x,v){const P=typeof pntCfg==='function'?pntCfg():{on:false,rules:{}};const r=(P.rules||{})[x]||{};if(!P.on||!r.on)return false;const n=v===''||v==null?(+r.p||0):+v;return n>0;}
+function tbPrevHTML(k,sel){const d=typeof tbDef==='function'?tbDef(sel):null;if(!d)return '';const rd=document.getElementById('tb-box')?tbRead():(tb.keep||{});
+  const s=tbSpec(Object.assign({c:sel},rd.me!==''&&rd.me!=null?{me:rd.me}:{},rd.all!==''&&rd.all!=null?{all:rd.all}:{},rd.cap!==''&&rd.cap!=null?{cap:rd.cap}:{}));if(!s)return '';
+  const rw=rd.rw||{};const U=s.unit==='참여'||s.unit==='명';const fmt=v=>(Math.round((+v||0)*10)/10).toLocaleString()+(s.unit||'');
+  const t1=tbPrevOn('tb1',rw.tb1),t2=tbPrevOn('tb2',rw.tb2),me=tbPrevOn('tbme',rw.tbme)&&(+s.me||0)>0,al=tbPrevOn('tball',rw.tball)&&s.all&&!U;
+  const L=[];if(t1&&t2)L.push('🥇 1위 지점 · 🥈 2위 지점 참여자 전원 포인트');else if(t1)L.push('🥇 1위 지점 참여자 전원 포인트');else if(t2)L.push('🥈 2위 지점 참여자 전원 포인트');
+  if(me)L.push(`🎯 개인 목표 ${fmt(s.me)} 달성 포인트`);if(al)L.push(`🤝 세 지점 합계 ${fmt(s.all)} 달성 시 전원 포인트 <span style="color:#1971c2">(지금 0${esc(s.unit||'')})</span>`);
+  const off=[!t1&&'1위',!t2&&'2위',!me&&'개인 목표',!al&&!U&&'전체 목표'].filter(Boolean);
+  const [y,m]=k.split('-').map(Number);const nk=m===12?tbMk(y+1,1):tbMk(y,m+1);const nx=(tbCfg().cal[nk]||{}).c;const nd=nx?tbDef(nx):null;
+  const last=new Date(y,m,0).getDate();
+  const note=s.ty==='mv'?`수업 WOD 기록에서 「${esc(s.desc||'')}」 개수를 셈 · 직접 기록은 제외${s.cap?' · 하루 '+esc(String(s.cap))+(s.u==='m'?'m':esc(s.unit||''))+'까지':''}`:s.ty==='att'?'수업 출석만 셈 · 하루 1회':esc(s.desc||'');
+  return `<div class="tbp"><div class="tbp-h"><b>📱 회원 앱 미리 보기</b><span class="sub">입력하면 바로 바뀌어요 · 회원에게 보이는 그대로</span></div>
+   <div class="tbp-ph"><div class="tbp-t"><span style="font-size:28px">${s.ic||''}</span><div><b style="font-size:15px">${esc(s.n)}</b><div class="sub">${m}월 팀 대항전 · ${String(m).padStart(2,'0')}/01 ~ ${String(m).padStart(2,'0')}/${last} · 세 지점</div></div></div>
+    <div class="tbp-s">지점 순위 <span class="sub">${U?'참여율 (참여한 회원 ÷ 이달 출석한 회원)':'1인당 (지점 합계 ÷ 이달 출석한 회원)'}</span></div>
+    <div class="tbp-z"><b>아직 기록이 없어요</b><div class="sub">첫 출석이 반영되면 지점 순위가 나와요</div></div>
+    ${L.length?`<div class="tbp-s">보상</div><div class="tbp-rw">${L.join('<br>')}</div>`:''}
+    <div class="tbp-n">• ${note}<br>• 말일 자정에 마감 · 다음 달 1일 결과 발표${nd?`<br>• 다음 달: ${nd[2]} ${esc(nd[3])}`:''}</div></div>
+   ${off.length?`<div class="sub" style="text-align:center;margin-top:6px">${off.join(' · ')} 보상은 ${pntCfg().on?'0이거나 꺼져 있어서':'포인트가 꺼져 있어서'} 회원 앱에 안 보여요</div>`:''}</div>`;}
+document.addEventListener('input',e=>{if(!e.target.closest||!e.target.closest('#tb-box'))return;const p=document.getElementById('tb-prev');if(p&&tb.sel&&tb.k)p.innerHTML=tbPrevHTML(tb.k,tb.sel);});
 
 kvInit().then(()=>boot());
 </script></body></html>
