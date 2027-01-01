@@ -1429,7 +1429,7 @@ function dbWarnCard(){if(me().role!=='hq')return '';if(!DBU.v&&!DBU.busy){dbUse(
 
 'use strict';
 /* ===== 버전 ===== */
-const APP_VERSION = '0.1.273';
+const APP_VERSION = '0.1.274';
 const SCHEMA_VERSION = 2; /* 12/4 v2: 장부 규칙(수업 지움 우선) — 예전 버전 관리자 툴은 장부를 받지도 올리지도 못하게 막음 */
 const schemaOk=s=>s===1||s===SCHEMA_VERSION;
 const INITIAL = window.__TG_INITIAL__ || null; // 실데이터를 담아 만든 배포본이면 이 상태로 시작
@@ -12598,8 +12598,11 @@ function tvmPick(){const ids=scopeIds();const live=tvmSyncOk();
    <div class="tvm-help">① 휴대폰을 <b>가로로</b> 돌려 주세요<br>② TV와 <b>화면 미러링</b>(스마트뷰 · AirPlay)을 연결해 주세요<br>③ 미러링 중 알림이 TV에 보이지 않게 <b>방해 금지 모드</b>를 권해요<br>· 켜 두는 동안 화면이 꺼지지 않아요 · 내용은 자동으로 새로 받아요</div>
    ${live?'':'<div class="tvm-warn">⚠️ 이 휴대폰은 서버 장부에 연결되지 않아 TV 내용이 최신이 아닐 수 있어요</div>'}`});}
 async function tvmWake(){try{if(navigator.wakeLock&&document.visibilityState==='visible')tvm.wl=await navigator.wakeLock.request('screen');}catch(_){tvm.wl=null;}}
-function tvmBar(){let b=document.getElementById('tvm-bar');if(!b){b=document.createElement('div');b.id='tvm-bar';document.body.appendChild(b);}
-  b.innerHTML=`<span>화면 켜짐 유지 · 자동으로 새로 받음</span><button data-a="tvm-exit">✕ 나가기</button>`;b.classList.remove('dim');clearTimeout(tvm.fade);tvm.fade=setTimeout(()=>b.classList.add('dim'),4000);}
+/* 1/2 고침: 손가락을 댈 때마다 [나가기]를 새로 만들어서, 휴대폰에서는 누른 버튼이 사라져 나가기가 안 되던 문제 → 한 번만 만들고 흐림만 바꿈 */
+function tvmBar(){let b=document.getElementById('tvm-bar');
+  if(!b){b=document.createElement('div');b.id='tvm-bar';b.innerHTML=`<span>화면 켜짐 유지 · 자동으로 새로 받음</span><button type="button" data-a="tvm-exit">✕ 나가기</button>`;document.body.appendChild(b);
+    const x=b.querySelector('button');x.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();tvmOff();});x.addEventListener('touchend',e=>{e.preventDefault();e.stopPropagation();tvmOff();},{passive:false});}
+  b.classList.remove('dim');clearTimeout(tvm.fade);tvm.fade=setTimeout(()=>{const y=document.getElementById('tvm-bar');if(y)y.classList.add('dim');},4000);}
 function tvmOn(bid){if(!bid)return;closeModal();if(typeof closeDrawer==='function')closeDrawer();
   tvm.on=true;tvm.bid=bid;BOARD.bid=bid;BOARD.rot0=Date.now();ensureWod();(S.records||[]).forEach(r=>BOARD.seen.add(r.id));
   document.body.classList.add('board-body','tvm-on');try{renderBoard();}catch(_){}tvmBar();tvmWake();
