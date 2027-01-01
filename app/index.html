@@ -510,7 +510,7 @@ function elSend(msg,detail){try{msg=String(msg||'').slice(0,300);if(!msg||EL.n>=
   fetch(SB+'/rest/v1/rpc/e_log',{method:'POST',headers:{'apikey':SBKEY,'Content-Type':'application/json'},body:JSON.stringify({p:{src:'member',token:tk,ver:VER,screen:(()=>{try{return ui.tab||''}catch(_){return ''}})(),msg,detail:String(detail||'').slice(0,1500),ua:navigator.userAgent}})}).catch(()=>{});}catch(_){}}
 window.addEventListener('error',e=>{if(!e.message)return;elSend(e.message,String(e.filename||'').split('/').pop()+':'+(e.lineno||'')+':'+(e.colno||'')+'\n'+((e.error&&e.error.stack)||'').slice(0,1200));});
 window.addEventListener('unhandledrejection',e=>{const r=e.reason;const m=String((r&&r.message)||r);if(m==='NET'||/Failed to fetch|Load failed|NetworkError/.test(m))return;elSend('Promise: '+m,(r&&r.stack)||'');});
-const VER='link-4.15',VER_DATE='2026-12-29';const PROD='1'==='1';
+const VER='link-4.17',VER_DATE='2027-01-02';const PROD='1'==='1';
 
 const EMB_O='M3.0,0.0 L0.0,3.5 L0.0,9.5 L22.5,35.2 L85.5,62.0 L87.0,64.2 L92.0,86.2 L114.2,113.5 L120.2,114.5 L124.5,111.5 L124.2,30.2 Z M252.8,0.0 L131.5,30.2 L131.2,113.2 L198.0,125.8 L200.8,121.2 L200.8,117.8 L199.0,114.5 L178.2,94.0 L163.2,89.5 L168.8,64.0 L170.8,61.8 L233.2,35.2 L255.8,9.5 L255.8,3.8 Z',EMB_G='M4.0,5.0 L4.5,9.0 L24.2,31.8 L89.2,59.5 L95.8,85.0 L115.0,109.2 L117.2,110.8 L120.0,110.2 L120.0,33.0 L52.5,16.0 L48.2,15.8 L20.5,8.0 L16.2,7.8 L6.2,4.5 Z M251.8,5.2 L249.5,4.5 L135.8,33.0 L135.5,110.2 L196.2,121.8 L197.0,119.0 L195.8,116.5 L175.5,97.0 L160.2,93.5 L158.8,92.2 L165.8,60.5 L173.5,56.0 L231.5,31.8 L251.0,9.2 Z';
 const emb=(c='')=>`<svg class="emb ${c}" viewBox="0 0 256 128" aria-hidden="true"><path d="${EMB_O}" fill="#fff"/><path d="${EMB_G}" fill="#2D613A"/></svg>`;
@@ -527,7 +527,7 @@ const icon={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1
 
 /* 1/2 관리자 「회원 앱으로 보기」 (서버 v57) · 주소의 ?view= 열쇠로 그 회원 화면을 보기 전용으로 · 이 기기 로그인 정보는 건드리지 않음 */
 const VIEW=(()=>{try{const q=new URLSearchParams(location.search).get('view');return q&&/^v_[0-9a-f]{20,}$/.test(q)?q:null;}catch(_){return null;}})();
-const VIEW_NO=new Set(['book','cancel-ok','cheer','consent-ok','consent-no','consent-wd','consent-wd-ok','cp-save','cp-del-ok','cp-rq','cp-rcx','del-rec-ok','fb-save','fb-del-ok','hold-ok','hold-send','hold-cancel-ok','hold-edit-ok','hreq-send','hreq-ok','ib-clear-ok','invite','lock','lk','move-ok','mp-save','mp-del-ok','nick','pin','pin-help','pr-hide-ok','pr-unhide','priv','push-on','push-off','push-test','pwa-install','install','qr','qr-go','qr-walk','renew-ok','rg-auto','rg-book','rg-dow-ok','rg-off-ok','rq-ok','rq-cancel','save-rec','shr-save','theme','fs','unlink','wait','wait-ok','tmk','ver-up','go-ver','agree','unit']);
+const VIEW_NO=new Set(['book','cancel-ok','cheer','consent-ok','consent-no','consent-wd','consent-wd-ok','cp-save','cp-del-ok','cp-rq','cp-rcx','del-rec-ok','fb-save','fb-del-ok','hold-ok','hold-send','hold-cancel-ok','hold-edit-ok','hreq-send','hreq-ok','ib-clear-ok','invite','lock','lk','move-ok','mp-save','mp-del-ok','nick','pin','pin-help','pr-hide-ok','pr-unhide','push-on','push-off','push-test','pwa-install','install','qr','qr-go','qr-walk','renew-ok','rg-auto','rg-book','rg-dow-ok','rg-off-ok','rq-ok','rq-cancel','save-rec','shr-save','theme','fs','unlink','wait','wait-ok','tmk','ver-up','go-ver','agree','unit']);
 let L;if(VIEW){L={token:VIEW,name:'',cv:99,in:true,tour:1,ph:'view',ps:'',view:1};}else{try{L=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){L={};}}
 const saveL=()=>{if(VIEW)return;try{localStorage.setItem(KEY,JSON.stringify(L));}catch(e){}};
 // 간편 비밀번호: 휴대폰에는 원래 숫자 대신 해시(SHA-256 + 휴대폰마다 다른 소금값)만 저장
@@ -552,25 +552,37 @@ let IB={ok:false,desk:true,unread:0,items:[]};
 let MP={ok:null,items:[],busy:false,hidden:[]};
 const mpFix=t=>MP.items.find(x=>x.name.trim().toLowerCase()===String(t||'').trim().toLowerCase());
 /* ---- 개인정보 처리방침 · 동의 (PRIV_VER: 방침을 바꾸면 1 올림 → 회원에게 다시 동의 받음) ---- */
-const PRIV_VER=1,PRIV_DATE='2026년 12월 2일';
+const PRIV_VER=2,PRIV_DATE='2027년 1월 2일';
 const PRIV={owner:'TIME Gym',officer:'__PRIV_OFFICER__',contact:'__PRIV_CONTACT__'};
 const privV=(k,d)=>/^__/.test(PRIV[k])?d:PRIV[k];
+/* 1/2 처리방침 v2 · 문의처는 서버(m_priv)에서 로그인한 회원만 받음 (번호를 공개 앱 파일에 넣지 않음) · 빈 칸은 안 보임 */
+const PCF={cfg:null,busy:false,t:0};
+async function pcfLoad(){if(PCF.busy||!L.token||(PCF.t&&Date.now()-PCF.t<60000))return;PCF.busy=true;try{PCF.cfg=await rpc('m_priv',{p_token:L.token})||{};}catch(_){}PCF.busy=false;PCF.t=Date.now();if(PCF.cfg)render();}
+function pcfDate(){const d=PCF.cfg&&PCF.cfg.date;const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m?`${m[1]}년 ${+m[2]}월 ${+m[3]}일`:PRIV_DATE;}
+function pcfTel(n){const d=String(n||'').replace(/[^0-9]/g,'');return d?`<a href="tel:${d}" style="color:inherit">${esc(n)}</a>`:'';}
+function pcfContact(){setTimeout(pcfLoad,0);const c=PCF.cfg||{};const o=c.officer||{};const br=c.br||{};
+ const rows=[['JG','장기점'],['BM','범물점'],['CG','칠곡점']].map(([k,nm])=>{const x=br[k]||{};if(!x.mgr&&!x.mp&&!x.desk)return '';
+  return `<div style="display:grid;grid-template-columns:56px 1fr;gap:2px 8px;padding:8px 10px;border-top:1px solid var(--line,#eee)"><b>${nm}</b><span>${x.mgr||x.mp?'관리자 '+esc(x.mgr||'')+(x.mp?' · '+pcfTel(x.mp):''):''}${x.desk?(x.mgr||x.mp?'<br>':'')+'데스크 '+pcfTel(x.desk):''}</span></div>`;}).join('');
+ return `${o.name?`개인정보 보호책임자: <b>${esc(o.title||'TIME GYM 총괄 대표')} ${esc(o.name)}</b><br>`:''}지점별 담당자는 각 지점 관리자예요.
+  ${rows?`<div style="margin:6px 0;border:1px solid var(--line,#eee);border-radius:10px;overflow:hidden;font-size:13px">${rows.replace('border-top:1px solid var(--line,#eee)','')}</div>`:''}
+  열람 · 정정 · 삭제 · 동의 철회 등 문의는 <b>각 지점 데스크</b>로 해 주세요.`;}
 function privBody(){return `
- <h3>1. 무엇을 위해 쓰나요</h3><div>앱 연결(초대 코드) · 수업 예약 · 대기 · QR 출석 · 회원권 종료일 안내 · WOD 기록 · 순위 · 응원 · 알림 · 의견 받기</div>
- <h3>2. 어떤 정보를 쓰나요</h3><div>이름(가운데 글자를 가린 형태, 예: 김○늘) · 별명 · 이용 지점 · 회원권 종료일 · 예약 · 출석 · 휴회 신청 · WOD 기록 · 직접 넣은 PR · 의견 · 알림 설정 · 휴대폰 알림 주소 · 마지막 접속 시각<br><b>연락처 · 생년월일 · 결제 정보는 앱 서버에 두지 않아요.</b></div>
- <h3>3. 얼마나 보관하나요</h3><div>회원권이 끝나고 1년이 지나거나 동의를 철회하면 지체 없이 지워요. 다만 예약 · 출석 · WOD 기록처럼 지점 운영에 필요한 기록은 지점 장부 기준에 따라 보관될 수 있어요.</div>
- <h3>4. 다른 곳에 주나요</h3><div>제3자에게 주지 않아요. 순위 · 수업 명단에는 같은 지점 회원에게 별명(또는 가린 이름)만 보이고, 내 정보 › 공개 설정에서 숨길 수 있어요.</div>
- <h3>5. 맡겨서 처리하는 곳 (위탁 · 국외 이전)</h3><div>
+ <h3>1. 무엇을 위해 쓰나요</h3><div>앱 연결 · 수업 예약 · 대기 · 주 이용 시간 자동 예약 · QR 출석 · 회원권 안내 · 휴회 신청 · WOD 기록 · 순위 · 응원 · TIME GYM 리그 · 배지 · 챌린지 패치 · 팀 대항전 · 포인트 적립과 사용 · 알림 · 의견과 문의 대응</div>
+ <h3>2. 어떤 정보를 쓰나요</h3><div>이름(가운데 글자를 가린 형태, 예: 김○늘) · 별명 · 이용 지점 · 회원권 종료일과 남은 횟수 · 예약 · 출석 · 휴회 신청 · WOD 기록 · 직접 넣은 PR · 배지 · 패치 · 리그 단계 · 팀 대항전 기록 · 포인트 내역 · 응원 · 의견 · 알림 설정 · 휴대폰 알림 주소 · 마지막 접속 시각 · <b>성별 · 생일(월 · 일) · 체중</b>(성별 순위 · 생일 배지 · 체중 대비 배지에만 쓰고, 다른 회원에게는 보이지 않아요)<br><b>연락처 · 태어난 해 · 결제 정보는 앱 서버에 두지 않아요.</b></div>
+ <h3>3. 얼마나 보관하나요</h3><div>회원권이 끝나고 1년이 지나거나 동의를 철회하면 지체 없이 지워요. 포인트 · 배지 내역도 같아요. 다만 예약 · 출석 · WOD 기록처럼 지점 운영에 필요한 기록은 지점 장부 기준에 따라 보관될 수 있어요.</div>
+ <h3>4. 다른 회원에게 보이는 것</h3><div>순위 · 수업 명단 · 팀 대항전 · 리그 화면에는 <b>세 지점 회원</b>에게 별명(또는 가린 이름)과 기록 · 리그 단계가 보여요. 내 정보 › 공개 설정에서 숨길 수 있어요. 성별 · 생일 · 체중 · 포인트 잔액은 보이지 않아요. 제3자에게는 주지 않아요.</div>
+ <h3>5. 관리자가 보는 범위</h3><div>지점 운영과 문의 대응을 위해 권한을 받은 관리자가 내 기록을 확인하거나 고칠 수 있어요. 앱 화면 문의가 있으면 권한 있는 관리자가 내 앱 화면을 <b>보기 전용으로 30분 동안</b> 볼 수 있고, 이때 내 정보는 바뀌지 않아요. 포인트 지급 · 회수 · 기록 수정은 변경 기록으로 남아요.</div>
+ <h3>6. 맡겨서 처리하는 곳 (위탁 · 국외 이전)</h3><div>
   · <b>Supabase Inc.(미국)</b> — 앱 서버 · 데이터베이스 운영. 데이터는 서울 지역 서버에 저장돼요.<br>
-  · <b>Google LLC(미국) · Apple Inc.(미국)</b> — 휴대폰 알림 전달. 알림을 보낼 때 알림 내용과 알림 주소가 전달돼요.<br>
+  · <b>Google LLC(미국) · Apple Inc.(미국)</b> — 휴대폰 알림 전달. 알림 내용과 알림 주소가 전달돼요.<br>
   · <b>GitHub Inc.(미국)</b> — 앱 화면 파일 제공(개인정보는 저장하지 않아요).<br>
-  앱을 쓰는 동안 인터넷으로 수시로 전송돼요. 원하지 않으면 알림을 끄거나 동의를 철회(앱 연결 끊기)할 수 있어요.</div>
- <h3>6. 어떻게 지키나요</h3><div>암호화 통신(HTTPS) · 회원별 연결 토큰 · 간편 비밀번호는 휴대폰에 암호화(해시)해 저장 · 서버는 지정된 관리자만 접근</div>
- <h3>7. 내 권리</h3><div>언제든 내 정보의 열람 · 정정 · 삭제 · 처리 정지를 요구할 수 있어요. 별명 · 공개 설정 · 알림은 앱에서 직접 바꾸고, 동의 철회는 내 정보 › 개인정보 처리방침 › 동의 철회에서 할 수 있어요.</div>
- <h3>8. 14세 미만</h3><div>14세 미만 회원은 앱 초대 대상이 아니에요.</div>
- <h3>9. 문의 (개인정보 보호책임자)</h3><div>${esc(privV('owner','TIME GYM'))} · 책임자 ${esc(privV('officer','지정 예정'))} · 연락처 ${esc(privV('contact','지정 전까지 각 지점 데스크로 문의해 주세요'))}</div>
- <div class="sub" style="margin-top:8px">시행일 ${PRIV_DATE} · 버전 ${PRIV_VER}</div>`;}
-function vConsent(){const re=(L.cv||0)>0;return `<div class="ob"><div class="hero">${emb()}<h1>${re?'개인정보 처리방침이 바뀌었어요':'개인정보 수집 · 이용 동의'}</h1><div class="sub">${esc(L.name||'')} 님, 앱을 쓰려면 아래 내용에 동의해 주세요.</div></div>
+  옮기는 정보는 2번의 정보이고, 앱을 쓰는 동안 인터넷으로 수시로 전송되며, 보관 기간은 3번과 같아요. 원하지 않으면 알림을 끄거나 동의를 철회(앱 연결 끊기)할 수 있어요.</div>
+ <h3>7. 어떻게 지키나요</h3><div>암호화 통신(HTTPS) · 회원별 연결 토큰 · 간편 비밀번호는 휴대폰에 암호화(해시)해 저장 · 서버는 지정된 관리자만 접근</div>
+ <h3>8. 내 권리</h3><div>언제든 내 정보의 열람 · 정정 · 삭제 · 처리 정지를 요구할 수 있어요. 별명 · 공개 설정 · 알림은 앱에서 직접 바꾸고, 동의 철회는 내 정보 › 개인정보 › 동의 철회에서 할 수 있어요.</div>
+ <h3>9. 14세 미만</h3><div>14세 미만 회원은 앱 초대 대상이 아니에요.</div>
+ <h3>10. 문의 (개인정보 보호책임자 · 담당자)</h3><div>${pcfContact()}</div>
+ <div class="sub" style="margin-top:8px">시행일 ${pcfDate()}</div>`;}
+function vConsent(){const re=(L.cv||0)>0;return `<div class="ob"><div class="hero">${emb()}<h1>개인정보 수집 · 이용 동의</h1><div class="sub">${esc(L.name||'')} 님, 앱을 쓰려면 아래 내용에 동의해 주세요.</div></div>
  <section class="card priv" style="max-height:46vh;overflow:auto" tabindex="0" aria-label="개인정보 처리방침">${privBody()}</section>
  <button class="chk ${ui.agree?'on':''}" data-a="agree" aria-pressed="${!!ui.agree}"><i>${ui.agree?'✓':''}</i><span><b>[필수]</b> 위 개인정보 수집 · 이용과 처리 위탁 · 국외 이전에 동의해요</span></button>
  <div class="sub">동의하지 않으면 앱을 쓸 수 없어요. 앱 없이도 데스크에서 예약 · 출석할 수 있어요.</div>
@@ -1945,9 +1957,9 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
    const n=new Date();L.cv=PRIV_VER;L.ca=n.getFullYear()+'-'+pad2(n.getMonth()+1)+'-'+pad2(n.getDate());saveL();ui.busy=false;ui.agree=false;ui.err='';render();if(L.in)refresh(true);break;}
   case 'consent-no':ui.cf=null;ui.err='동의하지 않으면 앱을 쓸 수 없어요. 연결을 끊으려면 한 번 더 누르세요.';if(ui.noTap){ui.noTap=false;logout();break;}ui.noTap=true;render();break;
   case 'priv':ui.sheet='priv';render();break;
-  case 'consent-wd':ui.cf={h:'동의 철회',b:'개인정보 동의를 철회하고 이 휴대폰의 앱 연결을 끊을까요?',n:'알림 주소 · 직접 넣은 PR · 별명 · 공개 설정이 서버에서 지워져요. 예약 · 출석 · WOD 기록은 지점 운영 기록으로 남아요. 다시 쓰려면 데스크에서 초대 코드를 받아야 해요.',ok:'consent-wd-ok',v:'',l:'철회하고 연결 끊기'};ui.sheet='cf';render();break;
+  case 'consent-wd':ui.cf={h:'동의 철회',b:'개인정보 동의를 철회하고 이 휴대폰의 앱 연결을 끊을까요?',n:'지금 바로 이 휴대폰의 연결이 끊기고, 순위 · 명단에서 이름이 가려져요. 지점 관리자가 확인하면 알림 주소 · 직접 넣은 PR · 별명 · 공개 설정 · 성별 · 생일 · 체중 · 포인트 · 배지 내역이 서버에서 지워져요. 예약 · 출석 · WOD 기록 · 회원권은 지점 운영 기록으로 남아요. 다시 쓰려면 데스크에서 초대 코드를 받아야 해요.',ok:'consent-wd-ok',v:'',l:'철회하고 연결 끊기'};ui.sheet='cf';render();break;
   case 'consent-wd-ok':{try{await rpc('m_consent_withdraw',{p_token:L.token});}catch(e){if(!String(e.message).startsWith('E_AUTH')){toast('지금은 철회하지 못했어요. 인터넷 연결을 확인해 주세요.');break;}}
-   try{if(PU.sub)await PU.sub.unsubscribe();}catch(_){}ui.sheet=null;ui.cf=null;logout();toast('동의를 철회하고 연결을 끊었어요');break;}
+   try{if(PU.sub)await PU.sub.unsubscribe();}catch(_){}ui.sheet=null;ui.cf=null;logout();toast('철회 요청을 보냈어요 · 이 휴대폰의 연결을 끊었어요');break;}
   case 'pr-fix':{const p=(D.prs||[]).find(x=>x.title===v);if(!p)break;const fx=mpFix(v);const kk={weight:'weight',fortime:'fortime',amrap:'amrap',reps:'reps',emom:'reps'}[p.kind]||'reps';
    const best=String(p.best||'');let raw=best;if(kk==='amrap'){const m=best.match(/(\d+)R(?:\+(\d+))?/);raw=m?m[1]+'+'+(m[2]||0):'';}else if(kk==='reps'){raw=(best.match(/\d+/)||[''])[0];}else if(kk==='fortime'){const m=best.match(/^(\d+):(\d+)$/);raw=m?(+m[1])+':'+m[2]:'';}
    ui.mp=fx?Object.assign({},fx):{name:p.title,kind:kk,raw,d:p.best_d};ui.mpU=null;ui.err='';ui.sheet='mp';render();break;}
@@ -1970,7 +1982,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
   case 'lgv':{const T_=(LG.d&&LG.d.tiers)||[];const i_=+v;if(T_[i_]&&!T_[i_].open&&i_>((LG.d&&LG.d.cur)||0))break;ui.lgView=i_;render();break;}
   case 'lgma':{let o=false;try{o=localStorage.getItem('tg.lgMemoAll')==='1';localStorage.setItem('tg.lgMemoAll',o?'0':'1');}catch(e){}render();break;}
   case 'tbm-open':case 'tbm-seen':await tbmAct(a,v);break;
-  case 'mpt-go':case 'mpt-more':await mptAct(a);break;
+  case 'mpt-go':case 'mpt-more':case 'mpt-fold':await mptAct(a);break;
   case 'cp-open':ui.cpc=v;ui.sheet='cp';render();break;
   case 'cp-new':{const p=ui.sheet==='cp'&&((CPN.d&&CPN.d.list)||[]).find(x=>x.code===v);const pre=p&&p.kind==='acc'&&(p.unit==='reps'||p.unit==='min');
    ui.cpl={kind:pre?'count':'wod',d:D.now.slice(0,10),title:'',result:'',items:[{m:pre?p.moves[0]:'',n:'',u:p&&p.unit==='min'?'min':'reps'}]};ui.err='';ui.sheet='cpl';render();break;}
@@ -2069,7 +2081,8 @@ function lqSvg(o){const K='#111';const nm=lqEsc(o.n||'');const L=[...String(o.n|
 /* ===== 12/23 TIME GYM 리그 (아이언~플래티넘 · 단계마다 8칸 · 6개면 승급) · 기념 배지 · 직원(COACH) · 체중 ===== */
 let LG={d:null,busy:false,err:null,at:0};window.tgLG=()=>LG;window.tgLGLoad=f=>lgLoad(f);
 async function lgLoad(force){if(!L.token||LG.busy)return;if(!force&&LG.d&&Date.now()-LG.at<60000)return;LG.busy=true;
- try{LG.d=await rpc('m_league',{p_token:L.token});LG.err=null;LG.at=Date.now();const nw=lgNew();if(nw.length&&!ui.sheet){ui.lgn=nw.map(x=>x.c);ui.sheet='lgnew';}}
+ try{LG.d=await rpc('m_league',{p_token:L.token});LG.err=null;LG.at=Date.now();const nw=lgNew();if(nw.length&&!ui.sheet){ui.lgn=nw.map(x=>x.c);ui.sheet='lgnew';}
+  rpc('m_lg_pts',{p_token:L.token}).then(r=>{LG.pts=r;if(ui.sheet==='lgnew')render();}).catch(()=>{LG.pts=null;}); /* 1/2 알림 포인트는 실제 지급 내역으로 (서버 v58 · 받기 전 · 없으면 포인트 표시 안 함) */}
  catch(e){LG.err=/m_league/.test(String(e.message))?'준비 중이에요':errText(e);if(!LG.d)LG.d={on:false};LG.at=Date.now();}LG.busy=false;if(!ui.sheet||ui.sheet==='lgnew'||ui.sheet==='lg')render();}
 function lgNew(){const d=LG.d;if(!d||!d.on)return [];const o=[];(d.tiers||[]).forEach((t,ti)=>(t.b||[]).forEach(b=>{if(b.new)o.push(Object.assign({ti},b));}));(d.memo||[]).forEach(b=>{if(b.new)o.push(Object.assign({memo:true},b));});return o;}
 function lgSvgB(b,ti){if(b.memo||ti==null){const c=Array.isArray(b.bg)?b.bg:[];return lqSvg({n:b.n,ic:b.ic,memo:true,tag:b.tag,c1:c[0],c2:c[1],bg:c[2]});}return lqSvg({n:b.n,ic:b.ic,t:ti,bg:typeof b.bg==='string'?b.bg:null});}
@@ -2154,21 +2167,23 @@ function lgNextHTML(bar){const d=LG.d;const lk=' · <a href="#record" data-a="lg
  return `${bar?`<div class="bar"><i style="width:${lgPct(b)}%"></i></div>`:''}<div class="sub">다음 배지 <b style="color:var(--ink)">${esc(b.n)}</b> · ${left.toLocaleString()}${u} 남음${lk}</div>`;}
 /* 12/23 포인트 (서버 v23) · m_state에 같이 오는 D.pt로 첫 화면부터 그림 → 늦게 밀리는 울렁임 없음 · 꺼져 있으면 D.pt 자체가 없음 */
 const MPT_K={att:'수업 출석',w3:'주간 출석',first:'등록 후 첫 출석',grant:'관리자 지급',revoke:'회수'};
-let MPT={more:[],busy:false,end:false};window.tgPT=()=>({pt:D&&D.pt,more:MPT.more});
+let MPT={more:[],busy:false,end:false,open:false};window.tgPT=()=>({pt:D&&D.pt,more:MPT.more});
 const mptN=n=>Number(n||0).toLocaleString();
 function mptLine(){const p=D&&D.pt;if(!p)return '';return `<span class="mptl" data-a="mpt-go" role="button" aria-label="내 포인트 ${mptN(p.bal)}P · 이번 달 ${mptN(p.month)}P"><span class="mptk">포인트</span><b class="mptv">${mptN(p.bal)}P</b><span class="mptm">이번 달 +${mptN(p.month)}P</span><span class="mpta">›</span></span>`;}
 function mptCard(){const p=D&&D.pt;if(!p)return '';const l=(p.log||[]).concat(MPT.more);
  return `<section class="card" id="mpt"><div class="row"><h2>내 포인트</h2><span class="sp"></span><b class="mptv" style="font-size:20px;color:#c92a2a">${mptN(p.bal)}P</b></div>
  <div class="sub">수업에 출석하면 포인트가 쌓여요</div>
  ${p.shop_open?'':'<div class="sub mpt-soon">사용 방법은 곧 안내해 드려요 · 그동안 모은 포인트는 그대로 남아요</div>'}
- ${l.length?l.map(x=>`<div class="prl"><div style="flex:1;min-width:0"><b>${esc(x.memo||MPT_K[x.k]||x.k)}</b><div class="sub">${md(String(x.d))}</div></div><b class="v mptv" style="color:${x.p>0?'#2b8a3e':'#c92a2a'}">${x.p>0?'+':''}${mptN(x.p)}P</b></div>`).join(''):'<div class="sub">아직 포인트 내역이 없어요 · 출석하면 여기에 쌓여요</div>'}
- ${l.length>=5&&!MPT.end?`<button class="btn line sm" data-a="mpt-more" ${MPT.busy?'disabled':''}>${MPT.busy?'불러오는 중…':'더 보기'}</button>`:''}
+ ${l.length?`<button class="btn line sm mpt-fd" data-a="mpt-fold" aria-expanded="${MPT.open?'true':'false'}" style="width:100%;margin-top:8px">받은 내역 ${l.length}${!MPT.end&&l.length>=5?'+':''}건 · 이번 달 +${mptN(p.month)}P ${MPT.open?'접기 ▴':'펼치기 ▾'}</button>`:'<div class="sub">아직 포인트 내역이 없어요 · 출석하면 여기에 쌓여요</div>'}
+ ${MPT.open&&l.length?l.map(x=>`<div class="prl"><div style="flex:1;min-width:0"><b>${esc(x.memo||MPT_K[x.k]||x.k)}</b><div class="sub">${md(String(x.d))}</div></div><b class="v mptv" style="color:${x.p>0?'#2b8a3e':'#c92a2a'}">${x.p>0?'+':''}${mptN(x.p)}P</b></div>`).join(''):''}
+ ${MPT.open&&l.length>=5&&!MPT.end?`<button class="btn line sm" data-a="mpt-more" ${MPT.busy?'disabled':''}>${MPT.busy?'불러오는 중…':'더 보기'}</button>`:''}
  <div class="sub">현금으로 바꾸거나 다른 회원에게 줄 수 없어요</div></section>`;}
 async function mptMore(){if(MPT.busy||!L.token)return;const l=(D.pt.log||[]).concat(MPT.more);const last=l[l.length-1];MPT.busy=true;render();
  try{const r=await rpc('m_pt_log',{p_token:L.token,p_before:last?last.id:null})||[];MPT.more=MPT.more.concat(r);if(r.length<20)MPT.end=true;}catch(e){toast(errText(e));}MPT.busy=false;render();}
 {const _mptMB=msBand;msBand=function(){const h=_mptMB.apply(this,arguments);const ln=mptLine();if(!ln||typeof h!=='string')return h;const h2=h.replace('class="msb','class="msb mpx');const i=h2.lastIndexOf('</');return i<0?h2+ln:h2.slice(0,i)+ln+h2.slice(i);};}
-{const _mptMe=vMe;vMe=function(){const h=_mptMe.apply(this,arguments);const c=mptCard();if(!c)return h;const k='<section class="card"><h2>수업 명단에 내 이름</h2>';const i=h.indexOf(k);return i<0?h+c:h.slice(0,i)+c+h.slice(i);};}
-async function mptAct(a){if(a==='mpt-go'){ui.tab='me';try{history.pushState(null,'','#me');}catch(_){}render();setTimeout(()=>{const e=document.getElementById('mpt');if(e)e.scrollIntoView({block:'start'});},30);}else if(a==='mpt-more')await mptMore();}
+/* 1/2 내 포인트는 내 회원권 바로 밑 · 받은 내역은 접기 · 펼치기 */
+{const _mptMe=vMe;vMe=function(){const h=_mptMe.apply(this,arguments);const c=mptCard();if(!c)return h;let mc='';try{mc=msCard();}catch(_){}if(mc&&h.includes(mc))return h.replace(mc,mc+c);const k='<section class="card"><h2>수업 명단에 내 이름</h2>';const i=h.indexOf(k);return i<0?h+c:h.slice(0,i)+c+h.slice(i);};}
+async function mptAct(a){if(a==='mpt-fold'){MPT.open=!MPT.open;render();return;}if(a==='mpt-go'){MPT.open=true;ui.tab='me';try{history.pushState(null,'','#me');}catch(_){}render();setTimeout(()=>{const e=document.getElementById('mpt');if(e)e.scrollIntoView({block:'start'});},30);}else if(a==='mpt-more')await mptMore();}
 /* 12/24 iPhone: 시트 안에서 스크롤할 곳이 없으면(내용이 짧거나 바탕을 끄는 경우) 손가락 움직임을 뒤 화면에 넘기지 않음 */
 document.addEventListener('touchmove',e=>{const sh=e.target.closest&&e.target.closest('.sheet');if(!sh)return;const box=e.target.closest('.sheet>div');let el=e.target;
  while(el&&el!==sh){if(el.scrollHeight>el.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(el).overflowY))return;el=el.parentElement;}
@@ -2192,8 +2207,10 @@ function lgBar(d){const t=(d.tiers||[])[d.cur||0];if(!t)return '';const last=(d.
 {const _lgM=lgMini;lgMini=function(){let h=_lgM.apply(this,arguments);const d=LG.d;if(!h||!d||!d.on||!d.live)return h;h=h.replace('class="card lgmini"','class="card lgmini lgmx"');const i=h.lastIndexOf('</button>');return i<0?h:h.slice(0,i)+lgBar(d)+h.slice(i);};}
 {const _lgN=lgNewSheet;lgNewSheet=function(){let h=_lgN.apply(this,arguments);const d=LG.d;if(!h||!d)return h;const l=(ui.lgn||[]).map(lgFind).filter(Boolean);
   const T=d.tiers||[];const cur=d.cur||0;const t=T[cur]||{got:0};let add='';const pt=d.pt||{};
-  const chips=[];if(d.up_new&&pt.up>0)chips.push(`승급 +${Number(pt.up).toLocaleString()}P`);
-  const nb=l.filter(b=>!b.memo).length,nm=l.filter(b=>b.memo).length;if(nb&&pt.lg>0)chips.push(`배지 +${Number(pt.lg*nb).toLocaleString()}P`);if(nm&&pt.memo>0)chips.push(`기념 배지 +${Number(pt.memo*nm).toLocaleString()}P`);
+  const chips=[];const AP=LG.pts&&LG.pts.b?LG.pts:null; /* 1/2 실제로 지급된 포인트만 · 0이면 표시 안 함 (1/1 이전 행사 기념 배지 등) */
+  if(AP){const up=d.up_new?+((AP.up||{})[String(cur)]||0):0;if(up>0)chips.push(`승급 +${up.toLocaleString()}P`);
+    const sb=+l.filter(b=>!b.memo).reduce((a,b)=>a+(+AP.b[b.c]||0),0),sm=+l.filter(b=>b.memo).reduce((a,b)=>a+(+AP.b[b.c]||0),0);
+    if(sb>0)chips.push(`배지 +${sb.toLocaleString()}P`);if(sm>0)chips.push(`기념 배지 +${sm.toLocaleString()}P`);}
   if(chips.length)add+=`<div class="lgpt">${chips.map(c=>`<span>${c}</span>`).join('')}</div>`;
   if(!d.up_new&&cur<T.length-1&&l.some(b=>!b.memo))add+=`<div class="lgrem">${esc((T[cur+1]||{}).n||'')} 승급까지 <b>${Math.max(0,d.need-t.got)}개</b> 남았어요</div>`;
   if(d.up_new)h=h.replace('<div class="sub" style="text-align:center;color:#ffd43b;font-weight:800;letter-spacing:.1em">NEW BADGE</div>',`<div class="sub" style="text-align:center;color:#ffd43b;font-weight:800;letter-spacing:.1em">LEVEL UP</div><div class="lgup">🎉 ${esc((T[cur]||{}).n||'')} 승급!</div>`);
